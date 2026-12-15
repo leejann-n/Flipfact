@@ -11,6 +11,10 @@ PDF 레이아웃에서 확인한 규칙 (규칙을 바꿀 때는 PDF 레이아�
   원료명이 비고 CAS가 있으면 같은 항목의 이어지는 행이다.
 - 쪽을 넘어 칸이 잘리면 나머지 글자가 다음 쪽 첫 행에 CAS 없이 조각으로 나온다.
   그 조각은 이전 행의 같은 칸 끝에 이어 붙인다.
+- 병합된 원료명 칸이 쪽을 넘어 잘리면 나머지 글자가 다음 쪽 첫 행에 CAS와 함께 나온다.
+  이 모양은 새 항목의 첫 행과 레이아웃만으로는 구분되지 않는다. 그래서 항목으로 나누되
+  "쪽 맨 위에서 시작함"(`starts_at_page_top`)을 표시해 두고, 이어 붙일지는 비교 단계에서
+  다른 추출기의 결과와 맞는지로 판단한다. (ADR-007, 쪽 경계 규칙)
 """
 
 import re
@@ -39,6 +43,9 @@ class PdfEntry(BaseModel):
     annex: int
     seq: int
     page: int  # 항목이 시작한 쪽
+    starts_at_page_top: bool = (
+        False  # 이어지는 표의 첫 행에서 시작했다 (잘린 항목의 나머지일 수 있다)
+    )
     name: str
     limit: str = ""
     note: str = ""
@@ -89,11 +96,12 @@ class _Builder:
     def current(self) -> PdfEntry | None:
         return self.entries[-1] if self.entries else None
 
-    def start(self, page: int, cells: dict[str, str]) -> None:
+    def start(self, page: int, cells: dict[str, str], at_page_top: bool = False) -> None:
         entry = PdfEntry(
             annex=self.annex,
             seq=len(self.entries) + 1,
             page=page,
+            starts_at_page_top=at_page_top,
             name=cells["name"],
             limit=cells.get("limit", ""),
             note=cells.get("note", ""),
@@ -154,7 +162,7 @@ def _classify(builder: _Builder, page: int, cells: dict[str, str], at_page_top: 
         if at_page_top and not any(others):
             builder.fragment(cells)  # 이전 쪽 마지막 행의 원료명 나머지
         else:
-            builder.start(page, cells)
+            builder.start(page, cells, at_page_top)
     elif cells.get("cas"):
         builder.continue_row(cells)
     elif at_page_top:

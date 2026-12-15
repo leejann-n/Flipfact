@@ -149,6 +149,92 @@ def test_summary_counts_and_rates() -> None:
     assert summary.field_mismatch_counts["name"] == 0
 
 
+# ---- 쪽 경계에서 잘린 항목 ----------------------------------------------------------------
+
+
+def split_pair(**second: object) -> tuple[list[AnnexEntry], list[PdfEntry]]:
+    """HWPX 한 항목이 PDF에서 쪽 경계에 걸려 둘로 나뉜 모양 (실제: 히드록시벤조모르포 + 린)."""
+    hwpx = [
+        h(1, "앞"),
+        h(
+            2,
+            "히드록시벤조모르포린",
+            cas_raw=["26021-57-8"],
+            chemical_names=["히드록시벤조모르폴린"],
+        ),
+        h(3, "뒤"),
+    ]
+    first = p(2, "히드록시벤조모르포", page=19, cas=["26021-57-8"], chem=["히드록시벤조모르"])
+    defaults: dict[str, object] = {
+        "page": 20,
+        "starts_at_page_top": True,
+        "chem": ["폴린"],
+    }
+    pdf = [p(1, "앞"), first, p(3, "린", **{**defaults, **second}), p(4, "뒤")]
+    return hwpx, pdf
+
+
+def test_page_boundary_split_is_merged_when_concatenation_equals() -> None:
+    hwpx, pdf = split_pair()
+
+    pairs = compare_annex(hwpx, pdf, 2)
+
+    assert [x.status for x in pairs] == ["match", "match", "match"]
+    merged = pairs[1]
+    assert merged.boundary_merged is True
+    assert merged.hwpx_id == "a2-보존제-0002"
+    assert merged.pdf_seqs == [2, 3]
+    assert pairs[0].boundary_merged is False
+
+
+def test_boundary_merge_can_be_turned_off_for_before_numbers() -> None:
+    hwpx, pdf = split_pair()
+
+    pairs = compare_annex(hwpx, pdf, 2, merge_page_splits=False)
+
+    assert sorted(x.status for x in pairs) == [
+        "hwpx_only",
+        "match",
+        "match",
+        "pdf_only",
+        "pdf_only",
+    ]
+
+
+def test_no_merge_when_second_part_is_not_at_page_top() -> None:
+    hwpx, pdf = split_pair(starts_at_page_top=False)
+
+    pairs = compare_annex(hwpx, pdf, 2)
+
+    assert [x.status for x in pairs].count("hwpx_only") == 1
+
+
+def test_no_merge_when_pages_are_not_consecutive() -> None:
+    hwpx, pdf = split_pair(page=25)
+
+    assert [x.status for x in compare_annex(hwpx, pdf, 2)].count("hwpx_only") == 1
+
+
+def test_no_merge_when_concatenated_values_differ() -> None:
+    """합친 값이 다르면 경계 문제로 덮어 두지 않고 사람이 보게 한다."""
+    hwpx, pdf = split_pair(cas=["1-1-1"])
+
+    pairs = compare_annex(hwpx, pdf, 2)
+
+    assert [x.status for x in pairs].count("hwpx_only") == 1
+    assert [x.status for x in pairs].count("pdf_only") == 2
+
+
+def test_summary_counts_boundary_merged_separately() -> None:
+    hwpx, pdf = split_pair()
+
+    summary = summarize(compare_annex(hwpx, pdf, 2), hwpx_total=3, pdf_total=4)
+
+    assert summary.matched == 3
+    assert summary.boundary_merged == 1
+    assert summary.match_rate == 1.0
+
+
 # ---- Wilson ------------------------------------------------------------------------------
 
 

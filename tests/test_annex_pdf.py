@@ -151,6 +151,26 @@ def test_row_without_cas_in_the_middle_is_kept_and_flagged() -> None:
     assert "CAS 없는" in entries[0].anomalies[0]
 
 
+def test_entry_starting_at_page_top_is_marked() -> None:
+    """쪽 맨 위 첫 행에서 시작한 항목은 표시한다. (잘린 항목의 나머지일 수 있다)"""
+    entries = build_pdf_entries(
+        [
+            table(1, [H1, ["앞 항목", "50-00-0", ""], ["중간 항목", "64-17-5", ""]]),
+            table(2, [H1, ["쪽 위 항목", "67-56-1", ""], ["그 다음", "67-63-0", ""]], cont=True),
+            table(3, [H1, ["새 표 첫 항목", "75-09-2", ""]], cont=False),
+        ],
+        1,
+    )
+
+    assert {e.name: e.starts_at_page_top for e in entries} == {
+        "앞 항목": False,
+        "중간 항목": False,
+        "쪽 위 항목": True,
+        "그 다음": False,
+        "새 표 첫 항목": False,  # 소제목 아래 새 표는 쪽 맨 위라도 이어짐이 아니다
+    }
+
+
 # ---- 검증 ----------------------------------------------------------------------------------
 
 
