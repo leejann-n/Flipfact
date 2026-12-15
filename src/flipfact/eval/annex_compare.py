@@ -137,13 +137,27 @@ def compare_annex(
     keys_b = [normalize(e.name) for e in pdf]
     for is_, js in _align(keys_a, keys_b):
         if len(is_) == 1 and len(js) == 1:
-            result.append(_compare_pair(hwpx[is_[0]], pdf[js[0]], annex))
+            result.append(compare_entries(hwpx[is_[0]], pdf[js[0]], annex))
         elif merge_page_splits and (merged := _try_page_split(hwpx, pdf, is_, js, annex)):
             result.append(merged)
         else:
             result += [_one_sided(hwpx[i], annex) for i in is_]
             result += [_pdf_only(pdf[j], annex) for j in js]
     return result
+
+
+def merge_pdf_parts(parts: Sequence[PdfEntry], annex: int) -> PdfEntry:
+    """쪽 경계에서 쪼개진 PDF 항목들을 이어 붙인 하나의 항목으로 만든다. (시트 표시에도 쓴다)"""
+    return PdfEntry(
+        annex=annex,
+        seq=parts[0].seq,
+        page=parts[0].page,
+        name="".join(p.name for p in parts),
+        limit="".join(p.limit for p in parts),
+        note="".join(p.note for p in parts),
+        cas=[c for p in parts for c in p.cas],
+        chem=[c for p in parts for c in p.chem],
+    )
 
 
 def _one_sided(e: AnnexEntry, annex: int) -> Pair:
@@ -171,23 +185,14 @@ def _try_page_split(
     )
     if not follows_page_break:
         return None
-    merged = PdfEntry(
-        annex=annex,
-        seq=parts[0].seq,
-        page=parts[0].page,
-        name="".join(p.name for p in parts),
-        limit="".join(p.limit for p in parts),
-        note="".join(p.note for p in parts),
-        cas=[c for p in parts for c in p.cas],
-        chem=[c for p in parts for c in p.chem],
-    )
-    pair = _compare_pair(hwpx[is_[0]], merged, annex)
+    merged = merge_pdf_parts(parts, annex)
+    pair = compare_entries(hwpx[is_[0]], merged, annex)
     if pair.status != "match":
         return None
     return pair.model_copy(update={"boundary_merged": True, "pdf_seqs": [p.seq for p in parts]})
 
 
-def _compare_pair(h: AnnexEntry, p: PdfEntry, annex: int) -> Pair:
+def compare_entries(h: AnnexEntry, p: PdfEntry, annex: int) -> Pair:
     left, right = _hwpx_fields(h), _pdf_fields(p)
     diffs = [
         FieldDiff(field=f, hwpx=_display(left[f]), pdf=_display(right[f]))

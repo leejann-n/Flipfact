@@ -74,36 +74,43 @@ def _parsed_name(entry: AnnexEntry) -> str:
     return f"{text} {' '.join(tags)}".strip()
 
 
+def hwpx_cells(e: AnnexEntry) -> dict[str, str]:
+    """HWPX 파싱 결과를 시트 칸으로. CAS는 원문 오기가 보이도록 원문 값 그대로 보여준다."""
+    return {
+        "항목 id": e.id,
+        "별표": str(e.annex),
+        "분류": e.category or "(없음)",
+        "원문 이름": e.name_raw.replace("\n", " | "),
+        "파싱된 이름": _parsed_name(e),
+        "한도": e.limit_raw.replace("\n", " | ") if e.limit_raw else "",
+        "비고": e.note_raw.replace("\n", " | ") if e.note_raw else "",
+        "CAS": LIST_SEPARATOR.join(e.cas_raw),
+        "화학물질명": LIST_SEPARATOR.join(e.chemical_names),
+    }
+
+
 def build_sheet_rows(
     entries: Sequence[AnnexEntry], pdf_pages: dict[int, Sequence[str]]
 ) -> list[dict[str, str]]:
     """`pdf_pages`: 별표 번호 → 그 PDF의 쪽별 텍스트."""
-    rows = []
-    for e in entries:
-        rows.append(
-            {
-                "항목 id": e.id,
-                "별표": str(e.annex),
-                "분류": e.category or "(없음)",
-                "PDF 쪽수": find_pdf_pages(e, pdf_pages[e.annex]),
-                "원문 이름": e.name_raw.replace("\n", " | "),
-                "파싱된 이름": _parsed_name(e),
-                "한도": e.limit_raw.replace("\n", " | ") if e.limit_raw else "",
-                "비고": e.note_raw.replace("\n", " | ") if e.note_raw else "",
-                "CAS": LIST_SEPARATOR.join(e.cas_raw),  # 원문 그대로 (오기도 보이게)
-                "화학물질명": LIST_SEPARATOR.join(e.chemical_names),
-                "판정(O/X)": "",
-                "오류 유형": "",
-                "메모": "",
-            }
-        )
-    return rows
+    return [
+        {
+            **hwpx_cells(e),
+            "PDF 쪽수": find_pdf_pages(e, pdf_pages[e.annex]),
+            "판정(O/X)": "",
+            "오류 유형": "",
+            "메모": "",
+        }
+        for e in entries
+    ]
 
 
-def write_sheet(rows: Sequence[dict[str, str]], path: Path) -> None:
+def write_sheet(
+    rows: Sequence[dict[str, str]], path: Path, columns: Sequence[str] = COLUMNS
+) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("w", encoding="utf-8-sig", newline="") as handle:
-        writer = csv.DictWriter(handle, fieldnames=COLUMNS, lineterminator="\n")
+        writer = csv.DictWriter(handle, fieldnames=columns, lineterminator="\n")
         writer.writeheader()
         writer.writerows(rows)
 
