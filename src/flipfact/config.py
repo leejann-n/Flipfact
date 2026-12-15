@@ -23,6 +23,10 @@ DATA_GO_KR_MAX_RETRIES = 3
 DATA_GO_KR_BACKOFF_SECONDS = 1.0  # 재시도 대기: 1초, 2초, 4초 ...
 DATA_GO_KR_TIMEOUT_SECONDS = 30.0
 
+# 가공 파이프라인 경로 (프로젝트 루트 기준)
+MANIFEST_PATH = Path("data/manifests/raw_manifest.csv")
+DB_PATH = Path("data/processed/flipfact.sqlite")
+
 # 성분 ID: "ing_" + 정제한 한글 표준명 sha256의 앞 N자리 (16진수)
 INGREDIENT_ID_HEX_LENGTH = 12
 

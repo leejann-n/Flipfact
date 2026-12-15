@@ -3,68 +3,27 @@
 원본 HWPX는 gitignore 대상이라 CI에는 없다. 실제 파일이 있을 때만 도는 테스트는 맨 아래에 있다.
 """
 
-import zipfile
 from datetime import date
 from pathlib import Path
-from xml.sax.saxutils import escape
 
 import pytest
 
 from flipfact.ingest.annex_parser import AnnexSource, AnnexTable, parse_annex
-
-NS = (
-    'xmlns:hs="http://www.hancom.co.kr/hwpml/2011/section" '
-    'xmlns:hp="http://www.hancom.co.kr/hwpml/2011/paragraph"'
+from hwpx_builder import (
+    ANNEX1_HEADER,
+    ANNEX2_HEADER,
+    cell,
+    para,
+    para_with_table,
+    row,
+    table,
+    write_hwpx,
 )
+
 SOURCE = AnnexSource(
     law_name="화장품 안전기준 등에 관한 규정",
     notice_no="식약처고시 제2026-19호",
     effective_date=date(2026, 3, 18),
-)
-
-
-def cell(col: int, row: int, paragraphs: list[str] | str, row_span: int = 1) -> str:
-    """`paragraphs`의 각 항목은 문단 하나다. 문단 안의 리스트는 같은 문단의 여러 run이다."""
-    items = [paragraphs] if isinstance(paragraphs, str) else paragraphs
-    paras = "".join(f"<hp:p><hp:run><hp:t>{escape(text)}</hp:t></hp:run></hp:p>" for text in items)
-    return (
-        f"<hp:tc><hp:subList>{paras}</hp:subList>"
-        f'<hp:cellAddr colAddr="{col}" rowAddr="{row}"/>'
-        f'<hp:cellSpan colSpan="1" rowSpan="{row_span}"/></hp:tc>'
-    )
-
-
-def row(*cells: str) -> str:
-    return f"<hp:tr>{''.join(cells)}</hp:tr>"
-
-
-def table(*rows: str) -> str:
-    return f"<hp:tbl>{''.join(rows)}</hp:tbl>"
-
-
-def para(text: str) -> str:
-    return f"<hp:p><hp:run><hp:t>{escape(text)}</hp:t></hp:run></hp:p>"
-
-
-def para_with_table(tbl: str, trailing_text: str = "") -> str:
-    tail = f"<hp:t>{escape(trailing_text)}</hp:t>" if trailing_text else ""
-    return f"<hp:p><hp:run>{tbl}{tail}</hp:run></hp:p>"
-
-
-def write_hwpx(path: Path, *body: str) -> Path:
-    xml = f'<?xml version="1.0" encoding="UTF-8"?><hs:sec {NS}>{"".join(body)}</hs:sec>'
-    with zipfile.ZipFile(path, "w") as archive:
-        archive.writestr("Contents/section0.xml", xml)
-    return path
-
-
-ANNEX1_HEADER = row(cell(0, 0, "원료명"), cell(1, 0, "CAS No."), cell(2, 0, "화학물질명"))
-ANNEX2_HEADER = row(
-    cell(0, 0, "원    료    명"),
-    cell(1, 0, "사 용 한 도"),
-    cell(2, 0, "비  고"),
-    cell(3, 0, "CAS No."),
-    cell(4, 0, "화학물질명"),
 )
 
 
