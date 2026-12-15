@@ -137,3 +137,23 @@ def test_every_collected_product_parses_into_clean_tokens() -> None:
         tokens = parse_ingredients(record.raw_text)
         assert tokens, record.product_id
         assert all("\n" not in t.text and t.text == t.text.strip() and t.text for t in tokens)
+
+
+def test_leading_star_mark_is_separated() -> None:
+    """아로마티카 원문: 각주 표시가 앞에 붙는다 (`*리모넨`)."""
+    [token] = parse_ingredients("*리모넨")
+    assert (token.text, token.marks) == ("리모넨", "*")
+
+
+def test_aromatica_style_list_without_spaces() -> None:
+    raw = "정제수,로즈마리잎오일(4,630ppm),덱스판테놀,1,2-헥산다이올,에탄올,*리모넨"
+    tokens = parse_ingredients(raw)
+    assert [t.text for t in tokens] == [
+        "정제수",
+        "로즈마리잎오일",
+        "덱스판테놀",
+        "1,2-헥산다이올",
+        "에탄올",
+        "리모넨",
+    ]
+    assert tokens[1].concentration == "4,630ppm"

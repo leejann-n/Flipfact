@@ -22,6 +22,7 @@ _PART_LABEL = re.compile(r"^\s*(제\s*\d+\s*제(?:\s*\([^)]*\))?)\s*")
 _CONCENTRATION = re.compile(
     r"\s*\(\s*(\d[\d,]*(?:\.\d+)?\s*(?:%|ppm|ppb|mg|g|ml|mL)?)\s*\)", re.IGNORECASE
 )
+_LEADING_MARKS = re.compile(r"^\s*([*†‡]+)\s*")
 _TRAILING_MARKS = re.compile(r"\s*([*†‡]+)\s*$")
 _HANGUL = re.compile(r"[가-힣]")
 _LINE_BREAK = re.compile(r"[ \t]*\r?\n[ \t]*")
@@ -131,10 +132,15 @@ def _build_token(index: int, piece: str, part: str | None) -> IngredientToken:
     had_linebreak = _JOINED in piece
     piece = piece.replace(_JOINED, "")
     text = piece
-    marks_match = _TRAILING_MARKS.search(text)
-    marks = marks_match.group(1) if marks_match else None
-    if marks_match:
-        text = text[: marks_match.start()]
+    marks = ""
+    leading_match = _LEADING_MARKS.match(text)
+    if leading_match:
+        marks += leading_match.group(1)
+        text = text[leading_match.end() :]
+    trailing_match = _TRAILING_MARKS.search(text)
+    if trailing_match:
+        marks += trailing_match.group(1)
+        text = text[: trailing_match.start()]
     concentration = None
     concentration_match = _CONCENTRATION.search(text)
     if concentration_match:
@@ -147,7 +153,7 @@ def _build_token(index: int, piece: str, part: str | None) -> IngredientToken:
         raw=piece,
         text=text,
         concentration=concentration,
-        marks=marks,
+        marks=marks or None,
         part=part,
         alternatives=alternatives,
         had_linebreak=had_linebreak,

@@ -18,6 +18,7 @@ from flipfact.config import PRODUCTS_RAW_DIR
 from flipfact.ingest.products import (
     ProductRecord,
     load_available_records,
+    parse_aromatica_page,
     parse_cafe24_page,
     parse_innisfree_page,
     parse_obf_page,
@@ -51,7 +52,11 @@ CATEGORY_RULES: list[tuple[str, str, int]] = [
     ("염색약", r"염색|컬러크림|헤어\s*컬러", 1),
     ("샴푸", r"샴푸", 2),
     ("바디워시", r"바디\s*워시|샤워", 2),
-    ("립 제품", r"립|틴트", 2),
+    (
+        "립 제품",
+        r"립밤|립스틱|립\s*(?:글로스|오일|마스크|트리트먼트|슬리핑)|틴트|(?<![가-힣])립",
+        2,
+    ),
     ("선크림", r"선크림|선스크린|선스틱|선세럼|자외선|UV|선\s*에센스|선\s*젤", 3),
     ("클렌저", r"클렌징|클렌저|폼|세안|워시", 3),
     ("스킨/토너", r"스킨|토너|토닉", 3),
@@ -119,7 +124,7 @@ NEW_BRAND_RULES: list[tuple[str, str]] = [
     ("염색약", r"헬로\s*버블|헬로\s*크림|헬로\s*쿠션|염색|컬러\s*크림|컬링"),
     ("샴푸", r"샴푸"),
     ("바디워시", r"바디\s*워시|샤워"),
-    ("립 제품", r"립|틴트"),
+    ("립 제품", r"립밤|립스틱|립\s*(?:글로스|오일|마스크|트리트먼트|슬리핑)|틴트|(?<![가-힣])립"),
     ("선크림", r"선크림|선스틱|선\s*세럼|자외선|UV|선\s*에센스|선\s*젤|선\s*쿠션"),
     ("클렌저", r"클렌징|클렌저|폼|세안|워시"),
     ("스킨/토너", r"스킨|토너|토닉"),
@@ -128,7 +133,8 @@ NEW_BRAND_RULES: list[tuple[str, str]] = [
     ("세럼/에센스", r"세럼|에센스|앰플"),
     ("헤어케어", r"트리트먼트|헤어|린스|컨디셔너|팩"),
 ]
-NEW_BRANDS = ["미쟝센", "마몽드", "아이오페"]
+NEW_BRANDS = ["미쟝센", "마몽드", "아로마티카"]
+PARSERS = {"아로마티카": parse_aromatica_page}
 PER_BRAND_PER_CATEGORY = 2
 PER_BRAND_MAX = 8
 
@@ -144,7 +150,7 @@ def crawl_cafe24(brand: str, sitemap_url: str) -> None:
     skipped = {"no_text": 0, "robots": 0, "error": 0}
     for url in urls:
         try:
-            parsed = parse_cafe24_page(client.get_text(url))
+            parsed = PARSERS.get(brand, parse_cafe24_page)(client.get_text(url))
         except RobotsDisallowedError:
             skipped["robots"] += 1
             continue

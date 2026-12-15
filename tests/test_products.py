@@ -3,6 +3,7 @@ import pytest
 from flipfact.ingest.products import (
     ProductRecord,
     load_records,
+    parse_aromatica_page,
     parse_cafe24_page,
     parse_innisfree_page,
     parse_obf_page,
@@ -99,3 +100,20 @@ def test_cafe24_editor_box_template() -> None:
         "맨 리챠징 로션",
         "정제수, 부틸렌글라이콜, 하이드로제네이티드폴리(C6-14올레핀)",
     )
+
+
+def test_aromatica_ingredient_list_item() -> None:
+    page = (
+        "<title>로즈마리 샴푸 | 아로마티카</title>"
+        '<div class="detail_tooltip"><span>정제수</span><span>글리세린</span></div>'
+        "<ul><li><span>전성분</span>"
+        "<span>정제수, 로즈마리잎오일(4,630ppm), *리모넨</span></li></ul>"
+    )
+    assert parse_aromatica_page(page) == (
+        "로즈마리 샴푸",
+        "정제수, 로즈마리잎오일(4,630ppm), *리모넨",
+    )
+
+
+def test_aromatica_without_ingredient_item_returns_none() -> None:
+    assert parse_aromatica_page('<div class="detail_tooltip"><span>정제수</span></div>') is None

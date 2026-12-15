@@ -91,6 +91,26 @@ def parse_cafe24_page(page: str) -> tuple[str, str] | None:
     return title, text
 
 
+_AROMATICA_PATTERN = re.compile(r"<li><span>전성분</span><span>(.*?)</span></li>", re.DOTALL)
+
+
+def parse_aromatica_page(page: str) -> tuple[str, str] | None:
+    """(제품명, 전성분 원문). 아로마티카 공식몰: 제품 정보 목록의 `<li><span>전성분</span><span>…`.
+
+    상단 탭에도 성분이 있지만 `<span>`마다 하나씩이고 구분자가 없어서(붙여 읽으면 이름이 합쳐진다),
+    쉼표로 구분된 텍스트가 실린 이 목록을 쓴다.
+    """
+    match = _AROMATICA_PATTERN.search(page)
+    if match is None:
+        return None
+    text = normalize_newlines(html.unescape(_TAG_PATTERN.sub("", match.group(1)))).strip()
+    if not text:
+        return None
+    title_match = _INNISFREE_TITLE_PATTERN.search(page)  # <title>제품명 | 아로마티카</title>
+    title = html.unescape(title_match.group(1)).split(" | ")[0].strip() if title_match else ""
+    return title, text
+
+
 def parse_obf_page(page: str) -> tuple[str, str, str] | None:
     """(제품명, 사이트 카테고리, 전성분 원문). 전성분 텍스트가 없으면 None."""
     match = _OBF_TEXT_PATTERN.search(page)

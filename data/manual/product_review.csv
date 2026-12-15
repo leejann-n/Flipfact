@@ -2,8 +2,6 @@ product_id,status,reason
 ko-010,exclude,여러 제품의 성분이 한 칸에 섞인 세트 제품이다 (블랙티 유스 인핸싱 스킨케어 세트(스킨 170mL + 로션 170mL))
 ko-017,exclude,성분이 1개뿐이라 화장품 전성분표가 아니다 (샤워 볼(1개))
 ko-019,exclude,여러 제품의 성분이 한 칸에 섞인 세트 제품이다 (아일 넘버 바디케어 듀오 세트 [씨즈더모먼트](바디워시 110mL + 바디로션 110mL))
-ko-020,exclude,한 브랜드가 한국어 제품의 50%를 넘지 않게 하는 상한(16개) 초과. 뒤쪽 제품부터 제외
-ko-021,exclude,한 브랜드가 한국어 제품의 50%를 넘지 않게 하는 상한(16개) 초과. 뒤쪽 제품부터 제외
 en-001,include,"제품명은 프랑스어, 성분은 영문 INCI 표기(Aqua, Parfum 등)임을 확인함"
 en-005,include,"제품명은 프랑스어, 성분은 INCI 표기이고 소문자 나열. `alcohol denat.`처럼 마침표가 붙은 INCI가 있음"
 en-006,include,"제품명은 프랑스어, 성분은 INCI 표기이나 끝에 프랑스어 각주(`*Ingrédient issu de l'Agriculture Biologique.`)가 붙어 있음"
