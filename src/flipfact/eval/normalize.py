@@ -47,11 +47,21 @@ from flipfact.normalize.pipeline import Matcher, NormalizationPipeline
 STAGE_ORDER = ("exact", "fuzzy", "embedding")
 
 
+def _embedding_matcher(master: MasterTable) -> Matcher:
+    """모델을 불러오고 색인을 만드는 비용이 커서 이 단계를 쓸 때만 가져온다."""
+    from flipfact.clients.embedding import SentenceTransformerClient
+    from flipfact.config import EMBEDDING_MODEL
+    from flipfact.normalize.embedding import EmbeddingMatcher
+
+    return EmbeddingMatcher(master, SentenceTransformerClient(EMBEDDING_MODEL))
+
+
 def build_matchers(names: list[str], master: MasterTable) -> list[Matcher]:
     """단계 이름 → 매처. 아직 만들지 않은 단계는 에러로 알린다."""
     factories: dict[str, Callable[[MasterTable], Matcher]] = {
         "exact": ExactMatcher,
         "fuzzy": FuzzyMatcher,
+        "embedding": _embedding_matcher,
     }
     matchers: list[Matcher] = []
     for name in names:
@@ -185,9 +195,10 @@ def real_report(split: str, stage_names: list[str], master: MasterTable) -> str:
         "|---|---|---|---|---|---|",
     ]
     final_rows: list[EvalRow] = []
+    all_matchers = build_matchers(stage_names, master)  # 모델·색인은 한 번만 만든다
     for k in range(1, len(stage_names) + 1):
         names = stage_names[:k]
-        rows = evaluate(items, NormalizationPipeline(build_matchers(names, master)))
+        rows = evaluate(items, NormalizationPipeline(all_matchers[:k]))
         s = summarize(rows)
         lines.append(
             f"| {' + '.join(names)} | {pct(s['accuracy'])} | {s['correct']}/{s['n']} | {s['excluded']} | {s['uncertain']} | {s['unmatched']} |"
@@ -236,8 +247,9 @@ def stress_report(split: str, stage_names: list[str], master: MasterTable) -> st
     types = list(dict.fromkeys(c.perturbation for c in cases))
     table: dict[str, dict[str, float]] = {t: {} for t in types}
     final_hits: dict[str, Counter] = {t: Counter() for t in types}
+    all_matchers = build_matchers(stage_names, master)
     for k in range(1, len(stage_names) + 1):
-        pipeline = NormalizationPipeline(build_matchers(stage_names[:k], master))
+        pipeline = NormalizationPipeline(all_matchers[:k])
         for perturbation in types:
             subset = [c for c in cases if c.perturbation == perturbation]
             results = [(c, pipeline.match(c.text)) for c in subset]

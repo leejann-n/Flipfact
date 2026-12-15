@@ -123,7 +123,7 @@
 
 실제 평가셋(위)과 **분리해서** 따로 보고한다. 합쳐서 하나의 정확도로 내지 않는다. 성공 지표(test ≥ 95%)는 실제 평가셋 기준이다.
 
-- 마스터 성분명을 변형해 만든다. 정답은 변형 전 성분이다. 유형: control, case, spacing, hyphen, legacy_spelling, english_inci, typo_ko, typo_en, combined, unrelated(음성 예시: 정답은 "매칭 없음"). 유형마다 dev·test 각 100건, 합계 각 1,000건.
+- 마스터 성분명을 변형해 만든다. 정답은 변형 전 성분이다. 유형: control, case, spacing, hyphen, legacy_spelling, english_inci, typo_ko, typo_en, combined, word_order(영문 INCI 단어 순서 뒤섞기), unrelated(음성 예시: 정답은 "매칭 없음"). 유형마다 dev·test 각 100건, 합계 각 1,100건.
 - dev용(시드 `STRESS_DEV_SEED`)과 test용(`STRESS_TEST_SEED`)은 원본 성분이 겹치지 않는다. **test용은 튜닝에 쓰지 않는다.** 최종에 한 번만 돌리고, 러너는 `--confirm-test` 없이 거부한다.
 - 보고 형식: 변형 유형 × 단계(exact / +fuzzy / +embedding) 정확도 표. 한계(합성 오류는 실제 분포가 아님)를 표 옆에 적는다.
 - 재생성: `uv run python scripts/make_stress_set.py` (마스터 DB와 시드가 같으면 같은 파일).

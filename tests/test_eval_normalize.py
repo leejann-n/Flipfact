@@ -95,7 +95,7 @@ def test_group_summary_splits_by_key() -> None:
 
 def test_unknown_stage_is_an_error_not_silently_skipped() -> None:
     with pytest.raises(SystemExit, match="구현되지 않은"):
-        ev.build_matchers(["embedding"], master=None)  # type: ignore[arg-type]
+        ev.build_matchers(["nope"], master=None)  # type: ignore[arg-type]
 
 
 def test_test_split_requires_confirmation_and_refuses_a_second_run(tmp_path) -> None:

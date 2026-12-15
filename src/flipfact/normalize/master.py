@@ -28,6 +28,7 @@ class MasterTable:
         self.names: dict[str, str] = {}
         self.inci: dict[str, list[str]] = {}
         self.by_key: dict[str, dict[str, set[str]]] = defaultdict(lambda: defaultdict(set))
+        self.key_text: dict[str, str] = {}  # 키 → 처음 본 원래 문자열(임베딩 색인용)
         for ingredient_id, name_ko, name_inci in conn.execute(
             "select id, name_ko, name_inci from ingredients"
         ):
@@ -46,6 +47,7 @@ class MasterTable:
         key = normalize_key(text)
         if key:
             self.by_key[key][via].add(ingredient_id)
+            self.key_text.setdefault(key, text)
 
     def lookup(self, key: str) -> tuple[str, tuple[str, ...]] | None:
         """키에 해당하는 가장 믿을 만한 근거 종류와, 그 근거로 일치한 성분 id들(정렬)."""

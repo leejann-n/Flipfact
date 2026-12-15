@@ -136,3 +136,25 @@ FUZZY_MIN_KEY_LENGTH = (
 )
 FUZZY_MARGIN = 3.0  # 1등과 다른 성분 2등의 점수 차가 이보다 작으면 불확실로 표시
 FUZZY_UNCERTAIN_BAND = 4.0  # 임계값 + 이 값보다 낮은 점수는 불확실로 표시
+
+# Stage 3 embedding (ADR-010): 후보 모델은 dev로 비교하고, 고른 모델·임계값은 아래에 고정한다.
+# 모델은 모두 로컬에서 도는 다국어 문장 임베딩이다. 생성형 LLM은 쓰지 않는다.
+EMBEDDING_MODELS: dict[str, dict[str, str]] = {
+    "paraphrase-multilingual-MiniLM-L12-v2": {
+        "hf_name": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+        "query_prefix": "",
+        "passage_prefix": "",
+    },
+    "multilingual-e5-small": {
+        "hf_name": "intfloat/multilingual-e5-small",
+        "query_prefix": "query: ",
+        "passage_prefix": "passage: ",
+    },
+    "bge-m3": {"hf_name": "BAAI/bge-m3", "query_prefix": "", "passage_prefix": ""},
+}
+EMBEDDING_MODEL = "multilingual-e5-small"  # 튜닝 전 임시값. ADR-010에서 dev 비교 후 확정
+EMBEDDING_THRESHOLD = 0.85  # 코사인 유사도. 이 미만은 매칭하지 않는다 (튜닝 전 임시값)
+EMBEDDING_MARGIN = 0.02  # 1등과 다른 성분 2등의 차가 이보다 작으면 불확실
+EMBEDDING_UNCERTAIN_BAND = 0.03  # 임계값 + 이 값보다 낮은 점수는 불확실
+EMBEDDING_BATCH_SIZE = 64
+EMBEDDING_CACHE_DIR = Path("data/processed/embeddings")  # gitignore (data/processed)

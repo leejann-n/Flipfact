@@ -38,6 +38,9 @@ ENGLISH_INCI = "english_inci"
 TYPO_KO = "typo_ko"
 TYPO_EN = "typo_en"
 COMBINED = "combined"  # 한글 오탈자 + 띄어쓰기
+WORD_ORDER = (
+    "word_order"  # 영문 INCI 단어 순서 뒤섞기 (글자 단위 비교는 약하고 의미 비교는 강한 유형)
+)
 UNRELATED = "unrelated"  # 마스터에 없는 성분처럼 생긴 가짜 이름. 정답은 "매칭 없음"(ingredient_id가 빈 문자열)
 PERTURBATION_TYPES = (
     CONTROL,
@@ -49,6 +52,7 @@ PERTURBATION_TYPES = (
     TYPO_KO,
     TYPO_EN,
     COMBINED,
+    WORD_ORDER,
     UNRELATED,
 )
 
@@ -149,6 +153,19 @@ def typo_ko(name: str, rng: random.Random) -> str | None:
     return None
 
 
+def word_order(text: str, rng: random.Random) -> str | None:
+    """영문 단어(3개 이상)를 뒤섞는다. 원래 순서와 같게 나오면 다시 섞고, 안 되면 None."""
+    words = text.split()
+    if len(words) < 3:
+        return None
+    for _ in range(5):
+        shuffled = words[:]
+        rng.shuffle(shuffled)
+        if shuffled != words and make_key("".join(shuffled)) != make_key("".join(words)):
+            return " ".join(shuffled)
+    return None
+
+
 def typo_en(text: str, rng: random.Random) -> str | None:
     """영문 오탈자: 한 글자 빠짐, 중복, 인접 글자 바뀜, 키보드 이웃 글자로 바뀜."""
     positions = [i for i, c in enumerate(text) if c.isalpha() and c.isascii()]
@@ -226,6 +243,7 @@ def make_input(
         TYPO_KO: lambda: (typo_ko(name, rng), name),  # type: ignore[return-value]
         TYPO_EN: lambda: (typo_en(inci, rng) if inci else None, inci),  # type: ignore[return-value]
         COMBINED: lambda: (_combined(name, rng), name),  # type: ignore[return-value]
+        WORD_ORDER: lambda: (word_order(inci, rng) if inci else None, inci),  # type: ignore[return-value]
     }
     text, base = builders[perturbation]()
     if text is None or base is None:
@@ -313,7 +331,7 @@ def generate(
             if (
                 perturbation != CONTROL
                 and make_key(text) == make_key(base)
-                and perturbation in (TYPO_KO, TYPO_EN, LEGACY_SPELLING, COMBINED)
+                and perturbation in (TYPO_KO, TYPO_EN, LEGACY_SPELLING, COMBINED, WORD_ORDER)
             ):
                 continue  # 변형이 키를 바꾸지 못했다 (오탈자가 아니다)
             if _collides_with_other(text, ingredient.id, index):

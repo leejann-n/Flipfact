@@ -899,6 +899,106 @@ test-combined-097,test,combined,폴리글리세릴-10하이드록시스테아레
 test-combined-098,test,combined,서양톱풀꽃/마 트리카리아꽃/회열향매/호프꽃/레몬밤잎/겨우살이추출물,ing_8705cbfa5451,서양톱풀꽃/마트리카리아꽃/회향열매/호프꽃/레몬밤잎/겨우살이추출물
 test-combined-099,test,combined,오자박 가루,ing_c46d01256fde,오미자박가루
 test-combined-100,test,combined,세테아 아레스-2,ing_02af7e29127b,세테아레스-2
+test-word_order-001,test,word_order,Extract Veronicastrum Sibiricum,ing_08df1885554e,Veronicastrum Sibiricum Extract
+test-word_order-002,test,word_order,Ulmarius Hypsizygus Extract Mycelium,ing_b2ddf5ed809f,Hypsizygus Ulmarius Mycelium Extract
+test-word_order-003,test,word_order,(Rice) Sativa Oryza Extract,ing_55e350832392,Oryza Sativa (Rice) Extract
+test-word_order-004,test,word_order,Bark Pinus Thunbergii Extract,ing_e74cd21e4e31,Pinus Thunbergii Bark Extract
+test-word_order-005,test,word_order,Dilinoleyl Isostearate Dimer,ing_d4aba312f44f,Dimer Dilinoleyl Isostearate
+test-word_order-006,test,word_order,Rigida Agave (Sisal),ing_ccae7d99b996,Agave Rigida (Sisal)
+test-word_order-007,test,word_order,Phosphate Hydrogen Magnesium,ing_b9c797b87d5c,Magnesium Hydrogen Phosphate
+test-word_order-008,test,word_order,S-Syringoyl Cysteinate Acetyl Methyl,ing_b699f3ae555e,S-Syringoyl Acetyl Methyl Cysteinate
+test-word_order-009,test,word_order,Officinalis Flower/Leaf/Stem Oil Melissa,ing_6c1fe06eed94,Melissa Officinalis Flower/Leaf/Stem Oil
+test-word_order-010,test,word_order,Multiflorum Lactobacillus/Saccharomyces/Polygonatum Extract Root Ferment,ing_8b07acb93c24,Lactobacillus/Saccharomyces/Polygonatum Multiflorum Root Ferment Extract
+test-word_order-011,test,word_order,Chloride Alkyl Di-C12-15 Dimonium,ing_4e9958b2ab81,Di-C12-15 Alkyl Dimonium Chloride
+test-word_order-012,test,word_order,Sulfate Alkyl TEA-C10-15,ing_c13567e18e72,TEA-C10-15 Alkyl Sulfate
+test-word_order-013,test,word_order,Extract Sprout Trifolium Repens,ing_d4d01aff30f3,Trifolium Repens Sprout Extract
+test-word_order-014,test,word_order,Fluorene PNA-7 Carboxyethyl,ing_d73c913e0898,PNA-7 Carboxyethyl Fluorene
+test-word_order-015,test,word_order,Extract Dictyopteris Polypodioides,ing_0e752646bddd,Dictyopteris Polypodioides Extract
+test-word_order-016,test,word_order,Filtrate Lactobacillus/Perilla Frutescens Extract Leaf Ferment,ing_e3767b21462d,Lactobacillus/Perilla Frutescens Leaf Ferment Extract Filtrate
+test-word_order-017,test,word_order,Glycol/MDI Copolymer Polybutylene,ing_3d622f2f90f8,Polybutylene Glycol/MDI Copolymer
+test-word_order-018,test,word_order,Endomyces Filtrate Ferment,ing_89517a94d0c4,Endomyces Ferment Filtrate
+test-word_order-019,test,word_order,Piperidinylmethanone Methylbenzimidazole Methylbenzyl,ing_523c5276d9ed,Methylbenzyl Methylbenzimidazole Piperidinylmethanone
+test-word_order-020,test,word_order,Rhizome Gigas/Cnidium Officinale Angelica Extract,ing_26b2e373d1c8,Angelica Gigas/Cnidium Officinale Rhizome Extract
+test-word_order-021,test,word_order,Extract (Jasmine) Jasminum Officinale,ing_008981c3b735,Jasminum Officinale (Jasmine) Extract
+test-word_order-022,test,word_order,Ferment Bacillus/Polygonum Multiflorum Root Extract Filtrate,ing_a6cf4c516a40,Bacillus/Polygonum Multiflorum Root Extract Ferment Filtrate
+test-word_order-023,test,word_order,Sulfate Lauramide Sodium PEG-4,ing_f16964b9704e,Sodium PEG-4 Lauramide Sulfate
+test-word_order-024,test,word_order,Hydrolyzed Protein Cocodimonium Rice Hydroxypropyl,ing_7f15e5c34fce,Cocodimonium Hydroxypropyl Hydrolyzed Rice Protein
+test-word_order-025,test,word_order,Unedo Leaf Cell Extract Arbutus,ing_2a38986e85b3,Arbutus Unedo Leaf Cell Extract
+test-word_order-026,test,word_order,Tocopheryl Ether PEG/PPG-2/5,ing_d1a12b41b65e,PEG/PPG-2/5 Tocopheryl Ether
+test-word_order-027,test,word_order,Fruit Yucca Schidigera,ing_2e483980aebc,Yucca Schidigera Fruit
+test-word_order-028,test,word_order,Lauroyl Glutamate Distearyl,ing_c140b9e0aba7,Distearyl Lauroyl Glutamate
+test-word_order-029,test,word_order,Montana) Extract Dahurica/Glycyrrhiza Lactiflora/Platycodon Root Viridissima Acutiloba/Actaea Fruit/(Angelica Forsythia (Licorice)/Paeonia Grandiflorus/Pueraria Glabra,ing_aff11426e642,Forsythia Viridissima Fruit/(Angelica Acutiloba/Actaea Dahurica/Glycyrrhiza Glabra (Licorice)/Paeonia Lactiflora/Platycodon Grandiflorus/Pueraria Montana) Root Extract
+test-word_order-030,test,word_order,Palmitoyl MEA Palmitamide,ing_6affb5a77858,Palmitoyl Palmitamide MEA
+test-word_order-031,test,word_order,Alketh-8 Di-C12-15 Phosphate,ing_143bfc4c331f,Di-C12-15 Alketh-8 Phosphate
+test-word_order-032,test,word_order,Vitis Labrusca Extract Stem,ing_3be722fe78d7,Vitis Labrusca Stem Extract
+test-word_order-033,test,word_order,Decapeptide-40) sh-Polypeptide-31 r-(Methionyl,ing_487ed5bf5634,r-(Methionyl sh-Polypeptide-31 Decapeptide-40)
+test-word_order-034,test,word_order,Flower/Leaf Cordata Extract Houttuynia,ing_e307562fe11b,Houttuynia Cordata Flower/Leaf Extract
+test-word_order-035,test,word_order,Calanthe Callus Striata Extract,ing_dbecddcfc08b,Calanthe Striata Callus Extract
+test-word_order-036,test,word_order,Whey Hydroxypropyltrimonium Hydrolyzed,ing_573334fd3045,Hydroxypropyltrimonium Hydrolyzed Whey
+test-word_order-037,test,word_order,PPG-2 Tallowamine Hydrogenated,ing_3ef91b5794d6,PPG-2 Hydrogenated Tallowamine
+test-word_order-038,test,word_order,Acacia Flower Farnesiana Wax,ing_53ad6f2d9589,Acacia Farnesiana Flower Wax
+test-word_order-039,test,word_order,Uncaria Extract Sinensis,ing_252272cb3dd5,Uncaria Sinensis Extract
+test-word_order-040,test,word_order,Chodoense Glochidion Extract Callus,ing_84d9cc1e2045,Glochidion Chodoense Callus Extract
+test-word_order-041,test,word_order,sh-Oligopeptide-111 s-(Cod SP) Amide Oligopeptide-1,ing_d0cd27a78a4e,s-(Cod Oligopeptide-1 sh-Oligopeptide-111 SP) Amide
+test-word_order-042,test,word_order,Fruit Vitis (Grape) Vinifera Water,ing_a4047f01f96a,Vitis Vinifera (Grape) Fruit Water
+test-word_order-043,test,word_order,Lanolin Ricinoleate Acetylated,ing_47acbdbe574f,Acetylated Lanolin Ricinoleate
+test-word_order-044,test,word_order,Leaf Extract Phyllostachys Nigra,ing_32119e92947a,Phyllostachys Nigra Leaf Extract
+test-word_order-045,test,word_order,Chloride Cocoglucosides Hydroxypropyltrimonium,ing_30cba50452ee,Cocoglucosides Hydroxypropyltrimonium Chloride
+test-word_order-046,test,word_order,Guajava Fruit Psidium,ing_815065c794c6,Psidium Guajava Fruit
+test-word_order-047,test,word_order,Root Glabra Extract Smilax,ing_7add83429238,Smilax Glabra Root Extract
+test-word_order-048,test,word_order,r-(s-HIV-1 rh-Oligopeptide-100 rh-Oligopeptide-108 rh-Oligopeptide-101) Tetrapeptide-89 Oligopeptide-5 rh-Oligopeptide-98 Tripeptide-89,ing_3dc17709d422,r-(s-HIV-1 Oligopeptide-5 rh-Oligopeptide-98 Tetrapeptide-89 rh-Oligopeptide-108 rh-Oligopeptide-100 Tripeptide-89 rh-Oligopeptide-101)
+test-word_order-049,test,word_order,Alcohol Jojoba PPG-4,ing_da6dd5ae9b87,PPG-4 Jojoba Alcohol
+test-word_order-050,test,word_order,Crithmum Maritimum Extracellular Callus Vesicles,ing_021a1eef1947,Crithmum Maritimum Callus Extracellular Vesicles
+test-word_order-051,test,word_order,Cyclohexyl Copolymer Methacrylate/Ethylhexyl Methacrylate,ing_731e5aab2308,Cyclohexyl Methacrylate/Ethylhexyl Methacrylate Copolymer
+test-word_order-052,test,word_order,Oligosaccharides Phosphoryl Calcium,ing_080e34afa232,Calcium Phosphoryl Oligosaccharides
+test-word_order-053,test,word_order,Extract Membranaceus Astragalus Seed,ing_7e624f6d988e,Astragalus Membranaceus Seed Extract
+test-word_order-054,test,word_order,Polypeptide-1 Shark sr-(Methionyl Hexapeptide-40) Dipeptide-19,ing_14f1fc6c32e4,sr-(Methionyl Shark Polypeptide-1 Dipeptide-19 Hexapeptide-40)
+test-word_order-055,test,word_order,Chloride Isostearyl Laurdimonium,ing_ff452fdb3109,Isostearyl Laurdimonium Chloride
+test-word_order-056,test,word_order,Fluoroalcohol C8-18 Phosphate,ing_df8125fa3c1d,C8-18 Fluoroalcohol Phosphate
+test-word_order-057,test,word_order,Rosa Flower Canina,ing_924dfca5bd46,Rosa Canina Flower
+test-word_order-058,test,word_order,PEG-3 Dimethicone Laurate,ing_342970e0be92,Dimethicone PEG-3 Laurate
+test-word_order-059,test,word_order,Isostearyl Succinate Diglyceryl,ing_b0ba4e64a9e7,Isostearyl Diglyceryl Succinate
+test-word_order-060,test,word_order,Brassica Oleracea Vesicles Italica (Broccoli),ing_3b4ff660c2f0,Brassica Oleracea Italica (Broccoli) Vesicles
+test-word_order-061,test,word_order,Rosmarinus Water Officinalis Flower/Leaf/Stem (Rosemary),ing_39a332be3c41,Rosmarinus Officinalis (Rosemary) Flower/Leaf/Stem Water
+test-word_order-062,test,word_order,Alba Powder Morus Leaf,ing_ec9f90d60a9c,Morus Alba Leaf Powder
+test-word_order-063,test,word_order,Caryophyllus Flower (Clove) Eugenia Powder,ing_b9ee1756a343,Eugenia Caryophyllus (Clove) Flower Powder
+test-word_order-064,test,word_order,Extract Bacillus/Kuroda's Filtrate Ferment Hare Sea,ing_df25dab2297b,Bacillus/Kuroda's Sea Hare Extract Ferment Filtrate
+test-word_order-065,test,word_order,Flower Magnolia Oil Sieboldii,ing_cecb37acd66a,Magnolia Sieboldii Flower Oil
+test-word_order-066,test,word_order,Glycinate Soy Dihydroxyethyl,ing_0a81faedf386,Dihydroxyethyl Soy Glycinate
+test-word_order-067,test,word_order,Protein Hydrolyzed Conchiolin,ing_cf263910623d,Hydrolyzed Conchiolin Protein
+test-word_order-068,test,word_order,Copolymer Glycerin/Oxybutylene Ether Stearyl,ing_d4c42e0adf5c,Glycerin/Oxybutylene Copolymer Stearyl Ether
+test-word_order-069,test,word_order,Oligopeptide-1 sr-Rainbow sh-Polypeptide-8 Trout,ing_e36e194fd1d9,sr-Rainbow Trout Oligopeptide-1 sh-Polypeptide-8
+test-word_order-070,test,word_order,Flower/Seed Hydrolyzed Cristata Celosia Extract,ing_ad7961e02fc3,Hydrolyzed Celosia Cristata Flower/Seed Extract
+test-word_order-071,test,word_order,Acrylates/Stearyl Copolymer Methacrylate,ing_a477bf3a6bad,Acrylates/Stearyl Methacrylate Copolymer
+test-word_order-072,test,word_order,Extract Seed Tef Eragrostis,ing_83274063ec2e,Eragrostis Tef Seed Extract
+test-word_order-073,test,word_order,Damascena Rosa Flower Powder,ing_373d8b697606,Rosa Damascena Flower Powder
+test-word_order-074,test,word_order,Koreanum Acanthopanax Extract Fruit,ing_7517d634659f,Acanthopanax Koreanum Fruit Extract
+test-word_order-075,test,word_order,Poloxamer Bis-Methacryloyloxyethylcarbamoyl 251,ing_a3bf610b5b9a,Bis-Methacryloyloxyethylcarbamoyl Poloxamer 251
+test-word_order-076,test,word_order,Palmeth-60 PPG-14 Dicarbamate Hexyl,ing_97d6fda186de,PPG-14 Palmeth-60 Hexyl Dicarbamate
+test-word_order-077,test,word_order,Egg Salmon Water,ing_bbeb3accd017,Salmon Egg Water
+test-word_order-078,test,word_order,Extract Pinus Leaf Densiflora,ing_dad336356175,Pinus Densiflora Leaf Extract
+test-word_order-079,test,word_order,Citrus Peel Jabara Powder,ing_df973a0f72c9,Citrus Jabara Peel Powder
+test-word_order-080,test,word_order,Seed Panicum Miliaceum Extract (Millet),ing_f78f7a1f5a3c,Panicum Miliaceum (Millet) Seed Extract
+test-word_order-081,test,word_order,Laciniata Extract Oenothera,ing_f5f677def9cc,Oenothera Laciniata Extract
+test-word_order-082,test,word_order,Bark Cassia Cinnamomum,ing_4d24dad50a7b,Cinnamomum Cassia Bark
+test-word_order-083,test,word_order,Glyceryl PEG-30 Trioleate,ing_a032638903b5,PEG-30 Glyceryl Trioleate
+test-word_order-084,test,word_order,Powder Myristica Fruit (Nutmeg) Fragrans,ing_3f03d9675e51,Myristica Fragrans (Nutmeg) Fruit Powder
+test-word_order-085,test,word_order,Flower Extract Aurantifolia Flower/Sambucus (Lime) Citrus Nigra,ing_2e092b3b50f1,Citrus Aurantifolia (Lime) Flower/Sambucus Nigra Flower Extract
+test-word_order-086,test,word_order,Extract Victorialis Allium,ing_19f348e8abc8,Allium Victorialis Extract
+test-word_order-087,test,word_order,Retinoyl Amide Tetrapeptide-43,ing_8d29153fba0e,Retinoyl Tetrapeptide-43 Amide
+test-word_order-088,test,word_order,Powder Malva Leaf (Mallow) Sylvestris,ing_514dbc77525a,Malva Sylvestris (Mallow) Leaf Powder
+test-word_order-089,test,word_order,Isobutyrate Hydroxypentyl Trimethyl,ing_f769f010f85d,Trimethyl Hydroxypentyl Isobutyrate
+test-word_order-090,test,word_order,Carboxylate Potassium Laureth-5,ing_f7718b9938b4,Potassium Laureth-5 Carboxylate
+test-word_order-091,test,word_order,Leaf Extract Ilex Latifolia,ing_1635b3045e14,Ilex Latifolia Leaf Extract
+test-word_order-092,test,word_order,(Raspberry) Idaeus Rubus Powder Seedcake,ing_f10d15f5463c,Rubus Idaeus (Raspberry) Seedcake Powder
+test-word_order-093,test,word_order,Lysyl Palmitoyl Aminovaleroyl Lysine,ing_f111fbae0e61,Palmitoyl Lysyl Aminovaleroyl Lysine
+test-word_order-094,test,word_order,Cocoate Butylene Glycol,ing_569eb66aaa4e,Butylene Glycol Cocoate
+test-word_order-095,test,word_order,PEG-60 Edulis Glycerides Seed Passiflora,ing_53e5bb6fa9b7,PEG-60 Passiflora Edulis Seed Glycerides
+test-word_order-096,test,word_order,Dipeptide-5 Hydroxythreonine Diaminobutyroyl Palmitoyl,ing_ee3f3851d7e6,Palmitoyl Dipeptide-5 Diaminobutyroyl Hydroxythreonine
+test-word_order-097,test,word_order,Callus Extract Fusiformis Culture Hizikia,ing_291aa15fb1ca,Hizikia Fusiformis Callus Culture Extract
+test-word_order-098,test,word_order,Flower Tagetes minuta Extract,ing_f97ed3c598c9,Tagetes minuta Flower Extract
+test-word_order-099,test,word_order,Ferment Filtrate Leuconostoc,ing_a8770012e8bb,Leuconostoc Ferment Filtrate
+test-word_order-100,test,word_order,Ferment Root Ginseng Filtrate Japonica Lactobacillus/Paecilomyces Mycelium/Panax,ing_9170c150ba76,Lactobacillus/Paecilomyces Japonica Mycelium/Panax Ginseng Root Ferment Filtrate
 test-unrelated-001,test,unrelated,Ixyla Ceraaiti,,
 test-unrelated-002,test,unrelated,Qeaeoetip Dotttcl Ruihea,,
 test-unrelated-003,test,unrelated,Ffeoxae Ralltxae,,

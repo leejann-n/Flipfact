@@ -125,3 +125,12 @@ def test_unrelated_cases_have_no_answer_and_never_collide_with_the_master(db) ->
     for case in cases:
         assert case.ingredient_id == "" and case.base_text == ""
         assert master.lookup(make_key(case.text)) is None
+
+
+def test_word_order_shuffles_words_but_keeps_the_same_words() -> None:
+    rng = random.Random(3)
+    shuffled = stress.word_order("Prunus Davidiana Flower Extract", rng)
+    assert shuffled is not None and shuffled != "Prunus Davidiana Flower Extract"
+    assert sorted(shuffled.split()) == sorted("Prunus Davidiana Flower Extract".split())
+    assert stress.word_order("Glycerin", rng) is None  # 단어가 3개 미만이면 만들지 않는다
+    assert stress.word_order("Sodium Hyaluronate", rng) is None
