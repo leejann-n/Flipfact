@@ -5,7 +5,7 @@
 
 | # | Phase | 핵심 산출물 | 상태 |
 |---|---|---|---|
-| 00 | 프로젝트 셋업 | uv, ruff, pytest, pre-commit, CI 뼈대 | ☐ |
+| 00 | 프로젝트 셋업 | uv, ruff, pytest, pre-commit, CI 뼈대 | ☑ |
 | 01 | 데이터 수집·정제 + EDA | 성분사전·규정·기능성 API → SQLite, 데이터 품질 리포트 | ☐ |
 | 02 | 성분 정규화 엔진 | exact/fuzzy/embedding 3단계 매처 + 정확도 리포트 | ☐ |
 | 03 | 규정 검사 + 지식베이스 | 규칙 엔진, 성분 지식 문서, RAG 검색 + 검색 평가 | ☐ |
