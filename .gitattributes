@@ -1,0 +1,6 @@
+# 저장소에는 항상 LF로 저장하고, 체크아웃도 LF로 맞춘다.
+* text=auto eol=lf
+
+# Windows 전용 스크립트만 CRLF
+*.ps1 text eol=crlf
+*.bat text eol=crlf
