@@ -53,6 +53,7 @@ REGULATION_XCHECK_DEV_SEED = 5821
 REGULATION_XCHECK_SEED = 9047
 REGULATION_XCHECK_SAMPLE_SIZE = 40  # 방향마다 뽑는 수
 REGULATION_XCHECK_DIR = Path("data/eval/regulation_xcheck")
+REGULATION_LINK_DIR = Path("data/eval/regulation_link")  # U9 규정 항목 <-> 마스터 연결
 
 # 성분 ID: "ing_" + 정제한 한글 표준명 sha256의 앞 N자리 (16진수)
 INGREDIENT_ID_HEX_LENGTH = 12

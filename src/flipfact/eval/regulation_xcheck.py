@@ -78,7 +78,7 @@ class XcheckResult(BaseModel):
     api_korea_to_rule: Direction  # API(한국 금지·제한) -> 별표
 
 
-def _index(
+def build_index(
     records: Sequence[tuple[str, Sequence[str], Sequence[str]]],
 ) -> dict[str, dict[str, set[str]]]:
     """단계별 역색인: 단계 이름 -> 키 -> 항목 id 집합. records는 (id, 한글이름들, 영문이름들)."""
@@ -95,7 +95,7 @@ def _index(
     return index
 
 
-def _first_match(
+def first_match(
     item_id: str,
     names: Sequence[str],
     english: Sequence[str],
@@ -123,18 +123,16 @@ def _first_match(
 
 def cross_check(rules: Sequence[RuleRecord], apis: Sequence[ApiRecord]) -> XcheckResult:
     korea_apis = [a for a in apis if a.korea]
-    index_rules = _index([(r.id, r.names, []) for r in rules])
-    index_api_all = _index([(a.id, [a.name_ko], a.names_en) for a in apis])
-    index_api_korea = _index([(a.id, [a.name_ko], a.names_en) for a in korea_apis])
+    index_rules = build_index([(r.id, r.names, []) for r in rules])
+    index_api_all = build_index([(a.id, [a.name_ko], a.names_en) for a in apis])
+    index_api_korea = build_index([(a.id, [a.name_ko], a.names_en) for a in korea_apis])
     return XcheckResult(
-        rule_to_api=Direction(
-            links=[_first_match(r.id, r.names, [], index_api_all) for r in rules]
-        ),
+        rule_to_api=Direction(links=[first_match(r.id, r.names, [], index_api_all) for r in rules]),
         rule_to_api_korea=Direction(
-            links=[_first_match(r.id, r.names, [], index_api_korea) for r in rules]
+            links=[first_match(r.id, r.names, [], index_api_korea) for r in rules]
         ),
         api_korea_to_rule=Direction(
-            links=[_first_match(a.id, [a.name_ko], a.names_en, index_rules) for a in korea_apis]
+            links=[first_match(a.id, [a.name_ko], a.names_en, index_rules) for a in korea_apis]
         ),
     )
 
