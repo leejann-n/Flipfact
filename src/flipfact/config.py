@@ -47,7 +47,10 @@ EVIDENCE_MARGIN_PT = 3.0
 EVIDENCE_NAME_PREFIX_LENGTH = 4  # 원료명 앞 몇 글자로 행을 찾는가
 
 # 별표 <-> API 교차 대조의 어긋남 원인 분류 표본 (U8): 시드는 표본을 뽑기 전에 고정한다.
-REGULATION_XCHECK_SEED = 5821
+# 개발용 표본(시드 5821)은 이름 비교 규칙의 결함을 찾는 데만 썼다. 보고하는 원인 분포는
+# 규칙을 고정한 뒤 새 시드로 뽑은 표본에서만 낸다. (dev/test 분리와 같은 원칙)
+REGULATION_XCHECK_DEV_SEED = 5821
+REGULATION_XCHECK_SEED = 9047
 REGULATION_XCHECK_SAMPLE_SIZE = 40  # 방향마다 뽑는 수
 REGULATION_XCHECK_DIR = Path("data/eval/regulation_xcheck")
 

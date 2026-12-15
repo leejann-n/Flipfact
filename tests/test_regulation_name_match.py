@@ -9,6 +9,7 @@ from flipfact.regulation.name_match import (
     name_keys,
     simple_key,
     split_examples,
+    strip_trailing_parenthesis,
     variant_key,
 )
 
@@ -79,3 +80,44 @@ def test_english_key_requires_letters() -> None:
         "cocoalkyldimethylbenzylammoniumchloride"
     )
     assert english_key("2,4-디아미노") is None
+
+
+def test_variant_key_is_idempotent_for_modern_spelling() -> None:
+    """현행 표기를 다시 바꾸면 "아아이소"처럼 되어 옛 표기와 어긋난다. (실제 오류였다)"""
+    assert variant_key("아이소프로판올") == variant_key("이소프로판올")
+    assert "아아" not in variant_key("아이소프로투론")
+    for text in ["아이소프로필", "다이메틸", "트라이에탄올아민", "나이트로벤젠", "이소프로필"]:
+        assert variant_key(variant_key(text)) == variant_key(text)
+
+
+@pytest.mark.parametrize(
+    "annex, api",
+    [
+        (
+            "3-(4-이소프로필페닐)-1,1-디메칠우레아(이소프로투론)",
+            "3-(4-아이소프로필페닐)-1,1-다이메틸우레아(아이소프로투론)",
+        ),
+        ("니트록솔린", "나이트록솔린"),
+        ("치오아세타마이드", "티오아세타마이드"),
+        ("테르피놀렌", "터피놀렌"),
+        ("솔벤트블루 35", "솔벤트청색35호"),
+        ("에이치시 자색 No. 1", "에치씨자색1호"),
+    ],
+)
+def test_variant_bridges_more_real_pairs(annex: str, api: str) -> None:
+    assert matches(annex, api, MatchLevel.VARIANT)
+
+
+def test_dye_numbers_stay_distinct() -> None:
+    assert not matches("솔벤트블루 35", "솔벤트청색36호", MatchLevel.VARIANT)
+    assert not matches("에이치시 황색 No. 3", "에치씨황색11호", MatchLevel.VARIANT)
+
+
+def test_trailing_parenthesis_is_ignored_only_at_group_level() -> None:
+    assert strip_trailing_parenthesis("6-메칠쿠마린(6-MC)") == "6-메칠쿠마린"
+    assert strip_trailing_parenthesis("괄호없음") == "괄호없음"
+    assert not matches("6-메칠쿠마린(6-MC)", "6-메틸쿠마린", MatchLevel.VARIANT)
+    assert matches("6-메칠쿠마린(6-MC)", "6-메틸쿠마린", MatchLevel.GROUP)
+    assert matches(
+        "비스(클로로메칠)에텔(옥시비스[클로로메탄])", "비스(클로로메틸)에터", MatchLevel.GROUP
+    )
