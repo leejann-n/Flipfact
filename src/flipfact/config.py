@@ -27,6 +27,12 @@ DATA_GO_KR_TIMEOUT_SECONDS = 30.0
 MANIFEST_PATH = Path("data/manifests/raw_manifest.csv")
 DB_PATH = Path("data/processed/flipfact.sqlite")
 
+# 별표 파싱 정확도(regulation_parse) 표본: 시드는 표본을 보기 전에 정해 고정한다. 바꾸지 않는다.
+REGULATION_PARSE_SEED = 7312
+REGULATION_PARSE_ANNEX1_SIZE = 50
+REGULATION_PARSE_ANNEX2_SIZE = 50  # 분류별 항목 수에 비례해 층화 추출
+REGULATION_PARSE_DIR = Path("data/eval/regulation_parse")
+
 # 성분 ID: "ing_" + 정제한 한글 표준명 sha256의 앞 N자리 (16진수)
 INGREDIENT_ID_HEX_LENGTH = 12
 
