@@ -96,3 +96,10 @@ class Settings(BaseSettings):
 def get_settings() -> Settings:
     """프로세스 안에서 한 번만 읽은 설정을 돌려준다. 테스트에서는 `cache_clear()`로 비운다."""
     return Settings()
+
+
+# 웹 페이지 수집(제품 전성분 텍스트): 서버 부담을 줄이기 위한 요청 간격과 제한
+WEB_USER_AGENT = "flipfact-research/0.1"
+WEB_REQUEST_INTERVAL_SECONDS = 1.0
+WEB_TIMEOUT_SECONDS = 30.0
+PRODUCTS_RAW_DIR = RAW_DATA_DIR / "products"

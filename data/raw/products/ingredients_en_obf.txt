@@ -1,0 +1,28 @@
+# Open Beauty Facts 영문 전성분 7개 (Phase 02 평가셋)
+# 출처: Open Beauty Facts (https://world.openbeautyfacts.org), 제품별 URL은 각 헤더에 있다.
+# Contains information from Open Beauty Facts, which is made available under the
+# Open Database License (ODbL 1.0, https://opendatacommons.org/licenses/odbl/1-0/).
+# 개별 내용은 Database Contents License(DbCL 1.0)를 따른다. 이 파일은 같은 ODbL 조건으로 공유한다.
+# 원문은 수정하지 않았다(오탈자 포함). 페이지 주석·언어 표지(<strong>French:</strong>)만 뺐다.
+# 형식: ### id | 카테고리 | 출처 | 접근일 | 언어 | 제품명 | sha256  다음 줄부터 다음 ###까지가 원문.
+
+### en-001 | shampoos(사이트 카테고리: Anti-dandruff shampoos, Hair, Shampoos) | 출처: https://world.openbeautyfacts.org/product/3245678589823/shampoing-antipelliculaire-auchan | 접근일: 2026-12-15 | 언어: en | 제품명: Shampoing antipelliculaire – Auchan – 0.5 l | sha256: 0d66c07a751c3d2b02cc323477e8e70c002fc72e969f4e15c84b0d2e4e6de21e
+Aqua, Sodium Laureth Sulfate, Sodium Chloride, Cocamidopropyl Betaine, PEG-7 Glyceryl Cocoate, Parfum, Climbazole, Citric Acid, Sodium Benzoate, Potassium Sorbate, Polyquaternium-10, CI 42090
+
+### en-002 | shampoos(사이트 카테고리: Hair, Shampoos) | 출처: https://world.openbeautyfacts.org/product/5060120166425/tea-tree-moisturising-shampoo-xhc | 접근일: 2026-12-15 | 언어: en | 제품명: tea tree moisturising shampoo – XHC – 400 ml | sha256: d0f7e1c73518fdb7ba41acc48d3e73e0adc30a1a9ba48b60d2ff4371a020a0bc
+Aqua, Sodium Laureth Sulfate, Cocamidopropyl Betaine, Sodium Chloride, Polyquarternium-22, DMDM Hydantoin, Parfum, Hydrolysed Soy Protein Pg-Protein Methylsilanediol, Melaleuca Alternifolia (Tea Tree) Leaf Oil, Disodium EDTA, Citric Acid, CI 19140, CI 42090
+
+### en-003 | sunscreens(사이트 카테고리: Suncare, In-sun protections, Sunscreen) | 출처: https://world.openbeautyfacts.org/product/7340011429234/sunlotion-anglamark | 접근일: 2026-12-15 | 언어: en | 제품명: Sunlotion – Änglamark – 200 ml | sha256: 9760889a3ca3c770a0dd73620384b14146d7bbf3b6f614c463a49bfe9f0930f7
+Aqua, C12-15 Alkyl Benzoate, Ethylhexyl Triazone, Diethylamino Hydroxybenzoyl Hexyl Benzoate, Glyceryl Stearate, Glycerin, Ceteareth-20, Ceteareth-12, Cetearyl Alcohol, Cetyl Palmitate, Acrylates/C10-30 Alkyl Acrylate Crosspolymer, Sodium Hydroxide, Phenoxyethanol*, Benzoic Acid*, Dehydroacetic Acid*. (*konserveringsmedel/konserveringsmiddel). pH: 5,5.
+
+### en-004 | sunscreens(사이트 카테고리: Suncare, In-sun protections, Sunscreen) | 출처: https://world.openbeautyfacts.org/product/7319866010157/sun-spray-cosmica | 접근일: 2026-12-15 | 언어: en | 제품명: Sun Spray – Cosmica – 175ml | sha256: 9bb88a2dad6b3da4e82f4a558e2ed8637579834ca717d36c9b65d4b853252e1e
+Aqua, C12-15 Alkyl Benzoate, Methylene Bis-Benzotriazolyl Tetramethylbutylphenol (nano), Ethylhexyl Salicylate, Bis-Ethylhexyloxyphenol Methoxyphenyl Triazine, Diethylamino Hydroxybenzoyl Hexyl Benzoate, Ethylhexyl Triazone, Glycerin, Propanediol, Diglycerin, Canola Oil, Myristyl Myristate, VP/Eicosene Copolymer, Tocopheryl Acetate, Propylene Glycol, Polyglycerin-3, Potassium Cetyl Phosphate, Decyl Glucoside, Xanthan Gum, Carbomer, Citric Acid, Sodium Hydroxide, Phenoxyethanol, Potassium Sorbate.
+
+### en-005 | deodorants(사이트 카테고리: Hygiene, Deodorants) | 출처: https://world.openbeautyfacts.org/product/3245677725451/deodorant-compresse-cosmia | 접근일: 2026-12-15 | 언어: en | 제품명: Déodorant compressé – Cosmia – 0.1 l | sha256: 3a3ce71c17eacc52810edbd097d12b77d8ca146b21f976e024e18eca80132daa
+Butane, propane, alcohol denat., isobutane, triethyl citrate, parfum, propylene glycol, citrus aurantium peel oil, limonene, aqua, carvone, citral, rose ketones, pinene, punica granatum fruit extract.
+
+### en-006 | shower-gels(사이트 카테고리: Shower gels, Showers and baths) | 출처: https://world.openbeautyfacts.org/product/3245678042182/gel-douche-nourrissant-olive-cosmia-bio | 접근일: 2026-12-15 | 언어: en | 제품명: Gel douche nourrissant olive – Cosmia Bio – 0.25 l | sha256: 7008f288d95b2a47713650f4b528912d983a5aeeb048089d0e01681ebb3d5da2
+AQUA, GLYCERIN, COCO-BETAINE, DECYL GLUCOSIDE, XANTHAN GUM, CITRIC ACID, SODIUM BENZOATE, PARFUM, LINALOOL, ALOE BARBADENSIS LEAF JUICE POWDER*, LAVANDULA OIL/EXTRACT, EUCALYPTUS GLOBULUS OIL, LIMONENE, LINALYL ACETATE, CAMPHOR, OLEA EUROPAEA FRUIT EXTRACT*, SODIUM HYDROXIDE, POTASSIUM SORBATE*Ingrédient issu de l'Agriculture Biologique.
+
+### en-007 | hand-creams(사이트 카테고리: Body, Hand creams) | 출처: https://world.openbeautyfacts.org/product/3574661687018/handcreme-sofort-einziehende-neutrogena | 접근일: 2026-12-15 | 언어: en | 제품명: Handcreme - sofort einziehende – Neutrogena – 75ml | sha256: 37c119ad8478b0f91ef92c51ede3216389d1891adfa73916d0b56d8a1a4440bb
+Aqua, Glycerin, Isopropyl Myristate, Ethylhexylglycerin, Caprylyl Glycol, Cetyl Alcohol, Potassium Cetyl Phosphate, p-Anisic Acid, Carbomer, Sodium Polyacrylate, Sodium Hydroxide, Tocopheryl Acetate, Tocopherol, Parfum. [PR-0003707]

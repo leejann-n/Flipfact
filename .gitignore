@@ -11,6 +11,9 @@ data/raw/*
 !data/raw/.gitkeep
 !data/raw/knowledge/
 !data/raw/rules/
+!data/raw/products/
+data/raw/products/*
+!data/raw/products/ingredients_en_obf.txt
 data/processed/*
 !data/processed/.gitkeep
 data/eval/results/
