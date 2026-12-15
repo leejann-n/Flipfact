@@ -14,6 +14,15 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 LLMProviderName = Literal["anthropic", "openai"]
 
+# 원본 데이터 위치 (프로젝트 루트에서 실행한다고 가정한다)
+RAW_DATA_DIR = Path("data/raw")
+
+# 공공데이터포털 API
+DATA_GO_KR_MAX_PAGE_SIZE = 500  # 서비스가 허용하는 한 페이지 최대 건수 (501을 보내면 에러)
+DATA_GO_KR_MAX_RETRIES = 3
+DATA_GO_KR_BACKOFF_SECONDS = 1.0  # 재시도 대기: 1초, 2초, 4초 ...
+DATA_GO_KR_TIMEOUT_SECONDS = 30.0
+
 
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(
