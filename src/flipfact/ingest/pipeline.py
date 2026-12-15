@@ -76,18 +76,10 @@ def latest_snapshot(manifest: list[ManifestRow]) -> str:
     return max(dates)
 
 
-def build_all(raw_dir: Path, manifest_path: Path, db_path: Path, snapshot: str) -> BuildSummary:
-    manifest = read_manifest(manifest_path)
-    report = verify_manifest(raw_dir, manifest)
-    if not report.ok:
-        problems = [f"없음: {p}" for p in report.missing] + [
-            f"해시 다름: {p}" for p in report.changed
-        ]
-        raise ManifestMismatchError("원본이 매니페스트와 다르다.\n" + "\n".join(problems))
-
-    ingredients = build_ingredients(load_api_rows(raw_dir, snapshot, "ingredients"))
-    regulation_entries = build_regulation_entries(load_api_rows(raw_dir, snapshot, "regulations"))
-
+def load_annex_tables(
+    raw_dir: Path, manifest: list[ManifestRow], snapshot: str
+) -> tuple[list[AnnexTable], AnnexSource]:
+    """매니페스트에 기록된 별표 1·2 HWPX를 파싱한다. 출처(고시 번호·시행일)도 거기서 읽는다."""
     annex_rows = _annex_rows(manifest, snapshot)
     notice_numbers = {row.notice_no for row in annex_rows.values()}
     effective_dates = {row.effective_date for row in annex_rows.values()}
@@ -105,6 +97,22 @@ def build_all(raw_dir: Path, manifest_path: Path, db_path: Path, snapshot: str) 
     tables: list[AnnexTable] = []
     for annex, row in sorted(annex_rows.items()):
         tables += parse_annex(raw_dir / row.path, annex, source)
+    return tables, source
+
+
+def build_all(raw_dir: Path, manifest_path: Path, db_path: Path, snapshot: str) -> BuildSummary:
+    manifest = read_manifest(manifest_path)
+    report = verify_manifest(raw_dir, manifest)
+    if not report.ok:
+        problems = [f"없음: {p}" for p in report.missing] + [
+            f"해시 다름: {p}" for p in report.changed
+        ]
+        raise ManifestMismatchError("원본이 매니페스트와 다르다.\n" + "\n".join(problems))
+
+    ingredients = build_ingredients(load_api_rows(raw_dir, snapshot, "ingredients"))
+    regulation_entries = build_regulation_entries(load_api_rows(raw_dir, snapshot, "regulations"))
+
+    tables, source = load_annex_tables(raw_dir, manifest, snapshot)
 
     rules = sum(len(t.entries) for t in tables)
     write_database(

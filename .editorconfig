@@ -17,3 +17,8 @@ trim_trailing_whitespace = false
 
 [*.{ps1,bat}]
 end_of_line = crlf
+
+# 예외: 사람이 엑셀로 여는 대조 시트는 BOM이 있는 UTF-8로 저장한다. (BOM이 없으면 엑셀에서 한글이 깨진다)
+# 이 폴더의 CSV만 해당하고, 다른 파일은 BOM 없는 UTF-8을 유지한다.
+[data/eval/regulation_parse/*.csv]
+charset = utf-8-bom
