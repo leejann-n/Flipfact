@@ -41,6 +41,11 @@ REGULATION_REVIEW_SEED = 4417
 REGULATION_REVIEW_AGREED_PER_ANNEX = 15  # 두 추출기가 일치한 항목 중 별표마다 뽑는 수
 REGULATION_REVIEW_BOUNDARY_SIZE = 5  # 쪽 경계 규칙으로 일치 처리한 항목 중 규칙 검증용으로 뽑는 수
 
+# 판정 근거 이미지 (ADR-007): PDF 쪽을 그려서 항목 부분을 잘라 보관한다.
+EVIDENCE_IMAGE_DPI = 130
+EVIDENCE_MARGIN_PT = 3.0
+EVIDENCE_NAME_PREFIX_LENGTH = 4  # 원료명 앞 몇 글자로 행을 찾는가
+
 # 성분 ID: "ing_" + 정제한 한글 표준명 sha256의 앞 N자리 (16진수)
 INGREDIENT_ID_HEX_LENGTH = 12
 

@@ -7,7 +7,6 @@
 """
 
 import argparse
-import re
 import sys
 
 from flipfact.config import (
@@ -18,14 +17,11 @@ from flipfact.config import (
     REGULATION_REVIEW_BOUNDARY_SIZE,
     REGULATION_REVIEW_SEED,
 )
-from flipfact.eval.annex_compare import Pair, compare_annex, summarize
+from flipfact.eval.annex_compare import summarize
+from flipfact.eval.regulation_compare_run import run_comparison
 from flipfact.eval.regulation_review_sheet import REVIEW_COLUMNS, build_review_rows
 from flipfact.eval.regulation_sample import draw_review_sample
 from flipfact.eval.regulation_sheet import write_sheet
-from flipfact.ingest.annex_parser import AnnexEntry
-from flipfact.ingest.annex_pdf import PdfEntry, extract_annex_entries
-from flipfact.ingest.manifest import read_manifest, verify_manifest
-from flipfact.ingest.pipeline import latest_snapshot, load_annex_tables
 
 SHEET_NAME = "regulation_parse_review_sheet.csv"
 
@@ -41,38 +37,18 @@ def main() -> int:
         print(f"{target}가 이미 있다. 판정을 지우지 않도록 멈춘다.", file=sys.stderr)
         return 1
 
-    manifest = read_manifest(MANIFEST_PATH)
-    report = verify_manifest(RAW_DATA_DIR, manifest)
-    if not report.ok:
-        print("원본이 매니페스트와 다르다:", report.missing + report.changed, file=sys.stderr)
+    try:
+        run = run_comparison(RAW_DATA_DIR, MANIFEST_PATH)
+    except ValueError as error:
+        print(error, file=sys.stderr)
         return 1
-    snapshot = latest_snapshot(manifest)
-    tables, _ = load_annex_tables(RAW_DATA_DIR, manifest, snapshot)
-
-    hwpx: dict[int, dict[str, AnnexEntry]] = {}
-    pdf: dict[int, dict[int, PdfEntry]] = {}
-    pairs: dict[int, list[Pair]] = {}
     for annex in (1, 2):
-        hwpx_list = [e for t in tables if t.annex == annex for e in t.entries]
-        path = next(
-            RAW_DATA_DIR / r.path
-            for r in manifest
-            if re.match(rf"^regulation/{snapshot}/\[별표 {annex}\].*\.pdf$", r.path)
-        )
-        pdf_list = extract_annex_entries(path, annex)
-        hwpx[annex] = {e.id: e for e in hwpx_list}
-        pdf[annex] = {e.seq: e for e in pdf_list}
-        pairs[annex] = compare_annex(hwpx_list, pdf_list, annex)
-        s = summarize(pairs[annex], len(hwpx_list), len(pdf_list))
-        print(f"별표 {annex}: 일치 {s.matched}/{s.hwpx_total}, 사람 확인 {s.needs_review}행")
-
-    agreed = {
-        annex: [
-            p.hwpx_id for p in ps if p.status == "match" and not p.boundary_merged and p.hwpx_id
-        ]
-        for annex, ps in pairs.items()
-    }
-    boundary = [p.hwpx_id for ps in pairs.values() for p in ps if p.boundary_merged and p.hwpx_id]
+        total = len(run.hwpx[annex])
+        s = summarize(run.pairs[annex], total, len(run.pdf[annex]))
+        print(f"별표 {annex}: 일치 {s.matched}/{total}, 사람 확인 {s.needs_review}행")
+    pairs, hwpx, pdf = run.pairs, run.hwpx, run.pdf
+    agreed = {annex: run.agreed_ids(annex) for annex in (1, 2)}
+    boundary = run.boundary_ids()
     sample = draw_review_sample(
         agreed,
         boundary,

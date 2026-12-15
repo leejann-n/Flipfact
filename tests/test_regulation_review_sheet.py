@@ -50,7 +50,7 @@ def build(hwpx: list[AnnexEntry], pdf: list[PdfEntry], sample: dict[str, list[st
 def test_columns_contain_the_requested_ones_in_order() -> None:
     assert REVIEW_COLUMNS[:3] == ("항목 id", "별표", "분류")
     assert "PDF 쪽수" in REVIEW_COLUMNS and "판정(O/X)" in REVIEW_COLUMNS
-    assert REVIEW_COLUMNS[-4:] == ("판정(O/X)", "오류 유형", "원인", "메모")
+    assert REVIEW_COLUMNS[-5:] == ("판정(O/X)", "판정자", "오류 유형", "원인", "메모")
     assert len(set(REVIEW_COLUMNS)) == len(REVIEW_COLUMNS)
 
 
@@ -70,7 +70,7 @@ def test_field_diff_row_shows_both_sides_and_the_fields() -> None:
     assert (row["구분"], row["불일치 필드"], row["PDF 쪽수"]) == (KIND_MISMATCH, "한도", "3")
     assert row["한도"] == "SO2로 1%"
     assert row["PDF 추출: 한도"] == "SO 로 1% 2"
-    assert row["판정(O/X)"] == row["오류 유형"] == row["원인"] == row["메모"] == ""
+    assert row["판정(O/X)"] == row["판정자"] == row["오류 유형"] == row["원인"] == row["메모"] == ""
 
 
 def test_split_block_becomes_one_row_with_page_range_and_residual_diffs() -> None:
