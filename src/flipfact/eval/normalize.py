@@ -38,6 +38,7 @@ from flipfact.eval.normalize_split import brand_of, read_split
 from flipfact.eval.normalize_stress import cases_path, read_cases
 from flipfact.ingest.products import ProductRecord, load_available_records
 from flipfact.normalize.exact import ExactMatcher
+from flipfact.normalize.fuzzy import FuzzyMatcher
 from flipfact.normalize.master import MasterTable
 from flipfact.normalize.models import MatchResult
 from flipfact.normalize.parser import IngredientToken, parse_ingredients
@@ -48,7 +49,10 @@ STAGE_ORDER = ("exact", "fuzzy", "embedding")
 
 def build_matchers(names: list[str], master: MasterTable) -> list[Matcher]:
     """단계 이름 → 매처. 아직 만들지 않은 단계는 에러로 알린다."""
-    factories: dict[str, Callable[[MasterTable], Matcher]] = {"exact": ExactMatcher}
+    factories: dict[str, Callable[[MasterTable], Matcher]] = {
+        "exact": ExactMatcher,
+        "fuzzy": FuzzyMatcher,
+    }
     matchers: list[Matcher] = []
     for name in names:
         if name not in factories:
@@ -238,12 +242,12 @@ def stress_report(split: str, stage_names: list[str], master: MasterTable) -> st
             subset = [c for c in cases if c.perturbation == perturbation]
             results = [(c, pipeline.match(c.text)) for c in subset]
             table[perturbation][" + ".join(stage_names[:k])] = sum(
-                r.ingredient_id == c.ingredient_id for c, r in results
+                r.ingredient_id == (c.ingredient_id or None) for c, r in results
             ) / len(subset)
             if k == len(stage_names):
                 for c, r in results:
                     final_hits[perturbation][
-                        r.stage if r.ingredient_id == c.ingredient_id else "wrong_or_none"
+                        r.stage if r.ingredient_id == (c.ingredient_id or None) else "wrong_or_none"
                     ] += 1
     columns = [" + ".join(stage_names[:k]) for k in range(1, len(stage_names) + 1)]
     lines = [

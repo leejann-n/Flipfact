@@ -38,6 +38,7 @@ ENGLISH_INCI = "english_inci"
 TYPO_KO = "typo_ko"
 TYPO_EN = "typo_en"
 COMBINED = "combined"  # 한글 오탈자 + 띄어쓰기
+UNRELATED = "unrelated"  # 마스터에 없는 성분처럼 생긴 가짜 이름. 정답은 "매칭 없음"(ingredient_id가 빈 문자열)
 PERTURBATION_TYPES = (
     CONTROL,
     CASE,
@@ -48,6 +49,7 @@ PERTURBATION_TYPES = (
     TYPO_KO,
     TYPO_EN,
     COMBINED,
+    UNRELATED,
 )
 
 # 한국 화장품 성분명에서 실제로 섞여 쓰이는 표기 차이 (구명칭·관용 표기 ↔ 현행 표기). 양방향으로 쓴다.
@@ -85,7 +87,7 @@ class StressCase(BaseModel):
     split: str  # dev | test
     perturbation: str
     text: str  # 변형된 입력
-    ingredient_id: str  # 정답 (변형 전 성분)
+    ingredient_id: str  # 정답 (변형 전 성분). unrelated는 빈 문자열 = 매칭 없음이 정답
     base_text: str  # 변형 전 문자열 (사람이 점검할 때 쓴다)
 
 
@@ -248,6 +250,35 @@ def _combined(name: str, rng: random.Random) -> str | None:
 # ---- 생성 --------------------------------------------------------------------
 
 
+def make_unrelated(pool: list[Ingredient], rng: random.Random) -> str:
+    """마스터에 없는 성분처럼 생긴 가짜 이름. 마스터 이름 조각(한글) 또는 INCI 글자 분포(영문)로 만든다.
+
+    마스터가 4만 6천 개 키로 빽빽해서, 아무 문자열이나 어떤 키와 꽤 비슷하게 나온다. 퍼지 임계값이
+    "엉뚱한 것을 맞다고 하는" 정도를 보려면 이런 음성 예시가 필요하다.
+    """
+    if rng.random() < 0.5:
+        chunks = []
+        for _ in range(rng.randint(3, 5)):
+            name = rng.choice(pool).name_ko
+            hangul = [c for c in name if "가" <= c <= "힣"]
+            size = rng.randint(2, 3)
+            start = rng.randrange(max(1, len(hangul) - size + 1))
+            chunks.append("".join(hangul[start : start + size]))
+        return "".join(chunks)
+    letters = "".join(
+        c
+        for ing in rng.sample(pool, min(50, len(pool)))
+        for inci in ing.inci[:1]
+        for c in inci.lower()
+        if c.isalpha() and c.isascii()
+    )
+    words = [
+        "".join(rng.choice(letters) for _ in range(rng.randint(4, 9)))
+        for _ in range(rng.randint(2, 3))
+    ]
+    return " ".join(words).title()
+
+
 def _collides_with_other(text: str, ingredient_id: str, index: MasterIndex) -> bool:
     """변형 결과가 다른 성분의 이름·별칭·INCI와 정확히 같으면 정답이 둘이 되므로 버린다."""
     return any(other != ingredient_id for other, _via in index.exact.get(make_key(text), []))
@@ -266,6 +297,9 @@ def generate(
     cases: list[StressCase] = []
     for perturbation in PERTURBATION_TYPES:
         rng = random.Random(f"{seed}:{perturbation}")  # 유형마다 독립된 난수열
+        if perturbation == UNRELATED:
+            cases += _unrelated_cases(split, pool, index, rng, per_type)
+            continue
         order = pool[:]
         rng.shuffle(order)
         made = 0
@@ -295,6 +329,27 @@ def generate(
                     base_text=base,
                 )
             )
+    return cases
+
+
+def _unrelated_cases(
+    split: str, pool: list[Ingredient], index: MasterIndex, rng: random.Random, per_type: int
+) -> list[StressCase]:
+    cases: list[StressCase] = []
+    while len(cases) < per_type:
+        text = make_unrelated(pool, rng)
+        if _collides_with_other(text, "", index):
+            continue
+        cases.append(
+            StressCase(
+                case_id=f"{split}-{UNRELATED}-{len(cases) + 1:03d}",
+                split=split,
+                perturbation=UNRELATED,
+                text=text,
+                ingredient_id="",
+                base_text="",
+            )
+        )
     return cases
 
 

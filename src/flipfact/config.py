@@ -126,3 +126,13 @@ STRESS_DIR = Path("data/eval/stress")
 # 정규화 평가 결과 (gitignore). test 실행 기록(`NORMALIZE_TEST_RUNS_PATH`)만 커밋한다.
 NORMALIZE_RESULTS_DIR = Path("data/eval/results")
 NORMALIZE_TEST_RUNS_PATH = Path("data/eval/test_runs.csv")
+
+# Stage 2 fuzzy (ADR-009): 점수 방식과 임계값은 dev(실제 dev 잔여 + 합성 스트레스 dev)로만 정한다.
+# 아래 값은 scripts/tune_fuzzy.py의 dev 결과로 채우며, test나 스트레스 test는 보지 않았다.
+FUZZY_SCORER = "ratio_jamo"
+FUZZY_THRESHOLD = 82.0  # 0~100. 이 점수 미만은 매칭하지 않는다 (dev F1 최대, ADR-009)
+FUZZY_MIN_KEY_LENGTH = (
+    3  # 키가 이보다 짧으면 퍼지 매칭을 하지 않는다 (짧은 키는 한 글자 차이가 너무 크다)
+)
+FUZZY_MARGIN = 3.0  # 1등과 다른 성분 2등의 점수 차가 이보다 작으면 불확실로 표시
+FUZZY_UNCERTAIN_BAND = 4.0  # 임계값 + 이 값보다 낮은 점수는 불확실로 표시

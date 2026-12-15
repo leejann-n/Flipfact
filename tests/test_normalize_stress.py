@@ -40,7 +40,9 @@ def test_generation_is_reproducible_and_dev_and_test_bases_never_overlap(db) -> 
     dev1, dev2 = stress.generate("dev", db, 8), stress.generate("dev", db, 8)
     test = stress.generate("test", db, 8)
     assert dev1 == dev2
-    assert {c.ingredient_id for c in dev1}.isdisjoint({c.ingredient_id for c in test})
+    assert {c.ingredient_id for c in dev1 if c.ingredient_id}.isdisjoint(
+        {c.ingredient_id for c in test if c.ingredient_id}
+    )
     assert {c.split for c in dev1} == {"dev"} and {c.split for c in test} == {"test"}
 
 
@@ -51,7 +53,8 @@ def test_dev_and_test_use_different_seeds_for_the_same_perturbation() -> None:
 def test_every_case_answer_is_the_ingredient_it_was_made_from(db) -> None:
     by_id = {i: (name, inci) for i, name, inci in ROWS}
     for case in stress.generate("dev", db, 8):
-        assert case.base_text in by_id[case.ingredient_id]
+        if case.perturbation != stress.UNRELATED:
+            assert case.base_text in by_id[case.ingredient_id]
 
 
 def test_control_is_the_unperturbed_name_and_typos_really_change_the_key(db) -> None:
@@ -111,3 +114,14 @@ def test_stress_module_shares_no_code_with_the_matchers() -> None:
     source = open(stress.__file__, encoding="utf-8").read()
     for forbidden in ("flipfact.normalize", "rapidfuzz", "flipfact.clients"):
         assert f"import {forbidden}" not in source and f"from {forbidden}" not in source
+
+
+def test_unrelated_cases_have_no_answer_and_never_collide_with_the_master(db) -> None:
+    from flipfact.normalize.master import MasterTable
+
+    master = MasterTable(db)
+    cases = [c for c in stress.generate("dev", db, 8) if c.perturbation == stress.UNRELATED]
+    assert len(cases) == 8
+    for case in cases:
+        assert case.ingredient_id == "" and case.base_text == ""
+        assert master.lookup(make_key(case.text)) is None
