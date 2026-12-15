@@ -77,3 +77,41 @@ def test_unknown_real_model_name_is_rejected_before_any_download() -> None:
 
     with pytest.raises(ValueError, match="모르는 임베딩 모델"):
         SentenceTransformerClient("nope")
+
+
+def test_e5_prefixes_are_applied_to_queries_and_passages_but_not_to_models_without_them(
+    monkeypatch,
+) -> None:
+    """e5 계열은 검색어에 'query: ', 색인 문서에 'passage: '를 붙여야 한다.
+
+    실제 모델 대신 입력을 기록하는 가짜를 쓴다.
+    """
+    import sys
+    import types
+
+    seen: list[list[str]] = []
+
+    class StubModel:
+        def __init__(self, *args, **kwargs) -> None:
+            pass
+
+        def encode(self, texts, **kwargs):
+            seen.append(list(texts))
+            return np.ones((len(texts), 4), dtype=np.float32)
+
+    monkeypatch.setitem(
+        sys.modules, "sentence_transformers", types.SimpleNamespace(SentenceTransformer=StubModel)
+    )
+    monkeypatch.setitem(
+        sys.modules, "truststore", types.SimpleNamespace(inject_into_ssl=lambda: None)
+    )
+    from flipfact.clients.embedding import SentenceTransformerClient
+
+    e5 = SentenceTransformerClient("multilingual-e5-small")
+    e5.encode(["글리세린"], "query")
+    e5.encode(["글리세린"], "passage")
+    assert seen == [["query: 글리세린"], ["passage: 글리세린"]]
+
+    seen.clear()
+    SentenceTransformerClient("bge-m3").encode(["글리세린"], "query")
+    assert seen == [["글리세린"]]  # 접두어가 필요 없는 모델에는 붙이지 않는다

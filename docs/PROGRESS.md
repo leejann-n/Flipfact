@@ -39,6 +39,18 @@
 - **U8 완료: Stage 2 fuzzy (2026-12-15, dev만)**. 점수 방식 `ratio_jamo`, 임계값 82 (ADR-009, 곡선 `docs/img/fuzzy_pr_dev.png`). 튜닝하다 음성 예시가 없어 임계값이 쏠리는 문제를 발견해 합성 스트레스에 `unrelated` 유형을 추가했다(ADR-008 수정, test를 돌리기 전).
   - 실제 dev(869행): exact 99.1% → **+fuzzy 99.3%** (fuzzy가 결정한 7건 중 4건 맞음, 매칭없음 8→1).
   - 합성 스트레스 dev(1,000건), exact → +fuzzy: legacy_spelling 16% → 98%, typo_ko 0% → 98%, typo_en 0% → 100%, combined 0% → 100%, unrelated 100% → 100%, 나머지 유형 100% 유지.
+- **U9 완료: Stage 3 임베딩 (2026-12-15, dev만)**. 모델 `multilingual-e5-small`, 임계값 0.92 (ADR-010: 3개 모델의 F1·크기·메모리·색인 시간·지연 비교. bge-m3는 색인 32.5분이라 배포 부적합).
+- **단계별 정확도 변화표 (dev, 튜닝 과정. test 수치가 아니다)**:
+
+  | 파이프라인 | 실제 평가셋 dev 정확도 | 비고 |
+  |---|---|---|
+  | exact | 99.1% (861/869) | 매칭없음 8 |
+  | + fuzzy | 99.3% (863/869) | fuzzy가 7건 결정, 4건 맞음. 실제 음성 2건(`LAVANDULA OIL/EXTRACT`, `조추출물`)을 잘못 매칭(둘 다 불확실 표시) |
+  | + embedding | 99.3% (863/869) | **실제 dev에서는 임베딩이 결정한 건이 0건** |
+
+  합성 스트레스 dev(1,100건, 실제 평가셋과 별도), exact → +fuzzy → +embedding: legacy_spelling 16% → 98% → 98%, typo_ko 0% → 98% → 98%, typo_en 0% → 100% → 100%, combined 0% → 100% → 100%, **word_order 0% → 3% → 96%**, 나머지 유형(control, case, spacing, hyphen, english_inci, unrelated)은 100% 유지.
+  - 읽는 법: exact는 대소문자·띄어쓰기·하이픈·영문 INCI를, fuzzy는 오탈자·구명칭을, embedding은 단어 순서가 바뀐 이름을 맡는다. 실제 평가셋은 exact만으로 99%라 fuzzy·embedding의 기여가 거의 안 보인다(ADR-008의 이유).
+  - 실제 dev 오답 6건: `CI 42090` 2건(동의어가 여러 성분에 걸림, 불확실), 음성 2건 오매칭, `EUCALYPTUS GLOBULUS OIL`(→유칼립투스, 라벨 노이즈 가능), `생강오일300ppm)`(파서 몫).
 - **dev 라벨 노이즈 가능 (2026-12-15, 사용자 결정으로 이번엔 보지 않음)**: dev의 확신 낮은 라벨 4개 `CI 42090→청색1호`(en-001), `EUCALYPTUS GLOBULUS OIL→유칼립투스잎오일`(en-006), `OLEA EUROPAEA FRUIT EXTRACT→올리브추출물`(en-006), `인동덩굴꽃추출물`(ko-012, 동명 항목 선택). dev는 튜닝용이라 test 보고에는 영향이 없지만 dev 수치에 노이즈가 있을 수 있다. 사람이 보지 않았다는 점을 dev 수치를 낼 때 같이 적는다.
 - **test 라벨 확인 진행 (2026-12-15)**: 큐 109묶음 중 사람이 1~15번 답함, 16~18번은 규칙(R2) 확인. tier A 54묶음은 규칙 R4 확인(`rule_r4`, 독립 검증 아님). tier B 37묶음은 사용자 결정으로 사람 대신 규칙 R5로 확인(`rule_r5`, 기권 0, 독립 검증 아님). 남은 사람 확인 없음. 라벨 확인 출처는 human / rule / rule_r4 / rule_r5 / 미확인으로 나눠 센다(EVAL_PLAN). 한계(규칙은 test 문구를 본 뒤에 작성, 미확인 자동 라벨 219묶음)는 EVAL_PLAN과 data_quality_report에 적었다.
 - 다음 할 일: 사용자가 test 라벨 확인 → Stage 1 exact 매처(U6)부터. 영문 3개 부족분과 Phase 06 OCR 데이터는 열린 질문.

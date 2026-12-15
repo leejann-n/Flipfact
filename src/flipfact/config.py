@@ -152,8 +152,8 @@ EMBEDDING_MODELS: dict[str, dict[str, str]] = {
     },
     "bge-m3": {"hf_name": "BAAI/bge-m3", "query_prefix": "", "passage_prefix": ""},
 }
-EMBEDDING_MODEL = "multilingual-e5-small"  # 튜닝 전 임시값. ADR-010에서 dev 비교 후 확정
-EMBEDDING_THRESHOLD = 0.85  # 코사인 유사도. 이 미만은 매칭하지 않는다 (튜닝 전 임시값)
+EMBEDDING_MODEL = "multilingual-e5-small"  # dev 비교로 확정 (ADR-010)
+EMBEDDING_THRESHOLD = 0.92  # 코사인 유사도. 이 미만은 매칭하지 않는다 (dev F1 최대, ADR-010)
 EMBEDDING_MARGIN = 0.02  # 1등과 다른 성분 2등의 차가 이보다 작으면 불확실
 EMBEDDING_UNCERTAIN_BAND = 0.03  # 임계값 + 이 값보다 낮은 점수는 불확실
 EMBEDDING_BATCH_SIZE = 64
