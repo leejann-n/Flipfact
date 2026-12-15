@@ -87,6 +87,24 @@ def _local(tag: str) -> str:
     return tag.rsplit("}", 1)[-1]
 
 
+_EQUATION_NOISE = re.compile(r"[\s{}_]")
+
+
+def _equation_text(equation: ET.Element) -> str:
+    """한글 수식의 스크립트를 읽을 수 있는 글자로 바꾼다.
+
+    수식은 `<hp:t>`가 아니라 `<hp:equation><hp:script>`에 들어 있다. 이를 읽지 않으면
+    `벤잘코늄클로라이드 (C10)`이 `벤잘코늄클로라이드 ()`가 된다. 별표 2에서는 아래첨자
+    표기(`C _{10}`, `{}_{C _{22}}`)만 쓰이므로 공백·중괄호·밑줄을 지워 `C10`으로 만든다.
+    """
+    script = "".join(e.text or "" for e in equation.iter() if _local(e.tag) == "script")
+    return _EQUATION_NOISE.sub("", script)
+
+
+def _has_equation(element: ET.Element) -> bool:
+    return any(_local(e.tag) == "equation" for e in element.iter())
+
+
 def _text(element: ET.Element) -> str:
     """요소 안의 글자를 문서 순서대로 모은다. 중첩된 표(tbl) 안은 읽지 않는다."""
     parts: list[str] = []
@@ -94,6 +112,9 @@ def _text(element: ET.Element) -> str:
     def walk(node: ET.Element, inside_t: bool) -> None:
         name = _local(node.tag)
         if name == "tbl":
+            return
+        if name == "equation":
+            parts.append(_equation_text(node))
             return
         is_t = name == "t"
         if is_t and node.text:
@@ -118,6 +139,7 @@ class _Cell(BaseModel):
     row: int
     row_span: int
     paragraphs: list[str]
+    has_equation: bool = False
 
 
 def _cell(tc: ET.Element) -> _Cell:
@@ -130,6 +152,7 @@ def _cell(tc: ET.Element) -> _Cell:
         row=int(addr.attrib["rowAddr"]),
         row_span=int(span.attrib["rowSpan"]),
         paragraphs=paragraphs,
+        has_equation=_has_equation(sub),
     )
 
 
@@ -275,6 +298,8 @@ def _build_entry(
         flags.append("span_mismatch")
     if not name:
         flags.append("name_empty")
+    if any(c.has_equation for row in rows for c in row):
+        flags.append("equation_text")  # 수식에서 읽은 글자가 섞여 있다
 
     limit_raw = _join(first["limit"].paragraphs) if "limit" in first else None
     percent = _SIMPLE_PERCENT.match(limit_raw.replace(" ", "")) if limit_raw else None

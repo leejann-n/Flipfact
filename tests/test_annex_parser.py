@@ -88,6 +88,54 @@ def test_name_split_across_runs_is_concatenated(tmp_path: Path) -> None:
     )
 
 
+# ---- 한글 수식(<hp:equation>) ------------------------------------------------------------
+
+
+def equation_cell(col: int, row: int, before: str, script: str, after: str) -> str:
+    """원문 모양: 글자(t) - 수식(equation/script) - 글자(t)가 각각 run에 들어 있다."""
+    return (
+        f"<hp:tc><hp:subList><hp:p><hp:run><hp:t>{before}</hp:t></hp:run>"
+        f'<hp:run><hp:equation version="Equation Version 60"><hp:script>{script}</hp:script>'
+        f"</hp:equation></hp:run><hp:run><hp:t>{after}</hp:t></hp:run></hp:p></hp:subList>"
+        f'<hp:cellAddr colAddr="{col}" rowAddr="{row}"/>'
+        '<hp:cellSpan colSpan="1" rowSpan="1"/></hp:tc>'
+    )
+
+
+def test_equation_script_is_read_in_document_order(tmp_path: Path) -> None:
+    """수식 안의 글자가 사라지면 `벤잘코늄클로라이드 ()`처럼 괄호만 남는다. (실제 오류 사례)"""
+    t = parse1(
+        tmp_path,
+        row(
+            cell(0, 1, "벤잘코늄클로라이드"),
+            cell(1, 1, "63449-41-2"),
+            equation_cell(2, 1, "벤잘코늄클로라이드 (", "C _{10}", ")"),
+        ),
+    )
+
+    assert t.entries[0].chemical_names == ["벤잘코늄클로라이드 (C10)"]
+    assert "equation_text" in t.entries[0].flags
+
+
+def test_equation_with_empty_group_prefix_is_flattened(tmp_path: Path) -> None:
+    t = parse1(
+        tmp_path,
+        row(
+            cell(0, 1, "가"),
+            cell(1, 1, "50-00-0"),
+            equation_cell(2, 1, "베헨트라이모늄클로라이드 (", "{}_{C _{22}}", ")"),
+        ),
+    )
+
+    assert t.entries[0].chemical_names == ["베헨트라이모늄클로라이드 (C22)"]
+
+
+def test_entry_without_equation_has_no_equation_flag(tmp_path: Path) -> None:
+    t = parse1(tmp_path, row(cell(0, 1, "가"), cell(1, 1, "50-00-0"), cell(2, 1, "")))
+
+    assert "equation_text" not in t.entries[0].flags
+
+
 # ---- 셀 안의 여러 문단 ---------------------------------------------------------------------
 
 
@@ -338,3 +386,6 @@ def test_real_files_entry_counts() -> None:
     assert not any("span_mismatch" in e.flags or "name_empty" in e.flags for e in entries)
     assert sum(e.limit_percent is not None for t in t2 for e in t.entries) == 104
     assert sum(bool(e.footnote_marks) for e in t1[0].entries) == 62
+    equation_entries = [e for t in t2 for e in t.entries if "equation_text" in e.flags]
+    assert [e.id for e in equation_entries] == ["a2-보존제-0013", "a2-보존제-0031"]
+    assert "벤잘코늄클로라이드 (C10)" in equation_entries[0].chemical_names
