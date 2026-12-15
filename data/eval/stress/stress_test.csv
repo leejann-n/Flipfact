@@ -1,0 +1,901 @@
+case_id,split,perturbation,text,ingredient_id,base_text
+test-control-001,test,control,에스-에이치아이브이-1올리고펩타이드-2에스피,ing_fe54a946f229,에스-에이치아이브이-1올리고펩타이드-2에스피
+test-control-002,test,control,피이지-20츠바키에이트글리세라이즈,ing_af9ebf6fc9f1,피이지-20츠바키에이트글리세라이즈
+test-control-003,test,control,램푸양추출물,ing_7fb09a747c8e,램푸양추출물
+test-control-004,test,control,하이드로제네이티드제팬왁스,ing_c73ec1815517,하이드로제네이티드제팬왁스
+test-control-005,test,control,프랑스해안송캘러스가루,ing_ab60fb526d14,프랑스해안송캘러스가루
+test-control-006,test,control,흰버드나무추출물,ing_d9b274eb4c06,흰버드나무추출물
+test-control-007,test,control,삼나무캘러스배양추출물,ing_66770cecef6a,삼나무캘러스배양추출물
+test-control-008,test,control,폴리다틴,ing_878869fd8fa6,폴리다틴
+test-control-009,test,control,올리고펩타이드-4,ing_576f2a2556bd,올리고펩타이드-4
+test-control-010,test,control,치자나무캘러스배양액,ing_29319f56eef3,치자나무캘러스배양액
+test-control-011,test,control,옥틸도데실트라이모늄클로라이드,ing_78484ec70523,옥틸도데실트라이모늄클로라이드
+test-control-012,test,control,병풀분열조직세포배양물,ing_a59e18e27668,병풀분열조직세포배양물
+test-control-013,test,control,호르토니아 플로리분다잎추출물,ing_aa6d9f2a9238,호르토니아 플로리분다잎추출물
+test-control-014,test,control,아가로오스,ing_70f86bc83209,아가로오스
+test-control-015,test,control,유글레나소포,ing_381b6beb3d0e,유글레나소포
+test-control-016,test,control,썬플라워씨드아미도프로필다이메틸아민,ing_f6dd64e2ca8a,썬플라워씨드아미도프로필다이메틸아민
+test-control-017,test,control,징크카보네이트,ing_880d05afcb3c,징크카보네이트
+test-control-018,test,control,에틸헥실에틸헥사노에이트,ing_ba223e8cbce7,에틸헥실에틸헥사노에이트
+test-control-019,test,control,호호바잎추출물,ing_4336a0ae0b29,호호바잎추출물
+test-control-020,test,control,징크아세틸메티오네이트,ing_df066600738c,징크아세틸메티오네이트
+test-control-021,test,control,피이지-3솔비탄올리에이트,ing_3edfd3239094,피이지-3솔비탄올리에이트
+test-control-022,test,control,피이지-40리시놀레아마이드,ing_ccba94561aea,피이지-40리시놀레아마이드
+test-control-023,test,control,펜타펩타이드-36,ing_c0f5cf75e41c,펜타펩타이드-36
+test-control-024,test,control,소듐키토산스테아라마이드하이드록시프로필설포네이트,ing_fab0fca19d1f,소듐키토산스테아라마이드하이드록시프로필설포네이트
+test-control-025,test,control,메틸알코올,ing_1f30659ecdcd,메틸알코올
+test-control-026,test,control,아스코빌석시노일테트라펩타이드-21,ing_566bf5b47504,아스코빌석시노일테트라펩타이드-21
+test-control-027,test,control,멕시코야생얌뿌리추출물,ing_aaa51635f268,멕시코야생얌뿌리추출물
+test-control-028,test,control,올리브불검화물,ing_ad2100541318,올리브불검화물
+test-control-029,test,control,자운영추출물,ing_7b2b9d5edf54,자운영추출물
+test-control-030,test,control,"2,4-다이아미노페놀",ing_26ca48657ec1,"2,4-다이아미노페놀"
+test-control-031,test,control,스폰질라라쿠스트리스스피쿨추출물,ing_b927f7cad027,스폰질라라쿠스트리스스피쿨추출물
+test-control-032,test,control,데실코코에이트,ing_d53d68396b9c,데실코코에이트
+test-control-033,test,control,효모/마그네슘발효용해여과물,ing_c8051edbab4d,효모/마그네슘발효용해여과물
+test-control-034,test,control,하이드로제네이티드오렌지씨오일,ing_20fe89f8965d,하이드로제네이티드오렌지씨오일
+test-control-035,test,control,갈랑가갈랑갈추출물,ing_bea50277de96,갈랑가갈랑갈추출물
+test-control-036,test,control,스키조트릭스 칼키키올라추출물,ing_635569f3f66b,스키조트릭스 칼키키올라추출물
+test-control-037,test,control,말레익애씨드,ing_c1c6a9911321,말레익애씨드
+test-control-038,test,control,아보카도오일피이지-11에스터,ing_e46e19b301ab,아보카도오일피이지-11에스터
+test-control-039,test,control,스테아릴하이드록시에틸이미다졸린,ing_3ee7bad1c9d8,스테아릴하이드록시에틸이미다졸린
+test-control-040,test,control,곰솔가지/잎추출물,ing_59fec118ed32,곰솔가지/잎추출물
+test-control-041,test,control,아세틸올리고펩타이드-70,ing_9f777a8d483e,아세틸올리고펩타이드-70
+test-control-042,test,control,락토바실러스/파파야열매발효추출물,ing_ecc038b27659,락토바실러스/파파야열매발효추출물
+test-control-043,test,control,귤껍질추출물,ing_ed4a425e1898,귤껍질추출물
+test-control-044,test,control,각시둥굴레추출물,ing_5179b027967b,각시둥굴레추출물
+test-control-045,test,control,도라지꽃추출물,ing_316422456c34,도라지꽃추출물
+test-control-046,test,control,프로티움 헵타필룸레진,ing_0b4676e24d23,프로티움 헵타필룸레진
+test-control-047,test,control,표고버섯균사체발효여과추출물,ing_7e48f2f335a9,표고버섯균사체발효여과추출물
+test-control-048,test,control,스테아릴시트레이트,ing_e656a8a35a97,스테아릴시트레이트
+test-control-049,test,control,아이소스테아라미도프로필피지-다이모늄클로라이드,ing_048ed3b7d6f1,아이소스테아라미도프로필피지-다이모늄클로라이드
+test-control-050,test,control,솔베스-160트라이스테아레이트,ing_6b5690eaf75b,솔베스-160트라이스테아레이트
+test-control-051,test,control,싸리나무껍질추출물,ing_3362faaff305,싸리나무껍질추출물
+test-control-052,test,control,우르솔로일트라이펩타이드-35,ing_aece28d7acb1,우르솔로일트라이펩타이드-35
+test-control-053,test,control,크리스마스베리트리씨오일,ing_0beb0a698a0f,크리스마스베리트리씨오일
+test-control-054,test,control,(병풀/감국)꽃/귤/(인동덩굴/쇠비름)잎/(참당귀/천궁/감초/지치/백작약/황금/도둑놈의지팡이/혹느릅나무)뿌리/광귤씨추출물,ing_b23139610eb1,(병풀/감국)꽃/귤/(인동덩굴/쇠비름)잎/(참당귀/천궁/감초/지치/백작약/황금/도둑놈의지팡이/혹느릅나무)뿌리/광귤씨추출물
+test-control-055,test,control,토란잎추출물,ing_61903b33b5e0,토란잎추출물
+test-control-056,test,control,솔잣나무가지/잎오일,ing_e7b479b545fa,솔잣나무가지/잎오일
+test-control-057,test,control,레몬유칼립투스오일,ing_1b5d670e02e6,레몬유칼립투스오일
+test-control-058,test,control,소듐마그네슘실리케이트,ing_57f310a24368,소듐마그네슘실리케이트
+test-control-059,test,control,다이페닐실록시페닐/프로필트라이메티콘,ing_6ec8144a62bd,다이페닐실록시페닐/프로필트라이메티콘
+test-control-060,test,control,알루미늄하이드록사이드옥사이드,ing_d7f7edbc5328,알루미늄하이드록사이드옥사이드
+test-control-061,test,control,센티드제라늄잎추출물,ing_0923b1315b8f,센티드제라늄잎추출물
+test-control-062,test,control,다이소듐라우리미노다이아세테이트,ing_b8bf08995b8e,다이소듐라우리미노다이아세테이트
+test-control-063,test,control,바이오사카라이드검-2,ing_0fbda0ea9a23,바이오사카라이드검-2
+test-control-064,test,control,알지닌바이카보네이트,ing_99c1cfde6446,알지닌바이카보네이트
+test-control-065,test,control,스테아레스-3포스페이트,ing_621cb5b527f0,스테아레스-3포스페이트
+test-control-066,test,control,덱스트린팔미테이트/에틸헥사노에이트,ing_5b0eb2a50f95,덱스트린팔미테이트/에틸헥사노에이트
+test-control-067,test,control,다이소듐라우레스-6설포석시네이트,ing_5b3e97f8a226,다이소듐라우레스-6설포석시네이트
+test-control-068,test,control,동인도레몬그라스잎가루,ing_2f5a7e79df6c,동인도레몬그라스잎가루
+test-control-069,test,control,비파나무씨추출물,ing_2e28162ae03e,비파나무씨추출물
+test-control-070,test,control,가시여지잎/줄기추출물,ing_ea5accdd5d1b,가시여지잎/줄기추출물
+test-control-071,test,control,배초향가루,ing_57db5d405412,배초향가루
+test-control-072,test,control,라벤더잎세포추출물,ing_57cd79cb6bc2,라벤더잎세포추출물
+test-control-073,test,control,냉초추출물,ing_08df1885554e,냉초추출물
+test-control-074,test,control,피피지-7-부테스-4,ing_0219faa7002c,피피지-7-부테스-4
+test-control-075,test,control,붉나무잎/줄기추출물,ing_044e4e93fc6f,붉나무잎/줄기추출물
+test-control-076,test,control,황련뿌리줄기추출물,ing_b54ca9d506e6,황련뿌리줄기추출물
+test-control-077,test,control,제로틴,ing_1c4762b3f72b,제로틴
+test-control-078,test,control,아이소데세스-5,ing_efe9941596e6,아이소데세스-5
+test-control-079,test,control,니그라소나무잔가지/잎오일,ing_903bd4e120a3,니그라소나무잔가지/잎오일
+test-control-080,test,control,올리고펩타이드-215,ing_0ff99f448fc6,올리고펩타이드-215
+test-control-081,test,control,피피지-4-세테스-20,ing_e7fe0989536f,피피지-4-세테스-20
+test-control-082,test,control,트라이메틸실록시아모다이메티콘,ing_2850f39ab92d,트라이메틸실록시아모다이메티콘
+test-control-083,test,control,다이소듐피피지-2라우릴에터설포석시나메이트,ing_f865c8e93854,다이소듐피피지-2라우릴에터설포석시나메이트
+test-control-084,test,control,하이드로제네이티드홍삼오일,ing_09b5159f6e43,하이드로제네이티드홍삼오일
+test-control-085,test,control,타타릭애씨드,ing_7456fac913fa,타타릭애씨드
+test-control-086,test,control,비스-비닐다이메티콘/피이지-10다이메티콘크로스폴리머,ing_4cb63f28509d,비스-비닐다이메티콘/피이지-10다이메티콘크로스폴리머
+test-control-087,test,control,인카르나타시계꽃씨오일,ing_20c2023d7b60,인카르나타시계꽃씨오일
+test-control-088,test,control,해안에린지움추출물,ing_6580958884cf,해안에린지움추출물
+test-control-089,test,control,신코닌,ing_2025e60c48d8,신코닌
+test-control-090,test,control,토끼풀싹추출물,ing_d4d01aff30f3,토끼풀싹추출물
+test-control-091,test,control,알지닌글루타메이트,ing_4386265f6b41,알지닌글루타메이트
+test-control-092,test,control,알에이치-폴리펩타이드-84,ing_663bba930a73,알에이치-폴리펩타이드-84
+test-control-093,test,control,페놀설폰프탈레인,ing_1a5a083315d7,페놀설폰프탈레인
+test-control-094,test,control,일랑일랑잎오일,ing_93494d147449,일랑일랑잎오일
+test-control-095,test,control,C14-22알케인,ing_e93cb70e114b,C14-22알케인
+test-control-096,test,control,락토바실러스/황금추출발효여과물,ing_2e033abb0907,락토바실러스/황금추출발효여과물
+test-control-097,test,control,C9-14아이소알케인,ing_c88f13e6f86d,C9-14아이소알케인
+test-control-098,test,control,육지면추출물,ing_dd450284af7d,육지면추출물
+test-control-099,test,control,하이드록시프로필사이클로덱스트린,ing_662b2d47aae3,하이드록시프로필사이클로덱스트린
+test-control-100,test,control,알루미늄설페이트,ing_ee601d804cdd,알루미늄설페이트
+test-case-001,test,case,CENTAUREA CYANUS FLOWER WATER,ing_ecfcf94cdbdb,Centaurea Cyanus Flower Water
+test-case-002,test,case,cycloethoxymethicone,ing_523e73ad7ab5,Cycloethoxymethicone
+test-case-003,test,case,bACILLUS/cITRUS uNSHIU pEEL eXTRACT fERMENT fILTRATE,ing_c9c5722839c3,Bacillus/Citrus Unshiu Peel Extract Ferment Filtrate
+test-case-004,test,case,brine shrimp extract,ing_5af49f917c7e,Brine Shrimp Extract
+test-case-005,test,case,tHEOBROMA cACAO (cOCOA) sEED bUTTER,ing_7752497bb47c,Theobroma Cacao (Cocoa) Seed Butter
+test-case-006,test,case,PHELLINUS LINTEUS EXTRACT,ing_ab47c2ee8c95,Phellinus Linteus Extract
+test-case-007,test,case,DIPENTAERYTHRITYL HEXAHYDROXYSTEARATE,ing_fd3a588cf6b3,Dipentaerythrityl Hexahydroxystearate
+test-case-008,test,case,HISTIDINE DNA,ing_614a1e6996bf,Histidine DNA
+test-case-009,test,case,COCOYL HYDROLYZED COLLAGEN,ing_eb26ec40e23a,Cocoyl Hydrolyzed Collagen
+test-case-010,test,case,ISOHEXYL NEOPENTANOATE,ing_7f71640566f2,Isohexyl Neopentanoate
+test-case-011,test,case,PINUS PARVIFLORA SEED OIL,ing_6a43b4c6a8bf,Pinus Parviflora Seed Oil
+test-case-012,test,case,pALMITOYL tRIPEPTIDE-52 aMIDE,ing_19887fbaa665,Palmitoyl Tripeptide-52 Amide
+test-case-013,test,case,fuscoporia obliqua mycelia ferment extract,ing_6023a80c9266,Fuscoporia Obliqua Mycelia Ferment Extract
+test-case-014,test,case,aLPINIA oXYPHYLLA fRUIT eXTRACT,ing_0bd0709be5da,Alpinia Oxyphylla Fruit Extract
+test-case-015,test,case,pLANTAGO lANCEOLATA sEED eXTRACT,ing_eb3eb85dcace,Plantago Lanceolata Seed Extract
+test-case-016,test,case,CARUM PETROSELINUM (PARSLEY) SEED OIL,ing_d10e071e2c7e,Carum Petroselinum (Parsley) Seed Oil
+test-case-017,test,case,laureth-15,ing_23c94bf65375,Laureth-15
+test-case-018,test,case,hYDROLYZED sHEA sEEDCAKE eXTRACT,ing_c9f39a92d15d,Hydrolyzed Shea Seedcake Extract
+test-case-019,test,case,sUCROSE pOLYCOTTONSEEDATE,ing_9e1a1a86c40d,Sucrose Polycottonseedate
+test-case-020,test,case,laminaria ochroleuca extract,ing_c950c8939f75,Laminaria Ochroleuca Extract
+test-case-021,test,case,hc oRANGE nO. 1,ing_8306f5346b4b,HC Orange No. 1
+test-case-022,test,case,cosmos bipinnatus phytoplacenta extract,ing_5c4a9701498e,Cosmos Bipinnatus Phytoplacenta Extract
+test-case-023,test,case,POTASSIUM CARBOMER,ing_5c75e851abd7,Potassium Carbomer
+test-case-024,test,case,aMMONIUM cUMENESULFONATE,ing_72eb589e572d,Ammonium Cumenesulfonate
+test-case-025,test,case,STIGMASTANOL MALTOSIDE,ing_1ad1bca4b3d7,Stigmastanol Maltoside
+test-case-026,test,case,ACETYL HEXAPEPTIDE-22,ing_73ce8e0cb920,Acetyl hexapeptide-22
+test-case-027,test,case,peg-50 castor oil,ing_66671ff0ab23,PEG-50 Castor Oil
+test-case-028,test,case,raspberryketone glucoside,ing_b2250ac3521e,Raspberryketone Glucoside
+test-case-029,test,case,c20-40 alkyl behenate,ing_c5dca21a6f60,C20-40 Alkyl Behenate
+test-case-030,test,case,dISODIUM uNDECYLENAMIDO mea-sULFOSUCCINATE,ing_51287e939dc8,Disodium Undecylenamido MEA-Sulfosuccinate
+test-case-031,test,case,SR-MOUSE POLYPEPTIDE-1,ing_b408532a37c2,sr-Mouse Polypeptide-1
+test-case-032,test,case,mYRETH-5,ing_61181f07c161,Myreth-5
+test-case-033,test,case,pANTOEA vAGANS fERMENT eXTRACT fILTRATE,ing_dbd2f3dc3e56,Pantoea Vagans Ferment Extract Filtrate
+test-case-034,test,case,menthane carboxamidoethyl acetate,ing_919347ec0513,Menthane Carboxamidoethyl Acetate
+test-case-035,test,case,METHACRYLOYL HYALURONIC ACID/METHACRYLOYL BETA-GLUCAN CROSSPOLYMER,ing_51532add3ad8,Methacryloyl Hyaluronic Acid/Methacryloyl Beta-Glucan Crosspolymer
+test-case-036,test,case,CAPRIC/LAURIC/MYRISTIC/OLEIC TRIGLYCERIDE,ing_f7a2aedc00cb,Capric/Lauric/Myristic/Oleic Triglyceride
+test-case-037,test,case,cetearyl candelillate,ing_cf2d86633d39,Cetearyl Candelillate
+test-case-038,test,case,baicalein,ing_2c50da357e36,Baicalein
+test-case-039,test,case,pOLYGLYCERYL-2 sESQUIISOSTEARATE,ing_093221c22508,Polyglyceryl-2 Sesquiisostearate
+test-case-040,test,case,cistanche tubulosa stem extract,ing_187cce1a0ed0,Cistanche Tubulosa Stem Extract
+test-case-041,test,case,gINKGO bILOBA lEAF eXTRACT,ing_25d4a79aadf5,Ginkgo Biloba Leaf Extract
+test-case-042,test,case,peg-8 sOYAMINE,ing_c7b35f7f7c4a,PEG-8 Soyamine
+test-case-043,test,case,sCHIZOPHYLLUM cOMMUNE/cENTELLA aSIATICA lEAF fERMENT fILTRATE eXTRACT,ing_99b3b73e6c39,Schizophyllum Commune/Centella Asiatica Leaf Ferment Filtrate Extract
+test-case-044,test,case,chloranthus serratus extract,ing_6fca60120cc6,Chloranthus Serratus Extract
+test-case-045,test,case,pOLYGLYCERYL-3 dICAPRATE,ing_a1881801f709,Polyglyceryl-3 Dicaprate
+test-case-046,test,case,vanilla planifolia seed,ing_1120c7398a82,Vanilla Planifolia Seed
+test-case-047,test,case,aRTEMISIA pRINCEPS lEAF wATER,ing_eeb10737bd58,Artemisia Princeps Leaf Water
+test-case-048,test,case,smilax glabra root extract,ing_7add83429238,Smilax Glabra Root Extract
+test-case-049,test,case,SODIUM CHITOSAN COCAMIDE HYDROXYPROPYLSULFONATE,ing_fa1d9fadfb6c,Sodium Chitosan Cocamide Hydroxypropylsulfonate
+test-case-050,test,case,SODIUM PIPERAZINOETHYL LINOLEATE ETHYLSULFONATE,ing_dcf5d6f15f75,Sodium Piperazinoethyl Linoleate Ethylsulfonate
+test-case-051,test,case,HEXAPEPTIDE-2,ing_96d087f8cc8e,Hexapeptide-2
+test-case-052,test,case,pOLYGLYCERYL-3 lACTATE/lAURATE,ing_a21b5212b053,Polyglyceryl-3 Lactate/Laurate
+test-case-053,test,case,aPHANIZOMENON fLOSAQUAE pOWDER,ing_03f861ef4303,Aphanizomenon Flosaquae Powder
+test-case-054,test,case,alanyl ornithine,ing_d5c782e28730,Alanyl Ornithine
+test-case-055,test,case,S-HIBISCUS SABDARIFFA OLIGOPEPTIDE-1 AMIDE,ing_998b39ca36e2,s-Hibiscus Sabdariffa Oligopeptide-1 Amide
+test-case-056,test,case,magnesium tallowate,ing_2ec1108e71e6,Magnesium Tallowate
+test-case-057,test,case,cINNAMOMUM cAMPHORA (cAMPHOR) oIL,ing_9541e3ba056c,Cinnamomum Camphora (Camphor) Oil
+test-case-058,test,case,KLUYVEROMYCES/LACTOBACILLUS/PANAX GINSENG SEED OIL FERMENT FILTRATE,ing_c314cb2f797f,Kluyveromyces/Lactobacillus/Panax Ginseng Seed Oil Ferment Filtrate
+test-case-059,test,case,polysorbate 85,ing_00f33ba04230,Polysorbate 85
+test-case-060,test,case,cocamidopropyl morpholine,ing_ef84b34e8982,Cocamidopropyl Morpholine
+test-case-061,test,case,tRIFLUOROACETYL tRIPEPTIDE-2,ing_a18d1589167e,Trifluoroacetyl Tripeptide-2
+test-case-062,test,case,dICYCLOPENTADIENE/T-bUTYLCRESOL cOPOLYMER,ing_4b577de3022a,Dicyclopentadiene/t-Butylcresol Copolymer
+test-case-063,test,case,HYDROLYZED WHEAT PROTEIN,ing_6db437ef2876,Hydrolyzed Wheat Protein
+test-case-064,test,case,methylbutylphenyl decyloxybenzoate,ing_f6897f7a2810,Methylbutylphenyl Decyloxybenzoate
+test-case-065,test,case,pULLULAN,ing_063ab5ebe1c5,Pullulan
+test-case-066,test,case,METHOXY PEG-11 METHOXY PPG-24 DIMETHICONE,ing_22477eaf2435,Methoxy PEG-11 Methoxy PPG-24 Dimethicone
+test-case-067,test,case,bAMBUSA vULGARIS eXTRACT,ing_0ea7c0dcf074,Bambusa Vulgaris Extract
+test-case-068,test,case,iSOPOLYGLYCERYL-3 dIMETHICONE,ing_04b792bcc348,Isopolyglyceryl-3 Dimethicone
+test-case-069,test,case,SODIUM LAUROYL WHEAT AMINO ACIDS,ing_916670f803c1,Sodium Lauroyl Wheat Amino Acids
+test-case-070,test,case,alizurine purple ss,ing_b59ca11fe145,Alizurine Purple SS
+test-case-071,test,case,HYDROLYZED CONALBUMIN,ing_ac955705e665,Hydrolyzed Conalbumin
+test-case-072,test,case,gENTIANELLA aMARELLA fLOWER eXTRACT,ing_b2101f37247a,Gentianella Amarella Flower Extract
+test-case-073,test,case,c20-22 alkyl phosphate,ing_9e6379354c6a,C20-22 Alkyl Phosphate
+test-case-074,test,case,DIBUTYLHEXYL IPDI,ing_72f98ebbeeea,Dibutylhexyl IPDI
+test-case-075,test,case,pOTASSIUM eTHYL eSTER OF pvm/ma cOPOLYMER,ing_770a9f606169,Potassium Ethyl Ester of PVM/MA Copolymer
+test-case-076,test,case,BETA-ALANYL HYDROXYPROLYLDIAMINOBUTYROYL BENZYLAMIDE,ing_18761cdac6d9,Beta-Alanyl Hydroxyprolyldiaminobutyroyl Benzylamide
+test-case-077,test,case,peg-5 cocamide,ing_c359306ed7ea,PEG-5 Cocamide
+test-case-078,test,case,sODIUM bISULFATE,ing_4a17bcab8dc1,Sodium Bisulfate
+test-case-079,test,case,methylbutylphenyl pentylbenzoate,ing_2d43356ac5c0,Methylbutylphenyl Pentylbenzoate
+test-case-080,test,case,tETRAPEPTIDE-137,ing_089b4a9dc11f,Tetrapeptide-137
+test-case-081,test,case,C11-14 ALKANE/CYCLOALKANE,ing_654afdd7d3bd,C11-14 Alkane/Cycloalkane
+test-case-082,test,case,ppg-2 hYDROGENATED tALLOWAMINE,ing_3ef91b5794d6,PPG-2 Hydrogenated Tallowamine
+test-case-083,test,case,pna-6 carboxyethyl fluorene,ing_1fcd9f78330e,PNA-6 Carboxyethyl Fluorene
+test-case-084,test,case,SODIUM GRAPESEEDATE,ing_7199e75c9c97,Sodium Grapeseedate
+test-case-085,test,case,hEXYL dIMETHICONE,ing_57a823c052a1,Hexyl Dimethicone
+test-case-086,test,case,MICROBACTERIUM/PANAX GINSENG ROOT FERMENT FILTRATE,ing_662ae591a2f5,Microbacterium/Panax Ginseng Root Ferment Filtrate
+test-case-087,test,case,eLAEOCARPUS sYLVESTRIS bRANCH/lEAF eXTRACT,ing_861708a9e033,Elaeocarpus Sylvestris Branch/Leaf Extract
+test-case-088,test,case,methylsilanol glycyrrhizinate,ing_b97d07e186e9,Methylsilanol Glycyrrhizinate
+test-case-089,test,case,PHENYL DIMETHICONE,ing_2ef482acbeda,Phenyl Dimethicone
+test-case-090,test,case,PEG-23 OLEATE,ing_14c4bc1b22a8,PEG-23 Oleate
+test-case-091,test,case,methyl methacrylate crosspolymer,ing_e7462685333c,Methyl Methacrylate Crosspolymer
+test-case-092,test,case,tOLUENE sULFONIC aCID,ing_b52cd3501331,Toluene Sulfonic Acid
+test-case-093,test,case,sODIUM sTEAROYL hYDROLYZED sILK,ing_065ec7f0225e,Sodium Stearoyl Hydrolyzed Silk
+test-case-094,test,case,clam pearl sac secretion extract,ing_c4f1edd38a6a,Clam Pearl Sac Secretion Extract
+test-case-095,test,case,lauryl peg-8 ppg-8 dimethicone,ing_ae4adbfc0f22,Lauryl PEG-8 PPG-8 Dimethicone
+test-case-096,test,case,peg-8 aVOCADOATE,ing_cbd675a701de,PEG-8 Avocadoate
+test-case-097,test,case,prunus armeniaca (apricot) kernel oil,ing_aca3291aaa84,Prunus Armeniaca (Apricot) Kernel Oil
+test-case-098,test,case,SCHISANDRA CHINENSIS PHYTOPLACENTA EXTRACT,ing_09606791b5fc,Schisandra Chinensis Phytoplacenta Extract
+test-case-099,test,case,ROSMARINUS OFFICINALIS (ROSEMARY) CALLUS EXTRACT,ing_a42c26f3626e,Rosmarinus Officinalis (Rosemary) Callus Extract
+test-case-100,test,case,cananga odorata leaf oil,ing_93494d147449,Cananga Odorata Leaf Oil
+test-spacing-001,test,spacing,소듐스 테아로일하이드롤라이즈드콜라겐,ing_d09d37bbc358,소듐스테아로일하이드롤라이즈드콜라겐
+test-spacing-002,test,spacing,에틸펠라고네 이트,ing_45832daf4afa,에틸펠라고네이트
+test-spacing-003,test,spacing,C9-15플 루오로알코올포스페이트,ing_136c02c96891,C9-15플루오로알코올포스페이트
+test-spacing-004,test,spacing,아주가 세포배양추출물,ing_62e1e2bc0a49,아주가세포배양추출물
+test-spacing-005,test,spacing,맥주추 출물,ing_82bf61b8aba9,맥주추출물
+test-spacing-006,test,spacing,레몬밤꽃/잎/줄 기오일,ing_6c1fe06eed94,레몬밤꽃/잎/줄기오일
+test-spacing-007,test,spacing,소듐 C12-15알케스-15설포네이트,ing_64a1113d51a7,소듐C12-15알케스-15설포네이트
+test-spacing-008,test,spacing,감즙 소포,ing_dbc34c9ea74f,감즙소포
+test-spacing-009,test,spacing,(20S)-프로토 파낙사다이올,ing_6b4c95e27f25,(20S)-프로토파낙사다이올
+test-spacing-010,test,spacing,라이신 글루타메이트,ing_c169235dbe12,라이신글루타메이트
+test-spacing-011,test,spacing,락토바실러스/귀리발효추 출여과물,ing_0b6d2e49a532,락토바실러스/귀리발효추출여과물
+test-spacing-012,test,spacing,코코일 메틸글루카마이드,ing_51ba1777d2b0,코코일메틸글루카마이드
+test-spacing-013,test,spacing,에틸메타크 릴레이트,ing_8c98439741b9,에틸메타크릴레이트
+test-spacing-014,test,spacing,덱스 트린,ing_928bc23a14db,덱스트린
+test-spacing-015,test,spacing,꽈리열 매수,ing_1ced4a6e979b,꽈리열매수
+test-spacing-016,test,spacing,포타슘코코일하 이드롤라이즈드쌀단백질,ing_ac45b83e40d5,포타슘코코일하이드롤라이즈드쌀단백질
+test-spacing-017,test,spacing,유칼 립투스잎,ing_157fbb72ad51,유칼립투스잎
+test-spacing-018,test,spacing,글라이콜 살리실레이트,ing_f2d7fd41b1e2,글라이콜살리실레이트
+test-spacing-019,test,spacing,소듐폴리 감마-글루타메이트,ing_f84b22911592,소듐폴리감마-글루타메이트
+test-spacing-020,test,spacing,피칸껍 질추출물,ing_040b426a580d,피칸껍질추출물
+test-spacing-021,test,spacing,징크 옥사이드,ing_14a46eb7bdb5,징크옥사이드
+test-spacing-022,test,spacing,올리고펩타이드 -179,ing_bcaa84273a7d,올리고펩타이드-179
+test-spacing-023,test,spacing,피이지-8피 피지-8다이메티콘,ing_f18b82f24db2,피이지-8피피지-8다이메티콘
+test-spacing-024,test,spacing,옥틸도데실벤 조에이트,ing_92b9daa5511c,옥틸도데실벤조에이트
+test-spacing-025,test,spacing,모시풀 잎추출물,ing_b4a3444b3db6,모시풀잎추출물
+test-spacing-026,test,spacing,양골담초 추출물,ing_8e4cc9630861,양골담초추출물
+test-spacing-027,test,spacing,비스-피이지/피피지-18/6다 이메티콘,ing_873de905f204,비스-피이지/피피지-18/6다이메티콘
+test-spacing-028,test,spacing,에스-알엔 에이-5,ing_201b6f88ad8d,에스-알엔에이-5
+test-spacing-029,test,spacing,흑단껍질 추출물,ing_58cc309dc288,흑단껍질추출물
+test-spacing-030,test,spacing,라네스-9 아세테이트,ing_ab442c490b34,라네스-9아세테이트
+test-spacing-031,test,spacing,세테스-7스테아레 이트,ing_0362c8527f29,세테스-7스테아레이트
+test-spacing-032,test,spacing,은행잎수 추출물,ing_e21142862055,은행잎수추출물
+test-spacing-033,test,spacing,폴리쿼 터늄-11,ing_697c7ac605db,폴리쿼터늄-11
+test-spacing-034,test,spacing,석류추 출물,ing_08f7238973f5,석류추출물
+test-spacing-035,test,spacing,여주 열매가루,ing_4e82f3e24a31,여주열매가루
+test-spacing-036,test,spacing,하이알루로 니다아제,ing_16f65dbea837,하이알루로니다아제
+test-spacing-037,test,spacing,소듐라우레스-4 포스페이트,ing_eb16c245aade,소듐라우레스-4포스페이트
+test-spacing-038,test,spacing,올리고펩타이 드-14K,ing_78468105ef33,올리고펩타이드-14K
+test-spacing-039,test,spacing,육두구커넬 오일,ing_988620adb43e,육두구커넬오일
+test-spacing-040,test,spacing,퀴노일트라이펩타이드 -1,ing_ec21a6ffdbe7,퀴노일트라이펩타이드-1
+test-spacing-041,test,spacing,세테아릴팔 미테이트,ing_d0738bf88fce,세테아릴팔미테이트
+test-spacing-042,test,spacing,에이엠 피-아이소스테아로일하이드롤라이즈드밀단백질,ing_d61f4bae4bfd,에이엠피-아이소스테아로일하이드롤라이즈드밀단백질
+test-spacing-043,test,spacing,보스웰리아파피리페라수지오일,ing_75190cc20925,보스웰리아 파피리페라수지오일
+test-spacing-044,test,spacing,카프 릴로일하이드롤라이즈드케라틴,ing_7b54e6090834,카프릴로일하이드롤라이즈드케라틴
+test-spacing-045,test,spacing,벌화분 소포,ing_a0d80eb0f7fc,벌화분소포
+test-spacing-046,test,spacing,프루누스후밀리스열매추출물,ing_0683eb33744b,프루누스 후밀리스열매추출물
+test-spacing-047,test,spacing,개똥쑥 오일,ing_30dfaf1acd8d,개똥쑥오일
+test-spacing-048,test,spacing,소듐팔 메이트,ing_761be56c644e,소듐팔메이트
+test-spacing-049,test,spacing,운카리아린코필라추출물,ing_e116487bfed9,운카리아 린코필라추출물
+test-spacing-050,test,spacing,수세미오이 씨오일,ing_4cdd6d3355ab,수세미오이씨오일
+test-spacing-051,test,spacing,접시꽃뿌리추 출물,ing_086a4f824c60,접시꽃뿌리추출물
+test-spacing-052,test,spacing,o- 사이멘-5-올,ing_bb041aee1693,o-사이멘-5-올
+test-spacing-053,test,spacing,가시칠 엽수꽃추출물,ing_4d9386bbc616,가시칠엽수꽃추출물
+test-spacing-054,test,spacing,N-리놀레 노일세린올,ing_2d9262e52a5a,N-리놀레노일세린올
+test-spacing-055,test,spacing,다이하이드로콜레스테릴마 카다미에이트,ing_3f19c2e0b5c7,다이하이드로콜레스테릴마카다미에이트
+test-spacing-056,test,spacing,줄작두콩 씨추출물,ing_c04b3daceb0b,줄작두콩씨추출물
+test-spacing-057,test,spacing,폴리글리 세릴-3폴리리시놀리에이트,ing_272d83d982f5,폴리글리세릴-3폴리리시놀리에이트
+test-spacing-058,test,spacing,에스알-(기린폴리펩타이드-1 헥사펩타이드-40),ing_4bac37d11f1a,에스알-(기린폴리펩타이드-1헥사펩타이드-40)
+test-spacing-059,test,spacing,카피르라임껍질압 착오일,ing_aca15732f39f,카피르라임껍질압착오일
+test-spacing-060,test,spacing,소듐 아이소스테아로암포프로피오네이트,ing_2696cd71301f,소듐아이소스테아로암포프로피오네이트
+test-spacing-061,test,spacing,스타르메렐라봄비콜라/로즈힙씨오일발효오일,ing_82e238d3fa7b,스타르메렐라 봄비콜라/로즈힙씨오일발효오일
+test-spacing-062,test,spacing,클림 바졸,ing_e3963ea760ae,클림바졸
+test-spacing-063,test,spacing,올레 오일하이드롤라이즈드콜라겐,ing_3437c04b92cc,올레오일하이드롤라이즈드콜라겐
+test-spacing-064,test,spacing,포타슘페로 시아나이드,ing_504d6cc2364f,포타슘페로시아나이드
+test-spacing-065,test,spacing,코세스 -20,ing_cc58ac604365,코세스-20
+test-spacing-066,test,spacing,에틸헥실아세톡시스테 아레이트,ing_da75ff5fd736,에틸헥실아세톡시스테아레이트
+test-spacing-067,test,spacing,블랙 초크베리추출물,ing_94ac5e7cdf58,블랙초크베리추출물
+test-spacing-068,test,spacing,산양유발효 여과물,ing_3d40c3308471,산양유발효여과물
+test-spacing-069,test,spacing,코코넛오 일데실에스터즈,ing_9f4542fea46c,코코넛오일데실에스터즈
+test-spacing-070,test,spacing,알에이치-폴리펩타이드 -4,ing_c8f9a5030537,알에이치-폴리펩타이드-4
+test-spacing-071,test,spacing,한련초 가루,ing_e613a3508bde,한련초가루
+test-spacing-072,test,spacing,쿼터늄- 53,ing_d06918de9104,쿼터늄-53
+test-spacing-073,test,spacing,알-(올리고펩타이드-133에스에이치-올리고펩타이 드-1),ing_59abdd00d189,알-(올리고펩타이드-133에스에이치-올리고펩타이드-1)
+test-spacing-074,test,spacing,니코티노일헥사펩타이 드-44,ing_1988c79828b4,니코티노일헥사펩타이드-44
+test-spacing-075,test,spacing,비스(피피지-7운데세네스-21)다이메 티콘,ing_818431380f45,비스(피피지-7운데세네스-21)다이메티콘
+test-spacing-076,test,spacing,다이아이소부틸석시네 이트,ing_adfeb894e924,다이아이소부틸석시네이트
+test-spacing-077,test,spacing,솔베 스-3트라이스테아레이트,ing_9417c0970f0c,솔베스-3트라이스테아레이트
+test-spacing-078,test,spacing,두리안열매추 출물,ing_ca5c9abc06f8,두리안열매추출물
+test-spacing-079,test,spacing,아스퍼질러스/효 모/감초추출물발효여과물,ing_3a6599e161a8,아스퍼질러스/효모/감초추출물발효여과물
+test-spacing-080,test,spacing,흰점박이꽃무지유충추 출물,ing_25744569d879,흰점박이꽃무지유충추출물
+test-spacing-081,test,spacing,하이드롤라이 즈드구아,ing_4a9945179655,하이드롤라이즈드구아
+test-spacing-082,test,spacing,목서꽃추 출물,ing_efdc97d2b3ec,목서꽃추출물
+test-spacing-083,test,spacing,땅콩 가루,ing_5d1023a3c254,땅콩가루
+test-spacing-084,test,spacing,소듐폴리글 루타메이트,ing_cb9bfcbebdfe,소듐폴리글루타메이트
+test-spacing-085,test,spacing,펜타펩타이드- 36,ing_c0f5cf75e41c,펜타펩타이드-36
+test-spacing-086,test,spacing,가시여지잎/줄기 추출물,ing_ea5accdd5d1b,가시여지잎/줄기추출물
+test-spacing-087,test,spacing,아미노프로필페 닐트라이메티콘,ing_f6e5f112160d,아미노프로필페닐트라이메티콘
+test-spacing-088,test,spacing,황산 m-페닐렌디아민,ing_24ef4a2110b8,황산m-페닐렌디아민
+test-spacing-089,test,spacing,탐보우리사트리코필라나무잎추출물,ing_b93d9576fd8f,탐보우리사 트리코필라나무잎추출물
+test-spacing-090,test,spacing,폴리메타크릴로 일에틸베타인,ing_7eb9490f19db,폴리메타크릴로일에틸베타인
+test-spacing-091,test,spacing,락토바실러스/녹용발효여 과물,ing_1297b4afb230,락토바실러스/녹용발효여과물
+test-spacing-092,test,spacing,보검선인 장잎세포추출물,ing_1c8a1b26c5d9,보검선인장잎세포추출물
+test-spacing-093,test,spacing,스테아릴피지-트 라이모늄클로라이드,ing_6c7625f09d48,스테아릴피지-트라이모늄클로라이드
+test-spacing-094,test,spacing,스테아레스- 20,ing_42a1b9a61ea1,스테아레스-20
+test-spacing-095,test,spacing,올레오일메틸글루카마이 드올리에이트,ing_b0d32e9f9133,올레오일메틸글루카마이드올리에이트
+test-spacing-096,test,spacing,에스에이치 -올리고펩타이드-22에스피,ing_a06fda43df62,에스에이치-올리고펩타이드-22에스피
+test-spacing-097,test,spacing,이암 가루,ing_afcb9439210d,이암가루
+test-spacing-098,test,spacing,프로필렌글라이콜부 틸에터,ing_0dbad80863c9,프로필렌글라이콜부틸에터
+test-spacing-099,test,spacing,큰비쑥 추출물,ing_47d8d733e192,큰비쑥추출물
+test-spacing-100,test,spacing,순무캘 러스추출물,ing_675fc133c605,순무캘러스추출물
+test-hyphen-001,test,hyphen,라네스‐15,ing_9e713e3b1dfa,라네스-15
+test-hyphen-002,test,hyphen,데실테트라데세스‐25,ing_9c198d2aa7bb,데실테트라데세스-25
+test-hyphen-003,test,hyphen,에스에이치옥타펩타이드6에스피,ing_228014463b69,에스에이치-옥타펩타이드-6에스피
+test-hyphen-004,test,hyphen,C13 15알케스 21,ing_27e47853b944,C13-15알케스-21
+test-hyphen-005,test,hyphen,소듐헥세스4카복실레이트,ing_7bea6b6db131,소듐헥세스-4카복실레이트
+test-hyphen-006,test,hyphen,피피지1데세스4,ing_ebd7e456db70,피피지-1데세스-4
+test-hyphen-007,test,hyphen,아이소스테아레스–15,ing_f88e031c48bc,아이소스테아레스-15
+test-hyphen-008,test,hyphen,아세틸다이펩타이드‐31아마이드,ing_49c9806cb3ea,아세틸다이펩타이드-31아마이드
+test-hyphen-009,test,hyphen,에스‐에이치아이브이‐1올리고펩타이드‐6에스에이치‐올리고펩타이드‐1에스피,ing_92a457942e0b,에스-에이치아이브이-1올리고펩타이드-6에스에이치-올리고펩타이드-1에스피
+test-hyphen-010,test,hyphen,칼란코에 가스토니스본니에리잎추출물,ing_704b1df27a9a,칼란코에 가스토니스-본니에리잎추출물
+test-hyphen-011,test,hyphen,세톨레스‐15,ing_ae45a990a46f,세톨레스-15
+test-hyphen-012,test,hyphen,에스에이치폴리펩타이드66,ing_d0d96974bd4d,에스에이치-폴리펩타이드-66
+test-hyphen-013,test,hyphen,폴리쿼터늄크로스폴리머3,ing_f249299dd2bb,폴리쿼터늄크로스폴리머-3
+test-hyphen-014,test,hyphen,C11‐15알케스‐12스테아레이트,ing_5797bf2b0246,C11-15알케스-12스테아레이트
+test-hyphen-015,test,hyphen,"1,5–디히드록시나프탈렌",ing_88c1fa31c999,"1,5-디히드록시나프탈렌"
+test-hyphen-016,test,hyphen,피이지80솔비탄팔미테이트,ing_c57e2712a27e,피이지-80솔비탄팔미테이트
+test-hyphen-017,test,hyphen,(Codonopsis Tangshen/Dioscorea Japonica) Root/Atractylodes Japonica Rhizome/Poria Cocos/(Dolichos Lablab/Coix Lacryma Jobi Ma yuen/Euryale Ferox/Nelumbo Nucifera) Seed Extract,ing_3aec4013a014,(Codonopsis Tangshen/Dioscorea Japonica) Root/Atractylodes Japonica Rhizome/Poria Cocos/(Dolichos Lablab/Coix Lacryma-Jobi Ma-yuen/Euryale Ferox/Nelumbo Nucifera) Seed Extract
+test-hyphen-018,test,hyphen,피이지6코카마이드,ing_fa4b0afd84a0,피이지-6코카마이드
+test-hyphen-019,test,hyphen,쿼터늄–73,ing_104cc8a7e8a6,쿼터늄-73
+test-hyphen-020,test,hyphen,알‐(에스‐레인보우트라우트올리고펩타이드‐1에스에이치‐폴리펩타이드‐136),ing_d4272d82c5b6,알-(에스-레인보우트라우트올리고펩타이드-1에스에이치-폴리펩타이드-136)
+test-hyphen-021,test,hyphen,에스알 히드라충폴리펩타이드 1,ing_726f40226aad,에스알-히드라충폴리펩타이드-1
+test-hyphen-022,test,hyphen,니코티아나 벤타미아나헥사펩타이드‐40에스에이치‐올리고펩타이드‐1,ing_142612703c7e,니코티아나 벤타미아나헥사펩타이드-40에스에이치-올리고펩타이드-1
+test-hyphen-023,test,hyphen,2–나이트로–p–페닐렌다이아민설페이트,ing_23da71ba78d2,2-나이트로-p-페닐렌다이아민설페이트
+test-hyphen-024,test,hyphen,올리고펩타이드‐99아마이드,ing_ca39f3625818,올리고펩타이드-99아마이드
+test-hyphen-025,test,hyphen,라우레스 4포스페이트,ing_a9803f9aa152,라우레스-4포스페이트
+test-hyphen-026,test,hyphen,트라이소듐라우로암포피지–아세테이트클로라이드포스페이트,ing_3ff6ca9d8334,트라이소듐라우로암포피지-아세테이트클로라이드포스페이트
+test-hyphen-027,test,hyphen,카페오일에스에이치펜타펩타이드1,ing_73068b789029,카페오일에스에이치-펜타펩타이드-1
+test-hyphen-028,test,hyphen,쌀지게미펜타펩타이드1,ing_aa107762aa24,쌀지게미펜타펩타이드-1
+test-hyphen-029,test,hyphen,Trigonella Foenum–Graecum Hydroxypropyltrimonium Chloride,ing_75804b905e60,Trigonella Foenum-Graecum Hydroxypropyltrimonium Chloride
+test-hyphen-030,test,hyphen,피이지‐12올리에이트,ing_d88b64b43f10,피이지-12올리에이트
+test-hyphen-031,test,hyphen,에스 왕귀뚜라미올리고펩타이드 1K아마이드,ing_531af3a07fa2,에스-왕귀뚜라미올리고펩타이드-1K아마이드
+test-hyphen-032,test,hyphen,헥사펩타이드–33,ing_6852545cb8b2,헥사펩타이드-33
+test-hyphen-033,test,hyphen,C2040알킬베헤네이트,ing_c5dca21a6f60,C20-40알킬베헤네이트
+test-hyphen-034,test,hyphen,알 홍합폴리펩타이드 1알 홍합올리고펩타이드 1에스에이치폴리펩타이드 49,ing_9274ba77cabe,알-홍합폴리펩타이드-1알-홍합올리고펩타이드-1에스에이치폴리펩타이드-49
+test-hyphen-035,test,hyphen,콜레스–30,ing_7f0ca5ebb277,콜레스-30
+test-hyphen-036,test,hyphen,피이지–12글리세릴다이스테아레이트,ing_7fd1b0bf6eb4,피이지-12글리세릴다이스테아레이트
+test-hyphen-037,test,hyphen,메도우폼아미드프로필피지‐다이모늄클로라이드,ing_da9f938ab120,메도우폼아미드프로필피지-다이모늄클로라이드
+test-hyphen-038,test,hyphen,비스–비닐다이메티콘/비스–아이소부틸피피지–20크로스폴리머,ing_fa5de8022580,비스-비닐다이메티콘/비스-아이소부틸피피지-20크로스폴리머
+test-hyphen-039,test,hyphen,피피지 25메틸글루코스에터,ing_676566ea7817,피피지-25메틸글루코스에터
+test-hyphen-040,test,hyphen,피이지/피피지 15/5다이메티콘,ing_84b662a8dc40,피이지/피피지-15/5다이메티콘
+test-hyphen-041,test,hyphen,C11–15알케스–7,ing_8cd178be7f04,C11-15알케스-7
+test-hyphen-042,test,hyphen,폴리우레탄 12,ing_57fb4acb07be,폴리우레탄-12
+test-hyphen-043,test,hyphen,피피지8글리세릴에터,ing_fe60105acd2c,피피지-8글리세릴에터
+test-hyphen-044,test,hyphen,에스에이치–폴리펩타이드–71,ing_6dc960febe7e,에스에이치-폴리펩타이드-71
+test-hyphen-045,test,hyphen,솔베스40펜타아이소스테아레이트,ing_3ba624cfed75,솔베스-40펜타아이소스테아레이트
+test-hyphen-046,test,hyphen,피피지‐17‐부테스‐17,ing_13e53c232833,피피지-17-부테스-17
+test-hyphen-047,test,hyphen,알 (메티오닐에스에이치 폴리펩타이드 8데카펩타이드 40),ing_2b0b1e4d2c03,알-(메티오닐에스에이치-폴리펩타이드-8데카펩타이드-40)
+test-hyphen-048,test,hyphen,아세틸테트라펩타이드 40,ing_553a94d9e0ee,아세틸테트라펩타이드-40
+test-hyphen-049,test,hyphen,피이지/피피지‐20/23다이메티콘,ing_588108a997ed,피이지/피피지-20/23다이메티콘
+test-hyphen-050,test,hyphen,실리콘쿼터늄‐16,ing_7ce8ce037585,실리콘쿼터늄-16
+test-hyphen-051,test,hyphen,피피지–17부틸에터,ing_cbc113f350a5,피피지-17부틸에터
+test-hyphen-052,test,hyphen,폴리글리세릴8데카베헤네이트/카프레이트,ing_a9b17c1d9ec0,폴리글리세릴-8데카베헤네이트/카프레이트
+test-hyphen-053,test,hyphen,헥사펩타이드‐14,ing_dbe1b5818dce,헥사펩타이드-14
+test-hyphen-054,test,hyphen,피이지/피피지–18/6다이메티콘,ing_7f44d07a5fc0,피이지/피피지-18/6다이메티콘
+test-hyphen-055,test,hyphen,피이지 4스테아레이트,ing_d6edc4732063,피이지-4스테아레이트
+test-hyphen-056,test,hyphen,피피지5C1214Sec알케스7,ing_6dfec7f5b494,피피지-5C12-14Sec-알케스-7
+test-hyphen-057,test,hyphen,폴리글리세릴–5트라이올리에이트,ing_7c8fa912b569,폴리글리세릴-5트라이올리에이트
+test-hyphen-058,test,hyphen,폴리글리세릴 6테트라올리에이트,ing_b6b014a7c8d1,폴리글리세릴-6테트라올리에이트
+test-hyphen-059,test,hyphen,노나펩타이드‐7,ing_d539605f7ff9,노나펩타이드-7
+test-hyphen-060,test,hyphen,다이소듐C12‐14Sec‐알케스‐12설포석시네이트,ing_4e13d266729e,다이소듐C12-14Sec-알케스-12설포석시네이트
+test-hyphen-061,test,hyphen,에스에이치‐데카펩타이드‐1에스에이치‐올리고펩타이드‐2,ing_4c8a9e213873,에스에이치-데카펩타이드-1에스에이치-올리고펩타이드-2
+test-hyphen-062,test,hyphen,도독시놀 7,ing_0f25654b51f8,도독시놀-7
+test-hyphen-063,test,hyphen,카퍼트라이펩타이드–1,ing_b6afac1f8b6c,카퍼트라이펩타이드-1
+test-hyphen-064,test,hyphen,소듐C911알케스6카복실레이트,ing_520fa9f41fae,소듐C9-11알케스-6카복실레이트
+test-hyphen-065,test,hyphen,C24‐28알킬메티콘,ing_c42f5aa58f82,C24-28알킬메티콘
+test-hyphen-066,test,hyphen,소듐카프릴릴피지–설포네이트,ing_93ba9715fac3,소듐카프릴릴피지-설포네이트
+test-hyphen-067,test,hyphen,피이지3다이아이소스테아레이트,ing_ad7a47def55d,피이지-3다이아이소스테아레이트
+test-hyphen-068,test,hyphen,피이지 10,ing_5cb76932d80e,피이지-10
+test-hyphen-069,test,hyphen,피피지 25다이메티콘,ing_67c7847ece8c,피피지-25다이메티콘
+test-hyphen-070,test,hyphen,헥사펩타이드 136,ing_8943b00768c2,헥사펩타이드-136
+test-hyphen-071,test,hyphen,피피지6C1218알케스11,ing_5d8e250d3d84,피피지-6C12-18알케스-11
+test-hyphen-072,test,hyphen,피피지30스테아레스4,ing_1159ab61650a,피피지-30스테아레스-4
+test-hyphen-073,test,hyphen,폴리실리콘 16,ing_9f542651d11b,폴리실리콘-16
+test-hyphen-074,test,hyphen,피이지 5라놀린,ing_f3994a8f5553,피이지-5라놀린
+test-hyphen-075,test,hyphen,다이C1215알킬푸마레이트,ing_965feede914d,다이-C12-15알킬푸마레이트
+test-hyphen-076,test,hyphen,p크레솔,ing_4ded0aeeec20,p-크레솔
+test-hyphen-077,test,hyphen,캐스터오일비스–하이드록시프로필다이메티콘에스터,ing_ed8446d0aa16,캐스터오일비스-하이드록시프로필다이메티콘에스터
+test-hyphen-078,test,hyphen,트라이데세스–4,ing_42e5e7a0b417,트라이데세스-4
+test-hyphen-079,test,hyphen,피피지‐2‐세테스‐20,ing_668617e80e1c,피피지-2-세테스-20
+test-hyphen-080,test,hyphen,아미노레불리노일트라이펩타이드35,ing_38f1adc02a30,아미노레불리노일트라이펩타이드-35
+test-hyphen-081,test,hyphen,테트라펩타이드 1,ing_55188e92cfdc,테트라펩타이드-1
+test-hyphen-082,test,hyphen,피이지‐30하이드로제네이티드탈로우아민,ing_a6c6a444d944,피이지-30하이드로제네이티드탈로우아민
+test-hyphen-083,test,hyphen,폴리에스터–39,ing_9792682e1e08,폴리에스터-39
+test-hyphen-084,test,hyphen,세테아레스–6,ing_dac8b8e286ec,세테아레스-6
+test-hyphen-085,test,hyphen,팔미토일펜타펩타이드 4,ing_823779983423,팔미토일펜타펩타이드-4
+test-hyphen-086,test,hyphen,다이스테아레스–100아이피디아이,ing_a69a6028db93,다이스테아레스-100아이피디아이
+test-hyphen-087,test,hyphen,에스에이치 폴리펩타이드 54,ing_0ae416499506,에스에이치-폴리펩타이드-54
+test-hyphen-088,test,hyphen,피피지 6 데세스 4,ing_611cf0206f14,피피지-6-데세스-4
+test-hyphen-089,test,hyphen,트라이아이소스테아린피이지6에스터,ing_2b1166e81bbc,트라이아이소스테아린피이지-6에스터
+test-hyphen-090,test,hyphen,소듐그레이프씨드아미도프로필피지‐다이모늄클로라이드포스페이트,ing_04b7868b7e69,소듐그레이프씨드아미도프로필피지-다이모늄클로라이드포스페이트
+test-hyphen-091,test,hyphen,비스‐폴리시트로넬릴석시네이트,ing_0873a032b97c,비스-폴리시트로넬릴석시네이트
+test-hyphen-092,test,hyphen,헵타펩타이드 8,ing_3d12828bfc2a,헵타펩타이드-8
+test-hyphen-093,test,hyphen,에스에이치–폴리펩타이드–6,ing_8eade39f2498,에스에이치-폴리펩타이드-6
+test-hyphen-094,test,hyphen,라우릴피이지8피피지8다이메티콘,ing_ae4adbfc0f22,라우릴피이지-8피피지-8다이메티콘
+test-hyphen-095,test,hyphen,에스알‐(메티오닐에스에이치‐폴리펩타이드‐11올리고펩타이드‐200에스에이치‐올리고펩타이드‐1),ing_72ea68e2212f,에스알-(메티오닐에스에이치-폴리펩타이드-11올리고펩타이드-200에스에이치-올리고펩타이드-1)
+test-hyphen-096,test,hyphen,퀴노일트라이펩타이드1,ing_ec21a6ffdbe7,퀴노일트라이펩타이드-1
+test-hyphen-097,test,hyphen,피이지‐33캐스터오일,ing_7b776d0652b9,피이지-33캐스터오일
+test-hyphen-098,test,hyphen,폴리아크릴레이트 36,ing_97e3668994c7,폴리아크릴레이트-36
+test-hyphen-099,test,hyphen,비스 펜타에리스리톨트라이아크릴레이트/에스엠디아이코폴리머,ing_f8617d625aeb,비스-펜타에리스리톨트라이아크릴레이트/에스엠디아이코폴리머
+test-hyphen-100,test,hyphen,헥사펩타이드‐40,ing_bbe7c3ab6c01,헥사펩타이드-40
+test-legacy_spelling-001,test,legacy_spelling,쇠뜨기/(아르니카 몬타나/마트라이카리아)꽃추출물,ing_a7e6b9aa9bf5,쇠뜨기/(아르니카 몬타나/마트리카리아)꽃추출물
+test-legacy_spelling-002,test,legacy_spelling,소듐다이브이비/아크릴레이트코폴리머,ing_f544f9f322ac,소듐디브이비/아크릴레이트코폴리머
+test-legacy_spelling-003,test,legacy_spelling,다이우탄검,ing_635bdbe6f39c,디우탄검
+test-legacy_spelling-004,test,legacy_spelling,시스타민디글루타메이트,ing_8b114fb7fce9,시스타민다이글루타메이트
+test-legacy_spelling-005,test,legacy_spelling,S-시링고일아세틸메칠시스테이네이트,ing_b699f3ae555e,S-시링고일아세틸메틸시스테이네이트
+test-legacy_spelling-006,test,legacy_spelling,리바우다이오사이드에이,ing_811cc83c30e4,리바우디오사이드에이
+test-legacy_spelling-007,test,legacy_spelling,솔베스-160트리스테아레이트,ing_6b5690eaf75b,솔베스-160트라이스테아레이트
+test-legacy_spelling-008,test,legacy_spelling,다이히드로콜레스테릴올리에이트,ing_a3e59b5089c3,다이하이드로콜레스테릴올리에이트
+test-legacy_spelling-009,test,legacy_spelling,소이하이드록시에칠이미다졸린,ing_3dce61cbebc6,소이하이드록시에틸이미다졸린
+test-legacy_spelling-010,test,legacy_spelling,하이드로제네이티드테트라데세닐/메칠펜타데센,ing_5f5ac5e54095,하이드로제네이티드테트라데세닐/메틸펜타데센
+test-legacy_spelling-011,test,legacy_spelling,피토스테릴/베헤닐디머다이리놀리에이트,ing_e169d6151725,피토스테릴/베헤닐다이머다이리놀리에이트
+test-legacy_spelling-012,test,legacy_spelling,아아이소프로필베헤네이트,ing_ac0f7c07fe80,아이소프로필베헤네이트
+test-legacy_spelling-013,test,legacy_spelling,아아이소풀렉올,ing_4ee522c48b5c,아이소풀렉올
+test-legacy_spelling-014,test,legacy_spelling,칼륨부틸파라벤,ing_4b98ceb6b726,포타슘부틸파라벤
+test-legacy_spelling-015,test,legacy_spelling,에칠피이지-15코카민설페이트,ing_4da074528631,에틸피이지-15코카민설페이트
+test-legacy_spelling-016,test,legacy_spelling,디소듐피이지-8팜글리세라이즈설포석시네이트,ing_fa136ce275ff,다이소듐피이지-8팜글리세라이즈설포석시네이트
+test-legacy_spelling-017,test,legacy_spelling,디스테아릴라우로일글루타메이트,ing_c140b9e0aba7,다이스테아릴라우로일글루타메이트
+test-legacy_spelling-018,test,legacy_spelling,히드로제네이티드폴리(C6-14올레핀),ing_7090e4e8bd18,하이드로제네이티드폴리(C6-14올레핀)
+test-legacy_spelling-019,test,legacy_spelling,메칠실란올하이드록시프롤린아스파테이트,ing_2e5773c6d916,메틸실란올하이드록시프롤린아스파테이트
+test-legacy_spelling-020,test,legacy_spelling,올레일에폭시프로필디모늄클로라이드,ing_5bfe9ffc7591,올레일에폭시프로필다이모늄클로라이드
+test-legacy_spelling-021,test,legacy_spelling,히드로제네이티드폴리사이클로펜타다이엔,ing_87bba51413a8,하이드로제네이티드폴리사이클로펜타다이엔
+test-legacy_spelling-022,test,legacy_spelling,나트륨코코암포아세테이트,ing_1fd898c90b0e,소듐코코암포아세테이트
+test-legacy_spelling-023,test,legacy_spelling,아세틸에스에이치-데카펩타이드-2아미드,ing_a12421372c40,아세틸에스에이치-데카펩타이드-2아마이드
+test-legacy_spelling-024,test,legacy_spelling,폴리글리세릴-10디팔미테이트,ing_9cce259f6745,폴리글리세릴-10다이팔미테이트
+test-legacy_spelling-025,test,legacy_spelling,트라이데실알콜,ing_c6c1997daf4c,트라이데실알코올
+test-legacy_spelling-026,test,legacy_spelling,디페놀릭애씨드,ing_e0a24c8a6859,다이페놀릭애씨드
+test-legacy_spelling-027,test,legacy_spelling,플루오로C2-8알킬디메티콘,ing_bd7bd1c821d7,플루오로C2-8알킬다이메티콘
+test-legacy_spelling-028,test,legacy_spelling,토실아미드/폼알데하이드수지,ing_176be933e6a1,토실아마이드/폼알데하이드수지
+test-legacy_spelling-029,test,legacy_spelling,칼륨아스코빌토코페릴포스페이트,ing_c76cbd6f5562,포타슘아스코빌토코페릴포스페이트
+test-legacy_spelling-030,test,legacy_spelling,디스테아로일에틸하이드록시에틸모늄메토설페이트,ing_7cdea4027adf,다이스테아로일에틸하이드록시에틸모늄메토설페이트
+test-legacy_spelling-031,test,legacy_spelling,소듐비스-하이드록시에칠글리시네이트코코-글루코사이드크로스폴리머,ing_45d0a0aac6fd,소듐비스-하이드록시에틸글리시네이트코코-글루코사이드크로스폴리머
+test-legacy_spelling-032,test,legacy_spelling,피이지-15부탄디올,ing_2505f13ea864,피이지-15부탄다이올
+test-legacy_spelling-033,test,legacy_spelling,디메티콘피이지-8벤조에이트,ing_75c6fdbc18d0,다이메티콘피이지-8벤조에이트
+test-legacy_spelling-034,test,legacy_spelling,나트륨팜커넬레이트,ing_2c27fbf40bd5,소듐팜커넬레이트
+test-legacy_spelling-035,test,legacy_spelling,보트라이티스발효추출여과물,ing_fa4b8013759d,보트리티스발효추출여과물
+test-legacy_spelling-036,test,legacy_spelling,메칠옥세테인카바미도티아졸릴레조시놀,ing_b7f6dffcc60d,메틸옥세테인카바미도티아졸릴레조시놀
+test-legacy_spelling-037,test,legacy_spelling,변성알콜38-C,ing_c58c677332b7,변성알코올38-C
+test-legacy_spelling-038,test,legacy_spelling,피지-히드록시에틸셀룰로오스스테아릴다이모늄클로라이드,ing_c4025dff776c,피지-하이드록시에틸셀룰로오스스테아릴다이모늄클로라이드
+test-legacy_spelling-039,test,legacy_spelling,카놀아미도프로필에틸디모늄에토설페이트,ing_27e45c0dd36d,카놀아미도프로필에틸다이모늄에토설페이트
+test-legacy_spelling-040,test,legacy_spelling,트라이칼륨이디티에이,ing_0ee858454137,트라이포타슘이디티에이
+test-legacy_spelling-041,test,legacy_spelling,나트륨스테아로일콘드로이틴설페이트,ing_e4b27ca4cc78,소듐스테아로일콘드로이틴설페이트
+test-legacy_spelling-042,test,legacy_spelling,데히드로잔탄검,ing_53cd1116083f,데하이드로잔탄검
+test-legacy_spelling-043,test,legacy_spelling,아아이소머라이즈드사플라워글리세라이즈,ing_49870ee67b6d,아이소머라이즈드사플라워글리세라이즈
+test-legacy_spelling-044,test,legacy_spelling,나트륨스테아로일하이드롤라이즈드콜라겐,ing_d09d37bbc358,소듐스테아로일하이드롤라이즈드콜라겐
+test-legacy_spelling-045,test,legacy_spelling,피이지-80히드로제네이티드캐스터오일,ing_fcfae0842cd7,피이지-80하이드로제네이티드캐스터오일
+test-legacy_spelling-046,test,legacy_spelling,테트라히드로퍼퓨릴아세테이트,ing_3d8da8cd1520,테트라하이드로퍼퓨릴아세테이트
+test-legacy_spelling-047,test,legacy_spelling,나트륨코코이미노다이아세테이트,ing_b21c6f674edd,소듐코코이미노다이아세테이트
+test-legacy_spelling-048,test,legacy_spelling,나트륨코코일메틸이세티오네이트,ing_16703224f170,소듐코코일메틸이세티오네이트
+test-legacy_spelling-049,test,legacy_spelling,히드로제네이티드어류오일,ing_ffd0420c536e,하이드로제네이티드어류오일
+test-legacy_spelling-050,test,legacy_spelling,C8-22알킬아크릴레이트/부틸디메티콘메타크릴레이트코폴리머,ing_c52b2ee8af23,C8-22알킬아크릴레이트/부틸다이메티콘메타크릴레이트코폴리머
+test-legacy_spelling-051,test,legacy_spelling,하이드록시에틸메칠톨릴아민,ing_82b872ec8238,하이드록시에틸메틸톨릴아민
+test-legacy_spelling-052,test,legacy_spelling,디브로모사이아노아세타마이드,ing_1fd79ecf915b,다이브로모사이아노아세타마이드
+test-legacy_spelling-053,test,legacy_spelling,N-하이알루로노일5-히드록시도파민,ing_658f4174ba76,N-하이알루로노일5-하이드록시도파민
+test-legacy_spelling-054,test,legacy_spelling,나트륨라우레스-5설페이트,ing_800c19444d22,소듐라우레스-5설페이트
+test-legacy_spelling-055,test,legacy_spelling,2-나이트로-p-페닐렌디아민설페이트,ing_23da71ba78d2,2-나이트로-p-페닐렌다이아민설페이트
+test-legacy_spelling-056,test,legacy_spelling,칼륨바이프탈레이트,ing_ed8be6d450a2,포타슘바이프탈레이트
+test-legacy_spelling-057,test,legacy_spelling,다이소듐카르복시에틸실리코네이트,ing_87a00683a034,다이소듐카복시에틸실리코네이트
+test-legacy_spelling-058,test,legacy_spelling,나트륨셀룰로오스설페이트,ing_65cec90aea50,소듐셀룰로오스설페이트
+test-legacy_spelling-059,test,legacy_spelling,다이에칠헥실말리에이트,ing_ff221fc465fa,다이에틸헥실말리에이트
+test-legacy_spelling-060,test,legacy_spelling,칼륨라우릴설페이트,ing_f6339d0b58fc,포타슘라우릴설페이트
+test-legacy_spelling-061,test,legacy_spelling,리시놀레아마이드다이이에이,ing_b94210c7bf47,리시놀레아마이드디이에이
+test-legacy_spelling-062,test,legacy_spelling,나트륨아세틸시스테이네이트,ing_9f97a6bdc141,소듐아세틸시스테이네이트
+test-legacy_spelling-063,test,legacy_spelling,히드록시프로필트라이모늄하이드롤라이즈드밀전분,ing_031c48f859d7,하이드록시프로필트라이모늄하이드롤라이즈드밀전분
+test-legacy_spelling-064,test,legacy_spelling,"톨루엔-2,5-다이아민",ing_e3eeaac7244e,"톨루엔-2,5-디아민"
+test-legacy_spelling-065,test,legacy_spelling,와일드인다이고뿌리추출물,ing_909868d0020a,와일드인디고뿌리추출물
+test-legacy_spelling-066,test,legacy_spelling,글리세릴히드로제네이티드소이에이트,ing_adf6f80151cb,글리세릴하이드로제네이티드소이에이트
+test-legacy_spelling-067,test,legacy_spelling,폴리아크릴아미도메칠벤질리덴캠퍼,ing_8534cb2a7008,폴리아크릴아미도메틸벤질리덴캠퍼
+test-legacy_spelling-068,test,legacy_spelling,아크릴아미도프로필트리모늄클로라이드/아크릴아마이드코폴리머,ing_36be5ad834b7,아크릴아미도프로필트라이모늄클로라이드/아크릴아마이드코폴리머
+test-legacy_spelling-069,test,legacy_spelling,나트륨코코일하이드롤라이즈드콜라겐,ing_f10d9bd3f4a4,소듐코코일하이드롤라이즈드콜라겐
+test-legacy_spelling-070,test,legacy_spelling,나트륨폴리글루타메이트,ing_cb9bfcbebdfe,소듐폴리글루타메이트
+test-legacy_spelling-071,test,legacy_spelling,폴리글리세릴-10디올리에이트,ing_24d9ec7c4c72,폴리글리세릴-10다이올리에이트
+test-legacy_spelling-072,test,legacy_spelling,헵타펩타이드-36디머,ing_f9197f58192f,헵타펩타이드-36다이머
+test-legacy_spelling-073,test,legacy_spelling,에칠메타크릴레이트,ing_8c98439741b9,에틸메타크릴레이트
+test-legacy_spelling-074,test,legacy_spelling,히드록시에틸스테아라마이드-미파,ing_2b44a3b61e77,하이드록시에틸스테아라마이드-미파
+test-legacy_spelling-075,test,legacy_spelling,히드록시에톡시에틸카프릴아마이드,ing_94b7f070f6da,하이드록시에톡시에틸카프릴아마이드
+test-legacy_spelling-076,test,legacy_spelling,폴리글리세릴-10노나아이소스테아레이트,ing_0b8e3b1f0905,폴리글리세릴-10노나이소스테아레이트
+test-legacy_spelling-077,test,legacy_spelling,글라이콜아미드스테아레이트,ing_ee4be60fedcd,글라이콜아마이드스테아레이트
+test-legacy_spelling-078,test,legacy_spelling,아라키딜알콜,ing_5e19e67898fb,아라키딜알코올
+test-legacy_spelling-079,test,legacy_spelling,피이지-90다이이소스테아레이트,ing_8f40a3b96630,피이지-90다이아이소스테아레이트
+test-legacy_spelling-080,test,legacy_spelling,펜타펩타이드-109디머,ing_a95d814bd6e5,펜타펩타이드-109다이머
+test-legacy_spelling-081,test,legacy_spelling,디소듐설포석시네이트데실글루코사이드크로스폴리머,ing_adde8541b4b9,다이소듐설포석시네이트데실글루코사이드크로스폴리머
+test-legacy_spelling-082,test,legacy_spelling,다이이소스테아릴다이머다이리놀리에이트,ing_08ab9351edee,다이아이소스테아릴다이머다이리놀리에이트
+test-legacy_spelling-083,test,legacy_spelling,아랄리아디올,ing_4a732a444c77,아랄리아다이올
+test-legacy_spelling-084,test,legacy_spelling,디리놀레아미도프로필다이메틸아민,ing_bc7592a0e4f2,다이리놀레아미도프로필다이메틸아민
+test-legacy_spelling-085,test,legacy_spelling,히드로제네이티드스핑고리피드,ing_bffe625c03d9,하이드로제네이티드스핑고리피드
+test-legacy_spelling-086,test,legacy_spelling,비스-아이소부틸피이지-15/아모디메티콘코폴리머,ing_ce1ffe0c3483,비스-아이소부틸피이지-15/아모다이메티콘코폴리머
+test-legacy_spelling-087,test,legacy_spelling,다이옥시글루타밀프룩토오스,ing_364930812c6e,디옥시글루타밀프룩토오스
+test-legacy_spelling-088,test,legacy_spelling,피이지-5하이드로제네이티드캐스터오일트라이이소스테아레이트,ing_5eb56e014bd8,피이지-5하이드로제네이티드캐스터오일트라이아이소스테아레이트
+test-legacy_spelling-089,test,legacy_spelling,글레다이트시아 아우스트랄리스가시추출물,ing_51dbdba1d171,글레디트시아 아우스트랄리스가시추출물
+test-legacy_spelling-090,test,legacy_spelling,폴리-p-페닐렌테레프탈아미드,ing_33668b47a2a2,폴리-p-페닐렌테레프탈아마이드
+test-legacy_spelling-091,test,legacy_spelling,크리스마스베리트라이열매추출물,ing_22f6cf0357ad,크리스마스베리트리열매추출물
+test-legacy_spelling-092,test,legacy_spelling,티옥타미도에틸다이메칠아민말리에이트,ing_6cdd47cb863f,티옥타미도에틸다이메틸아민말리에이트
+test-legacy_spelling-093,test,legacy_spelling,하이드롤라이즈드칸다이다 봄비콜라추출물,ing_0e7aebc3a8d6,하이드롤라이즈드칸디다 봄비콜라추출물
+test-legacy_spelling-094,test,legacy_spelling,글리세레스-7트리메틸에터,ing_22659f4c5aa0,글리세레스-7트라이메틸에터
+test-legacy_spelling-095,test,legacy_spelling,아프리카코파이바발삼트라이수지추출물,ing_a630a8867588,아프리카코파이바발삼트리수지추출물
+test-legacy_spelling-096,test,legacy_spelling,에피데르미다이박테리움 케라티니/캐비아/마카다미아씨오일발효오일여과물,ing_360c39873bea,에피데르미디박테리움 케라티니/캐비아/마카다미아씨오일발효오일여과물
+test-legacy_spelling-097,test,legacy_spelling,소듐하이드록시라우릴다이모늄에칠포스페이트,ing_da6ba12771d4,소듐하이드록시라우릴다이모늄에틸포스페이트
+test-legacy_spelling-098,test,legacy_spelling,올리브아마이드다이이에이,ing_f1d8175ee184,올리브아마이드디이에이
+test-legacy_spelling-099,test,legacy_spelling,칼슘나트륨보로실리케이트,ing_818ae35fe4ef,칼슘소듐보로실리케이트
+test-legacy_spelling-100,test,legacy_spelling,메칠글루코오스카프릴레이트/카프레이트,ing_4cb8109709ee,메틸글루코오스카프릴레이트/카프레이트
+test-english_inci-001,test,english_inci,sr-(Methionyl sh-Polypeptide-131 Dipeptide-19 Hexapeptide-40),ing_2f0dde8cde2e,sr-(Methionyl sh-Polypeptide-131 Dipeptide-19 Hexapeptide-40)
+test-english_inci-002,test,english_inci,Vitis Vinifera (Grape) Skin Powder,ing_1f54fafb68a0,Vitis Vinifera (Grape) Skin Powder
+test-english_inci-003,test,english_inci,Myristamine Oxide,ing_c549de008668,Myristamine Oxide
+test-english_inci-004,test,english_inci,Lactuca Sativa Extract/sr-Arabidopsis Thaliana Polypeptide-1 Tri (sh-Polypeptide-47 Phaseolus Vulgaris Polypeptide-1) sh-Polypeptide-47 Octapeptide-22 Tetrapeptide-120,ing_c618b3a1e8a9,Lactuca Sativa Extract/sr-Arabidopsis Thaliana Polypeptide-1 Tri (sh-Polypeptide-47 Phaseolus Vulgaris Polypeptide-1) sh-Polypeptide-47 Octapeptide-22 Tetrapeptide-120
+test-english_inci-005,test,english_inci,PEG-23 Olivate,ing_ef155139a74d,PEG-23 Olivate
+test-english_inci-006,test,english_inci,Phaseolus Trilobus Seed Extract,ing_6e0796358fbc,Phaseolus Trilobus Seed Extract
+test-english_inci-007,test,english_inci,Punica Granatum Bark Extract,ing_21f5b51de13b,Punica Granatum Bark Extract
+test-english_inci-008,test,english_inci,BHT,ing_adee94841d8e,BHT
+test-english_inci-009,test,english_inci,PEG-40 Sorbitan Tetraoleate,ing_a0a62e2b654f,PEG-40 Sorbitan Tetraoleate
+test-english_inci-010,test,english_inci,Houttuynia Cordata Flower/Leaf/Stem Water,ing_18b5be557da0,Houttuynia Cordata Flower/Leaf/Stem Water
+test-english_inci-011,test,english_inci,Sodium Stearyl Dimethyl Glycine,ing_ce9bd7edf28e,Sodium Stearyl Dimethyl Glycine
+test-english_inci-012,test,english_inci,Potassium Hydrogenated Cocoate,ing_2357566a18d9,Potassium Hydrogenated Cocoate
+test-english_inci-013,test,english_inci,Sodium Cocomonoglyceride Sulfate,ing_ec8a7445cf3d,Sodium Cocomonoglyceride Sulfate
+test-english_inci-014,test,english_inci,Sunfloweramidopropyltrimonium Dimethicone PEG-8 Succinate,ing_b6bb46a1618c,Sunfloweramidopropyltrimonium Dimethicone PEG-8 Succinate
+test-english_inci-015,test,english_inci,Biotinoyl sh-Oligopeptide-129 SP,ing_be468a325c1e,Biotinoyl sh-Oligopeptide-129 SP
+test-english_inci-016,test,english_inci,Sodium Guaiazulene Sulfonate,ing_317f64a4ae5e,Sodium Guaiazulene Sulfonate
+test-english_inci-017,test,english_inci,Distromium Decumbens Extract,ing_06535ebd623a,Distromium Decumbens Extract
+test-english_inci-018,test,english_inci,Quaternium-75,ing_69bdd539e7bc,Quaternium-75
+test-english_inci-019,test,english_inci,s-Mu-conotoxin CnIIIC Acetate,ing_cd61a9bc481c,s-Mu-conotoxin CnIIIC Acetate
+test-english_inci-020,test,english_inci,Tri-C12-13 Alkyl Citrate,ing_138b0157fdec,Tri-C12-13 Alkyl Citrate
+test-english_inci-021,test,english_inci,Quaternium-79 Hydrolyzed Collagen,ing_2857554fe24c,Quaternium-79 Hydrolyzed Collagen
+test-english_inci-022,test,english_inci,Methicone,ing_54316b7fbece,Methicone
+test-english_inci-023,test,english_inci,Phytic Acid,ing_5306f745c05e,Phytic Acid
+test-english_inci-024,test,english_inci,Thiotaurine,ing_84f0faee9a66,Thiotaurine
+test-english_inci-025,test,english_inci,Sorbus Aucuparia Fruit Extract,ing_305c9295da83,Sorbus Aucuparia Fruit Extract
+test-english_inci-026,test,english_inci,Chelidonium Majus Extract,ing_9f973c93285f,Chelidonium Majus Extract
+test-english_inci-027,test,english_inci,Prunus Serrulata Bark Extract,ing_2c8fbcd31922,Prunus Serrulata Bark Extract
+test-english_inci-028,test,english_inci,Citrus Sudachi Fruit Juice,ing_286879a33e13,Citrus Sudachi Fruit Juice
+test-english_inci-029,test,english_inci,3-O-Ethyl Ascorbic Acid,ing_c532703ef449,3-O-Ethyl Ascorbic Acid
+test-english_inci-030,test,english_inci,Glyceryl Hydrogenated Soyate,ing_adf6f80151cb,Glyceryl Hydrogenated Soyate
+test-english_inci-031,test,english_inci,Dimethiconol Carnaubate,ing_973ac843fb56,Dimethiconol Carnaubate
+test-english_inci-032,test,english_inci,Triticum Vulgare (Wheat) Flour Extract,ing_88575f3b789d,Triticum Vulgare (Wheat) Flour Extract
+test-english_inci-033,test,english_inci,Opuntia Vulgaris Extract,ing_1700155ee3aa,Opuntia Vulgaris Extract
+test-english_inci-034,test,english_inci,Foeniculum Vulgare (Fennel) Fruit Extract,ing_63c408289093,Foeniculum Vulgare (Fennel) Fruit Extract
+test-english_inci-035,test,english_inci,Bombax Costatum Flower Extract,ing_f4286e797a88,Bombax Costatum Flower Extract
+test-english_inci-036,test,english_inci,Azadirachta Indica Leaf Extract,ing_4bee954b79ef,Azadirachta Indica Leaf Extract
+test-english_inci-037,test,english_inci,C6-8 Alkyl C3-6 Alkyl Glucoside Dimethicone,ing_52c27d42e41c,C6-8 Alkyl C3-6 Alkyl Glucoside Dimethicone
+test-english_inci-038,test,english_inci,Lactobacillus/Papaya Fruit Ferment Extract,ing_ecc038b27659,Lactobacillus/Papaya Fruit Ferment Extract
+test-english_inci-039,test,english_inci,Almond/Borage/Linseed/Olive Acids/Glycerides,ing_b67759debbe6,Almond/Borage/Linseed/Olive Acids/Glycerides
+test-english_inci-040,test,english_inci,Lactobacillus/Nelumbo Nucifera Seed Ferment Filtrate,ing_4ddbe6036295,Lactobacillus/Nelumbo Nucifera Seed Ferment Filtrate
+test-english_inci-041,test,english_inci,Cocamidopropyl Morpholine,ing_ef84b34e8982,Cocamidopropyl Morpholine
+test-english_inci-042,test,english_inci,Heptapeptide-37 Dimer,ing_bacc7f9574f9,Heptapeptide-37 Dimer
+test-english_inci-043,test,english_inci,PEG-4 Dimethacrylate,ing_1929701898ba,PEG-4 Dimethacrylate
+test-english_inci-044,test,english_inci,Urea-d-Glucuronic Acid,ing_e1f801389027,Urea-d-Glucuronic Acid
+test-english_inci-045,test,english_inci,C12-20 Acid PEG-8 Ester,ing_69a128a9dec8,C12-20 Acid PEG-8 Ester
+test-english_inci-046,test,english_inci,Hibiscus Syriacus Flower Extract,ing_51523fe7b664,Hibiscus Syriacus Flower Extract
+test-english_inci-047,test,english_inci,Dimethiconol/Stearyl Methicone/Phenyl Trimethicone Copolymer,ing_da3727e7be96,Dimethiconol/Stearyl Methicone/Phenyl Trimethicone Copolymer
+test-english_inci-048,test,english_inci,Allium Cepa (Onion) Bulb Extract,ing_8dfeee73d6fd,Allium Cepa (Onion) Bulb Extract
+test-english_inci-049,test,english_inci,Pinus Palustris Wood Tar,ing_ccdad2d2a0d9,Pinus Palustris Wood Tar
+test-english_inci-050,test,english_inci,Bis-Vinyldimethicone/Bis-Isobutyl PPG-20 Crosspolymer,ing_fa5de8022580,Bis-Vinyldimethicone/Bis-Isobutyl PPG-20 Crosspolymer
+test-english_inci-051,test,english_inci,PPG-9 Diethylmonium Chloride,ing_399887934f7f,PPG-9 Diethylmonium Chloride
+test-english_inci-052,test,english_inci,Lythrum Salicaria Extract,ing_c6939eb14210,Lythrum Salicaria Extract
+test-english_inci-053,test,english_inci,PPG-11 Stearyl Ether,ing_1827efac8725,PPG-11 Stearyl Ether
+test-english_inci-054,test,english_inci,Hydrogenated Soy Glycerides,ing_5bb61102eca4,Hydrogenated Soy Glycerides
+test-english_inci-055,test,english_inci,Velutin,ing_cb5406323d00,Velutin
+test-english_inci-056,test,english_inci,Wheat Germamidopropyl Betaine,ing_4d5cbf41f828,Wheat Germamidopropyl Betaine
+test-english_inci-057,test,english_inci,PEG-20 Myristate,ing_2b632ec8bd2a,PEG-20 Myristate
+test-english_inci-058,test,english_inci,Carbomer,ing_ea51a4c4422d,Carbomer
+test-english_inci-059,test,english_inci,Galactoglucan,ing_fb4efaa1afff,Galactoglucan
+test-english_inci-060,test,english_inci,Aloe Ferox Leaf Water,ing_068cf76ef5c9,Aloe Ferox Leaf Water
+test-english_inci-061,test,english_inci,Perfluorocyclohexylmethanol,ing_8c26a22f805c,Perfluorocyclohexylmethanol
+test-english_inci-062,test,english_inci,Propane Tricarboxylic Acid,ing_e4bf9ef1a653,Propane Tricarboxylic Acid
+test-english_inci-063,test,english_inci,Isodeceth-4,ing_e1e9bc252846,Isodeceth-4
+test-english_inci-064,test,english_inci,r-(s-Escherichia Coli Thioredoxin-1 Heptapeptide-44 Hexapeptide-40 Oligopeptide-165 sh-Polypeptide-122),ing_4354feb5ec27,r-(s-Escherichia Coli Thioredoxin-1 Heptapeptide-44 Hexapeptide-40 Oligopeptide-165 sh-Polypeptide-122)
+test-english_inci-065,test,english_inci,Pandanus Tectorius Fruit Extract,ing_b9a7a4dd2bd9,Pandanus Tectorius Fruit Extract
+test-english_inci-066,test,english_inci,Gigartina Skottsbergii Extract,ing_9220efec854f,Gigartina Skottsbergii Extract
+test-english_inci-067,test,english_inci,Acetobacter/Bacillus/Lactobacillus/Saccharomyces/Streptococcus/(Apple/Blueberry/Citrus Unshiu/Cornus Officinalis/Cranberry/Euterpe Oleracea/Grape/Lycium/Mume/Plum/Raspberry/Rosa Canina/Schisandra/Strawberry) Fruit/(Allium Tuberosum/Cymbopogon Schoenanthus/Lettuce/Rosemary/Spinach/Thyme/Vaccinium Myrtillus) Leaf/Imperata Cylindrica Root/(Barley/Phaseolus Angularis/Phaseolus Radiatus/Rice/Soybean) Seed/Broccoli/Eriocephalus Punctulatus/Mistletoe/Acrylates C10-30 Alkyl Acrylates Crosspolymer/Alpha-Glucan/Betaine/Butylene Glycol/Epigallocatechin Gallatyl Glucoside/Glycereth-26/Glycerin/Glucosyl Ceramide/Glucosyl Hesperidin/Hydrolyzed Hyaluronic Acid/Maltodextrin/Panthenol/Sclerotium Gum/Tromethamine/Xanthan Gum Ferment Filtrate,ing_40c271a72deb,Acetobacter/Bacillus/Lactobacillus/Saccharomyces/Streptococcus/(Apple/Blueberry/Citrus Unshiu/Cornus Officinalis/Cranberry/Euterpe Oleracea/Grape/Lycium/Mume/Plum/Raspberry/Rosa Canina/Schisandra/Strawberry) Fruit/(Allium Tuberosum/Cymbopogon Schoenanthus/Lettuce/Rosemary/Spinach/Thyme/Vaccinium Myrtillus) Leaf/Imperata Cylindrica Root/(Barley/Phaseolus Angularis/Phaseolus Radiatus/Rice/Soybean) Seed/Broccoli/Eriocephalus Punctulatus/Mistletoe/Acrylates C10-30 Alkyl Acrylates Crosspolymer/Alpha-Glucan/Betaine/Butylene Glycol/Epigallocatechin Gallatyl Glucoside/Glycereth-26/Glycerin/Glucosyl Ceramide/Glucosyl Hesperidin/Hydrolyzed Hyaluronic Acid/Maltodextrin/Panthenol/Sclerotium Gum/Tromethamine/Xanthan Gum Ferment Filtrate
+test-english_inci-068,test,english_inci,Iris Florentina Root Powder,ing_901abedc5080,Iris Florentina Root Powder
+test-english_inci-069,test,english_inci,Sodium Caprylyl Sulfonate,ing_42c60e6d05c8,Sodium Caprylyl Sulfonate
+test-english_inci-070,test,english_inci,Tilia Vulgaris Flower Water,ing_9767b23f273e,Tilia Vulgaris Flower Water
+test-english_inci-071,test,english_inci,Yarrowia Lipolytica Oil,ing_4ce5adac1459,Yarrowia Lipolytica Oil
+test-english_inci-072,test,english_inci,Di-C12-15 Alkyl Adipate,ing_ee9e0857bae8,Di-C12-15 Alkyl Adipate
+test-english_inci-073,test,english_inci,Sitosteryl Octatrienoate,ing_7b09740b4fb6,Sitosteryl Octatrienoate
+test-english_inci-074,test,english_inci,Imperata Cylindrica Root Extract,ing_41b9188b4b8e,Imperata Cylindrica Root Extract
+test-english_inci-075,test,english_inci,Hydroxypropyl Dimethicone Behenate,ing_757014ce21a7,Hydroxypropyl Dimethicone Behenate
+test-english_inci-076,test,english_inci,Pyrrolopiperazinedione,ing_9918611e0239,Pyrrolopiperazinedione
+test-english_inci-077,test,english_inci,Hydroxypropylgluconamide,ing_1973796aa67a,Hydroxypropylgluconamide
+test-english_inci-078,test,english_inci,Undecanal,ing_c461cd392e4d,Undecanal
+test-english_inci-079,test,english_inci,Stearyl Hydroxyethylimidonium Chloride,ing_7a8374066f8a,Stearyl Hydroxyethylimidonium Chloride
+test-english_inci-080,test,english_inci,Cocoyl Sarcosinamide DEA,ing_dd446e20df98,Cocoyl Sarcosinamide DEA
+test-english_inci-081,test,english_inci,Dendropanax Morbifera Sap,ing_04f6c9d98db2,Dendropanax Morbifera Sap
+test-english_inci-082,test,english_inci,PEG-15 Glyceryl Laurate,ing_72ab54ca08b5,PEG-15 Glyceryl Laurate
+test-english_inci-083,test,english_inci,Glycine Max (Soybean) Polypeptide,ing_238c4243865f,Glycine Max (Soybean) Polypeptide
+test-english_inci-084,test,english_inci,Myristamidopropyl Hydroxysultaine,ing_894da9c39d83,Myristamidopropyl Hydroxysultaine
+test-english_inci-085,test,english_inci,Nardostachys Chinensis Extract,ing_e173f4937f54,Nardostachys Chinensis Extract
+test-english_inci-086,test,english_inci,Disodium Cocaminopropyl Iminodiacetate,ing_01f86134f35a,Disodium Cocaminopropyl Iminodiacetate
+test-english_inci-087,test,english_inci,sh-Polypeptide-16,ing_9d13edae61b3,sh-Polypeptide-16
+test-english_inci-088,test,english_inci,Crithmum Maritimum Extract,ing_e341ca8ebd92,Crithmum Maritimum Extract
+test-english_inci-089,test,english_inci,Oryza Sativa (Rice) Lees Pentapeptide-1,ing_aa107762aa24,Oryza Sativa (Rice) Lees Pentapeptide-1
+test-english_inci-090,test,english_inci,Myreth-3 Laurate,ing_394298d78cb6,Myreth-3 Laurate
+test-english_inci-091,test,english_inci,Alysicarpus Vaginalis Extract,ing_0a1dc754ad14,Alysicarpus Vaginalis Extract
+test-english_inci-092,test,english_inci,Pimpinella Saxifraga Extract,ing_c0d0456848f7,Pimpinella Saxifraga Extract
+test-english_inci-093,test,english_inci,Methyl Glucose Dioleate,ing_63c37258f469,Methyl Glucose Dioleate
+test-english_inci-094,test,english_inci,Polyglyceryl-3 Stearate/Sebacate Crosspolymer,ing_1e2466ecdfa7,Polyglyceryl-3 Stearate/Sebacate Crosspolymer
+test-english_inci-095,test,english_inci,Mercurialis Perennis Extract,ing_b4e0683fbbd5,Mercurialis Perennis Extract
+test-english_inci-096,test,english_inci,Pentapeptide-109 Dimer,ing_a95d814bd6e5,Pentapeptide-109 Dimer
+test-english_inci-097,test,english_inci,Anadenanthera Colubrina Bark Extract,ing_b87474f495cd,Anadenanthera Colubrina Bark Extract
+test-english_inci-098,test,english_inci,Trihydroxyaurone,ing_5241555795c6,Trihydroxyaurone
+test-english_inci-099,test,english_inci,Neolitsea Aciculata Stem Extract,ing_b4714d864e86,Neolitsea Aciculata Stem Extract
+test-english_inci-100,test,english_inci,Potassium Polyphosphate,ing_f35b8aa5260b,Potassium Polyphosphate
+test-typo_ko-001,test,typo_ko,판단열매추출출물,ing_b9a7a4dd2bd9,판단열매추출물
+test-typo_ko-002,test,typo_ko,올리펩고타이드-187,ing_808d7883dd58,올리고펩타이드-187
+test-typo_ko-003,test,typo_ko,옥펩타타이드-1,ing_335db6a9b9c4,옥타펩타이드-1
+test-typo_ko-004,test,typo_ko,소듐올레레스설페이트,ing_0dde0ccb3709,소듐올레스설페이트
+test-typo_ko-005,test,typo_ko,라벤꽃더/줄기,ing_ac962897c0a3,라벤더꽃/줄기
+test-typo_ko-006,test,typo_ko,피피지-9다이이에틸모늄클로라이드,ing_399887934f7f,피피지-9다이에틸모늄클로라이드
+test-typo_ko-007,test,typo_ko,실리콘콘쿼터늄-16,ing_7ce8ce037585,실리콘쿼터늄-16
+test-typo_ko-008,test,typo_ko,혈갈갈추출물,ing_9b849e0dc8ae,혈갈추출물
+test-typo_ko-009,test,typo_ko,피피지-10세틸터포스페이트,ing_874de20aa69a,피피지-10세틸에터포스페이트
+test-typo_ko-010,test,typo_ko,디폴리머라이즈드프라시노코쿠스 캅술라투스소폴리사카라이드,ing_cff2c5a14282,디폴리머라이즈드프라시노코쿠스 캅술라투스엑소폴리사카라이드
+test-typo_ko-011,test,typo_ko,루바브뿌뿌리추출물,ing_031830e2ab30,루바브뿌리추출물
+test-typo_ko-012,test,typo_ko,C12-15알케스-9하이드로제네이티드드탈로우에이트,ing_627008be6cc6,C12-15알케스-9하이드로제네이티드탈로우에이트
+test-typo_ko-013,test,typo_ko,고추나물꽃꽃/잎/줄기추출물,ing_469d103d6d8c,고추나물꽃/잎/줄기추출물
+test-typo_ko-014,test,typo_ko,골수추물,ing_50dee64bbcaa,골수추출물
+test-typo_ko-015,test,typo_ko,효모/다시마가루/콩가루/당밀발효여과물물추출물,ing_7e1ad9082b36,효모/다시마가루/콩가루/당밀발효여과물추출물
+test-typo_ko-016,test,typo_ko,클루이베로미세스/락토바실러러스/인삼씨오일발효여과물,ing_c314cb2f797f,클루이베로미세스/락토바실러스/인삼씨오일발효여과물
+test-typo_ko-017,test,typo_ko,에수-멜리틴,ing_0bf636cf2e4c,에스-멜리틴
+test-typo_ko-018,test,typo_ko,챠빌출추물,ing_9ff60c623be3,챠빌추출물
+test-typo_ko-019,test,typo_ko,피이지-20라널린,ing_c534d1b3811b,피이지-20라놀린
+test-typo_ko-020,test,typo_ko,쿠마로일다이펩타이드-17하이드록시프롤롤린,ing_4912f7532097,쿠마로일다이펩타이드-17하이드록시프롤린
+test-typo_ko-021,test,typo_ko,스테아스-7,ing_abde860503d5,스테아레스-7
+test-typo_ko-022,test,typo_ko,바위두둑상체추출물,ing_d98a4dfa3184,바위두둑엽상체추출물
+test-typo_ko-023,test,typo_ko,피이지-12올리에이이트,ing_d88b64b43f10,피이지-12올리에이트
+test-typo_ko-024,test,typo_ko,테트라아세틸피토핑스고신,ing_cbd854e148ff,테트라아세틸피토스핑고신
+test-typo_ko-025,test,typo_ko,트로메타민그네슘알루미늄실리케이트,ing_264c04d8f718,트로메타민마그네슘알루미늄실리케이트
+test-typo_ko-026,test,typo_ko,아크릴아마이드/암모늄아크릴레이트트코폴리머,ing_5444d84b3eab,아크릴아마이드/암모늄아크릴레이트코폴리머
+test-typo_ko-027,test,typo_ko,락토바실러/타이칡뿌리발효여과물,ing_9ae6c373bcea,락토바실러스/타이칡뿌리발효여과물
+test-typo_ko-028,test,typo_ko,트라이소듐에이이디티에이,ing_e7d61f5accc8,트라이소듐에이치이디티에이
+test-typo_ko-029,test,typo_ko,커피나무잎추출출물,ing_6b0bc52b4081,커피나무잎추출물
+test-typo_ko-030,test,typo_ko,설탕단풍액수추출물,ing_d4743d81809b,설탕단풍수액추출물
+test-typo_ko-031,test,typo_ko,팔미타미도프로필다에이틸아민,ing_88300798be6e,팔미타미도프로필다이에틸아민
+test-typo_ko-032,test,typo_ko,화재산추출물,ing_737519243da5,화산재추출물
+test-typo_ko-033,test,typo_ko,마멜시로뿌리,ing_353853d2e77b,마시멜로뿌리
+test-typo_ko-034,test,typo_ko,라틸락토바러스발효물,ing_65e9b4c660f8,라틸락토바실러스발효물
+test-typo_ko-035,test,typo_ko,폴리글리세릴-3아질레이트/카프레레이트/카프릴레이트/스테아레이트크로스폴리머,ing_6fcc6fec88b7,폴리글리세릴-3아질레이트/카프레이트/카프릴레이트/스테아레이트크로스폴리머
+test-typo_ko-036,test,typo_ko,피토스테릴하이드록시수테아레이트,ing_a686f4aee947,피토스테릴하이드록시스테아레이트
+test-typo_ko-037,test,typo_ko,포도씨/껍질/줄기추물출,ing_b89b526e562a,포도씨/껍질/줄기추출물
+test-typo_ko-038,test,typo_ko,펜타에스리리틸테트라아세테이트,ing_6017b2971781,펜타에리스리틸테트라아세테이트
+test-typo_ko-039,test,typo_ko,힙네아 무스키포르미스스추출물,ing_84913939825f,힙네아 무스키포르미스추출물
+test-typo_ko-040,test,typo_ko,왕귤출물,ing_ca12fe2c5d88,왕귤추출물
+test-typo_ko-041,test,typo_ko,락토바실러스/비수잎리/줄기발효여과물,ing_e27ab2a90e2c,락토바실러스/비수리잎/줄기발효여과물
+test-typo_ko-042,test,typo_ko,검콩정추출물,ing_e8521835b9b5,검정콩추출물
+test-typo_ko-043,test,typo_ko,아보카다미도프로팔코클늄로라이드,ing_b4f5784b6b26,아보카다미도프로팔코늄클로라이드
+test-typo_ko-044,test,typo_ko,피키아발효추여과물,ing_1b7aa16850da,피키아발효추출여과물
+test-typo_ko-045,test,typo_ko,인체지방새포배양액추출물,ing_76b6f0036b75,인체지방세포배양액추출물
+test-typo_ko-046,test,typo_ko,코코/올레아미도프필로베테인,ing_6fbf68ec3c02,코코/올레아미도프로필베테인
+test-typo_ko-047,test,typo_ko,프로방스장미꽃추츨물,ing_e128d92bf5f9,프로방스장미꽃추출물
+test-typo_ko-048,test,typo_ko,프렌치라벤더더꽃,ing_be11301274da,프렌치라벤더꽃
+test-typo_ko-049,test,typo_ko,에스스알-히드라충폴리펩타이드-1,ing_726f40226aad,에스알-히드라충폴리펩타이드-1
+test-typo_ko-050,test,typo_ko,골든듀드롭추물출,ing_f0dc217f5089,골든듀드롭추출물
+test-typo_ko-051,test,typo_ko,흰전전나무씨추출물,ing_5c6447962188,흰전나무씨추출물
+test-typo_ko-052,test,typo_ko,팔미토토일퀴노아아미노산,ing_ecb08f78c007,팔미토일퀴노아아미노산
+test-typo_ko-053,test,typo_ko,클레리꽃/잎/줄오기일,ing_a2761d7682c7,클레리꽃/잎/줄기오일
+test-typo_ko-054,test,typo_ko,자란뿌리추물,ing_d99719c0c34e,자란뿌리추출물
+test-typo_ko-055,test,typo_ko,비타민나무잎루가,ing_15b7425c7219,비타민나무잎가루
+test-typo_ko-056,test,typo_ko,지모캘러배양액추출물,ing_ad1779536c67,지모캘러스배양액추출물
+test-typo_ko-057,test,typo_ko,소듐코코일라겐아미노산,ing_a221cd36c81a,소듐코코일콜라겐아미노산
+test-typo_ko-058,test,typo_ko,아프리카코파바발삼트리수지추출물,ing_a630a8867588,아프리카코파이바발삼트리수지추출물
+test-typo_ko-059,test,typo_ko,라디아타유리잎/줄기추출물,ing_33cb654930a4,라디아타유카리잎/줄기추출물
+test-typo_ko-060,test,typo_ko,폴리터쿼늄-1,ing_54bdd65fe63a,폴리쿼터늄-1
+test-typo_ko-061,test,typo_ko,폴우리레탄-42,ing_6e8a71fabd71,폴리우레탄-42
+test-typo_ko-062,test,typo_ko,계란배외막포배양액,ing_d1d9dc18a553,계란배외막세포배양액
+test-typo_ko-063,test,typo_ko,퀴노아곹껍질가루,ing_66c6d069c449,퀴노아겉껍질가루
+test-typo_ko-064,test,typo_ko,다이소듐세스-3설포석시네이트,ing_5bfbcb9aa464,다이소듐코세스-3설포석시네이트
+test-typo_ko-065,test,typo_ko,[(영지버섯균사체/현미발효물)/(진흙버섯균사체/현미발효물)/(바실러스/꼬시래기잎/줄기발효물)/(바실러스/다시마잎/줄기발효물)/(바실러스/창자파래잎/줄기발효물)/(바실러스/미역잎/줄기발효물)/(바실러스/비피도박테리움/락토바실러스/스트렙토코쿠스/현미/프룩토올리고사카카라이드발효물)/사과즙/포도즙/패각가루/정제수]발효물,ing_c37d9fca207d,[(영지버섯균사체/현미발효물)/(진흙버섯균사체/현미발효물)/(바실러스/꼬시래기잎/줄기발효물)/(바실러스/다시마잎/줄기발효물)/(바실러스/창자파래잎/줄기발효물)/(바실러스/미역잎/줄기발효물)/(바실러스/비피도박테리움/락토바실러스/스트렙토코쿠스/현미/프룩토올리고사카라이드발효물)/사과즙/포도즙/패각가루/정제수]발효물
+test-typo_ko-066,test,typo_ko,하이드로제네이티드팜글리세라이즈시트트레이트,ing_df4efb33b52f,하이드로제네이티드팜글리세라이즈시트레이트
+test-typo_ko-067,test,typo_ko,팔미토일다이펩타이드-5다아미노부틸로일하이드록시트레오닌,ing_ee3f3851d7e6,팔미토일다이펩타이드-5다이아미노부틸로일하이드록시트레오닌
+test-typo_ko-068,test,typo_ko,스키산드라 스페난테라열매매추출물,ing_f2cd699e83b1,스키산드라 스페난테라열매추출물
+test-typo_ko-069,test,typo_ko,에스스에이치-올리고펩타이드-201에스피트라이플루오로아세테이트,ing_fa8c6e28fa3c,에스에이치-올리고펩타이드-201에스피트라이플루오로아세테이트
+test-typo_ko-070,test,typo_ko,올레오일에시레진,ing_c4c1603857f0,올레오일에폭시레진
+test-typo_ko-071,test,typo_ko,아칼리파 렙스캘러스배양추출물,ing_6708230ea2b6,아칼리파 렙탄스캘러스배양추출물
+test-typo_ko-072,test,typo_ko,폴리실콘리-17,ing_d72e01ba1dae,폴리실리콘-17
+test-typo_ko-073,test,typo_ko,니코코티노일트라이펩타이드-48,ing_d655e6fc2325,니코티노일트라이펩타이드-48
+test-typo_ko-074,test,typo_ko,에톡시에시틸아노아크릴레이트,ing_d7b45fba2ab0,에톡시에틸시아노아크릴레이트
+test-typo_ko-075,test,typo_ko,알스토니아껍추출물,ing_53991d5e323a,알스토니아껍질추출물
+test-typo_ko-076,test,typo_ko,윙스패템션플라워캘러스추출물,ing_06c79c66173f,윙스템패션플라워캘러스추출물
+test-typo_ko-077,test,typo_ko,삽주츠출물,ing_b3e9b6c70f8f,삽주추출물
+test-typo_ko-078,test,typo_ko,등골나물아재비추출물,ing_e480fa9cb445,등골나물아재비잎추출물
+test-typo_ko-079,test,typo_ko,글리세레스-18에헥사노에이트,ing_faadb300cc30,글리세레스-18에틸헥사노에이트
+test-typo_ko-080,test,typo_ko,옥틸폴리스타이렌옥사이드/피이지-10코폴리머스포페이트,ing_84266eb8af8f,옥틸폴리스타이렌옥사이드/피이지-10코폴리머포스페이트
+test-typo_ko-081,test,typo_ko,소듐코코일일사코시네이트,ing_b81d8a8838f8,소듐코코일사코시네이트
+test-typo_ko-082,test,typo_ko,소듐다이리놀레아미도프로필피지-다이모클늄로라이드포스페이트,ing_48e9d3c3e388,소듐다이리놀레아미도프로필피지-다이모늄클로라이드포스페이트
+test-typo_ko-083,test,typo_ko,다이페닐메틸피페라지닐벤즈이이미다졸,ing_c743e3b13ed0,다이페닐메틸피페라지닐벤즈이미다졸
+test-typo_ko-084,test,typo_ko,피브로인데카타이드-1,ing_8148f241aeca,피브로인데카펩타이드-1
+test-typo_ko-085,test,typo_ko,스위트아먼드오일폴리글리세릴-6에스터,ing_8bd82a76b23a,스위트아몬드오일폴리글리세릴-6에스터
+test-typo_ko-086,test,typo_ko,다이메티콘일피지-메틸다이에토늄클라이드,ing_07773e29978d,다이메티콘일피지-메틸다이에토늄클로라이드
+test-typo_ko-087,test,typo_ko,아이소스테아라미더프로필다이메틸아민락테이트,ing_13207db04ae5,아이소스테아라미도프로필다이메틸아민락테이트
+test-typo_ko-088,test,typo_ko,중국천궁추물출,ing_eacf2a40bc5b,중국천궁추출물
+test-typo_ko-089,test,typo_ko,다이애톡시에틸석시네이트,ing_bde07fdfb7e0,다이에톡시에틸석시네이트
+test-typo_ko-090,test,typo_ko,병풀/팔담수잎추출물,ing_30a7d06df7ae,병풀/담팔수잎추출물
+test-typo_ko-091,test,typo_ko,코코다이모늄하이드록시프로필하이드롤라라이즈드쌀단백질,ing_7f15e5c34fce,코코다이모늄하이드록시프로필하이드롤라이즈드쌀단백질
+test-typo_ko-092,test,typo_ko,니코티노노일S-알릴시스테인,ing_22bea9e7371d,니코티노일S-알릴시스테인
+test-typo_ko-093,test,typo_ko,스티그마스탄올말토사사이드,ing_1ad1bca4b3d7,스티그마스탄올말토사이드
+test-typo_ko-094,test,typo_ko,피아이-250,ing_8fb5aa684ed4,피이아이-250
+test-typo_ko-095,test,typo_ko,바질질꽃/잎추출물,ing_3e371ae5c169,바질꽃/잎추출물
+test-typo_ko-096,test,typo_ko,하이드롤이즈드콩추출물,ing_03e5c06e826d,하이드롤라이즈드콩추출물
+test-typo_ko-097,test,typo_ko,키트루스 타무라나껍질추츨물,ing_03014d3eb452,키트루스 타무라나껍질추출물
+test-typo_ko-098,test,typo_ko,변성코올3-C,ing_6fd13251cfec,변성알코올3-C
+test-typo_ko-099,test,typo_ko,트라라이데세스-15카복실릭애씨드,ing_72a3352dfbe4,트라이데세스-15카복실릭애씨드
+test-typo_ko-100,test,typo_ko,개박하어일,ing_4d720cfbb571,개박하오일
+test-typo_en-001,test,typo_en,Lactobcillus/Cranberry Fruit Ferment Extract,ing_2b73b48ff8f7,Lactobacillus/Cranberry Fruit Ferment Extract
+test-typo_en-002,test,typo_en,Bletia Hyacinthina Bulb Extracct,ing_d0993f5d1021,Bletia Hyacinthina Bulb Extract
+test-typo_en-003,test,typo_en,Stearrdimonium Hydroxypropyl Hydrolyzed Silk,ing_9a6829a6cae6,Steardimonium Hydroxypropyl Hydrolyzed Silk
+test-typo_en-004,test,typo_en,Polyglyceryl-10 Cqprate,ing_a873c44a81e4,Polyglyceryl-10 Caprate
+test-typo_en-005,test,typo_en,Ethanolamine Dthiodiglycolate,ing_1fd64d71b660,Ethanolamine Dithiodiglycolate
+test-typo_en-006,test,typo_en,Seahotse Extract,ing_b26ec2d3b7a7,Seahorse Extract
+test-typo_en-007,test,typo_en,Rosmarinus Officinalis (Rosemary) Flower/Leaf/Stem Waer,ing_39a332be3c41,Rosmarinus Officinalis (Rosemary) Flower/Leaf/Stem Water
+test-typo_en-008,test,typo_en,Bis-Aminopropyl Dimethicoen,ing_1ced1ea0e3f5,Bis-Aminopropyl Dimethicone
+test-typo_en-009,test,typo_en,PEG-40 Hydrogenated Castor Ol Laurate,ing_adb00a13a43e,PEG-40 Hydrogenated Castor Oil Laurate
+test-typo_en-010,test,typo_en,Glycol Cetearaet,ing_ac325fa0ae1c,Glycol Cetearate
+test-typo_en-011,test,typo_en,Dibutylene Tetrafurufral,ing_87ad1f7eb5dd,Dibutylene Tetrafurfural
+test-typo_en-012,test,typo_en,Acer Rubrim Bark Extract,ing_de5d5844100b,Acer Rubrum Bark Extract
+test-typo_en-013,test,typo_en,sh-Polypepride-70,ing_0cfa67884715,sh-Polypeptide-70
+test-typo_en-014,test,typo_en,C12-14 Alkth-5,ing_b0e84c0855e9,C12-14 Alketh-5
+test-typo_en-015,test,typo_en,Olivoyl Hydrolzed Wheat Protein,ing_bee723d5c856,Olivoyl Hydrolyzed Wheat Protein
+test-typo_en-016,test,typo_en,Glyceryl Chomonyl Ether,ing_0200fdd4c55b,Glyceryl Chromonyl Ether
+test-typo_en-017,test,typo_en,Polyglyceryl-2 Seqsuioleate,ing_1461087f9ec0,Polyglyceryl-2 Sesquioleate
+test-typo_en-018,test,typo_en,Cardiospernum Halicacabum Flower/Leaf/Vine Extract,ing_52e428a05bba,Cardiospermum Halicacabum Flower/Leaf/Vine Extract
+test-typo_en-019,test,typo_en,Isostearyl Stearooyl Stearate,ing_5afcd928dfc8,Isostearyl Stearoyl Stearate
+test-typo_en-020,test,typo_en,Diisocetyl Doedcanedioate,ing_5c76912763c4,Diisocetyl Dodecanedioate
+test-typo_en-021,test,typo_en,Sodium Cteyl Sulfate,ing_197519811b0e,Sodium Cetyl Sulfate
+test-typo_en-022,test,typo_en,Caarpinus Laxiflora Stem Extract,ing_a18f58021327,Carpinus Laxiflora Stem Extract
+test-typo_en-023,test,typo_en,Dioscorea Batatas Bulb/Ligustrum Japonicum Fruit/(Angelica Gigas/Gastrodia Elata Root)/(Cannabis Sativa/Impatiens Balsamina/Paulownia Tomentosa/Platycladus Orientalis Seed)/Gleditsia Sinensis Thorn/Acorus Gramineus/Eclipta Prostrata/Mentha Haplocalyx/Wplfiporia Extensa Extract,ing_57625321fb9f,Dioscorea Batatas Bulb/Ligustrum Japonicum Fruit/(Angelica Gigas/Gastrodia Elata Root)/(Cannabis Sativa/Impatiens Balsamina/Paulownia Tomentosa/Platycladus Orientalis Seed)/Gleditsia Sinensis Thorn/Acorus Gramineus/Eclipta Prostrata/Mentha Haplocalyx/Wolfiporia Extensa Extract
+test-typo_en-024,test,typo_en,Avena Strigsa Seed Extract,ing_944abbf74972,Avena Strigosa Seed Extract
+test-typo_en-025,test,typo_en,Defined ell Culture Media 29,ing_bffd567193a4,Defined Cell Culture Media 29
+test-typo_en-026,test,typo_en,Apricoatmide DEA,ing_b71182649a18,Apricotamide DEA
+test-typo_en-027,test,typo_en,Di-C12-18 AAlkyl Dimonium Chloride,ing_e4bbbf8e1329,Di-C12-18 Alkyl Dimonium Chloride
+test-typo_en-028,test,typo_en,r-Mussel Polypeptide-1 r-Mussel Oligpeptide-1 sh-Polypeptide-1,ing_1609ef068da7,r-Mussel Polypeptide-1 r-Mussel Oligopeptide-1 sh-Polypeptide-1
+test-typo_en-029,test,typo_en,Caffei Acid,ing_915b6b293708,Caffeic Acid
+test-typo_en-030,test,typo_en,Quinoyl Trpeptide-1,ing_ec21a6ffdbe7,Quinoyl Tripeptide-1
+test-typo_en-031,test,typo_en,Broussonetia Kazionki Callus Culture Extract,ing_0b55aa895ed5,Broussonetia Kazinoki Callus Culture Extract
+test-typo_en-032,test,typo_en,Glyceryl Steraate,ing_c4ba25c42e1a,Glyceryl Stearate
+test-typo_en-033,test,typo_en,Hydrolyzed Proanyhocyanidin,ing_5507d23b1499,Hydrolyzed Proanthocyanidin
+test-typo_en-034,test,typo_en,Laminari Digitata Powder,ing_fd046852dace,Laminaria Digitata Powder
+test-typo_en-035,test,typo_en,Santalum Ausstrocaledonicum Wood Water,ing_0dd07a36c9d0,Santalum Austrocaledonicum Wood Water
+test-typo_en-036,test,typo_en,Indole cAetic Acid,ing_ad28b073bc89,Indole Acetic Acid
+test-typo_en-037,test,typo_en,Magnrsium Lanolate,ing_b02de99e444f,Magnesium Lanolate
+test-typo_en-038,test,typo_en,Mannnose,ing_c2bd1d5fef8b,Mannose
+test-typo_en-039,test,typo_en,PEG-4 Lannolate,ing_7f12e3709b02,PEG-4 Lanolate
+test-typo_en-040,test,typo_en,Prunus nume Branch Extract,ing_73651d2f9bb1,Prunus Mume Branch Extract
+test-typo_en-041,test,typo_en,Oxidized Cellulose Stearaimde,ing_64c3815982e3,Oxidized Cellulose Stearamide
+test-typo_en-042,test,typo_en,Dipalmoylisporopyl Dimonium Methosulfate,ing_cf94eeada8b3,Dipalmoylisopropyl Dimonium Methosulfate
+test-typo_en-043,test,typo_en,Salvia rriloba Leaf Oil,ing_d22cefe6607e,Salvia Triloba Leaf Oil
+test-typo_en-044,test,typo_en,Acrylates/Tris(Trimethylsiloxy)silypropyl Methacrylate Copolymer,ing_c424928d698a,Acrylates/Tris(Trimethylsiloxy)silylpropyl Methacrylate Copolymer
+test-typo_en-045,test,typo_en,Fucooidan,ing_be8d0f32564e,Fucoidan
+test-typo_en-046,test,typo_en,Ethyl Dimethykaminobenzoate,ing_f3379cf892c5,Ethyl Dimethylaminobenzoate
+test-typo_en-047,test,typo_en,Methylsilanpl Ascorbate,ing_000e4dec9837,Methylsilanol Ascorbate
+test-typo_en-048,test,typo_en,Jasminum Officinale (Jasmine) Fllower,ing_ec45ee62dd6c,Jasminum Officinale (Jasmine) Flower
+test-typo_en-049,test,typo_en,Nonoxnol-10,ing_911ec19704a4,Nonoxynol-10
+test-typo_en-050,test,typo_en,Acrylates/Steareth-20 Methacrylaet Copolymer,ing_0800f0abac7e,Acrylates/Steareth-20 Methacrylate Copolymer
+test-typo_en-051,test,typo_en,Bis-Hydroxylauryl Diemthicone/IPDI Copolymer,ing_912da33bfdfc,Bis-Hydroxylauryl Dimethicone/IPDI Copolymer
+test-typo_en-052,test,typo_en,Decyl Oivate,ing_2a835933cbae,Decyl Olivate
+test-typo_en-053,test,typo_en,Polyglyeryl-2 Isostearate/Dimer Dilinoleate Copolymer,ing_7e48543da718,Polyglyceryl-2 Isostearate/Dimer Dilinoleate Copolymer
+test-typo_en-054,test,typo_en,Quaternium-79 Hyydrolyzed Wheat Protein,ing_106a9ef37cc6,Quaternium-79 Hydrolyzed Wheat Protein
+test-typo_en-055,test,typo_en,Tetramehtyl Tetraphenyl Trisiloxane,ing_6ba7d816184e,Tetramethyl Tetraphenyl Trisiloxane
+test-typo_en-056,test,typo_en,Hydroxypropyltrimonium Hydeolyzed Wheat Protein/Siloxysilicate,ing_639bc858e1db,Hydroxypropyltrimonium Hydrolyzed Wheat Protein/Siloxysilicate
+test-typo_en-057,test,typo_en,Almondamde DEA,ing_c5d5e5b96734,Almondamide DEA
+test-typo_en-058,test,typo_en,Diheptyl Sodium Sulfosucciate,ing_befdf7f8216d,Diheptyl Sodium Sulfosuccinate
+test-typo_en-059,test,typo_en,Octyl Polystyrene ixide/PEG-10 Copolymer Phosphate,ing_84266eb8af8f,Octyl Polystyrene Oxide/PEG-10 Copolymer Phosphate
+test-typo_en-060,test,typo_en,Agvae Americana Stem Extract,ing_60050a4e12fe,Agave Americana Stem Extract
+test-typo_en-061,test,typo_en,Coriadnrum Sativum (Coriander) Seed Oil,ing_58483bfa342f,Coriandrum Sativum (Coriander) Seed Oil
+test-typo_en-062,test,typo_en,Mocrococcus Ferment Lysate,ing_87e717f0fd1c,Micrococcus Ferment Lysate
+test-typo_en-063,test,typo_en,Olivine Extact,ing_49d08f965f1c,Olivine Extract
+test-typo_en-064,test,typo_en,Althaea Officinalis Callus Cullture Extract,ing_1a43a540a8df,Althaea Officinalis Callus Culture Extract
+test-typo_en-065,test,typo_en,Hydroxymethoxyhenyl Decanone,ing_b3db2d11cd86,Hydroxymethoxyphenyl Decanone
+test-typo_en-066,test,typo_en,Polyyethylhexyl Methacrylate,ing_35c693074f66,Polyethylhexyl Methacrylate
+test-typo_en-067,test,typo_en,Hexapepyide-61 Dimer,ing_9e8ed5c921f5,Hexapeptide-61 Dimer
+test-typo_en-068,test,typo_en,Glycereth-7 Glyolate,ing_8f6c1a27a462,Glycereth-7 Glycolate
+test-typo_en-069,test,typo_en,Coi Lacryma-Jobi Ma-yuen (Job's Tears) Seed Oil,ing_a184e1e0953a,Coix Lacryma-Jobi Ma-yuen (Job's Tears) Seed Oil
+test-typo_en-070,test,typo_en,Caprylic/Caproc/Stearic Triglyceride,ing_a4bded100e31,Caprylic/Capric/Stearic Triglyceride
+test-typo_en-071,test,typo_en,Commiphora Myrrha Rrsin Extract,ing_d3fe528c0117,Commiphora Myrrha Resin Extract
+test-typo_en-072,test,typo_en,Methylsilanool Hydroxyproline Aspartate,ing_2e5773c6d916,Methylsilanol Hydroxyproline Aspartate
+test-typo_en-073,test,typo_en,Apricotamidopropyyl Betaine,ing_a156e1bbf58d,Apricotamidopropyl Betaine
+test-typo_en-074,test,typo_en,PPG-4 Trrideceth-6,ing_a360002f20d2,PPG-4 Trideceth-6
+test-typo_en-075,test,typo_en,Sodium Calcium Boron Phsophate,ing_9d05f78baeff,Sodium Calcium Boron Phosphate
+test-typo_en-076,test,typo_en,Oleoyl Methylgglucamide Oleate,ing_b0d32e9f9133,Oleoyl Methylglucamide Oleate
+test-typo_en-077,test,typo_en,Plyimide-1,ing_11e799c968c2,Polyimide-1
+test-typo_en-078,test,typo_en,Moringa Peregrina Seed xtract,ing_e08702e06db7,Moringa Peregrina Seed Extract
+test-typo_en-079,test,typo_en,Hydrolyzed Perila Ocymoides Callus Extract,ing_3ebe1ee56d3e,Hydrolyzed Perilla Ocymoides Callus Extract
+test-typo_en-080,test,typo_en,PEG/PPG-3/6 Dimerhyl Ether,ing_6213421e789a,PEG/PPG-3/6 Dimethyl Ether
+test-typo_en-081,test,typo_en,Gold Zeoliye,ing_91f52e603c81,Gold Zeolite
+test-typo_en-082,test,typo_en,Chenpoodium Pallidicaule Seed Extract,ing_9bcc33d0f919,Chenopodium Pallidicaule Seed Extract
+test-typo_en-083,test,typo_en,Carthamus Tinctorius (Saflfower) Flower,ing_678c965b894f,Carthamus Tinctorius (Safflower) Flower
+test-typo_en-084,test,typo_en,PwG/PPG-125/30 Copolymer,ing_e5eddd1b7a87,PEG/PPG-125/30 Copolymer
+test-typo_en-085,test,typo_en,PG-15 Pentaerythrityl Tetra(Laureth-6 Carboxylate),ing_a6633b0954b2,PEG-15 Pentaerythrityl Tetra(Laureth-6 Carboxylate)
+test-typo_en-086,test,typo_en,Acacia Decurrens Flower Wax Acacia DDecurrens Flower Cera,ing_7bd7960fdf4d,Acacia Decurrens Flower Wax Acacia Decurrens Flower Cera
+test-typo_en-087,test,typo_en,Pinus Pinastrr Callus Powder,ing_ab60fb526d14,Pinus Pinaster Callus Powder
+test-typo_en-088,test,typo_en,Nitricc Acid,ing_22c06a69ef3a,Nitric Acid
+test-typo_en-089,test,typo_en,Gentianella Ammarella Flower Extract,ing_b2101f37247a,Gentianella Amarella Flower Extract
+test-typo_en-090,test,typo_en,Calcium Phossphoryl Oligosaccharides,ing_080e34afa232,Calcium Phosphoryl Oligosaccharides
+test-typo_en-091,test,typo_en,Rosa Multiflora Flowe Water,ing_ed07bbe488cd,Rosa Multiflora Flower Water
+test-typo_en-092,test,typo_en,Solidaog Virgaurea (Goldenrod) Extract,ing_1913d6809461,Solidago Virgaurea (Goldenrod) Extract
+test-typo_en-093,test,typo_en,Dendropanax MMorbiferus Adventitious Root Extract,ing_c86494426263,Dendropanax Morbiferus Adventitious Root Extract
+test-typo_en-094,test,typo_en,Sodium Babassu Sulffate,ing_069a3751ee45,Sodium Babassu Sulfate
+test-typo_en-095,test,typo_en,Ilex Aquifolimu (Holly) Flower Extract,ing_7f666827742a,Ilex Aquifolium (Holly) Flower Extract
+test-typo_en-096,test,typo_en,Thiolaneidol,ing_8467533c812d,Thiolanediol
+test-typo_en-097,test,typo_en,Ciyronellol,ing_d2aec4dda970,Citronellol
+test-typo_en-098,test,typo_en,Sodium Isosteareth-11 Carboxylaet,ing_3928e2d77567,Sodium Isosteareth-11 Carboxylate
+test-typo_en-099,test,typo_en,Stearyyl Citrate,ing_e656a8a35a97,Stearyl Citrate
+test-typo_en-100,test,typo_en,3-Bnzylidene Camphor,ing_8b5302eca2fd,3-Benzylidene Camphor
+test-combined-001,test,combined,아이소머머라이즈드사플라워글리세 라이즈,ing_49870ee67b6d,아이소머라이즈드사플라워글리세라이즈
+test-combined-002,test,combined,트라이에 르신,ing_3e648e683869,트라이에루신
+test-combined-003,test,combined,헥펩사타이 드-139,ing_e4d58695d151,헥사펩타이드-139
+test-combined-004,test,combined,마그네슘아스코이트 /피씨에이,ing_a40acee87612,마그네슘아스코베이트/피씨에이
+test-combined-005,test,combined,하이드로제네이이티드캐스터오일베 헤닐에스터,ing_62b1784172dc,하이드로제네이티드캐스터오일베헤닐에스터
+test-combined-006,test,combined,티이에이-라 우로일글타메이트,ing_859a65ec847d,티이에이-라우로일글루타메이트
+test-combined-007,test,combined,담팔수가지/ 잎잎추출물,ing_861708a9e033,담팔수가지/잎추출물
+test-combined-008,test,combined,팔미토일테트트라펩타이드-10 8아마이드,ing_271477644c70,팔미토일테트라펩타이드-108아마이드
+test-combined-009,test,combined,에스알-(호 랑이폴리펩타이드-1헥헥사펩타이드-40),ing_b4e923effc5d,에스알-(호랑이폴리펩타이드-1헥사펩타이드-40)
+test-combined-010,test,combined,락토바실러스/산구절초꽃/주엽나무열매/측 백엽/뽕나무껍질/인삼뿌리/불가리스쑥추출출발효여과물,ing_a58ae6026112,락토바실러스/산구절초꽃/주엽나무열매/측백엽/뽕나무껍질/인삼뿌리/불가리스쑥추출발효여과물
+test-combined-011,test,combined,페디오 코쿠스/산삼배양근추출발발효추출물,ing_e30e8d164042,페디오코쿠스/산삼배양근추출발효추출물
+test-combined-012,test,combined,다하이이드록시아이소프로필카프릴로일카프릴아 마이드,ing_190cfad40dd2,다이하이드록시아이소프로필카프릴로일카프릴아마이드
+test-combined-013,test,combined,다이에톡시시노나 다이엔,ing_b17c593286d0,다이에톡시노나다이엔
+test-combined-014,test,combined,비스 -비닐다이메티콘크로스펄리머,ing_f63ebed78065,비스-비닐다이메티콘크로스폴리머
+test-combined-015,test,combined,도라 지꽃꽃추출물,ing_316422456c34,도라지꽃추출물
+test-combined-016,test,combined,다이하하이드 록시에틸소이글라이시네이트,ing_0a81faedf386,다이하이드록시에틸소이글라이시네이트
+test-combined-017,test,combined,피피피지-10 솔비톨,ing_374fecedc6d7,피피지-10솔비톨
+test-combined-018,test,combined,포타슘나이이 트레이트,ing_d72547dda019,포타슘나이트레이트
+test-combined-019,test,combined,로슈 도모나스,ing_9c84bf6ccc44,로도슈도모나스
+test-combined-020,test,combined,마황뿌추 출물,ing_da3c7f11f4a6,마황뿌리추출물
+test-combined-021,test,combined,에스에이치-펄리펩타이 드-54,ing_0ae416499506,에스에이치-폴리펩타이드-54
+test-combined-022,test,combined,흑효모 발발효추출물,ing_e83a65465a53,흑효모발효추출물
+test-combined-023,test,combined,피피지-2아이소스 테아레트이,ing_7ac9508cdac9,피피지-2아이소스테아레이트
+test-combined-024,test,combined,피리신살리실레 이트,ing_6d866c7a8c9e,피리독신살리실레이트
+test-combined-025,test,combined,수선화캘 러스스세포외소포,ing_f1f4b7459d72,수선화캘러스세포외소포
+test-combined-026,test,combined,백량금추출 출물,ing_f8e4090a68c6,백량금추출물
+test-combined-027,test,combined,벤잘코늄 브로마드이,ing_47b4b02b426f,벤잘코늄브로마이드
+test-combined-028,test,combined,아이소세틸아소 이아라키돌,ing_38f47da63323,아이소세틸아이소아라키돌
+test-combined-029,test,combined,드럼 스틱줄기포,ing_3047bea6524c,드럼스틱줄기소포
+test-combined-030,test,combined,달팽이알추 물출,ing_fce4830c2661,달팽이알추출물
+test-combined-031,test,combined,폴리사이클로펜다 이엔,ing_14e9c87d9124,폴리사이클로펜타다이엔
+test-combined-032,test,combined,큰매노화루 발잎추출물,ing_ad2f531ea098,큰매화노루발잎추출물
+test-combined-033,test,combined,피이지-10하이 드로제이네티드캐스터오일트라이아이소스테아레이트,ing_0efc9b4a0357,피이지-10하이드로제네이티드캐스터오일트라이아이소스테아레이트
+test-combined-034,test,combined,스피 룰나리아미노산,ing_380b90d55e3b,스피룰리나아미노산
+test-combined-035,test,combined,글라이콜세테아 래이트,ing_ac325fa0ae1c,글라이콜세테아레이트
+test-combined-036,test,combined,올리고펩타드-91에스에이치-폴리 펩타이드-9,ing_44134696bc98,올리고펩타이드-91에스에이치-폴리펩타이드-9
+test-combined-037,test,combined,노닐 세아테이트,ing_021166cb24e7,노닐아세테이트
+test-combined-038,test,combined,망고 버터,ing_8f68037494c7,망고씨버터
+test-combined-039,test,combined,다이라우레스 -4다이모클늄로라이드,ing_f36ea9168cc8,다이라우레스-4다이모늄클로라이드
+test-combined-040,test,combined,하이드롤라 이즈드옥수수전하분이드록시에틸에터,ing_35b4d4ef7fd4,하이드롤라이즈드옥수수전분하이드록시에틸에터
+test-combined-041,test,combined,오렌 지가가루,ing_84fab5138d96,오렌지가루
+test-combined-042,test,combined,바위돌 꽃뿌리출물,ing_0a35b15a5534,바위돌꽃뿌리추출물
+test-combined-043,test,combined,포타슘포스페 트이,ing_8f3f6dc7cddd,포타슘포스페이트
+test-combined-044,test,combined,캐비소 아포,ing_90630b0e7bbd,캐비아소포
+test-combined-045,test,combined,파베이이루꼬투 리추출물,ing_a9adb9e2d9c1,파베이루꼬투리추출물
+test-combined-046,test,combined,토미 네랄,ing_a136d471b0ef,토양미네랄
+test-combined-047,test,combined,팔미토토 일아이소류신,ing_94bc1c6bda54,팔미토일아이소류신
+test-combined-048,test,combined,톨루엔설퍼 닉애씨드,ing_b52cd3501331,톨루엔설포닉애씨드
+test-combined-049,test,combined,칼메그추 추출물,ing_b53b306d19cd,칼메그추출물
+test-combined-050,test,combined,소구두열 매추출물,ing_02a8d6003258,소두구열매추출물
+test-combined-051,test,combined,소듐아이소옥틸렌/ 엠에이코폴머,ing_7b6a03d79016,소듐아이소옥틸렌/엠에이코폴리머
+test-combined-052,test,combined,하이드롤라 즈이드담팔수잎추출물,ing_f79bd6c2f9c3,하이드롤라이즈드담팔수잎추출물
+test-combined-053,test,combined,효모/마그 네슘발물,ing_da9b65def1b6,효모/마그네슘발효물
+test-combined-054,test,combined,트이라펩타이드- 37,ing_a79932662b76,트라이펩타이드-37
+test-combined-055,test,combined,옥틸아크릴아마이드/아크릴레이트/부틸아노 에틸메타크릴레이트코폴리머,ing_ac17212a4ea1,옥틸아크릴아마이드/아크릴레이트/부틸아미노에틸메타크릴레이트코폴리머
+test-combined-056,test,combined,밤부사불리스싹추출물,ing_2e9d8bbb3d04,밤부사 불가리스싹추출물
+test-combined-057,test,combined,(사과/유자/렌틸콩/돌배/당호박/딸기/토마토열매)/옥수수커넬/(우엉/케일/양배추/녹차/드럼스틱/무/시금치치잎)/(수수잎/줄기)/귀리가루/감자펄프/(당근/연꽃/무/마)뿌리/(아마란스/캐슈/이집트콩/율무/마카다미아/팥/피스타치오/여두/쌀/검은깨/조/콩/스위트아몬드/듀럼밀씨)/보리싹/기름골덩이줄기 /쑥/브로콜리/퀴노아/납작파래/보리/고구마/다시마/표고버섯/느타리버섯/김/미역추출물,ing_48abcf1933f7,(사과/유자/렌틸콩/돌배/당호박/딸기/토마토열매)/옥수수커넬/(우엉/케일/양배추/녹차/드럼스틱/무/시금치잎)/(수수잎/줄기)/귀리가루/감자펄프/(당근/연꽃/무/마)뿌리/(아마란스/캐슈/이집트콩/율무/마카다미아/팥/피스타치오/여두/쌀/검은깨/조/콩/스위트아몬드/듀럼밀씨)/보리싹/기름골덩이줄기/쑥/브로콜리/퀴노아/납작파래/보리/고구마/다시마/표고버섯/느타리버섯/김/미역추출물
+test-combined-058,test,combined,마테테 잎소포,ing_d3f96e815c9e,마테잎소포
+test-combined-059,test,combined,폴리글리세 릴-10에이코산디오에이트/테트라데칸디에이트에스터,ing_834cab692b5e,폴리글리세릴-10에이코산디오에이트/테트라데칸디오에이트에스터
+test-combined-060,test,combined,클로렐렐라불가리스오일,ing_fae7898d0088,클로렐라 불가리스오일
+test-combined-061,test,combined,왜당귀뿌리/비터오렌지/ 황련뿌리/의성개나리열매/치자/스페인감초/콘민트잎/작약/도라/지황/황금추출물,ing_ddff56472255,왜당귀뿌리/비터오렌지/황련뿌리/의성개나리열매/치자/스페인감초/콘민트잎/작약/도라지/지황/황금추출물
+test-combined-062,test,combined,피이지-8프로필렌글이라콜코 코에이트,ing_e88219ad35de,피이지-8프로필렌글라이콜코코에이트
+test-combined-063,test,combined,폴리우래탄- 17,ing_fe515167c51f,폴리우레탄-17
+test-combined-064,test,combined,쇠별꽃추 물출,ing_5148e5e50004,쇠별꽃추출물
+test-combined-065,test,combined,리버티트리리꽃/ 잎추출물,ing_4a80c03a5035,리버티트리꽃/잎추출물
+test-combined-066,test,combined,감람석 출추물,ing_49d08f965f1c,감람석추출물
+test-combined-067,test,combined,트라이펩 이드-40,ing_adb2871ccc90,트라이펩타이드-40
+test-combined-068,test,combined,알로 신에,ing_af64bc7dc847,알로에신
+test-combined-069,test,combined,산토닌추 출물,ing_cd61e6abc065,산토닌쑥추출물
+test-combined-070,test,combined,소듐올 레오일사코시이네트,ing_c4d8ce805a3d,소듐올레오일사코시네이트
+test-combined-071,test,combined,바닐라열메 추출물,ing_e4f1a4a1b90e,바닐라열매추출물
+test-combined-072,test,combined,팔미토 일테라트펩타이드-20,ing_8c45b96266dc,팔미토일테트라펩타이드-20
+test-combined-073,test,combined,호프프콘추출박추 출물,ing_b0c84552e20d,호프콘추출박추출물
+test-combined-074,test,combined,알에이치-폴리 펩이타드-3,ing_9f8c57cc0300,알에이치-폴리펩타이드-3
+test-combined-075,test,combined,락토바실러스/암펠로키수스마르티니열매/라벤더꽃/로즈힙열매/로즈마리잎/살아비잎/타임잎추출물발효여과물,ing_9d4f2062d7c4,락토바실러스/암펠로키수스 마르티니열매/라벤더꽃/로즈힙열매/로즈마리잎/살비아잎/타임잎추출물발효여과물
+test-combined-076,test,combined,월계열매 오일,ing_325a3f7d0370,월계수열매오일
+test-combined-077,test,combined,콩꽃꽃/잎/줄 기즙,ing_7d602903b7ce,콩꽃/잎/줄기즙
+test-combined-078,test,combined,에틸렌/프 러필렌코폴리머,ing_97579eb11df7,에틸렌/프로필렌코폴리머
+test-combined-079,test,combined,메이스 그난,ing_f842805fe9c3,메이스리그난
+test-combined-080,test,combined,수수잎/ 줄기추물,ing_dc723f53e88e,수수잎/줄기추출물
+test-combined-081,test,combined,갈로일다이 펩타이드-8아마이이드,ing_534895b909f3,갈로일다이펩타이드-8아마이드
+test-combined-082,test,combined,폴록록 사민1307,ing_1991adb80b71,폴록사민1307
+test-combined-083,test,combined,폴리아크릴아미도메틸프로설포 닉애씨드,ing_c71a938cabc5,폴리아크릴아미도메틸프로판설포닉애씨드
+test-combined-084,test,combined,에스알- 먹장어폴리펩이타드-1,ing_494d276f5aa7,에스알-먹장어폴리펩타이드-1
+test-combined-085,test,combined,귀리커소 넬포,ing_cc81ea39967b,귀리커넬소포
+test-combined-086,test,combined,서장호황 련뿌리추물,ing_4ba5585a8c89,서장호황련뿌리추출물
+test-combined-087,test,combined,메글 루카민,ing_73393750fa23,메틸글루카민
+test-combined-088,test,combined,메틸실란올카복시메틸테테 오필린,ing_9f8817676010,메틸실란올카복시메틸테오필린
+test-combined-089,test,combined,비피 다발효츠출물,ing_b4e638cd6a82,비피다발효추출물
+test-combined-090,test,combined,하이드록시프로필 옥시다이즈드스치,ing_f3f7bebee526,하이드록시프로필옥시다이즈드스타치
+test-combined-091,test,combined,상황버섯/발발아현 미배양추출물,ing_fdea1f080d76,상황버섯/발아현미배양추출물
+test-combined-092,test,combined,케토글 루릭타애씨드,ing_37a90541af88,케토글루타릭애씨드
+test-combined-093,test,combined,피이지-15캐 스스터오일,ing_5c707c475ae8,피이지-15캐스터오일
+test-combined-094,test,combined,뽕나 무뿌리추물,ing_73ce1cfdd707,뽕나무뿌리추출물
+test-combined-095,test,combined,하이드로제네이티드다 데센,ing_5a0ac8aaba63,하이드로제네이티드다이데센
+test-combined-096,test,combined,메틸벤질메틸벤즈이미다졸피패 리다이닐메탄온,ing_523c5276d9ed,메틸벤질메틸벤즈이미다졸피페리다이닐메탄온
+test-combined-097,test,combined,폴리글리세릴-10하이드록시스테아레 이트/스테아레이트/이에코사디오에이트,ing_79a52fb32395,폴리글리세릴-10하이드록시스테아레이트/스테아레이트/에이코사디오에이트
+test-combined-098,test,combined,서양톱풀꽃/마 트리카리아꽃/회열향매/호프꽃/레몬밤잎/겨우살이추출물,ing_8705cbfa5451,서양톱풀꽃/마트리카리아꽃/회향열매/호프꽃/레몬밤잎/겨우살이추출물
+test-combined-099,test,combined,오자박 가루,ing_c46d01256fde,오미자박가루
+test-combined-100,test,combined,세테아 아레스-2,ing_02af7e29127b,세테아레스-2

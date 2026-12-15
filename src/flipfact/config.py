@@ -113,3 +113,12 @@ PRODUCT_REVIEW_PATH = Path("data/manual/product_review.csv")
 # test 라벨 사람 확인 큐에서 tier A 무작위 30묶음을 뽑는 시드: 큐를 만들기 전에 정해 고정한다.
 NORMALIZE_REVIEW_SEED = 4108
 NORMALIZE_REVIEW_RANDOM_A = 30
+
+# 합성 스트레스 테스트 (ADR-008): 마스터 성분명을 규칙으로 변형해 만든다. 정답은 변형 전 성분이다.
+# dev용과 test용은 시드와 원본 성분 집합을 나눈다. test용은 임계값 튜닝에 쓰지 않는다.
+STRESS_DEV_SEED = 31415
+STRESS_TEST_SEED = 27182
+STRESS_PER_TYPE = 100  # 변형 유형마다 만드는 건수 (dev, test 각각)
+STRESS_DEV_BASE_FRACTION = 0.6  # 마스터 성분의 60%는 dev 원본, 40%는 test 원본 (id 해시로 고정)
+STRESS_MIN_KEY_LENGTH = 3  # 정규화 키가 이보다 짧은 성분은 변형 원본으로 쓰지 않는다
+STRESS_DIR = Path("data/eval/stress")

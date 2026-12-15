@@ -118,3 +118,12 @@
 
 - 평가셋을 만들 때 쉬운 케이스만 넣지 않는다. 오타, 구명칭, 괄호 안 성분, 줄바꿈이 깨진 OCR 결과를 일부러 포함한다.
 - 실패 사례는 `docs/PROGRESS.md`에 대표 사례 3개씩 남긴다. 면접에서 가장 좋은 이야깃거리가 된다.
+
+## 합성 스트레스 테스트 (ADR-008)
+
+실제 평가셋(위)과 **분리해서** 따로 보고한다. 합쳐서 하나의 정확도로 내지 않는다. 성공 지표(test ≥ 95%)는 실제 평가셋 기준이다.
+
+- 마스터 성분명을 변형해 만든다. 정답은 변형 전 성분이다. 유형: control, case, spacing, hyphen, legacy_spelling, english_inci, typo_ko, typo_en, combined. 유형마다 dev·test 각 100건, 합계 각 900건.
+- dev용(시드 `STRESS_DEV_SEED`)과 test용(`STRESS_TEST_SEED`)은 원본 성분이 겹치지 않는다. **test용은 튜닝에 쓰지 않는다.** 최종에 한 번만 돌리고, 러너는 `--confirm-test` 없이 거부한다.
+- 보고 형식: 변형 유형 × 단계(exact / +fuzzy / +embedding) 정확도 표. 한계(합성 오류는 실제 분포가 아님)를 표 옆에 적는다.
+- 재생성: `uv run python scripts/make_stress_set.py` (마스터 DB와 시드가 같으면 같은 파일).
