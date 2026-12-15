@@ -49,3 +49,32 @@
 - 결정: (Phase 09에서 기록)
 - 근거: (실험 수치)
 - 결과: (측정 후 기록)
+
+---
+
+### ADR-003: LLM 호출을 `LLMClient` 인터페이스와 FakeLLM으로 추상화한다
+- 날짜: 2026-12-15
+- 상태: 제안 (Phase 04에서 실제 provider 구현체를 붙인 뒤 채택)
+- 배경: 에이전트, 검증 노드, judge가 모두 LLM을 호출한다. 테스트에서 실제 API를 부르면 비용이 들고 결과가 매번 달라진다. provider(Anthropic, OpenAI)도 바뀔 수 있다.
+- 선택지:
+  - (A) SDK를 코드에서 직접 호출: 가장 단순하지만 provider에 종속되고, 테스트에서 실제 호출 또는 SDK 전체 mock이 필요하다.
+  - (B) 얇은 자체 인터페이스 + FakeLLM: 코드가 공통 인터페이스만 호출하고, 테스트에서는 FakeLLM을 주입한다.
+  - (C) LangChain의 LLM 래퍼 사용: 구현체가 이미 있지만 LangGraph 외에 의존성이 하나 더 늘어난다.
+- 결정: B. `complete`, `complete_structured` 두 메서드만 둔다. `complete_structured`는 Pydantic 스키마로 검증한 객체를 돌려준다.
+- 근거: 검증 노드의 재시도·제거 경로를 FakeLLM으로 결정적으로 테스트해야 한다. "테스트에서 실제 API를 호출하지 않는다"는 코딩 규칙을 구조로 지킬 수 있다.
+- 한계: 인터페이스가 최소라서 Phase 04(system 프롬프트 분리, 온도 등)와 Phase 11(토큰 사용량, 비용 측정)에서 바뀔 수 있다.
+- 결과: (Phase 04 이후 기록)
+
+---
+
+### ADR-004: pre-commit의 ruff를 로컬 훅(`uv run ruff`)으로 실행한다
+- 날짜: 2026-12-15
+- 상태: 채택
+- 배경: ruff 버전이 `uv.lock`(CI)과 `.pre-commit-config.yaml`에 따로 적히면 어긋날 수 있고, 그러면 "로컬은 통과, CI는 실패"가 생긴다.
+- 선택지:
+  - (A) `ruff-pre-commit` 원격 훅의 `rev`를 `uv.lock`의 버전에 맞춰 직접 관리
+  - (B) `language: system` 로컬 훅이 `uv run ruff`를 실행
+- 결정: B.
+- 근거: ruff 버전의 단일 출처가 `uv.lock` 하나가 된다. ruff용 훅 저장소를 따로 받을 필요도 없다.
+- 트레이드오프: 훅 실행에 uv와 동기화된 `.venv`가 필요하다. 훅 환경을 격리해 주는 pre-commit의 장점은 포기한다.
+- 결과: Phase 00에서 pre-commit 전체 실행과 CI 명령이 같은 ruff 버전으로 통과했다.
