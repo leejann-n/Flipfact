@@ -109,3 +109,7 @@ NORMALIZE_SPLIT_SEED = 20261216
 NORMALIZE_TEST_FRACTION = 0.4  # dev:test = 6:4
 NORMALIZE_EVAL_DIR = Path("data/eval")
 PRODUCT_REVIEW_PATH = Path("data/manual/product_review.csv")
+
+# test 라벨 사람 확인 큐에서 tier A 무작위 30묶음을 뽑는 시드: 큐를 만들기 전에 정해 고정한다.
+NORMALIZE_REVIEW_SEED = 4108
+NORMALIZE_REVIEW_RANDOM_A = 30

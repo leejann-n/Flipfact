@@ -488,7 +488,7 @@ dev,ko-022,1,b1c1755f,ingredient,ing_b1c1755fad89,auto_exact,A,0,,
 dev,ko-022,2,8e231c3e,ingredient,ing_8e231c3e1ede,auto_exact,A,0,,
 dev,ko-022,3,f7e2b285,ingredient,ing_f7e2b28568dc,auto_exact,A,0,,
 dev,ko-022,4,75581755,ingredient,ing_404682ff880b,auto_exact,A,0,,
-dev,ko-022,5,b4c6fcce,ingredient,ing_1cd5e820c1e3,llm_candidate,C,1,,괄호 설명이 붙음
+dev,ko-022,5,b4c6fcce,parse_error,,human,C,0,human,괄호 안 설명이 붙음 [사람] 설명이 붙으면 parse_error(사용자 판단)
 dev,ko-022,6,5de410fe,ingredient,ing_5de410feb313,auto_exact,A,0,,
 dev,ko-022,7,d254f346,ingredient,ing_d254f346b7ab,auto_exact,A,0,,
 dev,ko-022,8,6712e1ba,ingredient,ing_e8d756d93211,auto_exact,A,0,,
@@ -795,7 +795,7 @@ dev,ko-039,10,ed391cd3,ingredient,ing_ed391cd3b3e5,auto_exact,A,0,,
 dev,ko-039,11,81790768,ingredient,ing_8179076837fb,auto_exact,A,0,,
 dev,ko-039,12,2f5e2d6b,ingredient,ing_2f5e2d6bc5b0,auto_exact,A,0,,
 dev,ko-039,13,973c7f31,ingredient,ing_973c7f314abf,auto_exact,A,0,,
-dev,ko-039,14,fb88c761,parse_error,,llm_candidate,C,1,,괄호가 깨진 원문
+dev,ko-039,14,fb88c761,ingredient,ing_2ba8cfa3911f,human,C,0,human,농도 속성이 붙음 [사람] 붙은 건 농도 속성이고 괄호가 깨진 건 파서 몫(사용자 판단)
 dev,ko-039,15,886c662a,ingredient,ing_886c662afdd9,auto_exact,A,0,,
 dev,ko-039,16,af0c2234,parse_error,,llm_candidate,C,1,,각주 문구가 성분에 붙음
 dev,ko-040,0,d7a9dfe6,ingredient,ing_d7a9dfe65a1a,auto_exact,A,0,,
@@ -887,59 +887,59 @@ dev,ko-045,9,17474638,ingredient,ing_17474638729f,auto_exact,A,0,,
 dev,ko-045,10,22e61d95,ingredient,ing_22e61d9580d4,auto_exact,A,0,,
 dev,ko-045,11,2f5e2d6b,ingredient,ing_2f5e2d6bc5b0,auto_exact,A,0,,
 dev,ko-045,12,5c64532e,parse_error,,llm_candidate,C,1,,각주 문구가 성분에 붙음
-test,en-003,0,7a4721a8,ingredient,ing_d7a9dfe65a1a,auto_exact,B,0,,
-test,en-003,1,c2875662,ingredient,ing_0e7dd0b483f2,auto_exact,B,0,,
-test,en-003,2,25ae9412,ingredient,ing_79bbc650a269,auto_exact,B,0,,
-test,en-003,3,c5b7946c,ingredient,ing_ce1b5d961107,auto_exact,B,0,,
-test,en-003,4,39cafb4d,ingredient,ing_c4ba25c42e1a,auto_exact,B,0,,
-test,en-003,5,ab5c27fb,ingredient,ing_dfd314ebc919,auto_exact,B,0,,
-test,en-003,6,2787067c,ingredient,ing_e49bb1605667,auto_exact,B,0,,
-test,en-003,7,2bc2e9cd,ingredient,ing_5e7ea27335ad,auto_exact,B,0,,
-test,en-003,8,39a49e96,ingredient,ing_24e07b2c07c8,auto_exact,B,0,,
-test,en-003,9,3537f056,ingredient,ing_1a005cfea9b8,auto_exact,B,0,,
-test,en-003,10,27307fee,ingredient,ing_43708ccf5c61,auto_exact,B,0,,
-test,en-003,11,2c95ab69,ingredient,ing_7df7ebe80775,auto_exact,B,0,,
-test,en-003,12,aa904e5f,ingredient,ing_638a4239d8e4,auto_exact,B,0,,
-test,en-003,13,0181c54d,ingredient,ing_080f52771c5a,auto_exact,B,0,,
-test,en-003,14,ad400391,parse_error,,llm_candidate,C,1,,스웨덴어 각주와 pH 문구가 붙음
-test,en-005,0,96970d5d,ingredient,ing_fcce9b3161d1,auto_exact,B,0,,
-test,en-005,1,b3f4f3fc,ingredient,ing_eba707e8b1bb,auto_exact,B,0,,
-test,en-005,2,79ab8a23,ingredient,ing_d254f346b7ab,auto_exact,B,0,,
-test,en-005,3,1d5cde06,ingredient,ing_69be44c21632,auto_exact,B,0,,
-test,en-005,4,42e789fe,ingredient,ing_a0ebb1f57873,auto_exact,B,0,,
-test,en-005,5,3526d467,ingredient,ing_1cd5e820c1e3,auto_exact,B,0,,
-test,en-005,6,14ba913b,ingredient,ing_de332ee99ce9,auto_exact,B,0,,
-test,en-005,7,80da1f4e,not_in_master,,llm_candidate,C,1,,"마스터에는 종(Dulcis, Amara 등)이 붙은 항목뿐이라 같은 항목이 없다고 판단"
-test,en-005,8,b6b2826e,ingredient,ing_8179076837fb,auto_exact,B,0,,
-test,en-005,9,143ea17f,ingredient,ing_d7a9dfe65a1a,auto_exact,B,0,,
-test,en-005,10,db9f1423,ingredient,ing_f479873471b9,auto_exact,B,0,,
-test,en-005,11,a0a753d4,ingredient,ing_886c662afdd9,auto_exact,B,0,,
-test,en-005,12,8a9b300f,not_in_master,,llm_candidate,C,1,,마스터에는 로즈케톤-3/4/5처럼 번호가 붙은 항목뿐이라 같은 항목이 없다고 판단
-test,en-005,13,095b3198,ingredient,ing_1adc2ab3a250,auto_exact,B,0,,
-test,en-005,14,22e371f9,ingredient,ing_08f7238973f5,auto_exact,B,0,,
-test,en-007,0,7a4721a8,ingredient,ing_d7a9dfe65a1a,auto_exact,B,0,,
-test,en-007,1,ab5c27fb,ingredient,ing_dfd314ebc919,auto_exact,B,0,,
-test,en-007,2,101609f8,ingredient,ing_9c7be099d6bd,auto_exact,B,0,,
-test,en-007,3,910d342a,ingredient,ing_286796fc380a,auto_exact,B,0,,
-test,en-007,4,6a00075f,ingredient,ing_dd26ce686782,auto_exact,B,0,,
-test,en-007,5,dcbf1255,ingredient,ing_8843ba92c07c,auto_exact,B,0,,
-test,en-007,6,6e1c004d,ingredient,ing_657a7e8f8fc5,auto_exact,B,0,,
-test,en-007,7,14fd28d6,ingredient,ing_badf2143a7b0,auto_exact,B,0,,
-test,en-007,8,4e2d4482,ingredient,ing_ea51a4c4422d,auto_exact,B,0,,
-test,en-007,9,bb134d52,ingredient,ing_4bcd76435e3d,auto_exact,B,0,,
-test,en-007,10,2c95ab69,ingredient,ing_7df7ebe80775,auto_exact,B,0,,
-test,en-007,11,6b49534e,ingredient,ing_cf55d35e5bb7,auto_exact,B,0,,
-test,en-007,12,2016ced9,ingredient,ing_2f5e2d6bc5b0,auto_exact,B,0,,
-test,en-007,13,079229e8,ingredient,ing_1cd5e820c1e3,llm_candidate,C,1,,마침표와 제품 코드가 붙음
-test,ko-003,0,b7a295ca,not_an_ingredient,,llm_candidate,C,1,,마케팅 표기(성분 아님)
+test,en-003,0,7a4721a8,ingredient,ing_d7a9dfe65a1a,auto_exact,B,0,rule_r5,[규칙] R5_inci_key_equal
+test,en-003,1,c2875662,ingredient,ing_0e7dd0b483f2,auto_exact,B,0,rule_r5,[규칙] R5_inci_key_equal
+test,en-003,2,25ae9412,ingredient,ing_79bbc650a269,auto_exact,B,0,rule_r5,[규칙] R5_inci_key_equal
+test,en-003,3,c5b7946c,ingredient,ing_ce1b5d961107,auto_exact,B,0,rule_r5,[규칙] R5_inci_key_equal
+test,en-003,4,39cafb4d,ingredient,ing_c4ba25c42e1a,auto_exact,B,0,rule_r5,[규칙] R5_inci_key_equal
+test,en-003,5,ab5c27fb,ingredient,ing_dfd314ebc919,auto_exact,B,0,rule_r5,[규칙] R5_inci_key_equal
+test,en-003,6,2787067c,ingredient,ing_e49bb1605667,auto_exact,B,0,rule_r5,[규칙] R5_inci_key_equal
+test,en-003,7,2bc2e9cd,ingredient,ing_5e7ea27335ad,auto_exact,B,0,rule_r5,[규칙] R5_inci_key_equal
+test,en-003,8,39a49e96,ingredient,ing_24e07b2c07c8,auto_exact,B,0,rule_r5,[규칙] R5_inci_key_equal
+test,en-003,9,3537f056,ingredient,ing_1a005cfea9b8,auto_exact,B,0,rule_r5,[규칙] R5_inci_key_equal
+test,en-003,10,27307fee,ingredient,ing_43708ccf5c61,auto_exact,B,0,rule_r5,[규칙] R5_inci_key_equal
+test,en-003,11,2c95ab69,ingredient,ing_7df7ebe80775,auto_exact,B,0,rule_r5,[규칙] R5_inci_key_equal
+test,en-003,12,aa904e5f,ingredient,ing_638a4239d8e4,auto_exact,B,0,rule_r5,[규칙] R5_inci_key_equal
+test,en-003,13,0181c54d,ingredient,ing_080f52771c5a,auto_exact,B,0,rule_r5,[규칙] R5_inci_key_equal
+test,en-003,14,ad400391,parse_error,,llm_candidate,C,1,human,스웨덴어 각주와 pH 문구가 붙음
+test,en-005,0,96970d5d,ingredient,ing_fcce9b3161d1,auto_exact,B,0,rule_r5,[규칙] R5_inci_key_equal
+test,en-005,1,b3f4f3fc,ingredient,ing_eba707e8b1bb,auto_exact,B,0,rule_r5,[규칙] R5_inci_key_equal
+test,en-005,2,79ab8a23,ingredient,ing_d254f346b7ab,auto_exact,B,0,rule_r5,[규칙] R5_inci_key_equal
+test,en-005,3,1d5cde06,ingredient,ing_69be44c21632,auto_exact,B,0,rule_r5,[규칙] R5_inci_key_equal
+test,en-005,4,42e789fe,ingredient,ing_a0ebb1f57873,auto_exact,B,0,rule_r5,[규칙] R5_inci_key_equal
+test,en-005,5,3526d467,ingredient,ing_1cd5e820c1e3,auto_exact,B,0,rule_r5,[규칙] R5_inci_key_equal
+test,en-005,6,14ba913b,ingredient,ing_de332ee99ce9,auto_exact,B,0,rule_r5,[규칙] R5_inci_key_equal
+test,en-005,7,80da1f4e,ambiguous,,human,C,0,human,"마스터에는 종(Dulcis, Amara 등)이 붙은 항목뿐이라 같은 항목이 없다고 판단"
+test,en-005,8,b6b2826e,ingredient,ing_8179076837fb,auto_exact,B,0,rule_r5,[규칙] R5_inci_key_equal
+test,en-005,9,143ea17f,ingredient,ing_d7a9dfe65a1a,auto_exact,B,0,rule_r5,[규칙] R5_inci_key_equal
+test,en-005,10,db9f1423,ingredient,ing_f479873471b9,auto_exact,B,0,rule_r5,[규칙] R5_inci_key_equal
+test,en-005,11,a0a753d4,ingredient,ing_886c662afdd9,auto_exact,B,0,rule_r5,[규칙] R5_inci_key_equal
+test,en-005,12,8a9b300f,not_in_master,,llm_candidate,C,1,human,"마스터에는 로즈케톤-3/4/5처럼 번호가 붙은 항목뿐이라 같은 항목이 없다고 판단 [사람] ""rose ketones""는 복수형 계열명이라 특정 성분 하나를 가리키지 않음. 마스터에 계열 항목이 없으므로 not_in_master가 맞음(ambiguous와 구분: 2번은 성분 하나의 정체가 불확실, 3번은 애초에 계열명). Phase 03 참고: 별표 2 '기타'에 로즈케톤-3·4·5, 시스-로즈케톤-2, 트랜스-로즈케톤-1·2·3·5가 모두 사용한도 0.02%로 있음. 규정 검사에서는 계열명 'rose ketones'를 이 규칙들과 연결해야 함. [사람] ""rose ketones""는 복수형 계열명이라 특정 성분 하나를 가리키지 않음. 마스터에 계열 항목이 없으므로 not_in_master가 맞음(ambiguous와 구분: 2번은 성분 하나의 정체가 불확실, 3번은 애초에 계열명). Phase 03 참고: 별표 2 '기타'에 로즈케톤-3·4·5, 시스-로즈케톤-2, 트랜스-로즈케톤-1·2·3·5가 모두 사용한도 0.02%로 있음. 규정 검사에서는 계열명 'rose ketones'를 이 규칙들과 연결해야 함."
+test,en-005,13,095b3198,ingredient,ing_1adc2ab3a250,auto_exact,B,0,rule_r5,[규칙] R5_inci_key_equal
+test,en-005,14,22e371f9,ingredient,ing_08f7238973f5,auto_exact,B,0,rule_r5,[규칙] R5_inci_key_equal
+test,en-007,0,7a4721a8,ingredient,ing_d7a9dfe65a1a,auto_exact,B,0,rule_r5,[규칙] R5_inci_key_equal
+test,en-007,1,ab5c27fb,ingredient,ing_dfd314ebc919,auto_exact,B,0,rule_r5,[규칙] R5_inci_key_equal
+test,en-007,2,101609f8,ingredient,ing_9c7be099d6bd,auto_exact,B,0,rule_r5,[규칙] R5_inci_key_equal
+test,en-007,3,910d342a,ingredient,ing_286796fc380a,auto_exact,B,0,rule_r5,[규칙] R5_inci_key_equal
+test,en-007,4,6a00075f,ingredient,ing_dd26ce686782,auto_exact,B,0,rule_r5,[규칙] R5_inci_key_equal
+test,en-007,5,dcbf1255,ingredient,ing_8843ba92c07c,auto_exact,B,0,rule_r5,[규칙] R5_inci_key_equal
+test,en-007,6,6e1c004d,ingredient,ing_657a7e8f8fc5,auto_exact,B,0,rule_r5,[규칙] R5_inci_key_equal
+test,en-007,7,14fd28d6,ingredient,ing_badf2143a7b0,auto_exact,B,0,rule_r5,[규칙] R5_inci_key_equal
+test,en-007,8,4e2d4482,ingredient,ing_ea51a4c4422d,auto_exact,B,0,rule_r5,[규칙] R5_inci_key_equal
+test,en-007,9,bb134d52,ingredient,ing_4bcd76435e3d,auto_exact,B,0,rule_r5,[규칙] R5_inci_key_equal
+test,en-007,10,2c95ab69,ingredient,ing_7df7ebe80775,auto_exact,B,0,rule_r5,[규칙] R5_inci_key_equal
+test,en-007,11,6b49534e,ingredient,ing_cf55d35e5bb7,auto_exact,B,0,rule_r5,[규칙] R5_inci_key_equal
+test,en-007,12,2016ced9,ingredient,ing_2f5e2d6bc5b0,auto_exact,B,0,rule_r5,[규칙] R5_inci_key_equal
+test,en-007,13,079229e8,parse_error,,human,C,0,human,마침표와 제품 코드가 붙음
+test,ko-003,0,b7a295ca,not_an_ingredient,,llm_candidate,C,1,human,마케팅 표기(성분 아님)
 test,ko-003,1,d7a9dfe6,ingredient,ing_d7a9dfe65a1a,auto_exact,A,0,,
 test,ko-003,2,c33ad47f,ingredient,ing_c33ad47fe13f,auto_exact,A,0,,
 test,ko-003,3,dfd314eb,ingredient,ing_dfd314ebc919,auto_exact,A,0,,
 test,ko-003,4,bd61ba0b,ingredient,ing_bd61ba0b455d,auto_exact,A,0,,
 test,ko-003,5,b2c63804,ingredient,ing_b2c638049049,auto_exact,A,0,,
-test,ko-003,6,6033f869,ingredient,ing_6033f8695497,auto_exact,A,0,,
+test,ko-003,6,6033f869,ingredient,ing_6033f8695497,auto_exact,A,0,rule_r4,[규칙] R4_name_key_equal [규칙] R4_name_key_equal
 test,ko-003,7,286796fc,ingredient,ing_286796fc380a,auto_exact,A,0,,
-test,ko-003,8,b6421188,ingredient,ing_b642118856ca,auto_exact,A,0,,
+test,ko-003,8,b6421188,ingredient,ing_b642118856ca,auto_exact,A,0,rule_r4,[규칙] R4_name_key_equal [규칙] R4_name_key_equal
 test,ko-003,9,928bc23a,ingredient,ing_928bc23a14db,auto_exact,A,0,,
 test,ko-003,10,aa84b1d4,ingredient,ing_aa84b1d43f62,auto_exact,A,0,,
 test,ko-003,11,081c0a56,ingredient,ing_081c0a56a558,auto_exact,A,0,,
@@ -954,13 +954,13 @@ test,ko-003,19,0eac0a4f,ingredient,ing_0eac0a4f655f,auto_exact,A,0,,
 test,ko-003,20,b6afac1f,ingredient,ing_b6afac1f8b6c,auto_exact,A,0,,
 test,ko-003,21,09fb8284,ingredient,ing_09fb82844b31,auto_exact,A,0,,
 test,ko-003,22,5672c796,ingredient,ing_5672c796a154,auto_exact,A,0,,
-test,ko-003,23,dd26ce68,ingredient,ing_dd26ce686782,auto_exact,A,0,,
+test,ko-003,23,dd26ce68,ingredient,ing_dd26ce686782,auto_exact,A,0,rule_r4,[규칙] R4_name_key_equal [규칙] R4_name_key_equal
 test,ko-003,24,bca1ba10,ingredient,ing_bca1ba1087ba,auto_exact,A,0,,
-test,ko-003,25,4b604613,ingredient,ing_4b604613c0f6,auto_exact,A,0,,
+test,ko-003,25,4b604613,ingredient,ing_4b604613c0f6,auto_exact,A,0,rule_r4,[규칙] R4_name_key_equal [규칙] R4_name_key_equal
 test,ko-003,26,1edb2f7e,ingredient,ing_1edb2f7e48f3,auto_exact,A,0,,
 test,ko-003,27,f703f57b,ingredient,ing_f703f57b1a0c,auto_exact,A,0,,
 test,ko-003,28,7df7ebe8,ingredient,ing_7df7ebe80775,auto_exact,A,0,,
-test,ko-003,29,98cc55b4,ingredient,ing_98cc55b4f1cc,auto_exact,A,0,,
+test,ko-003,29,98cc55b4,ingredient,ing_98cc55b4f1cc,auto_exact,A,0,rule_r4,[규칙] R4_name_key_equal [규칙] R4_name_key_equal
 test,ko-005,0,d7a9dfe6,ingredient,ing_d7a9dfe65a1a,auto_exact,A,0,,
 test,ko-005,1,dfd314eb,ingredient,ing_dfd314ebc919,auto_exact,A,0,,
 test,ko-005,2,65d4e3b4,ingredient,ing_65d4e3b4636d,auto_exact,A,0,,
@@ -981,15 +981,15 @@ test,ko-005,16,2a2a5fb1,ingredient,ing_2a2a5fb1e7e7,auto_exact,A,0,,
 test,ko-005,17,851533d9,ingredient,ing_851533d9db22,auto_exact,A,0,,
 test,ko-005,18,1cd5e820,ingredient,ing_1cd5e820c1e3,auto_exact,A,0,,
 test,ko-005,19,e74a29e2,ingredient,ing_e74a29e29e2c,auto_exact,A,0,,
-test,ko-005,20,4880293d,ingredient,ing_4880293d4b40,auto_exact,A,0,,
+test,ko-005,20,4880293d,ingredient,ing_4880293d4b40,auto_exact,A,0,rule_r4,[규칙] R4_name_key_equal [규칙] R4_name_key_equal
 test,ko-005,21,286796fc,ingredient,ing_286796fc380a,auto_exact,A,0,,
-test,ko-005,22,b6421188,ingredient,ing_b642118856ca,auto_exact,A,0,,
+test,ko-005,22,b6421188,ingredient,ing_b642118856ca,auto_exact,A,0,rule_r4,[규칙] R4_name_key_equal [규칙] R4_name_key_equal
 test,ko-005,23,09fb8284,ingredient,ing_09fb82844b31,auto_exact,A,0,,
 test,ko-005,24,81790768,ingredient,ing_8179076837fb,auto_exact,A,0,,
 test,ko-005,25,0f8687a7,ingredient,ing_0f8687a7b0bf,auto_exact,A,0,,
 test,ko-005,26,928bc23a,ingredient,ing_928bc23a14db,auto_exact,A,0,,
 test,ko-005,27,e233c8c8,ingredient,ing_e233c8c8bbba,auto_exact,A,0,,
-test,ko-005,28,6033f869,ingredient,ing_6033f8695497,auto_exact,A,0,,
+test,ko-005,28,6033f869,ingredient,ing_6033f8695497,auto_exact,A,0,rule_r4,[규칙] R4_name_key_equal [규칙] R4_name_key_equal
 test,ko-005,29,35a0520d,ingredient,ing_35a0520ddca2,auto_exact,A,0,,
 test,ko-005,30,731c4400,ingredient,ing_731c44008793,auto_exact,A,0,,
 test,ko-005,31,d2aec4dd,ingredient,ing_d2aec4dda970,auto_exact,A,0,,
@@ -1004,7 +1004,7 @@ test,ko-006,4,b63a4bed,ingredient,ing_b63a4bed49eb,auto_exact,A,0,,
 test,ko-006,5,b2c63804,ingredient,ing_b2c638049049,auto_exact,A,0,,
 test,ko-006,6,4d4b7091,ingredient,ing_4d4b709187fe,auto_exact,A,0,,
 test,ko-006,7,54ae1e74,ingredient,ing_54ae1e744657,auto_exact,A,0,,
-test,ko-006,8,df095534,ingredient,ing_df0955346098,auto_exact,A,0,,
+test,ko-006,8,df095534,ingredient,ing_df0955346098,auto_exact,A,0,rule_r4,[규칙] R4_name_key_equal [규칙] R4_name_key_equal
 test,ko-006,9,65d4e3b4,ingredient,ing_65d4e3b4636d,auto_exact,A,0,,
 test,ko-006,10,286796fc,ingredient,ing_286796fc380a,auto_exact,A,0,,
 test,ko-006,11,e74a29e2,ingredient,ing_e74a29e29e2c,auto_exact,A,0,,
@@ -1013,7 +1013,7 @@ test,ko-006,13,038d7071,ingredient,ing_038d7071bde0,auto_exact,A,0,,
 test,ko-006,14,a860f5f0,ingredient,ing_a860f5f04976,auto_exact,A,0,,
 test,ko-006,15,34a347a6,ingredient,ing_34a347a6fdbd,auto_exact,A,0,,
 test,ko-006,16,0f8687a7,ingredient,ing_0f8687a7b0bf,auto_exact,A,0,,
-test,ko-006,17,8dad15f3,ingredient,ing_8dad15f3fdd1,auto_exact,A,0,,
+test,ko-006,17,8dad15f3,ingredient,ing_8dad15f3fdd1,auto_exact,A,0,rule_r4,[규칙] R4_name_key_equal [규칙] R4_name_key_equal
 test,ko-006,18,a32e6b1a,ingredient,ing_a32e6b1a8cbd,auto_exact,A,0,,
 test,ko-006,19,081c0a56,ingredient,ing_081c0a56a558,auto_exact,A,0,,
 test,ko-006,20,2f5e2d6b,ingredient,ing_2f5e2d6bc5b0,auto_exact,A,0,,
@@ -1029,13 +1029,13 @@ test,ko-009,7,c4ba25c4,ingredient,ing_c4ba25c42e1a,auto_exact,A,0,,
 test,ko-009,8,f7e2b285,ingredient,ing_f7e2b28568dc,auto_exact,A,0,,
 test,ko-009,9,b9538076,ingredient,ing_b95380769af0,auto_exact,A,0,,
 test,ko-009,10,7c49569b,ingredient,ing_7c49569b40df,auto_exact,A,0,,
-test,ko-009,11,0fbe09f3,ingredient,ing_0fbe09f390cf,auto_exact,A,0,,
+test,ko-009,11,0fbe09f3,ingredient,ing_0fbe09f390cf,auto_exact,A,0,rule_r4,[규칙] R4_name_key_equal [규칙] R4_name_key_equal
 test,ko-009,12,10ff92c1,ingredient,ing_10ff92c19f6c,auto_exact,A,0,,
 test,ko-009,13,1cd5e820,ingredient,ing_1cd5e820c1e3,auto_exact,A,0,,
-test,ko-009,14,22e61d95,ingredient,ing_22e61d9580d4,auto_exact,A,0,,
+test,ko-009,14,22e61d95,ingredient,ing_22e61d9580d4,auto_exact,A,0,rule_r4,[규칙] R4_name_key_equal [규칙] R4_name_key_equal
 test,ko-009,15,6b9e9ea7,ingredient,ing_6b9e9ea79849,auto_exact,A,0,,
 test,ko-009,16,89b6c8b1,ingredient,ing_89b6c8b1b84d,auto_exact,A,0,,
-test,ko-009,17,b1d449fe,ingredient,ing_b1d449fe7870,auto_exact,A,0,,
+test,ko-009,17,b1d449fe,ingredient,ing_b1d449fe7870,auto_exact,A,0,rule_r4,[규칙] R4_name_key_equal [규칙] R4_name_key_equal
 test,ko-009,18,a4771e70,ingredient,ing_a4771e7098db,auto_exact,A,0,,
 test,ko-009,19,09fb8284,ingredient,ing_09fb82844b31,auto_exact,A,0,,
 test,ko-009,20,c33ad47f,ingredient,ing_c33ad47fe13f,auto_exact,A,0,,
@@ -1044,19 +1044,19 @@ test,ko-009,22,b2c63804,ingredient,ing_b2c638049049,auto_exact,A,0,,
 test,ko-009,23,d3cc9d66,ingredient,ing_d3cc9d6693c9,auto_exact,A,0,,
 test,ko-009,24,f02bef28,ingredient,ing_f02bef28283f,auto_exact,A,0,,
 test,ko-009,25,286796fc,ingredient,ing_286796fc380a,auto_exact,A,0,,
-test,ko-013,0,6238c0fd,parse_error,,llm_candidate,C,1,,색상 표기가 성분 이름에 붙음
+test,ko-013,0,6238c0fd,parse_error,,llm_candidate,C,1,human,색상 표기가 성분 이름에 붙음 [사람] 색상 처방 표기가 붙음 → parse_error. 같은 제품의 다른 색상 묶음도 같은 기준. [사람] 색상 처방 표기가 붙음 → parse_error. 같은 제품의 다른 색상 묶음도 같은 기준.
 test,ko-013,1,b3882d7e,ingredient,ing_b3882d7e4ba0,auto_exact,A,0,,
 test,ko-013,2,cce8de8f,ingredient,ing_cce8de8fbee3,auto_exact,A,0,,
 test,ko-013,3,ad7bce89,ingredient,ing_ad7bce8961fc,auto_exact,A,0,,
 test,ko-013,4,dc536ec6,ingredient,ing_dc536ec645a1,auto_exact,A,0,,
-test,ko-013,5,32c68b1f,ingredient,ing_32c68b1fea1b,auto_exact,A,0,,
+test,ko-013,5,32c68b1f,ingredient,ing_32c68b1fea1b,auto_exact,A,0,rule_r4,[규칙] R4_name_key_equal [규칙] R4_name_key_equal
 test,ko-013,6,570fe457,ingredient,ing_570fe4575c20,auto_exact,A,0,,
-test,ko-013,7,43d3b1b0,ingredient,ing_43d3b1b09b39,auto_exact,A,0,,
+test,ko-013,7,43d3b1b0,ingredient,ing_43d3b1b09b39,auto_exact,A,0,rule_r4,[규칙] R4_name_key_equal [규칙] R4_name_key_equal
 test,ko-013,8,ffdb50b2,ingredient,ing_ffdb50b2d56f,auto_exact,A,0,,
 test,ko-013,9,4dea3f4f,ingredient,ing_4dea3f4f2cef,auto_exact,A,0,,
 test,ko-013,10,76202982,ingredient,ing_76202982683b,auto_exact,A,0,,
 test,ko-013,11,67e09d6b,ingredient,ing_67e09d6b25ad,auto_exact,A,0,,
-test,ko-013,12,294b589e,ingredient,ing_294b589e68ad,auto_exact,A,0,,
+test,ko-013,12,294b589e,ingredient,ing_294b589e68ad,auto_exact,A,0,rule_r4,[규칙] R4_name_key_equal [규칙] R4_name_key_equal
 test,ko-013,13,40967095,ingredient,ing_409670959d75,auto_exact,A,0,,
 test,ko-013,14,947e079f,ingredient,ing_947e079f9454,auto_exact,A,0,,
 test,ko-013,15,42aa7fb9,ingredient,ing_42aa7fb94546,auto_exact,A,0,,
@@ -1067,27 +1067,27 @@ test,ko-013,19,e690a7a3,ingredient,ing_e690a7a343ed,auto_exact,A,0,,
 test,ko-013,20,272d83d9,ingredient,ing_272d83d982f5,auto_exact,A,0,,
 test,ko-013,21,dbbebdb7,ingredient,ing_dbbebdb791ab,auto_exact,A,0,,
 test,ko-013,22,e26cde4c,ingredient,ing_e26cde4c3930,auto_exact,A,0,,
-test,ko-013,23,cb08b79b,ingredient,ing_1014dd5216bb,llm_candidate,C,1,,괄호 안 CI 번호가 붙음. 표준명이 같은 항목을 정답으로 함
+test,ko-013,23,cb08b79b,ingredient,ing_1014dd5216bb,llm_candidate,C,1,human,괄호 안 CI 번호가 붙음. 표준명이 같은 항목을 정답으로 함
 test,ko-013,24,361584cf,ingredient,ing_361584cf6f5a,auto_exact,A,0,,
-test,ko-013,25,2c65e522,ingredient,ing_2c65e52211f1,auto_exact,A,0,,
+test,ko-013,25,2c65e522,ingredient,ing_2c65e52211f1,auto_exact,A,0,rule_r4,[규칙] R4_name_key_equal [규칙] R4_name_key_equal
 test,ko-013,26,dfd314eb,ingredient,ing_dfd314ebc919,auto_exact,A,0,,
 test,ko-013,27,2f5e2d6b,ingredient,ing_2f5e2d6bc5b0,auto_exact,A,0,,
 test,ko-013,28,d421eb0c,ingredient,ing_d421eb0ca103,auto_exact,A,0,,
 test,ko-013,29,9181191e,ingredient,ing_9181191ed4b7,auto_exact,A,0,,
 test,ko-013,30,081c0a56,ingredient,ing_081c0a56a558,auto_exact,A,0,,
-test,ko-013,31,965b6f5b,parse_error,,llm_candidate,C,1,,색상 표기가 성분 이름에 붙음
+test,ko-013,31,965b6f5b,parse_error,,llm_candidate,C,1,human,색상 표기가 성분 이름에 붙음
 test,ko-013,32,b3882d7e,ingredient,ing_b3882d7e4ba0,auto_exact,A,0,,
 test,ko-013,33,ad7bce89,ingredient,ing_ad7bce8961fc,auto_exact,A,0,,
 test,ko-013,34,cce8de8f,ingredient,ing_cce8de8fbee3,auto_exact,A,0,,
 test,ko-013,35,dc536ec6,ingredient,ing_dc536ec645a1,auto_exact,A,0,,
-test,ko-013,36,32c68b1f,ingredient,ing_32c68b1fea1b,auto_exact,A,0,,
+test,ko-013,36,32c68b1f,ingredient,ing_32c68b1fea1b,auto_exact,A,0,rule_r4,[규칙] R4_name_key_equal [규칙] R4_name_key_equal
 test,ko-013,37,570fe457,ingredient,ing_570fe4575c20,auto_exact,A,0,,
-test,ko-013,38,43d3b1b0,ingredient,ing_43d3b1b09b39,auto_exact,A,0,,
+test,ko-013,38,43d3b1b0,ingredient,ing_43d3b1b09b39,auto_exact,A,0,rule_r4,[규칙] R4_name_key_equal [규칙] R4_name_key_equal
 test,ko-013,39,ffdb50b2,ingredient,ing_ffdb50b2d56f,auto_exact,A,0,,
 test,ko-013,40,4dea3f4f,ingredient,ing_4dea3f4f2cef,auto_exact,A,0,,
 test,ko-013,41,76202982,ingredient,ing_76202982683b,auto_exact,A,0,,
 test,ko-013,42,67e09d6b,ingredient,ing_67e09d6b25ad,auto_exact,A,0,,
-test,ko-013,43,294b589e,ingredient,ing_294b589e68ad,auto_exact,A,0,,
+test,ko-013,43,294b589e,ingredient,ing_294b589e68ad,auto_exact,A,0,rule_r4,[규칙] R4_name_key_equal [규칙] R4_name_key_equal
 test,ko-013,44,dbbebdb7,ingredient,ing_dbbebdb791ab,auto_exact,A,0,,
 test,ko-013,45,40967095,ingredient,ing_409670959d75,auto_exact,A,0,,
 test,ko-013,46,361584cf,ingredient,ing_361584cf6f5a,auto_exact,A,0,,
@@ -1104,59 +1104,59 @@ test,ko-013,56,2f5e2d6b,ingredient,ing_2f5e2d6bc5b0,auto_exact,A,0,,
 test,ko-013,57,d421eb0c,ingredient,ing_d421eb0ca103,auto_exact,A,0,,
 test,ko-013,58,9181191e,ingredient,ing_9181191ed4b7,auto_exact,A,0,,
 test,ko-013,59,081c0a56,ingredient,ing_081c0a56a558,auto_exact,A,0,,
-test,ko-013,60,bc8db390,parse_error,,llm_candidate,C,1,,색상 표기가 성분 이름에 붙음
+test,ko-013,60,bc8db390,parse_error,,llm_candidate,C,1,human,색상 표기가 성분 이름에 붙음
 test,ko-013,61,b3882d7e,ingredient,ing_b3882d7e4ba0,auto_exact,A,0,,
 test,ko-013,62,ad7bce89,ingredient,ing_ad7bce8961fc,auto_exact,A,0,,
 test,ko-013,63,cce8de8f,ingredient,ing_cce8de8fbee3,auto_exact,A,0,,
 test,ko-013,64,dc536ec6,ingredient,ing_dc536ec645a1,auto_exact,A,0,,
-test,ko-013,65,32c68b1f,ingredient,ing_32c68b1fea1b,auto_exact,A,0,,
+test,ko-013,65,32c68b1f,ingredient,ing_32c68b1fea1b,auto_exact,A,0,rule_r4,[규칙] R4_name_key_equal [규칙] R4_name_key_equal
 test,ko-013,66,570fe457,ingredient,ing_570fe4575c20,auto_exact,A,0,,
-test,ko-013,67,43d3b1b0,ingredient,ing_43d3b1b09b39,auto_exact,A,0,,
+test,ko-013,67,43d3b1b0,ingredient,ing_43d3b1b09b39,auto_exact,A,0,rule_r4,[규칙] R4_name_key_equal [규칙] R4_name_key_equal
 test,ko-013,68,ffdb50b2,ingredient,ing_ffdb50b2d56f,auto_exact,A,0,,
 test,ko-013,69,4dea3f4f,ingredient,ing_4dea3f4f2cef,auto_exact,A,0,,
 test,ko-013,70,76202982,ingredient,ing_76202982683b,auto_exact,A,0,,
 test,ko-013,71,67e09d6b,ingredient,ing_67e09d6b25ad,auto_exact,A,0,,
 test,ko-013,72,dbbebdb7,ingredient,ing_dbbebdb791ab,auto_exact,A,0,,
-test,ko-013,73,294b589e,ingredient,ing_294b589e68ad,auto_exact,A,0,,
-test,ko-013,74,cb08b79b,ingredient,ing_1014dd5216bb,llm_candidate,C,1,,괄호 안 CI 번호가 붙음. 표준명이 같은 항목을 정답으로 함
+test,ko-013,73,294b589e,ingredient,ing_294b589e68ad,auto_exact,A,0,rule_r4,[규칙] R4_name_key_equal [규칙] R4_name_key_equal
+test,ko-013,74,cb08b79b,ingredient,ing_1014dd5216bb,llm_candidate,C,1,human,괄호 안 CI 번호가 붙음. 표준명이 같은 항목을 정답으로 함
 test,ko-013,75,40967095,ingredient,ing_409670959d75,auto_exact,A,0,,
 test,ko-013,76,93772a79,ingredient,ing_93772a79ff6f,auto_exact,A,0,,
-test,ko-013,77,f7cf3f88,ingredient,ing_f7cf3f88bed9,auto_exact,A,0,,
+test,ko-013,77,f7cf3f88,ingredient,ing_f7cf3f88bed9,auto_exact,A,0,rule_r4,[규칙] R4_name_key_equal [규칙] R4_name_key_equal
 test,ko-013,78,947e079f,ingredient,ing_947e079f9454,auto_exact,A,0,,
 test,ko-013,79,42aa7fb9,ingredient,ing_42aa7fb94546,auto_exact,A,0,,
 test,ko-013,80,953cc3c3,ingredient,ing_953cc3c32d49,auto_exact,A,0,,
 test,ko-013,81,58b351bd,ingredient,ing_58b351bd379c,auto_exact,A,0,,
 test,ko-013,82,81790768,ingredient,ing_8179076837fb,auto_exact,A,0,,
 test,ko-013,83,49fc055d,ingredient,ing_49fc055d21e3,auto_exact,A,0,,
-test,ko-013,84,fbf6991e,ingredient,ing_fbf6991ef04e,auto_exact,A,0,,
+test,ko-013,84,fbf6991e,ingredient,ing_fbf6991ef04e,auto_exact,A,0,rule_r4,[규칙] R4_name_key_equal [규칙] R4_name_key_equal
 test,ko-013,85,272d83d9,ingredient,ing_272d83d982f5,auto_exact,A,0,,
 test,ko-013,86,dfd314eb,ingredient,ing_dfd314ebc919,auto_exact,A,0,,
 test,ko-013,87,400852bb,ingredient,ing_400852bb195f,auto_exact,A,0,,
-test,ko-013,88,4d81d5fb,ingredient,ing_4d81d5fb255f,auto_exact,A,0,,
+test,ko-013,88,4d81d5fb,ingredient,ing_4d81d5fb255f,auto_exact,A,0,rule_r4,[규칙] R4_name_key_equal [규칙] R4_name_key_equal
 test,ko-013,89,2f5e2d6b,ingredient,ing_2f5e2d6bc5b0,auto_exact,A,0,,
 test,ko-013,90,d421eb0c,ingredient,ing_d421eb0ca103,auto_exact,A,0,,
 test,ko-013,91,9181191e,ingredient,ing_9181191ed4b7,auto_exact,A,0,,
 test,ko-013,92,081c0a56,ingredient,ing_081c0a56a558,auto_exact,A,0,,
-test,ko-013,93,9488a205,parse_error,,llm_candidate,C,1,,색상 표기가 성분 이름에 붙음
+test,ko-013,93,9488a205,parse_error,,llm_candidate,C,1,human,색상 표기가 성분 이름에 붙음
 test,ko-013,94,b3882d7e,ingredient,ing_b3882d7e4ba0,auto_exact,A,0,,
 test,ko-013,95,ad7bce89,ingredient,ing_ad7bce8961fc,auto_exact,A,0,,
 test,ko-013,96,cce8de8f,ingredient,ing_cce8de8fbee3,auto_exact,A,0,,
 test,ko-013,97,dc536ec6,ingredient,ing_dc536ec645a1,auto_exact,A,0,,
-test,ko-013,98,32c68b1f,ingredient,ing_32c68b1fea1b,auto_exact,A,0,,
+test,ko-013,98,32c68b1f,ingredient,ing_32c68b1fea1b,auto_exact,A,0,rule_r4,[규칙] R4_name_key_equal [규칙] R4_name_key_equal
 test,ko-013,99,570fe457,ingredient,ing_570fe4575c20,auto_exact,A,0,,
-test,ko-013,100,43d3b1b0,ingredient,ing_43d3b1b09b39,auto_exact,A,0,,
+test,ko-013,100,43d3b1b0,ingredient,ing_43d3b1b09b39,auto_exact,A,0,rule_r4,[규칙] R4_name_key_equal [규칙] R4_name_key_equal
 test,ko-013,101,ffdb50b2,ingredient,ing_ffdb50b2d56f,auto_exact,A,0,,
 test,ko-013,102,4dea3f4f,ingredient,ing_4dea3f4f2cef,auto_exact,A,0,,
 test,ko-013,103,76202982,ingredient,ing_76202982683b,auto_exact,A,0,,
 test,ko-013,104,67e09d6b,ingredient,ing_67e09d6b25ad,auto_exact,A,0,,
 test,ko-013,105,dbbebdb7,ingredient,ing_dbbebdb791ab,auto_exact,A,0,,
-test,ko-013,106,294b589e,ingredient,ing_294b589e68ad,auto_exact,A,0,,
-test,ko-013,107,cb08b79b,ingredient,ing_1014dd5216bb,llm_candidate,C,1,,괄호 안 CI 번호가 붙음. 표준명이 같은 항목을 정답으로 함
+test,ko-013,106,294b589e,ingredient,ing_294b589e68ad,auto_exact,A,0,rule_r4,[규칙] R4_name_key_equal [규칙] R4_name_key_equal
+test,ko-013,107,cb08b79b,ingredient,ing_1014dd5216bb,llm_candidate,C,1,human,괄호 안 CI 번호가 붙음. 표준명이 같은 항목을 정답으로 함
 test,ko-013,108,40967095,ingredient,ing_409670959d75,auto_exact,A,0,,
 test,ko-013,109,93772a79,ingredient,ing_93772a79ff6f,auto_exact,A,0,,
-test,ko-013,110,f7cf3f88,ingredient,ing_f7cf3f88bed9,auto_exact,A,0,,
-test,ko-013,111,2c65e522,ingredient,ing_2c65e52211f1,auto_exact,A,0,,
-test,ko-013,112,fbf6991e,ingredient,ing_fbf6991ef04e,auto_exact,A,0,,
+test,ko-013,110,f7cf3f88,ingredient,ing_f7cf3f88bed9,auto_exact,A,0,rule_r4,[규칙] R4_name_key_equal [규칙] R4_name_key_equal
+test,ko-013,111,2c65e522,ingredient,ing_2c65e52211f1,auto_exact,A,0,rule_r4,[규칙] R4_name_key_equal [규칙] R4_name_key_equal
+test,ko-013,112,fbf6991e,ingredient,ing_fbf6991ef04e,auto_exact,A,0,rule_r4,[규칙] R4_name_key_equal [규칙] R4_name_key_equal
 test,ko-013,113,947e079f,ingredient,ing_947e079f9454,auto_exact,A,0,,
 test,ko-013,114,42aa7fb9,ingredient,ing_42aa7fb94546,auto_exact,A,0,,
 test,ko-013,115,953cc3c3,ingredient,ing_953cc3c32d49,auto_exact,A,0,,
@@ -1166,34 +1166,34 @@ test,ko-013,118,e690a7a3,ingredient,ing_e690a7a343ed,auto_exact,A,0,,
 test,ko-013,119,272d83d9,ingredient,ing_272d83d982f5,auto_exact,A,0,,
 test,ko-013,120,400852bb,ingredient,ing_400852bb195f,auto_exact,A,0,,
 test,ko-013,121,dfd314eb,ingredient,ing_dfd314ebc919,auto_exact,A,0,,
-test,ko-013,122,4d81d5fb,ingredient,ing_4d81d5fb255f,auto_exact,A,0,,
+test,ko-013,122,4d81d5fb,ingredient,ing_4d81d5fb255f,auto_exact,A,0,rule_r4,[규칙] R4_name_key_equal [규칙] R4_name_key_equal
 test,ko-013,123,2f5e2d6b,ingredient,ing_2f5e2d6bc5b0,auto_exact,A,0,,
 test,ko-013,124,d421eb0c,ingredient,ing_d421eb0ca103,auto_exact,A,0,,
 test,ko-013,125,9181191e,ingredient,ing_9181191ed4b7,auto_exact,A,0,,
 test,ko-013,126,081c0a56,ingredient,ing_081c0a56a558,auto_exact,A,0,,
-test,ko-013,127,8a8e1c8f,parse_error,,llm_candidate,C,1,,색상 표기가 성분 이름에 붙음
+test,ko-013,127,8a8e1c8f,parse_error,,llm_candidate,C,1,human,색상 표기가 성분 이름에 붙음
 test,ko-013,128,b3882d7e,ingredient,ing_b3882d7e4ba0,auto_exact,A,0,,
 test,ko-013,129,ad7bce89,ingredient,ing_ad7bce8961fc,auto_exact,A,0,,
 test,ko-013,130,cce8de8f,ingredient,ing_cce8de8fbee3,auto_exact,A,0,,
 test,ko-013,131,dc536ec6,ingredient,ing_dc536ec645a1,auto_exact,A,0,,
-test,ko-013,132,32c68b1f,ingredient,ing_32c68b1fea1b,auto_exact,A,0,,
+test,ko-013,132,32c68b1f,ingredient,ing_32c68b1fea1b,auto_exact,A,0,rule_r4,[규칙] R4_name_key_equal [규칙] R4_name_key_equal
 test,ko-013,133,570fe457,ingredient,ing_570fe4575c20,auto_exact,A,0,,
-test,ko-013,134,43d3b1b0,ingredient,ing_43d3b1b09b39,auto_exact,A,0,,
+test,ko-013,134,43d3b1b0,ingredient,ing_43d3b1b09b39,auto_exact,A,0,rule_r4,[규칙] R4_name_key_equal [규칙] R4_name_key_equal
 test,ko-013,135,ffdb50b2,ingredient,ing_ffdb50b2d56f,auto_exact,A,0,,
 test,ko-013,136,4dea3f4f,ingredient,ing_4dea3f4f2cef,auto_exact,A,0,,
 test,ko-013,137,76202982,ingredient,ing_76202982683b,auto_exact,A,0,,
 test,ko-013,138,67e09d6b,ingredient,ing_67e09d6b25ad,auto_exact,A,0,,
 test,ko-013,139,dbbebdb7,ingredient,ing_dbbebdb791ab,auto_exact,A,0,,
 test,ko-013,140,361584cf,ingredient,ing_361584cf6f5a,auto_exact,A,0,,
-test,ko-013,141,294b589e,ingredient,ing_294b589e68ad,auto_exact,A,0,,
+test,ko-013,141,294b589e,ingredient,ing_294b589e68ad,auto_exact,A,0,rule_r4,[규칙] R4_name_key_equal [규칙] R4_name_key_equal
 test,ko-013,142,40967095,ingredient,ing_409670959d75,auto_exact,A,0,,
-test,ko-013,143,fbf6991e,ingredient,ing_fbf6991ef04e,auto_exact,A,0,,
+test,ko-013,143,fbf6991e,ingredient,ing_fbf6991ef04e,auto_exact,A,0,rule_r4,[규칙] R4_name_key_equal [규칙] R4_name_key_equal
 test,ko-013,144,400852bb,ingredient,ing_400852bb195f,auto_exact,A,0,,
 test,ko-013,145,947e079f,ingredient,ing_947e079f9454,auto_exact,A,0,,
 test,ko-013,146,42aa7fb9,ingredient,ing_42aa7fb94546,auto_exact,A,0,,
 test,ko-013,147,953cc3c3,ingredient,ing_953cc3c32d49,auto_exact,A,0,,
 test,ko-013,148,58b351bd,ingredient,ing_58b351bd379c,auto_exact,A,0,,
-test,ko-013,149,fbf6991e,ingredient,ing_fbf6991ef04e,auto_exact,A,0,,
+test,ko-013,149,fbf6991e,ingredient,ing_fbf6991ef04e,auto_exact,A,0,rule_r4,[규칙] R4_name_key_equal [규칙] R4_name_key_equal
 test,ko-013,150,81790768,ingredient,ing_8179076837fb,auto_exact,A,0,,
 test,ko-013,151,49fc055d,ingredient,ing_49fc055d21e3,auto_exact,A,0,,
 test,ko-013,152,272d83d9,ingredient,ing_272d83d982f5,auto_exact,A,0,,
@@ -1209,7 +1209,7 @@ test,ko-014,2,4d8f3fda,ingredient,ing_4d8f3fda9db9,auto_exact,A,0,,
 test,ko-014,3,ad7bce89,ingredient,ing_ad7bce8961fc,auto_exact,A,0,,
 test,ko-014,4,ea50a427,ingredient,ing_ea50a427ea2f,auto_exact,A,0,,
 test,ko-014,5,c35799e2,ingredient,ing_c35799e2692c,auto_exact,A,0,,
-test,ko-014,6,43d3b1b0,ingredient,ing_43d3b1b09b39,auto_exact,A,0,,
+test,ko-014,6,43d3b1b0,ingredient,ing_43d3b1b09b39,auto_exact,A,0,rule_r4,[규칙] R4_name_key_equal [규칙] R4_name_key_equal
 test,ko-014,7,fe0dd774,ingredient,ing_fe0dd7749386,auto_exact,A,0,,
 test,ko-014,8,c507ccc8,ingredient,ing_c507ccc8423e,auto_exact,A,0,,
 test,ko-014,9,e9b86ad8,ingredient,ing_e9b86ad81fc4,auto_exact,A,0,,
@@ -1222,21 +1222,21 @@ test,ko-014,15,5c553af9,ingredient,ing_5c553af9a3ca,auto_exact,A,0,,
 test,ko-014,16,5dfb359c,ingredient,ing_5dfb359cabf7,auto_exact,A,0,,
 test,ko-014,17,7752497b,ingredient,ing_7752497bb47c,auto_exact,A,0,,
 test,ko-014,18,97579eb1,ingredient,ing_97579eb11df7,auto_exact,A,0,,
-test,ko-014,19,294b589e,ingredient,ing_294b589e68ad,auto_exact,A,0,,
+test,ko-014,19,294b589e,ingredient,ing_294b589e68ad,auto_exact,A,0,rule_r4,[규칙] R4_name_key_equal [규칙] R4_name_key_equal
 test,ko-014,20,17640144,ingredient,ing_176401447c0c,auto_exact,A,0,,
 test,ko-014,21,b9697773,ingredient,ing_b969777389f7,auto_exact,A,0,,
 test,ko-014,22,81790768,ingredient,ing_8179076837fb,auto_exact,A,0,,
 test,ko-014,23,a9e79d0a,ingredient,ing_a9e79d0ade95,auto_exact,A,0,,
 test,ko-014,24,dfd314eb,ingredient,ing_dfd314ebc919,auto_exact,A,0,,
-test,ko-014,25,05de533e,ingredient,ing_54f23bf23ac1,auto_exact,A,0,,
+test,ko-014,25,05de533e,ingredient,ing_54f23bf23ac1,auto_exact,A,0,rule_r4,[규칙] R4_name_key_equal [규칙] R4_name_key_equal
 test,ko-014,26,d421eb0c,ingredient,ing_d421eb0ca103,auto_exact,A,0,,
 test,ko-014,27,2f5e2d6b,ingredient,ing_2f5e2d6bc5b0,auto_exact,A,0,,
 test,ko-014,28,9181191e,ingredient,ing_9181191ed4b7,auto_exact,A,0,,
 test,ko-014,29,081c0a56,ingredient,ing_081c0a56a558,auto_exact,A,0,,
 test,ko-014,30,7dc1fa6b,ingredient,ing_7dc1fa6b1734,auto_exact,A,0,,
-test,ko-016,0,841f12c6,parse_error,,llm_candidate,C,1,,함유 문구가 붙어 한 토큰이 됨
+test,ko-016,0,841f12c6,parse_error,,llm_candidate,C,1,human,함유 문구가 붙어 한 토큰이 됨
 test,ko-016,1,c33ad47f,ingredient,ing_c33ad47fe13f,auto_exact,A,0,,
-test,ko-016,2,7aede789,ingredient,ing_7aede7895f03,auto_exact,A,0,,
+test,ko-016,2,7aede789,ingredient,ing_7aede7895f03,auto_exact,A,0,rule_r4,[규칙] R4_name_key_equal [규칙] R4_name_key_equal
 test,ko-016,3,aa5e6b2e,ingredient,ing_aa5e6b2e8016,auto_exact,A,0,,
 test,ko-016,4,ce1b5d96,ingredient,ing_ce1b5d961107,auto_exact,A,0,,
 test,ko-016,5,b17a4057,ingredient,ing_b17a40571de1,auto_exact,A,0,,
@@ -1249,7 +1249,7 @@ test,ko-016,11,dfd314eb,ingredient,ing_dfd314ebc919,auto_exact,A,0,,
 test,ko-016,12,65d4e3b4,ingredient,ing_65d4e3b4636d,auto_exact,A,0,,
 test,ko-016,13,b2c63804,ingredient,ing_b2c638049049,auto_exact,A,0,,
 test,ko-016,14,0f84338b,ingredient,ing_0f84338bcd11,auto_exact,A,0,,
-test,ko-016,15,4880293d,ingredient,ing_4880293d4b40,auto_exact,A,0,,
+test,ko-016,15,4880293d,ingredient,ing_4880293d4b40,auto_exact,A,0,rule_r4,[규칙] R4_name_key_equal [규칙] R4_name_key_equal
 test,ko-016,16,99115023,ingredient,ing_99115023cf77,auto_exact,A,0,,
 test,ko-016,17,8033759c,ingredient,ing_8033759c2106,auto_exact,A,0,,
 test,ko-016,18,8df929a1,ingredient,ing_8df929a12c74,auto_exact,A,0,,
@@ -1261,23 +1261,23 @@ test,ko-016,23,a860f5f0,ingredient,ing_a860f5f04976,auto_exact,A,0,,
 test,ko-016,24,c5c9b325,ingredient,ing_c5c9b32530d1,auto_exact,A,0,,
 test,ko-016,25,8af90448,ingredient,ing_8af9044839f0,auto_exact,A,0,,
 test,ko-016,26,286796fc,ingredient,ing_286796fc380a,auto_exact,A,0,,
-test,ko-016,27,b6421188,ingredient,ing_b642118856ca,auto_exact,A,0,,
-test,ko-016,28,ce2a0233,ingredient,ing_ce2a02337784,auto_exact,A,0,,
+test,ko-016,27,b6421188,ingredient,ing_b642118856ca,auto_exact,A,0,rule_r4,[규칙] R4_name_key_equal [규칙] R4_name_key_equal
+test,ko-016,28,ce2a0233,ingredient,ing_ce2a02337784,auto_exact,A,0,rule_r4,[규칙] R4_name_key_equal [규칙] R4_name_key_equal
 test,ko-016,29,731c4400,ingredient,ing_731c44008793,auto_exact,A,0,,
 test,ko-016,30,e74a29e2,ingredient,ing_e74a29e29e2c,auto_exact,A,0,,
-test,ko-016,31,f547fffd,ingredient,ing_aea0ac3c9fd4,auto_exact,A,0,,
+test,ko-016,31,f547fffd,ingredient,ing_aea0ac3c9fd4,auto_exact,A,0,rule_r4,[규칙] R4_name_key_equal [규칙] R4_name_key_equal
 test,ko-016,32,d3cc9d66,ingredient,ing_d3cc9d6693c9,auto_exact,A,0,,
 test,ko-016,33,db605bf2,ingredient,ing_db605bf2cc4d,auto_exact,A,0,,
-test,ko-016,34,1df5a4ad,ingredient,ing_1df5a4ad4343,llm_candidate,C,1,,마스터에 같은 키의 항목이 둘이라 표준명이 같은 항목을 정답으로 함
+test,ko-016,34,1df5a4ad,ingredient,ing_1df5a4ad4343,llm_candidate,C,1,human,마스터에 같은 키의 항목이 둘이라 표준명이 같은 항목을 정답으로 함
 test,ko-016,35,acc7b821,ingredient,ing_acc7b82104ba,auto_exact,A,0,,
 test,ko-016,36,2f5e2d6b,ingredient,ing_2f5e2d6bc5b0,auto_exact,A,0,,
 test,ko-016,37,1538adc7,ingredient,ing_1538adc7dbf7,auto_exact,A,0,,
 test,ko-016,38,016864e3,ingredient,ing_016864e38e0e,auto_exact,A,0,,
 test,ko-016,39,a296a998,ingredient,ing_a296a9986fab,auto_exact,A,0,,
-test,ko-016,40,2f2e49de,ingredient,ing_2f2e49de83b5,auto_exact,A,0,,
+test,ko-016,40,2f2e49de,ingredient,ing_2f2e49de83b5,auto_exact,A,0,rule_r4,[규칙] R4_name_key_equal [규칙] R4_name_key_equal
 test,ko-016,41,0f8687a7,ingredient,ing_0f8687a7b0bf,auto_exact,A,0,,
 test,ko-016,42,8921fefa,ingredient,ing_8921fefa5e80,auto_exact,A,0,,
-test,ko-016,43,8dad15f3,ingredient,ing_8dad15f3fdd1,auto_exact,A,0,,
+test,ko-016,43,8dad15f3,ingredient,ing_8dad15f3fdd1,auto_exact,A,0,rule_r4,[규칙] R4_name_key_equal [규칙] R4_name_key_equal
 test,ko-016,44,f7d02d5e,ingredient,ing_f7d02d5ebc89,auto_exact,A,0,,
 test,ko-016,45,081c0a56,ingredient,ing_081c0a56a558,auto_exact,A,0,,
 test,ko-016,46,a32e6b1a,ingredient,ing_a32e6b1a8cbd,auto_exact,A,0,,
@@ -1286,19 +1286,19 @@ test,ko-023,0,d7a9dfe6,ingredient,ing_d7a9dfe65a1a,auto_exact,A,0,,
 test,ko-023,1,dfd314eb,ingredient,ing_dfd314ebc919,auto_exact,A,0,,
 test,ko-023,2,3a397a6f,ingredient,ing_3a397a6f98cd,auto_exact,A,0,,
 test,ko-023,3,8843ba92,ingredient,ing_8843ba92c07c,auto_exact,A,0,,
-test,ko-023,4,16984097,ingredient,ing_1a90f6079702,auto_exact,A,0,,
+test,ko-023,4,16984097,ingredient,ing_1a90f6079702,auto_exact,A,0,rule_r4,[규칙] R4_name_key_equal [규칙] R4_name_key_equal
 test,ko-023,5,3718c9d5,ingredient,ing_3718c9d5ecaf,auto_exact,A,0,,
-test,ko-023,6,f4c7c718,ingredient,ing_d63f1de6a634,auto_exact,A,0,,
+test,ko-023,6,f4c7c718,ingredient,ing_d63f1de6a634,auto_exact,A,0,rule_r4,[규칙] R4_name_key_equal [규칙] R4_name_key_equal
 test,ko-023,7,2435ddca,ingredient,ing_2435ddcab4be,auto_exact,A,0,,
 test,ko-023,8,1cd5e820,ingredient,ing_1cd5e820c1e3,auto_exact,A,0,,
 test,ko-023,9,381aaf4c,ingredient,ing_381aaf4c3421,auto_exact,A,0,,
-test,ko-023,10,c1c313ef,ingredient,ing_d7b3fc847788,auto_exact,A,0,,
+test,ko-023,10,c1c313ef,ingredient,ing_d7b3fc847788,auto_exact,A,0,rule_r4,[규칙] R4_name_key_equal [규칙] R4_name_key_equal
 test,ko-023,11,69fcf080,ingredient,ing_69fcf080388a,auto_exact,A,0,,
 test,ko-023,12,09fb8284,ingredient,ing_09fb82844b31,auto_exact,A,0,,
 test,ko-023,13,286796fc,ingredient,ing_286796fc380a,auto_exact,A,0,,
 test,ko-023,14,81790768,ingredient,ing_8179076837fb,auto_exact,A,0,,
-test,ko-023,15,9ce6007d,ingredient,ing_9ce6007d10ad,auto_exact,A,0,,
-test,ko-023,16,30261aff,ingredient,ing_dad336356175,auto_exact,A,0,,
+test,ko-023,15,9ce6007d,ingredient,ing_9ce6007d10ad,auto_exact,A,0,rule_r4,[규칙] R4_name_key_equal [규칙] R4_name_key_equal
+test,ko-023,16,30261aff,ingredient,ing_dad336356175,auto_exact,A,0,rule_r4,[규칙] R4_name_key_equal [규칙] R4_name_key_equal
 test,ko-023,17,2f5e2d6b,ingredient,ing_2f5e2d6bc5b0,auto_exact,A,0,,
 test,ko-026,0,d7a9dfe6,ingredient,ing_d7a9dfe65a1a,auto_exact,A,0,,
 test,ko-026,1,3a397a6f,ingredient,ing_3a397a6f98cd,auto_exact,A,0,,
@@ -1314,23 +1314,23 @@ test,ko-026,10,a3258db1,ingredient,ing_a3258db14e56,auto_exact,A,0,,
 test,ko-026,11,b3cd2e8c,ingredient,ing_b3cd2e8cb4b0,auto_exact,A,0,,
 test,ko-026,12,65d4e3b4,ingredient,ing_65d4e3b4636d,auto_exact,A,0,,
 test,ko-026,13,286796fc,ingredient,ing_286796fc380a,auto_exact,A,0,,
-test,ko-026,14,50b5a698,ingredient,ing_50b5a698db47,auto_exact,A,0,,
+test,ko-026,14,50b5a698,ingredient,ing_50b5a698db47,auto_exact,A,0,rule_r4,[규칙] R4_name_key_equal [규칙] R4_name_key_equal
 test,ko-026,15,09fb8284,ingredient,ing_09fb82844b31,auto_exact,A,0,,
-test,ko-026,16,a8d901dd,ingredient,ing_a8d901ddbd09,llm_candidate,C,1,,마스터에 같은 키의 항목이 둘이라 표준명이 같은 항목을 정답으로 함
+test,ko-026,16,a8d901dd,ingredient,ing_a8d901ddbd09,llm_candidate,C,1,human,마스터에 같은 키의 항목이 둘이라 표준명이 같은 항목을 정답으로 함
 test,ko-026,17,b2c63804,ingredient,ing_b2c638049049,auto_exact,A,0,,
 test,ko-026,18,52cd56b9,ingredient,ing_52cd56b9b39b,auto_exact,A,0,,
 test,ko-026,19,c33ad47f,ingredient,ing_c33ad47fe13f,auto_exact,A,0,,
 test,ko-026,20,2f5e2d6b,ingredient,ing_2f5e2d6bc5b0,auto_exact,A,0,,
 test,ko-026,21,928bc23a,ingredient,ing_928bc23a14db,auto_exact,A,0,,
-test,ko-026,22,854f89a9,ingredient,ing_854f89a9942f,auto_exact,A,0,,
+test,ko-026,22,854f89a9,ingredient,ing_854f89a9942f,auto_exact,A,0,rule_r4,[규칙] R4_name_key_equal [규칙] R4_name_key_equal
 test,ko-026,23,c08fc5fb,ingredient,ing_c08fc5fbce42,auto_exact,A,0,,
 test,ko-026,24,496e9c86,ingredient,ing_496e9c86fa99,auto_exact,A,0,,
 test,ko-026,25,4ec46ea6,ingredient,ing_4ec46ea676f8,auto_exact,A,0,,
-test,ko-026,26,df095534,ingredient,ing_df0955346098,auto_exact,A,0,,
+test,ko-026,26,df095534,ingredient,ing_df0955346098,auto_exact,A,0,rule_r4,[규칙] R4_name_key_equal [규칙] R4_name_key_equal
 test,ko-026,27,bf819613,ingredient,ing_bf8196132d66,auto_exact,A,0,,
 test,ko-026,28,a7cd571d,ingredient,ing_a7cd571d94b7,auto_exact,A,0,,
 test,ko-026,29,9f55642c,ingredient,ing_9f55642c68c6,auto_exact,A,0,,
-test,ko-026,30,95b9441a,ingredient,ing_95b9441a2717,auto_exact,A,0,,
+test,ko-026,30,95b9441a,ingredient,ing_95b9441a2717,auto_exact,A,0,rule_r4,[규칙] R4_name_key_equal [규칙] R4_name_key_equal
 test,ko-026,31,d81682ed,ingredient,ing_d81682edc5dc,auto_exact,A,0,,
 test,ko-026,32,6de2866b,ingredient,ing_6de2866ba177,auto_exact,A,0,,
 test,ko-026,33,14f2762b,ingredient,ing_14f2762bf357,auto_exact,A,0,,
@@ -1346,11 +1346,11 @@ test,ko-026,42,036137ca,ingredient,ing_036137cae092,auto_exact,A,0,,
 test,ko-026,43,de195b8a,ingredient,ing_de195b8adc33,auto_exact,A,0,,
 test,ko-026,44,4b5aea6e,ingredient,ing_4b5aea6e5286,auto_exact,A,0,,
 test,ko-026,45,2b32c4a8,ingredient,ing_2b32c4a81fc8,auto_exact,A,0,,
-test,ko-029,0,8699520f,ingredient,ing_d7a9dfe65a1a,auto_exact,A,0,,
+test,ko-029,0,8699520f,ingredient,ing_d7a9dfe65a1a,auto_exact,A,0,rule_r4,[규칙] R4_name_key_equal [규칙] R4_name_key_equal
 test,ko-029,1,d254f346,ingredient,ing_d254f346b7ab,auto_exact,A,0,,
 test,ko-029,2,047f7ef1,ingredient,ing_047f7ef115d7,auto_exact,A,0,,
 test,ko-029,3,509a477a,ingredient,ing_509a477a88a2,auto_exact,A,0,,
-test,ko-029,4,b6f7a2e3,parse_error,,llm_candidate,C,1,,제N제 표기가 구분자 없이 성분에 붙음
+test,ko-029,4,b6f7a2e3,parse_error,,llm_candidate,C,1,human,제N제 표기가 구분자 없이 성분에 붙음
 test,ko-029,5,49f928d0,ingredient,ing_49f928d0a926,auto_exact,A,0,,
 test,ko-029,6,8843ba92,ingredient,ing_8843ba92c07c,auto_exact,A,0,,
 test,ko-029,7,52ced925,ingredient,ing_52ced925622c,auto_exact,A,0,,
@@ -1361,7 +1361,7 @@ test,ko-029,11,1c2479e2,ingredient,ing_1c2479e2a05f,auto_exact,A,0,,
 test,ko-029,12,61e71d8b,ingredient,ing_61e71d8b425e,auto_exact,A,0,,
 test,ko-029,13,99a512ec,ingredient,ing_99a512ece06d,auto_exact,A,0,,
 test,ko-029,14,a5ab497b,ingredient,ing_a5ab497b9340,auto_exact,A,0,,
-test,ko-029,15,33f5fe1d,parse_error,,llm_candidate,C,1,,제N제 표기가 구분자 없이 성분에 붙음
+test,ko-029,15,33f5fe1d,parse_error,,llm_candidate,C,1,rule,"제N제 표기가 구분자 없이 성분에 붙음 [규칙] R2_colon_note,R2_set_label [규칙] R2_colon_note,R2_set_label"
 test,ko-029,16,9b8f595b,ingredient,ing_9b8f595ba7b4,auto_exact,A,0,,
 test,ko-029,17,d254f346,ingredient,ing_d254f346b7ab,auto_exact,A,0,,
 test,ko-029,18,187d3f3a,ingredient,ing_187d3f3a5e3b,auto_exact,A,0,,
@@ -1382,21 +1382,21 @@ test,ko-031,13,3217f7b3,ingredient,ing_3217f7b35922,auto_exact,A,0,,
 test,ko-031,14,1cd5e820,ingredient,ing_1cd5e820c1e3,auto_exact,A,0,,
 test,ko-031,15,43708ccf,ingredient,ing_43708ccf5c61,auto_exact,A,0,,
 test,ko-031,16,ee97f826,ingredient,ing_ee97f826054e,auto_exact,A,0,,
-test,ko-031,17,05cbc890,ingredient,ing_2a2a5fb1e7e7,auto_exact,A,0,,
+test,ko-031,17,05cbc890,ingredient,ing_2a2a5fb1e7e7,auto_exact,A,0,rule_r4,[규칙] R4_name_key_equal [규칙] R4_name_key_equal
 test,ko-031,18,b65c1f5d,ingredient,ing_b65c1f5dca81,auto_exact,A,0,,
 test,ko-031,19,286796fc,ingredient,ing_286796fc380a,auto_exact,A,0,,
 test,ko-031,20,851533d9,ingredient,ing_851533d9db22,auto_exact,A,0,,
 test,ko-031,21,7dc1fa6b,ingredient,ing_7dc1fa6b1734,auto_exact,A,0,,
 test,ko-031,22,69fcf080,ingredient,ing_69fcf080388a,auto_exact,A,0,,
-test,ko-031,23,df095534,ingredient,ing_df0955346098,auto_exact,A,0,,
-test,ko-031,24,b6421188,ingredient,ing_b642118856ca,auto_exact,A,0,,
+test,ko-031,23,df095534,ingredient,ing_df0955346098,auto_exact,A,0,rule_r4,[규칙] R4_name_key_equal [규칙] R4_name_key_equal
+test,ko-031,24,b6421188,ingredient,ing_b642118856ca,auto_exact,A,0,rule_r4,[규칙] R4_name_key_equal [규칙] R4_name_key_equal
 test,ko-031,25,8033759c,ingredient,ing_8033759c2106,auto_exact,A,0,,
 test,ko-031,26,81790768,ingredient,ing_8179076837fb,auto_exact,A,0,,
 test,ko-031,27,2f5e2d6b,ingredient,ing_2f5e2d6bc5b0,auto_exact,A,0,,
 test,ko-031,28,731c4400,ingredient,ing_731c44008793,auto_exact,A,0,,
 test,ko-031,29,35a0520d,ingredient,ing_35a0520ddca2,auto_exact,A,0,,
 test,ko-031,30,e0fedd62,ingredient,ing_e0fedd627ad2,auto_exact,A,0,,
-test,ko-031,31,8fd22f5f,ingredient,ing_8fd22f5f6ae4,auto_exact,A,0,,
+test,ko-031,31,8fd22f5f,ingredient,ing_8fd22f5f6ae4,auto_exact,A,0,rule_r4,[규칙] R4_name_key_equal [규칙] R4_name_key_equal
 test,ko-031,32,1a686af2,ingredient,ing_1a686af24695,auto_exact,A,0,,
 test,ko-031,33,886c662a,ingredient,ing_886c662afdd9,auto_exact,A,0,,
 test,ko-031,34,b78960b7,ingredient,ing_b78960b7f69c,auto_exact,A,0,,
@@ -1414,9 +1414,9 @@ test,ko-032,7,1cd5e820,ingredient,ing_1cd5e820c1e3,auto_exact,A,0,,
 test,ko-032,8,b65c1f5d,ingredient,ing_b65c1f5dca81,auto_exact,A,0,,
 test,ko-032,9,286796fc,ingredient,ing_286796fc380a,auto_exact,A,0,,
 test,ko-032,10,81790768,ingredient,ing_8179076837fb,auto_exact,A,0,,
-test,ko-032,11,df095534,ingredient,ing_df0955346098,auto_exact,A,0,,
+test,ko-032,11,df095534,ingredient,ing_df0955346098,auto_exact,A,0,rule_r4,[규칙] R4_name_key_equal [규칙] R4_name_key_equal
 test,ko-032,12,731c4400,ingredient,ing_731c44008793,auto_exact,A,0,,
-test,ko-032,13,8fd22f5f,ingredient,ing_8fd22f5f6ae4,auto_exact,A,0,,
+test,ko-032,13,8fd22f5f,ingredient,ing_8fd22f5f6ae4,auto_exact,A,0,rule_r4,[규칙] R4_name_key_equal [규칙] R4_name_key_equal
 test,ko-032,14,1a686af2,ingredient,ing_1a686af24695,auto_exact,A,0,,
 test,ko-032,15,886c662a,ingredient,ing_886c662afdd9,auto_exact,A,0,,
 test,ko-032,16,2f5e2d6b,ingredient,ing_2f5e2d6bc5b0,auto_exact,A,0,,
@@ -1427,67 +1427,67 @@ test,ko-035,1,65d4e3b4,ingredient,ing_65d4e3b4636d,auto_exact,A,0,,
 test,ko-035,2,dfd314eb,ingredient,ing_dfd314ebc919,auto_exact,A,0,,
 test,ko-035,3,d254f346,ingredient,ing_d254f346b7ab,auto_exact,A,0,,
 test,ko-035,4,b2c63804,ingredient,ing_b2c638049049,auto_exact,A,0,,
-test,ko-035,5,c7c8567f,ingredient,ing_8e231c3e1ede,auto_exact,A,0,,
+test,ko-035,5,c7c8567f,ingredient,ing_8e231c3e1ede,auto_exact,A,0,rule_r4,[규칙] R4_name_key_equal [규칙] R4_name_key_equal
 test,ko-035,6,6ed153f5,ingredient,ing_6ed153f54a1a,auto_exact,A,0,,
 test,ko-035,7,d63f1de6,ingredient,ing_d63f1de6a634,auto_exact,A,0,,
-test,ko-035,8,2b691714,ingredient,ing_2b6917149b15,auto_exact,A,0,,
-test,ko-035,9,4fe25dd7,ingredient,ing_d9e812746563,auto_exact,A,0,,
+test,ko-035,8,2b691714,ingredient,ing_2b6917149b15,auto_exact,A,0,rule_r4,[규칙] R4_name_key_equal [규칙] R4_name_key_equal
+test,ko-035,9,4fe25dd7,ingredient,ing_d9e812746563,auto_exact,A,0,rule_r4,[규칙] R4_name_key_equal [규칙] R4_name_key_equal
 test,ko-035,10,bd61ba0b,ingredient,ing_bd61ba0b455d,auto_exact,A,0,,
 test,ko-035,11,c33ad47f,ingredient,ing_c33ad47fe13f,auto_exact,A,0,,
-test,ko-035,12,8e658e15,ingredient,ing_ab9cd6776461,auto_exact,A,0,,
+test,ko-035,12,8e658e15,ingredient,ing_ab9cd6776461,auto_exact,A,0,rule_r4,[규칙] R4_name_key_equal [규칙] R4_name_key_equal
 test,ko-035,13,c75a1a0d,ingredient,ing_c75a1a0dad12,auto_exact,A,0,,
 test,ko-035,14,083ddb8b,ingredient,ing_083ddb8be8a5,auto_exact,A,0,,
-test,ko-035,15,e78bb231,ingredient,ing_ec1c5813d468,auto_exact,A,0,,
+test,ko-035,15,e78bb231,ingredient,ing_ec1c5813d468,auto_exact,A,0,rule_r4,[규칙] R4_name_key_equal [규칙] R4_name_key_equal
 test,ko-035,16,7dc1fa6b,ingredient,ing_7dc1fa6b1734,auto_exact,A,0,,
 test,ko-035,17,76202982,ingredient,ing_76202982683b,auto_exact,A,0,,
-test,ko-035,18,282c61d3,ingredient,ing_2f67c9c214a0,auto_exact,A,0,,
+test,ko-035,18,282c61d3,ingredient,ing_2f67c9c214a0,auto_exact,A,0,rule_r4,[규칙] R4_name_key_equal [규칙] R4_name_key_equal
 test,ko-035,19,e74a29e2,ingredient,ing_e74a29e29e2c,auto_exact,A,0,,
 test,ko-035,20,1cd5e820,ingredient,ing_1cd5e820c1e3,auto_exact,A,0,,
 test,ko-035,21,46cdca8a,ingredient,ing_46cdca8a7ac8,auto_exact,A,0,,
-test,ko-035,22,b83e0dd5,ingredient,ing_851533d9db22,auto_exact,A,0,,
+test,ko-035,22,b83e0dd5,ingredient,ing_851533d9db22,auto_exact,A,0,rule_r4,[규칙] R4_name_key_equal [규칙] R4_name_key_equal
 test,ko-035,23,9f453335,ingredient,ing_9f45333512ef,auto_exact,A,0,,
 test,ko-035,24,286796fc,ingredient,ing_286796fc380a,auto_exact,A,0,,
-test,ko-035,25,b6421188,ingredient,ing_b642118856ca,auto_exact,A,0,,
-test,ko-035,26,a247d8ad,ingredient,ing_34a347a6fdbd,auto_exact,A,0,,
+test,ko-035,25,b6421188,ingredient,ing_b642118856ca,auto_exact,A,0,rule_r4,[규칙] R4_name_key_equal [규칙] R4_name_key_equal
+test,ko-035,26,a247d8ad,ingredient,ing_34a347a6fdbd,auto_exact,A,0,rule_r4,[규칙] R4_name_key_equal [규칙] R4_name_key_equal
 test,ko-035,27,496e9c86,ingredient,ing_496e9c86fa99,auto_exact,A,0,,
 test,ko-035,28,08f72389,ingredient,ing_08f7238973f5,auto_exact,A,0,,
 test,ko-035,29,aa84b1d4,ingredient,ing_aa84b1d43f62,auto_exact,A,0,,
-test,ko-035,30,f8bb2f6b,ingredient,ing_928609c3eac4,auto_exact,A,0,,
-test,ko-035,31,74d9b3de,ingredient,ing_74d9b3de49d2,auto_exact,A,0,,
+test,ko-035,30,f8bb2f6b,ingredient,ing_928609c3eac4,auto_exact,A,0,rule_r4,[규칙] R4_name_key_equal [규칙] R4_name_key_equal
+test,ko-035,31,74d9b3de,ingredient,ing_74d9b3de49d2,auto_exact,A,0,rule_r4,[규칙] R4_name_key_equal [규칙] R4_name_key_equal
 test,ko-035,32,0752d861,ingredient,ing_0752d861f383,auto_exact,A,0,,
-test,ko-035,33,16e43510,ingredient,ing_7c8ba07c03b5,auto_exact,A,0,,
+test,ko-035,33,16e43510,ingredient,ing_7c8ba07c03b5,auto_exact,A,0,rule_r4,[규칙] R4_name_key_equal [규칙] R4_name_key_equal
 test,ko-035,34,238c4243,ingredient,ing_238c4243865f,auto_exact,A,0,,
 test,ko-035,35,10dc2b80,ingredient,ing_10dc2b800606,auto_exact,A,0,,
-test,ko-035,36,4af953f3,ingredient,ing_8a55504a5d56,auto_exact,A,0,,
+test,ko-035,36,4af953f3,ingredient,ing_8a55504a5d56,auto_exact,A,0,rule_r4,[규칙] R4_name_key_equal [규칙] R4_name_key_equal
 test,ko-035,37,23fdc5ec,ingredient,ing_23fdc5ecad8f,auto_exact,A,0,,
 test,ko-035,38,d685b2c4,ingredient,ing_d685b2c48b6a,auto_exact,A,0,,
 test,ko-035,39,b6afac1f,ingredient,ing_b6afac1f8b6c,auto_exact,A,0,,
 test,ko-035,40,2f5e2d6b,ingredient,ing_2f5e2d6bc5b0,auto_exact,A,0,,
 test,ko-035,41,77256745,ingredient,ing_772567457109,auto_exact,A,0,,
-test,ko-035,42,dd26ce68,ingredient,ing_dd26ce686782,auto_exact,A,0,,
+test,ko-035,42,dd26ce68,ingredient,ing_dd26ce686782,auto_exact,A,0,rule_r4,[규칙] R4_name_key_equal [규칙] R4_name_key_equal
 test,ko-035,43,09fb8284,ingredient,ing_09fb82844b31,auto_exact,A,0,,
-test,ko-038,0,60c62755,ingredient,ing_60c62755b4fd,auto_exact,A,0,,
+test,ko-038,0,60c62755,ingredient,ing_60c62755b4fd,auto_exact,A,0,rule_r4,[규칙] R4_name_key_equal [규칙] R4_name_key_equal
 test,ko-038,1,f3bc770a,ingredient,ing_f3bc770ab020,auto_exact,A,0,,
 test,ko-038,2,d9be035d,ingredient,ing_d9be035df737,auto_exact,A,0,,
 test,ko-038,3,487df19b,ingredient,ing_487df19b2846,auto_exact,A,0,,
 test,ko-038,4,8a95dcf9,ingredient,ing_8a95dcf942cc,auto_exact,A,0,,
 test,ko-038,5,0be95d89,ingredient,ing_0be95d89abe8,auto_exact,A,0,,
-test,ko-038,6,ce2a0233,ingredient,ing_ce2a02337784,auto_exact,A,0,,
-test,ko-038,7,a7090615,ingredient,ing_731c44008793,auto_exact,A,0,,
+test,ko-038,6,ce2a0233,ingredient,ing_ce2a02337784,auto_exact,A,0,rule_r4,[규칙] R4_name_key_equal [규칙] R4_name_key_equal
+test,ko-038,7,a7090615,ingredient,ing_731c44008793,auto_exact,A,0,rule_r4,[규칙] R4_name_key_equal [규칙] R4_name_key_equal
 test,ko-038,8,57b6f185,ingredient,ing_57b6f1856202,auto_exact,A,0,,
 test,ko-038,9,9893373b,ingredient,ing_9893373bd8c9,auto_exact,A,0,,
-test,ko-038,10,bdd1386d,ingredient,ing_8179076837fb,auto_exact,A,0,,
-test,ko-038,11,7861f6ad,ingredient,ing_7861f6ad5597,auto_exact,A,0,,
+test,ko-038,10,bdd1386d,ingredient,ing_8179076837fb,auto_exact,A,0,rule_r4,[규칙] R4_name_key_equal [규칙] R4_name_key_equal
+test,ko-038,11,7861f6ad,ingredient,ing_7861f6ad5597,auto_exact,A,0,rule_r4,[규칙] R4_name_key_equal [규칙] R4_name_key_equal
 test,ko-038,12,d3622464,ingredient,ing_d3622464ba63,auto_exact,A,0,,
 test,ko-038,13,2f5e2d6b,ingredient,ing_2f5e2d6bc5b0,auto_exact,A,0,,
 test,ko-038,14,973c7f31,ingredient,ing_973c7f314abf,auto_exact,A,0,,
 test,ko-038,15,3a397a6f,ingredient,ing_3a397a6f98cd,auto_exact,A,0,,
 test,ko-038,16,6a6152c4,ingredient,ing_6a6152c4b178,auto_exact,A,0,,
-test,ko-038,17,f0a82af7,ingredient,ing_a276c4fc5196,auto_exact,A,0,,
-test,ko-038,18,abdb3bfc,ingredient,ing_fa1c1aa9ab71,auto_exact,A,0,,
-test,ko-038,19,b3851d51,ingredient,ing_c065d16974f5,auto_exact,A,0,,
-test,ko-038,20,af3c1e8d,ingredient,ing_8b1f0af63785,auto_exact,A,0,,
-test,ko-038,21,ef073798,parse_error,,llm_candidate,C,1,,각주 문구가 성분에 붙음
+test,ko-038,17,f0a82af7,ingredient,ing_a276c4fc5196,auto_exact,A,0,rule_r4,[규칙] R4_name_key_equal [규칙] R4_name_key_equal
+test,ko-038,18,abdb3bfc,ingredient,ing_fa1c1aa9ab71,auto_exact,A,0,rule_r4,[규칙] R4_name_key_equal [규칙] R4_name_key_equal
+test,ko-038,19,b3851d51,ingredient,ing_c065d16974f5,auto_exact,A,0,rule_r4,[규칙] R4_name_key_equal [규칙] R4_name_key_equal
+test,ko-038,20,af3c1e8d,ingredient,ing_8b1f0af63785,auto_exact,A,0,rule_r4,[규칙] R4_name_key_equal [규칙] R4_name_key_equal
+test,ko-038,21,ef073798,parse_error,,llm_candidate,C,1,rule,각주 문구가 성분에 붙음 [규칙] R2_star_footnote [규칙] R2_star_footnote
 test,ko-041,0,d7a9dfe6,ingredient,ing_d7a9dfe65a1a,auto_exact,A,0,,
 test,ko-041,1,3a397a6f,ingredient,ing_3a397a6f98cd,auto_exact,A,0,,
 test,ko-041,2,dfd314eb,ingredient,ing_dfd314ebc919,auto_exact,A,0,,
@@ -1500,18 +1500,18 @@ test,ko-043,2,dfd314eb,ingredient,ing_dfd314ebc919,auto_exact,A,0,,
 test,ko-043,3,381aaf4c,ingredient,ing_381aaf4c3421,auto_exact,A,0,,
 test,ko-043,4,806f7a2c,ingredient,ing_806f7a2c9978,auto_exact,A,0,,
 test,ko-043,5,9d7a558a,ingredient,ing_9d7a558afaf7,auto_exact,A,0,,
-test,ko-043,6,ce2a0233,ingredient,ing_ce2a02337784,auto_exact,A,0,,
+test,ko-043,6,ce2a0233,ingredient,ing_ce2a02337784,auto_exact,A,0,rule_r4,[규칙] R4_name_key_equal [규칙] R4_name_key_equal
 test,ko-043,7,57b6f185,ingredient,ing_57b6f1856202,auto_exact,A,0,,
 test,ko-043,8,9893373b,ingredient,ing_9893373bd8c9,auto_exact,A,0,,
 test,ko-043,9,d3622464,ingredient,ing_d3622464ba63,auto_exact,A,0,,
-test,ko-043,10,7861f6ad,ingredient,ing_7861f6ad5597,auto_exact,A,0,,
+test,ko-043,10,7861f6ad,ingredient,ing_7861f6ad5597,auto_exact,A,0,rule_r4,[규칙] R4_name_key_equal [규칙] R4_name_key_equal
 test,ko-043,11,6a6152c4,ingredient,ing_6a6152c4b178,auto_exact,A,0,,
 test,ko-043,12,f2f904b7,ingredient,ing_f2f904b7e762,auto_exact,A,0,,
 test,ko-043,13,8033759c,ingredient,ing_8033759c2106,auto_exact,A,0,,
 test,ko-043,14,6ed153f5,ingredient,ing_6ed153f54a1a,auto_exact,A,0,,
 test,ko-043,15,b2c63804,ingredient,ing_b2c638049049,auto_exact,A,0,,
 test,ko-043,16,c4ba25c4,ingredient,ing_c4ba25c42e1a,auto_exact,A,0,,
-test,ko-043,17,dd26ce68,ingredient,ing_dd26ce686782,auto_exact,A,0,,
+test,ko-043,17,dd26ce68,ingredient,ing_dd26ce686782,auto_exact,A,0,rule_r4,[규칙] R4_name_key_equal [규칙] R4_name_key_equal
 test,ko-043,18,ebcf1b4d,ingredient,ing_ebcf1b4d43d9,auto_exact,A,0,,
 test,ko-043,19,64425cbc,ingredient,ing_64425cbcf65c,auto_exact,A,0,,
 test,ko-043,20,a7b6e40a,ingredient,ing_a7b6e40aa1a9,auto_exact,A,0,,
@@ -1531,4 +1531,4 @@ test,ko-043,33,731c4400,ingredient,ing_731c44008793,auto_exact,A,0,,
 test,ko-043,34,81790768,ingredient,ing_8179076837fb,auto_exact,A,0,,
 test,ko-043,35,fa1c1aa9,ingredient,ing_fa1c1aa9ab71,auto_exact,A,0,,
 test,ko-043,36,a276c4fc,ingredient,ing_a276c4fc5196,auto_exact,A,0,,
-test,ko-043,37,12b35ec3,parse_error,,llm_candidate,C,1,,각주 문구가 성분에 붙음
+test,ko-043,37,12b35ec3,parse_error,,llm_candidate,C,1,rule,각주 문구가 성분에 붙음 [규칙] R2_star_footnote [규칙] R2_star_footnote

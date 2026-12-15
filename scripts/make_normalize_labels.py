@@ -23,6 +23,7 @@ from flipfact.eval.normalize_gold import (
     TIER_B,
     TIER_C,
     GoldLabel,
+    read_labels,
     token_sha8,
     write_labels,
 )
@@ -105,6 +106,14 @@ def label_token(
 
 
 def main() -> None:
+    if (
+        LABELS.exists()
+        and any(lab.checked == "human" for lab in read_labels(LABELS))
+        and "--force" not in sys.argv
+    ):
+        sys.exit(
+            "사람이 확인한 라벨이 있어 덮어쓰지 않는다. 정말 다시 만들려면 --force (확인 답은 apply로 다시 반영해야 한다)."
+        )
     records = {r.product_id: r for r in load_available_records(PRODUCTS_RAW_DIR)}
     index = MasterIndex()
     decisions = load_decisions()

@@ -8,7 +8,7 @@
 
 import csv
 import hashlib
-from collections.abc import Iterable
+from collections.abc import Iterable, Mapping
 from pathlib import Path
 
 from pydantic import BaseModel, ConfigDict
@@ -21,11 +21,25 @@ PARSE_ERROR = (
     "parse_error"  # 파서가 토큰을 성분 하나로 자르지 못했다 (정규화 정확도에서 제외, 따로 센다)
 )
 NOT_AN_INGREDIENT = "not_an_ingredient"  # 성분이 아닌 문구(마케팅 표기 등)
-KINDS = {INGREDIENT, NOT_IN_MASTER, PARSE_ERROR, NOT_AN_INGREDIENT}
+AMBIGUOUS = (
+    "ambiguous"  # 원문만으로는 사람도 정답을 확정할 수 없다 (정규화 정확도에서 제외, 따로 센다)
+)
+KINDS = {INGREDIENT, NOT_IN_MASTER, PARSE_ERROR, NOT_AN_INGREDIENT, AMBIGUOUS}
+EXCLUDED_FROM_ACCURACY = {PARSE_ERROR, AMBIGUOUS}  # 정확도 분모에서 빼고 건수만 보고하는 종류
 
 TIER_A = "A"  # 이름이 마스터 표준명과 같다 (키 일치, 유일)
 TIER_B = "B"  # 별칭·영문 INCI로 일치 (유일)
 TIER_C = "C"  # 후보를 사람이 판단했거나 애매하다 (확인 필요)
+
+# `checked` 값: 누가(무엇이) 라벨을 확인했는가. 정확도 보고에서 출처별로 나눠 낸다.
+CHECKED_HUMAN = "human"  # 사람이 직접 봤다
+CHECKED_RULE = "rule"  # 규칙 R1~R3(붙은 문구 판정, 괄호 속 동일 성분)이 확인했다
+CHECKED_RULE_R4 = "rule_r4"  # 규칙 R4(키가 표준명과 같음)만 확인했다. 자동 라벨러와 같은 논리라 독립 검증이 아니다
+CHECKED_RULE_R5 = (
+    "rule_r5"  # 규칙 R5(키가 유일한 영문 INCI와 같음)가 확인했다. 역시 자동 라벨러와 같은 논리다
+)
+UNCHECKED = "auto_unchecked"  # 아무도 확인하지 않은 자동 라벨
+CHECK_GROUPS = (CHECKED_HUMAN, CHECKED_RULE, CHECKED_RULE_R4, CHECKED_RULE_R5, UNCHECKED)
 
 FIELDS = [
     "split",
@@ -54,7 +68,7 @@ class GoldLabel(BaseModel):
     source: str  # auto_exact | llm_candidate
     tier: str
     needs_review: bool
-    checked: str = ""  # 사람이 확인하면 'human'
+    checked: str = ""  # human | rule | rule_r4 | rule_r5 | '' (check_group 참고)
     note: str = ""
 
 
@@ -119,3 +133,42 @@ def verify_labels(
         ):
             problems.append(f"mismatch:{label.product_id}:{label.token_index}")
     return problems
+
+
+def check_group(label: GoldLabel) -> str:
+    """라벨이 어느 확인 집단에 속하는지. 빈 값은 미확인 자동 라벨이다."""
+    return label.checked if label.checked in CHECK_GROUPS else UNCHECKED
+
+
+def count_by_check_group(labels: Iterable[GoldLabel], split: str) -> dict[str, int]:
+    counts = dict.fromkeys(CHECK_GROUPS, 0)
+    for label in labels:
+        if label.split == split:
+            counts[check_group(label)] += 1
+    return counts
+
+
+def accuracy_by_check_group(
+    labels: Iterable[GoldLabel], correct: Mapping[tuple[str, int], bool], split: str
+) -> dict[str, dict[str, float | int | None]]:
+    """확인 집단별 정확도. `correct`는 (product_id, token_index) → 매처가 맞혔는가.
+
+    parse_error·ambiguous 라벨은 분모에서 빼고 건수(`excluded`)만 센다.
+    """
+    result: dict[str, dict[str, float | int | None]] = {
+        group: {"n": 0, "correct": 0, "excluded": 0} for group in CHECK_GROUPS
+    }
+    for label in labels:
+        if label.split != split:
+            continue
+        row = result[check_group(label)]
+        if label.kind in EXCLUDED_FROM_ACCURACY:
+            row["excluded"] = int(row["excluded"] or 0) + 1
+            continue
+        row["n"] = int(row["n"] or 0) + 1
+        row["correct"] = int(row["correct"] or 0) + int(
+            correct[(label.product_id, label.token_index)]
+        )
+    for row in result.values():
+        row["accuracy"] = (int(row["correct"] or 0) / int(row["n"] or 0)) if row["n"] else None
+    return result

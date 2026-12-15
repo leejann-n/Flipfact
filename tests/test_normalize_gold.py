@@ -76,3 +76,67 @@ def test_committed_english_labels_still_point_at_the_same_tokens() -> None:
     present = [lab for lab in labels if lab.product_id in tokens]
     assert any(lab.product_id.startswith("en-") for lab in present)
     assert verify_labels(present, tokens) == []
+
+
+def test_ambiguous_and_parse_error_are_excluded_from_accuracy() -> None:
+    from flipfact.eval.normalize_gold import AMBIGUOUS, EXCLUDED_FROM_ACCURACY, KINDS, PARSE_ERROR
+
+    assert AMBIGUOUS in KINDS
+    assert EXCLUDED_FROM_ACCURACY == {PARSE_ERROR, AMBIGUOUS}
+
+
+def _gold(index: int, checked: str, kind: str = "ingredient", split: str = "test") -> GoldLabel:
+    return GoldLabel(
+        split=split,
+        product_id="ko-001",
+        token_index=index,
+        token_sha8="x",
+        kind=kind,
+        ingredient_ids=("ing_a",) if kind == "ingredient" else (),
+        source="auto_exact",
+        tier="A",
+        needs_review=False,
+        checked=checked,
+    )
+
+
+def test_check_groups_are_counted_separately_and_blank_means_unchecked() -> None:
+    from flipfact.eval.normalize_gold import count_by_check_group
+
+    labels = [
+        _gold(0, "human"),
+        _gold(1, "rule"),
+        _gold(2, "rule_r4"),
+        _gold(3, ""),
+        _gold(4, ""),
+        _gold(5, "human", split="dev"),
+    ]
+    assert count_by_check_group(labels, "test") == {
+        "human": 1,
+        "rule": 1,
+        "rule_r4": 1,
+        "rule_r5": 0,
+        "auto_unchecked": 2,
+    }
+
+
+def test_accuracy_is_split_by_check_group_and_excluded_kinds_are_not_in_the_denominator() -> None:
+    from flipfact.eval.normalize_gold import accuracy_by_check_group
+
+    labels = [
+        _gold(0, "human"),
+        _gold(1, "human"),
+        _gold(2, "human", kind="parse_error"),
+        _gold(3, "rule_r4"),
+        _gold(4, ""),
+    ]
+    correct = {("ko-001", 0): True, ("ko-001", 1): False, ("ko-001", 3): True, ("ko-001", 4): True}
+    result = accuracy_by_check_group(labels, correct, "test")
+    assert (result["human"]["n"], result["human"]["correct"], result["human"]["excluded"]) == (
+        2,
+        1,
+        1,
+    )
+    assert result["human"]["accuracy"] == 0.5
+    assert result["rule_r4"]["accuracy"] == 1.0
+    assert result["rule"]["accuracy"] is None  # 분모가 0이면 정확도를 내지 않는다
