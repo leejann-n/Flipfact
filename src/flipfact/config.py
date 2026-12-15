@@ -36,6 +36,11 @@ REGULATION_PARSE_DIR = Path("data/eval/regulation_parse")
 # 별표 PDF 추출기: 표 위쪽 좌표가 그 PDF의 최빈값에서 이 값(pt) 안이면 이어지는 표로 본다
 PDF_TABLE_TOP_TOLERANCE_PT = 2.0
 
+# 이중 대조 사람 확인 표본 (ADR-007): 시드는 표본을 뽑기 전에 정해 고정한다. 바꾸지 않는다.
+REGULATION_REVIEW_SEED = 4417
+REGULATION_REVIEW_AGREED_PER_ANNEX = 15  # 두 추출기가 일치한 항목 중 별표마다 뽑는 수
+REGULATION_REVIEW_BOUNDARY_SIZE = 5  # 쪽 경계 규칙으로 일치 처리한 항목 중 규칙 검증용으로 뽑는 수
+
 # 성분 ID: "ing_" + 정제한 한글 표준명 sha256의 앞 N자리 (16진수)
 INGREDIENT_ID_HEX_LENGTH = 12
 

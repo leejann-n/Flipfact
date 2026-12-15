@@ -43,3 +43,35 @@ def draw_regulation_parse_sample(
         pool = sorted(annex2_ids_by_category[category])
         sample[f"별표 2 {category}"] = sorted(rng.sample(pool, count))
     return sample
+
+
+BOUNDARY_STRATUM = "경계 규칙 검증"
+
+
+def _draw(pool: Sequence[str], size: int, seed: int, stratum: str) -> list[str]:
+    """층마다 따로 시드를 만들어, 다른 층의 풀이 바뀌어도 이 층의 표본은 바뀌지 않게 한다."""
+    if size > len(pool):
+        raise ValueError(f"{stratum}: 표본 크기({size})가 풀({len(pool)})보다 크다")
+    return sorted(random.Random(f"{seed}:{stratum}").sample(sorted(pool), size))
+
+
+def draw_review_sample(
+    agreed_by_annex: Mapping[int, Sequence[str]],
+    boundary_merged: Sequence[str],
+    *,
+    seed: int,
+    per_annex: int,
+    boundary_size: int,
+) -> dict[str, list[str]]:
+    """이중 대조에서 사람이 확인할 일치 항목 표본 (ADR-007).
+
+    - `agreed_by_annex`: 별표별로 두 추출기가 일치한 항목 id (쪽 경계 규칙으로 일치된 것은 뺀다)
+    - `boundary_merged`: 쪽 경계 규칙으로 일치 처리된 항목 id. 규칙이 맞는지 보려고 따로 뽑는다.
+    불일치 항목은 전부 사람이 보므로 여기서 뽑지 않는다.
+    """
+    sample = {
+        f"일치 표본 별표 {annex}": _draw(ids, per_annex, seed, f"agreed-{annex}")
+        for annex, ids in sorted(agreed_by_annex.items())
+    }
+    sample[BOUNDARY_STRATUM] = _draw(boundary_merged, boundary_size, seed, "boundary")
+    return sample
