@@ -33,6 +33,9 @@ REGULATION_PARSE_ANNEX1_SIZE = 50
 REGULATION_PARSE_ANNEX2_SIZE = 50  # 분류별 항목 수에 비례해 층화 추출
 REGULATION_PARSE_DIR = Path("data/eval/regulation_parse")
 
+# 별표 PDF 추출기: 표 위쪽 좌표가 그 PDF의 최빈값에서 이 값(pt) 안이면 이어지는 표로 본다
+PDF_TABLE_TOP_TOLERANCE_PT = 2.0
+
 # 성분 ID: "ing_" + 정제한 한글 표준명 sha256의 앞 N자리 (16진수)
 INGREDIENT_ID_HEX_LENGTH = 12
 
