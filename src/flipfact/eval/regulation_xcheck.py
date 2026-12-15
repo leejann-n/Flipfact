@@ -18,7 +18,8 @@ from pathlib import Path
 
 from pydantic import BaseModel, Field
 
-from flipfact.regulation.name_match import MatchLevel, english_key, name_keys
+from flipfact.eval.metrics import wilson_interval
+from flipfact.regulation.name_match import MatchLevel, english_key, name_keys, variant_key
 
 ENGLISH = "ENGLISH"  # 영문명 일치 (한글 단계에서 못 찾았을 때만)
 LEVEL_ORDER = [level.name for level in MatchLevel] + [ENGLISH]
@@ -199,3 +200,74 @@ def draw_residual_sample(ids: Sequence[str], size: int, seed: int, label: str) -
     if size > len(ids):
         raise ValueError(f"{label}: 표본 크기({size})가 모집단({len(ids)})보다 크다")
     return sorted(random.Random(f"{seed}:{label}").sample(sorted(ids), size))
+
+
+MIN_CONTAINMENT_LENGTH = 4  # 이보다 짧은 키는 포함 관계가 우연히 생기기 쉽다
+
+
+def containment_candidates(name: str, pool: Sequence[tuple[str, str]], limit: int = 3) -> list[str]:
+    """이름의 키가 상대 출처 이름 키 안에 들어 있거나, 상대 이름의 키가 이 이름 안에 들어 있는 후보.
+
+    병기 이름이 괄호 안에 있는 경우(예: `X(Y) 및 그 염류`의 Y)처럼 전체 이름의 유사도로는
+    찾기 어려운 같은 물질을 원인 분류 때 놓치지 않게 보여주는 참고 정보다.
+    일치 판정에는 쓰지 않는다.
+    """
+    key = variant_key(name)
+    if len(key) < MIN_CONTAINMENT_LENGTH:
+        return []
+    found: list[str] = []
+    for _item_id, other in pool:
+        other_key = variant_key(other)
+        if len(other_key) < MIN_CONTAINMENT_LENGTH:
+            continue
+        if key in other_key or other_key in key:
+            found.append(other)
+            if len(found) == limit:
+                break
+    return found
+
+
+CAUSE_SPELLING = "표기 차이"
+CAUSE_GROUP = "군 표기"
+CAUSE_ABSENT = "상대 출처에 없음"
+CAUSES = (
+    CAUSE_SPELLING,
+    CAUSE_GROUP,
+    CAUSE_ABSENT,
+    "원문 오기",
+    "파싱 오류",
+    "기준일 차이",
+    "기타",
+)
+CORRESPONDING = (CAUSE_SPELLING, CAUSE_GROUP)  # 상대 출처에 대응하는 항목이 있는 원인
+
+
+class AdjustedRate(BaseModel):
+    """자동 일치율 + 어긋난 항목 중 "실제로는 대응 항목이 있는" 몫을 표본으로 추정해 더한 값."""
+
+    automatic: float
+    adjusted: float
+    adjusted_low: float  # 표본 비율의 Wilson 95% 하한을 쓴 값
+    adjusted_high: float
+    corresponding_share: float
+    corresponding_share_ci: tuple[float, float]
+
+
+def adjusted_rate(total: int, matched: int, causes: Sequence[str]) -> AdjustedRate:
+    """`causes`는 어긋난 항목에서 뽑은 표본의 원인 목록이다.
+
+    조정 일치율 = (자동 일치 + 어긋난 항목 수 x 표본에서 대응 항목이 있다고 분류된 비율) / 전체.
+    표본의 원인은 LLM이 후보 이름을 보고 분류한 것이라 사람 검증이 아니다.
+    """
+    unmatched = total - matched
+    corresponding = sum(1 for c in causes if c in CORRESPONDING)
+    share = corresponding / len(causes)
+    low, high = wilson_interval(corresponding, len(causes))
+    return AdjustedRate(
+        automatic=matched / total,
+        adjusted=(matched + unmatched * share) / total,
+        adjusted_low=(matched + unmatched * low) / total,
+        adjusted_high=(matched + unmatched * high) / total,
+        corresponding_share=share,
+        corresponding_share_ci=(low, high),
+    )

@@ -23,6 +23,7 @@ from flipfact.eval.regulation_xcheck import (
     ApiRecord,
     RuleRecord,
     classification_agreement,
+    containment_candidates,
     cross_check,
     draw_residual_sample,
     load_inputs,
@@ -36,6 +37,7 @@ COLUMNS = [
     "이름",
     "영문명 / 구분",
     "상대 출처 후보(유사도)",
+    "상대 출처 포함 후보",
     "원인",
     "판정자",
     "메모",
@@ -84,6 +86,7 @@ def main() -> int:
     api_by_id: dict[str, ApiRecord] = {a.id: a for a in apis}
     api_pool = [(a.id, a.name_ko) for a in korea]
     rule_pool = [(r.id, r.names[0]) for r in rules]
+    all_rule_names = [(r.id, n) for r in rules for n in r.names]
     api_ids = draw_residual_sample(
         result.api_korea_to_rule.unmatched_ids(),
         REGULATION_XCHECK_SAMPLE_SIZE,
@@ -105,6 +108,9 @@ def main() -> int:
             + ("  [금지]" if api_by_id[i].korea_prohibited else "")
             + ("  [제한]" if api_by_id[i].korea_limited else ""),
             "상대 출처 후보(유사도)": candidates(api_by_id[i].name_ko, rule_pool),
+            "상대 출처 포함 후보": " || ".join(
+                containment_candidates(api_by_id[i].name_ko, all_rule_names)
+            ),
         }
         for i in api_ids
     ] + [
@@ -114,6 +120,9 @@ def main() -> int:
             "이름": " | ".join(rule_by_id[i].names[:2]),
             "영문명 / 구분": f"별표 {rule_by_id[i].annex} {rule_by_id[i].category}",
             "상대 출처 후보(유사도)": candidates(rule_by_id[i].names[0], api_pool),
+            "상대 출처 포함 후보": " || ".join(
+                containment_candidates(rule_by_id[i].names[0], api_pool)
+            ),
         }
         for i in rule_ids
     ]

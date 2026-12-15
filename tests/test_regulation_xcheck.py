@@ -10,7 +10,9 @@ from flipfact.eval.regulation_xcheck import (
     UNMATCHED,
     ApiRecord,
     RuleRecord,
+    adjusted_rate,
     classification_agreement,
+    containment_candidates,
     cross_check,
     draw_residual_sample,
     load_inputs,
@@ -124,3 +126,30 @@ def test_residual_sample_is_seeded_sorted_and_independent_per_label() -> None:
     assert first != draw_residual_sample(ids, 10, 2, "a")
     with pytest.raises(ValueError, match="모집단"):
         draw_residual_sample(ids[:5], 10, 1, "a")
+
+
+def test_containment_finds_a_synonym_inside_parentheses() -> None:
+    pool = [
+        ("r1", "1-메톡시-2,5-디아미노벤젠(2,5-디아미노아니솔) 및 그 염류"),
+        ("r2", "전혀다른물질"),
+    ]
+
+    assert containment_candidates("2,5-다이아미노아니솔", pool) == [pool[0][1]]
+    assert containment_candidates("납", pool) == []  # 너무 짧은 이름은 찾지 않는다
+
+
+def test_adjusted_rate_adds_the_estimated_share_of_items_that_do_have_a_counterpart() -> None:
+    causes = ["표기 차이"] * 6 + ["군 표기"] * 2 + ["상대 출처에 없음"] * 2
+
+    result = adjusted_rate(total=100, matched=60, causes=causes)
+
+    assert result.automatic == 0.6
+    assert result.corresponding_share == 0.8
+    assert result.adjusted == pytest.approx((60 + 40 * 0.8) / 100)
+    assert result.adjusted_low < result.adjusted < result.adjusted_high <= 1.0
+
+
+def test_adjusted_rate_equals_automatic_when_nothing_has_a_counterpart() -> None:
+    result = adjusted_rate(total=10, matched=4, causes=["상대 출처에 없음"] * 5)
+
+    assert result.adjusted == result.automatic == 0.4
