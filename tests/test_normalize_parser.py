@@ -157,3 +157,9 @@ def test_aromatica_style_list_without_spaces() -> None:
         "리모넨",
     ]
     assert tokens[1].concentration == "4,630ppm"
+
+
+def test_bare_number_in_parentheses_is_part_of_the_name_not_a_concentration() -> None:
+    """`적색104호의(1)`의 (1)은 이름의 일부다. 농도는 단위(%, ppm 등)가 붙어야 농도로 본다."""
+    [token] = parse_ingredients("적색104호의(1)")
+    assert (token.text, token.concentration) == ("적색104호의(1)", None)

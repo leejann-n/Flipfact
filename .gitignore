@@ -19,3 +19,4 @@ data/processed/*
 data/eval/results/
 
 .claude/settings.local.json
+data/eval/local/

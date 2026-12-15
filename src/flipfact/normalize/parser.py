@@ -9,7 +9,7 @@
   `/`로 나눈 후보는 `alternatives`에 남겨 매처가 시도할 수 있게 한다.
 - `|`는 염모제의 제1제·제2제 같은 구성 구분이다. `part`에 제 이름을 남긴다.
 - 줄바꿈: 쉼표 목록이면 단어 중간의 줄바꿈이므로 붙이고(한글끼리는 공백 없이), 쉼표가 없으면 구분자다.
-- 괄호 안이 농도(`2%`, `4,762 ppm`)일 때만 `concentration`으로 분리한다. 그 밖의 괄호는 이름에 남긴다.
+- 괄호 안이 단위가 붙은 농도(`2%`, `4,762 ppm`)일 때만 `concentration`으로 분리한다. 그 밖의 괄호는 이름에 남긴다.
 """
 
 import re
@@ -20,7 +20,7 @@ PART_SEPARATOR = "|"
 _JOINED = "\u2063"  # 줄바꿈을 붙인 자리를 표시하는 보이지 않는 문자(결과에는 남기지 않는다)
 _PART_LABEL = re.compile(r"^\s*(제\s*\d+\s*제(?:\s*\([^)]*\))?)\s*")
 _CONCENTRATION = re.compile(
-    r"\s*\(\s*(\d[\d,]*(?:\.\d+)?\s*(?:%|ppm|ppb|mg|g|ml|mL)?)\s*\)", re.IGNORECASE
+    r"\s*\(\s*(\d[\d,]*(?:\.\d+)?\s*(?:%|ppm|ppb|mg|g|ml))\s*\)", re.IGNORECASE
 )
 _LEADING_MARKS = re.compile(r"^\s*([*†‡]+)\s*")
 _TRAILING_MARKS = re.compile(r"\s*([*†‡]+)\s*$")
