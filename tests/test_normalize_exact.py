@@ -96,3 +96,10 @@ def test_unknown_text_returns_none_and_pipeline_reports_no_match(master) -> None
 
 def test_typo_is_not_an_exact_match(master) -> None:
     assert ExactMatcher(master).match("글리세닌") is None
+
+
+def test_pipeline_tries_slash_alternatives_after_the_full_name(master) -> None:
+    pipeline = NormalizationPipeline([ExactMatcher(master)])
+    result = pipeline.match("없는이름/글리세린", ("없는이름", "글리세린"))
+    assert result.ingredient_id == "ing_glyc"
+    assert result.raw == "없는이름/글리세린"  # 원문은 그대로 남긴다

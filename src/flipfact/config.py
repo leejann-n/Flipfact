@@ -122,3 +122,7 @@ STRESS_PER_TYPE = 100  # 변형 유형마다 만드는 건수 (dev, test 각각)
 STRESS_DEV_BASE_FRACTION = 0.6  # 마스터 성분의 60%는 dev 원본, 40%는 test 원본 (id 해시로 고정)
 STRESS_MIN_KEY_LENGTH = 3  # 정규화 키가 이보다 짧은 성분은 변형 원본으로 쓰지 않는다
 STRESS_DIR = Path("data/eval/stress")
+
+# 정규화 평가 결과 (gitignore). test 실행 기록(`NORMALIZE_TEST_RUNS_PATH`)만 커밋한다.
+NORMALIZE_RESULTS_DIR = Path("data/eval/results")
+NORMALIZE_TEST_RUNS_PATH = Path("data/eval/test_runs.csv")
