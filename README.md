@@ -1,3 +1,5 @@
+[![CI](https://github.com/leejann-n/Flipfact/actions/workflows/ci.yml/badge.svg)](https://github.com/leejann-n/Flipfact/actions/workflows/ci.yml)
+
 # FlipFact
 
 > **Flip it. Get the facts.** — 뒤집으면, 팩트가 보인다
