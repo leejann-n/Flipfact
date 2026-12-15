@@ -46,6 +46,11 @@ EVIDENCE_IMAGE_DPI = 130
 EVIDENCE_MARGIN_PT = 3.0
 EVIDENCE_NAME_PREFIX_LENGTH = 4  # 원료명 앞 몇 글자로 행을 찾는가
 
+# 별표 <-> API 교차 대조의 어긋남 원인 분류 표본 (U8): 시드는 표본을 뽑기 전에 고정한다.
+REGULATION_XCHECK_SEED = 5821
+REGULATION_XCHECK_SAMPLE_SIZE = 40  # 방향마다 뽑는 수
+REGULATION_XCHECK_DIR = Path("data/eval/regulation_xcheck")
+
 # 성분 ID: "ing_" + 정제한 한글 표준명 sha256의 앞 N자리 (16진수)
 INGREDIENT_ID_HEX_LENGTH = 12
 
