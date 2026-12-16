@@ -204,3 +204,19 @@ def load_master_names(db_path: Path = DB_PATH) -> dict[str, str]:
         return dict(conn.execute("select id, name_ko from ingredients order by id"))
     finally:
         conn.close()
+
+
+def load_master_synonyms(db_path: Path = DB_PATH) -> dict[str, list[str]]:
+    """성분 마스터의 성분 id -> 이명과 영문명(INCI). 별표와 표기가 다른 동의어를 잇는 보조 경로."""
+    conn = sqlite3.connect(db_path)
+    try:
+        synonyms: dict[str, list[str]] = {}
+        sql = (
+            "select ingredient_id, alias from ingredient_aliases "
+            "union select id, name_inci from ingredients where name_inci is not null order by 1, 2"
+        )
+        for ingredient_id, text in conn.execute(sql):
+            synonyms.setdefault(ingredient_id, []).append(text)
+        return synonyms
+    finally:
+        conn.close()

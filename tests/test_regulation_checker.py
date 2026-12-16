@@ -81,10 +81,14 @@ def test_prohibited_by_name_carries_source_and_footnote(checker: RuleChecker) ->
     result = check_one(checker, "p-아미노페놀")
 
     (violation,) = result.violations
+    # 각주로 예외를 둔 금지 항목은 조건부다. 확인된 금지로 말하지 않는다.
     assert (result.status, violation.type, violation.matched_by) == (
-        "confirmed",
+        "conditional",
         "prohibited",
         "name",
+    )
+    assert violation.conditional and "염모제 기준에 적합하면 제외" in (
+        violation.condition_text or ""
     )
     assert violation.source_id == f"{NOTICE} 별표 1 #523"
     assert (violation.law_name, violation.notice_no, violation.effective_date) == (
@@ -283,3 +287,65 @@ def test_english_inci_is_found_through_master_standard_name() -> None:
     found = check_one(checker, "Methylparaben", match=certain)
     assert (found.status, found.violations[0].matched_by) == ("confirmed", "normalization_name")
     assert check_one(checker, "Methylparaben", match=uncertain).status == "possible"
+
+
+def test_unconditional_prohibition_is_confirmed_and_conditional_one_is_not(
+    checker: RuleChecker,
+) -> None:
+    plain = check_one(checker, "구아네티딘")
+    assert (plain.status, plain.violations[0].conditional) == ("confirmed", False)
+
+    peroxide = RuleChecker(
+        [rule("a1-all-0451", "과산화물가가 10mmol/L을 초과하는 Cedrus atlantica의 오일", 1, 451)]
+    )
+    result = check_one(peroxide, "과산화물가가 10mmol/L을 초과하는 Cedrus atlantica의 오일")
+    assert result.status == "conditional"
+    assert "과산화물가" in (result.violations[0].condition_text or "")
+
+
+def test_conditional_prohibition_does_not_hide_a_restricted_confirmed_hit() -> None:
+    both = RuleChecker(
+        [
+            rule(
+                "a1-1",
+                "레조시놀",
+                1,
+                1,
+                footnote_marks=["1"],
+                footnote_texts=["염모제 기준 적합 시 제외"],
+            ),
+            rule("a2-1", "레조시놀", 2, 1, limit_raw="0.5%", limit_percent=0.5),
+        ]
+    )
+
+    assert check_one(both, "레조시놀").status == "confirmed"
+
+
+def test_summary_counts_conditional_and_out_of_scope_separately(checker: RuleChecker) -> None:
+    report = checker.check(
+        [TokenInput(raw="p-아미노페놀"), TokenInput(raw="황색5호"), TokenInput(raw="정제수")]
+    )
+
+    assert [t.status for t in report.tokens] == ["conditional", "out_of_scope", "no_hit"]
+    summary = report.summary()
+    assert "조건부 금지(조건은 전성분표로 판단 불가) 1개" in summary
+    assert "별표 1·2 검사 범위 밖(색소) 1개" in summary
+    assert "안전하다는 뜻은 아니다" in summary
+
+
+def test_color_additive_found_in_annex_is_not_out_of_scope() -> None:
+    checker = RuleChecker([rule("a2-1", "황색4호", 2, 1, limit_raw="1%", limit_percent=1.0)])
+
+    assert check_one(checker, "황색4호").status == "confirmed"
+
+
+def test_master_synonym_links_a_different_spelling_but_only_as_possible() -> None:
+    rules = [rule("a2-기타-0003", "과산화수소", 2, 3, limit_raw="3%", limit_percent=3.0)]
+    checker = RuleChecker(rules, master_synonyms={"m-hp": ["과산화수소", "Hydrogen Peroxide"]})
+    match = MatchResult(raw="하이드로젠퍼옥사이드", ingredient_id="m-hp", stage="exact", score=1.0)
+
+    result = check_one(checker, "하이드로젠퍼옥사이드", match=match)
+
+    assert result.status == "possible"
+    assert result.violations[0].matched_by == "master_synonym"
+    assert "확인이 필요" in (result.violations[0].uncertainty or "")

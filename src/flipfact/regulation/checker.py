@@ -7,8 +7,12 @@
 - confirmed: 별표 이름(전체·괄호 앞·괄호 안·예시·화학물질명·군 어간)이나 CAS가 일치,
   또는 확실한 정규화 결과의 마스터 CAS가 별표 CAS와 일치.
 - possible: 계열명(`rose ketones`), 염류 형태(`소듐 X`가 `X 및 그 염류`에 해당할 가능성),
-  불확실한 정규화 결과의 CAS 일치. 확정이 아니므로 사람이 확인해야 한다.
+  불확실한 정규화 결과의 CAS 일치, 마스터 이명·영문명으로 닿은 별표 항목(`master_synonym`).
+  확정이 아니므로 사람이 확인해야 한다.
+- conditional: 별표 1의 조건부 금지 항목(과산화물가·아민 함량 등 조건)에 해당한다. 조건을 전성분표로
+  알 수 없어 "확인된 금지"로 말하지 않는다. (`conditions.py`)
 - no_hit: 별표에서 찾지 못했다. **안전하다는 뜻이 아니다**(처음 보는 표기는 놓친다).
+- out_of_scope: 색소로 보이는 표기를 별표에서 못 찾았다. 별표 1·2 검사 범위 밖이다. (`scope.py`)
 - unchecked: 파서가 자르지 못한 토큰. 검사하지 못했다.
 
 재현율을 보장하는 범위는 "별표 이름·CAS·계열 표·염류 정의로 닿는 표기"까지다(ADR-014). 별표의 CAS는
@@ -19,6 +23,7 @@ from collections.abc import Mapping, Sequence
 from typing import Literal
 
 from flipfact.config import RULE_ALIAS_MIN_KEY_LENGTH
+from flipfact.regulation.conditions import prohibition_condition
 from flipfact.regulation.families import FamilyTable
 from flipfact.regulation.index import NameHit, RuleIndex, RuleRecord
 from flipfact.regulation.keys import extract_cas_numbers, variant_key
@@ -27,14 +32,17 @@ from flipfact.regulation.models import (
     MatchedBy,
     TokenInput,
     TokenResult,
+    TokenStatus,
     Violation,
 )
 from flipfact.regulation.name_match import strip_trailing_parenthesis
+from flipfact.regulation.scope import OUT_OF_SCOPE_NOTE, is_color_additive
 
 UncertainPolicy = Literal["flag", "ignore"]
 RESTRICTED_NOTE = (
     "사용 제한 항목이며 함량은 전성분표로 확인할 수 없어 한도 준수 여부는 판단하지 못한다."
 )
+SYNONYM_NOTE = "성분 마스터의 이명·영문명으로 찾은 항목이라 같은 성분인지 확인이 필요하다."
 _MULTIPLIERS = (
     "",
     "모노",
@@ -55,6 +63,7 @@ class RuleChecker:
         salt_words: Sequence[str] = (),
         master_cas: Mapping[str, Sequence[str]] | None = None,
         master_names: Mapping[str, str] | None = None,
+        master_synonyms: Mapping[str, Sequence[str]] | None = None,
         uncertain_matches: UncertainPolicy = "flag",
     ) -> None:
         self.index = RuleIndex(rules)
@@ -70,6 +79,7 @@ class RuleChecker:
         )
         self._master_cas = master_cas or {}
         self._master_names = master_names or {}
+        self._master_synonyms = master_synonyms or {}
         self._uncertain_matches = uncertain_matches
 
     def check(self, tokens: Sequence[TokenInput]) -> CheckReport:
@@ -85,14 +95,15 @@ class RuleChecker:
                 found[violation.rule_id] = violation
         violations = sorted(found.values(), key=lambda v: (v.annex, v.rule_id))
         if not violations:
+            if is_color_additive(token.raw):
+                return TokenResult(raw=token.raw, status="out_of_scope", reason=OUT_OF_SCOPE_NOTE)
             return TokenResult(
                 raw=token.raw,
                 status="no_hit",
                 reason="별표에서 찾지 못함",
                 identified=_identified(token),
             )
-        status = "confirmed" if any(v.status == "confirmed" for v in violations) else "possible"
-        return TokenResult(raw=token.raw, status=status, violations=violations)
+        return TokenResult(raw=token.raw, status=_token_status(violations), violations=violations)
 
     def _candidates(self, token: TokenInput) -> list[Violation]:
         out: list[Violation] = []
@@ -162,6 +173,19 @@ class RuleChecker:
                     )
                     for hit in self.index.lookup_name(master_name)
                 ]
+            # 마스터 이명·영문명(INCI)으로도 별표 이름을 찾는다. 마스터 자료를 한 번 더 거치므로
+            # 정규화가 확실해도 확정(confirmed)으로 올리지 않는다(마스터 오류가 그대로 옮겨온다).
+            out += [
+                self._from_hit(
+                    hit,
+                    synonym,
+                    status="possible",
+                    route="master_synonym",
+                    uncertainty=note or SYNONYM_NOTE,
+                )
+                for synonym in self._master_synonyms.get(ingredient_id, ())
+                for hit in self.index.lookup_name(synonym)
+            ]
             for cas in self._master_cas.get(ingredient_id, ()):
                 for rule_id in self.index.lookup_cas(cas):
                     out.append(
@@ -226,9 +250,12 @@ class RuleChecker:
     ) -> Violation:
         rule = self.index.rules[rule_id]
         notes = [n for n in (uncertainty, RESTRICTED_NOTE if rule.annex == 2 else None) if n]
+        condition_text = prohibition_condition(rule)
         return Violation(
             type="prohibited" if rule.annex == 1 else "restricted",
             status=status,
+            conditional=condition_text is not None,
+            condition_text=condition_text,
             matched_by=matched_by,
             matched_detail=detail,
             rule_id=rule.id,
@@ -245,6 +272,15 @@ class RuleChecker:
             annex=rule.annex,
             category=rule.category,
         )
+
+
+def _token_status(violations: Sequence[Violation]) -> TokenStatus:
+    """토큰 상태. 확정된 항목 중 조건 없는 것이 하나라도 있으면 confirmed다.
+    확정된 항목이 전부 조건부 금지면 conditional, 확정된 항목이 없으면 possible이다."""
+    confirmed = [v for v in violations if v.status == "confirmed"]
+    if any(not v.conditional for v in confirmed):
+        return "confirmed"
+    return "conditional" if confirmed else "possible"
 
 
 def _strip_salt(key: str, prefixes: Sequence[str], suffixes: Sequence[str]) -> list[str]:
