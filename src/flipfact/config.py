@@ -286,3 +286,5 @@ REPORT_TEST_RUNS_PATH = Path("data/eval/report_test_runs.csv")  # test 1회 실�
 TYPICAL_VERDICT_OUTPUT_TOKENS = 150
 JUDGE_CONSISTENCY_MAX_ITEMS = 30  # 일관성 측정에 쓰는 문장 수 (케이스 단위로 뽑는다)
 JUDGE_SEED = 20261220  # 오류 주입·일관성 표본 시드
+JUDGE_SAMPLE_PATH = Path("data/eval/test/judge_sample.jsonl")  # 채점 대기열 (커밋)
+JUDGE_LABELS_PATH = Path("data/eval/test/judge_labels.csv")  # 사람 라벨 (커밋)

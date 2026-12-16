@@ -10,11 +10,13 @@ from flipfact.eval.judge import JudgePair, PairEvidence
 from flipfact.eval.judge_run import (
     Call,
     consistency_calls,
+    ensure_labeling_done,
     estimate_calls,
     injected_calls,
     require_dev_records,
     run_calls,
 )
+from flipfact.eval.judge_sample import Label, build_queue, next_item
 from flipfact.eval.report_run import EchoLLM
 
 
@@ -118,3 +120,22 @@ def test_records_from_the_test_split_are_refused(tmp_path: Path) -> None:
         json.dumps({"split": "dev", "llm": "real"}), encoding="utf-8"
     )
     require_dev_records(tmp_path)
+
+
+def test_the_judge_is_not_run_on_test_pairs_until_labeling_is_finished() -> None:
+    """채점이 끝나기 전에 judge를 돌리면 채점하는 사람이 판정을 먼저 볼 수 있다."""
+    queue = build_queue(
+        [
+            pair(i, f"test-{i:03d}").model_copy(update={"stratum": s, "pair_id": f"{s}{i}"})
+            for s in ("possible_or_conditional", "confirmed", "knowledge")
+            for i in range(15)
+        ],
+        seed=1,
+    )
+    labels: list[Label] = []
+    with pytest.raises(SystemExit, match="끝나지 않았다"):
+        ensure_labeling_done(queue, labels)
+
+    while (item := next_item(queue, labels, stage=1)) is not None:
+        labels.append(Label(pair_id=item.pair_id, label="yes"))
+    ensure_labeling_done(queue, labels)

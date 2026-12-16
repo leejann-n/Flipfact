@@ -5,7 +5,11 @@
     uv run python -m flipfact.eval.judge_run consistency --records <폴더> --llm real --dry-run
     uv run python -m flipfact.eval.judge_run consistency --records <폴더> --llm real --max-cost-usd 0.25  # 승인한 명령에서만
 
-- 입력은 **dev** 실행 기록뿐이다. test 기록은 거부한다(judge 프롬프트 조정과 측정은 dev 문장으로만).
+    uv run python -m flipfact.eval.judge_run reliability --llm real --dry-run   # 사람 채점이 끝난 뒤
+
+- injected·consistency의 입력은 **dev** 실행 기록뿐이다. test 기록은 거부한다(judge 프롬프트 조정과 측정은 dev 문장으로만).
+- reliability는 test 대기열의 사람 라벨과 judge 판정을 비교한다. 그 단계의 채점이 끝나기 전에는 judge를 부르지 않는다
+  (채점하는 사람이 판정을 먼저 보지 않게).
 - 호출 목록을 먼저 만들고 dry-run과 실행이 같은 목록을 쓴다.
 """
 
@@ -16,6 +20,7 @@ import sys
 from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import datetime
+from hashlib import sha256
 from pathlib import Path
 
 from pydantic import BaseModel
@@ -34,6 +39,7 @@ from flipfact.eval.judge import (
     natural_pairs,
     summarize_injected,
 )
+from flipfact.eval.judge_sample import Label, next_item, read_labels, reliability_report
 from flipfact.eval.report_run import EchoLLM, load_records
 from flipfact.observability.cost import BudgetGuard, CostMeter, MeteredLLM, cost_usd
 
@@ -114,6 +120,15 @@ def run_calls(
     return results
 
 
+def ensure_labeling_done(queue: Sequence[JudgePair], labels: Sequence[Label]) -> None:
+    valid = sum(x.label != "unsure" for x in labels)
+    stage = 2 if valid > config.JUDGE_STAGE_SIZES[0] else 1
+    if next_item(queue, labels, stage=stage) is not None:
+        raise SystemExit(
+            f"{stage}단계 사람 채점이 끝나지 않았다(유효 {valid}건). 끝나기 전에는 judge를 부르지 않는다."
+        )
+
+
 def require_dev_records(records_dir: Path) -> None:
     path = records_dir / "run_config.json"
     if not path.exists() or json.loads(path.read_text(encoding="utf-8"))["split"] != "dev":
@@ -143,8 +158,13 @@ def _consistency_report(
 
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description="judge 민감도·일관성")
-    parser.add_argument("mode", choices=["injected", "consistency"])
-    parser.add_argument("--records", type=Path, required=True, help="report dev 실행 결과 폴더")
+    parser.add_argument("mode", choices=["injected", "consistency", "reliability"])
+    parser.add_argument(
+        "--records",
+        type=Path,
+        default=None,
+        help="report dev 실행 결과 폴더 (reliability는 불필요)",
+    )
     parser.add_argument("--prompt", choices=[JUDGE_PROMPT, VERIFY_PROMPT], default=JUDGE_PROMPT)
     parser.add_argument("--llm", choices=["fake", "real"], default="fake")
     parser.add_argument("--model", default=None)
@@ -158,9 +178,27 @@ def main(argv: list[str] | None = None) -> None:
     from flipfact.eval.normalize import configure_utf8_output, current_commit
 
     configure_utf8_output()
-    require_dev_records(args.records)
-    records = load_records(args.records)
-    if args.mode == "injected":
+    if args.mode == "reliability":
+        if not config.JUDGE_SAMPLE_PATH.exists():
+            raise SystemExit(
+                "채점 대기열이 없다. 먼저 scripts/judge_label.py build를 실행하고 채점한다."
+            )
+        queue = [
+            JudgePair.model_validate_json(x)
+            for x in config.JUDGE_SAMPLE_PATH.read_text(encoding="utf-8").splitlines()
+        ]
+        labels = read_labels(config.JUDGE_LABELS_PATH)
+        ensure_labeling_done(queue, labels)
+        labeled = {x.pair_id for x in labels if x.label != "unsure"}
+        calls = injected_calls([p for p in queue if p.pair_id in labeled])
+    else:
+        if args.records is None:
+            raise SystemExit("--records가 필요하다")
+        require_dev_records(args.records)
+        records = load_records(args.records)
+    if args.mode == "reliability":
+        print(f"신뢰도: 사람 라벨 {len(calls)}건")
+    elif args.mode == "injected":
         injected = injected_pairs(records, seed=config.JUDGE_SEED)
         calls = injected_calls([i.pair for i in injected])
         print(
@@ -205,11 +243,12 @@ def main(argv: list[str] | None = None) -> None:
     else:
         llm = EchoLLM()
     results = run_calls(llm, calls, args.prompt)
-    report = (
-        _injected_report(injected, results)
-        if args.mode == "injected"
-        else _consistency_report(results)
-    )
+    if args.mode == "injected":
+        report = _injected_report(injected, results)
+    elif args.mode == "consistency":
+        report = _consistency_report(results)
+    else:
+        report = reliability_report(queue, labels, results.get(("single", 0), {}))
     out = (
         config.EVAL_RESULTS_DIR
         / "judge"
@@ -224,6 +263,7 @@ def main(argv: list[str] | None = None) -> None:
                 "model": model if args.llm == "real" else "fake",
                 "records": str(args.records),
                 "commit": current_commit(),
+                "prompt_sha256": sha256(load_prompt(args.prompt).encode()).hexdigest(),
                 "cost_usd": meter.total_usd if meter else 0.0,
                 "report": report,
                 "verdicts": [
