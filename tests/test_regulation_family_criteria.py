@@ -102,3 +102,38 @@ def test_series_alias_keeps_original_spacing() -> None:
     assert series_alias("시스-로즈 케톤-2") == "로즈 케톤"
     assert series_alias("트랜스-로즈 케톤-5") == "로즈 케톤"
     assert series_alias("벤조페논-3") == "벤조페논"
+
+
+def test_user_decision_applies_only_to_undecidable(tmp_path):  # type: ignore[no-untyped-def]
+    from flipfact.regulation.family_criteria import apply_user_decision, load_user_decisions
+
+    path = tmp_path / "d.csv"
+    path.write_text(
+        "stem,decision,decided_by,decided_on,reason\nci,rejected,사용자,2026-12-16,개별 색소\n"
+        "로즈케톤,rejected,사용자,2026-12-16,기준이 승인한 것을 뒤집으려는 시도\n",
+        encoding="utf-8",
+    )
+    decisions = load_user_decisions(path)
+    ci = verdict_for([rule(f"c{n}", f"CI {n}000", limit=None) for n in (1, 2, 3)])
+    rose = verdict_for(ROSE)
+
+    assert apply_user_decision(ci, decisions).decision == "rejected"
+    assert apply_user_decision(rose, decisions).decision == "approved"  # 기준이 정한 것은 그대로
+
+
+def test_user_decision_file_requires_reason_and_valid_decision(tmp_path):  # type: ignore[no-untyped-def]
+    import pytest
+
+    from flipfact.regulation.family_criteria import load_user_decisions
+
+    bad = tmp_path / "d.csv"
+    bad.write_text(
+        "stem,decision,decided_by,decided_on,reason\nci,maybe,사용자,x,이유\n", encoding="utf-8"
+    )
+    with pytest.raises(ValueError, match="approved/rejected"):
+        load_user_decisions(bad)
+    bad.write_text(
+        "stem,decision,decided_by,decided_on,reason\nci,rejected,사용자,x,\n", encoding="utf-8"
+    )
+    with pytest.raises(ValueError, match="이유"):
+        load_user_decisions(bad)

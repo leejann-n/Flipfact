@@ -11,13 +11,15 @@
 기준은 사용한도·조건의 **문자열이 같은지**만 본다. 같은 뜻이어도 표기가 다르면 거부된다.
 """
 
+import csv
 import re
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
+from pathlib import Path
 from typing import Literal
 
 from pydantic import BaseModel
 
-from flipfact.config import RULE_ALIAS_MIN_KEY_LENGTH
+from flipfact.config import FAMILY_USER_DECISIONS_PATH, RULE_ALIAS_MIN_KEY_LENGTH
 from flipfact.regulation.families import SeriesCandidate, series_alias
 from flipfact.regulation.index import RuleRecord, iter_all_names
 from flipfact.regulation.keys import exact_key
@@ -95,3 +97,33 @@ def judge_candidate(candidate: SeriesCandidate, all_rules: Sequence[RuleRecord])
             [f"같은 어간을 이름에 가진 규칙이 묶음 밖에 {len(outside)}개 있다: {outside[:5]}"],
         )
     return verdict("approved", ["같은 별표·사용한도·조건"])
+
+
+USER_DECISION_COLUMNS = ("stem", "decision", "decided_by", "decided_on", "reason")
+
+
+def load_user_decisions(path: Path = FAMILY_USER_DECISIONS_PATH) -> dict[str, str]:
+    """판단불가였던 후보에 사람이 내린 결정(어간 -> approved/rejected). 열이 모자라면 거부한다."""
+    with path.open(encoding="utf-8", newline="") as handle:
+        reader = csv.DictReader(handle)
+        missing = [c for c in USER_DECISION_COLUMNS if c not in (reader.fieldnames or [])]
+        if missing:
+            raise ValueError(f"{path}: 필수 열이 없다: {missing}")
+        decisions: dict[str, str] = {}
+        for number, row in enumerate(reader, start=2):
+            if row["decision"] not in ("approved", "rejected"):
+                raise ValueError(f"{path}:{number}: decision은 approved/rejected여야 한다")
+            if not row["reason"].strip():
+                raise ValueError(f"{path}:{number}: 사람 결정에는 이유가 필요하다")
+            decisions[row["stem"]] = row["decision"]
+    return decisions
+
+
+def apply_user_decision(verdict: FamilyVerdict, decisions: Mapping[str, str]) -> FamilyVerdict:
+    """판단불가(undecidable) 후보에만 사람 결정을 적용한다. 기준이 정한 결정은 그대로 둔다."""
+    decided = decisions.get(verdict.stem)
+    if verdict.decision != "undecidable" or decided is None:
+        return verdict
+    return verdict.model_copy(
+        update={"decision": decided, "reasons": [*verdict.reasons, f"사람 결정: {decided}"]}
+    )

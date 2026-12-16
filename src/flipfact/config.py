@@ -181,3 +181,6 @@ RULES_PRODUCT_QUOTA = {"dev": {"ko": 15, "en": 3}, "test": {"ko": 10, "en": 2}} 
 RULES_PRODUCT_LIST_FILE = "rules_products.txt"  # data/eval/dev|test/ 아래 (제품 ID만)
 RULES_PRODUCT_LABELS_PATH = Path("data/eval/rules_product_labels.csv")  # 원문 없음, 커밋
 RULES_PRODUCT_SHEET_DIR = Path("data/eval/local")  # 확인용 시트(원문 포함, gitignore)
+FAMILY_USER_DECISIONS_PATH = Path(
+    "data/manual/family_user_decisions.csv"
+)  # 판단불가 후보의 사람 결정

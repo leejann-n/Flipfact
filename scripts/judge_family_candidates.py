@@ -8,7 +8,11 @@ import sys
 
 from flipfact.config import FAMILIES_PATH
 from flipfact.regulation.families import find_series_candidates
-from flipfact.regulation.family_criteria import judge_candidate
+from flipfact.regulation.family_criteria import (
+    apply_user_decision,
+    judge_candidate,
+    load_user_decisions,
+)
 from flipfact.regulation.index import load_rules
 
 HEADER = ["family_alias", "member_rule_id", "source_id", "note"]
@@ -17,7 +21,11 @@ HEADER = ["family_alias", "member_rule_id", "source_id", "note"]
 def main(write: bool) -> None:
     rules = load_rules()
     by_id = {rule.id: rule for rule in rules}
-    verdicts = [judge_candidate(c, rules) for c in find_series_candidates(rules)]
+    decisions = load_user_decisions()
+    verdicts = [
+        apply_user_decision(judge_candidate(c, rules), decisions)
+        for c in find_series_candidates(rules)
+    ]
     for v in verdicts:
         print(
             f"[{v.decision}] {v.alias} ({len(v.rule_ids)}개) 어간={v.stem}: {'; '.join(v.reasons)}"
