@@ -268,3 +268,10 @@ JUDGE_STRATA_STAGE_1 = {"possible_or_conditional": 12, "confirmed": 9, "knowledg
 JUDGE_STRATA_STAGE_2 = {"possible_or_conditional": 8, "confirmed": 6, "knowledge": 6}
 JUDGE_MAX_CLAIMS_PER_CASE = 3  # 한 케이스에서 표본에 넣는 문장 수 상한(문장 간 독립성 완화)
 JUDGE_CONSISTENCY_REPEATS = 5  # 같은 입력을 몇 번 판정시켜 일관성을 보나
+
+# 리포트 평가셋 (ADR-025). 레시피 시드는 생성 전에 정해 커밋한다.
+REPORT_EVAL_SEED = 20261219
+REPORT_CASES_FILE = "report_cases.jsonl"  # data/eval/dev|test/ 아래
+REPORT_SPLIT_PATH = Path("data/eval/report_split.json")  # 시드, 분할 ID 목록, 유형별 건수
+REPORT_RECIPE_REJECTS_PATH = Path("data/eval/report_recipe_rejects.csv")  # 선언과 달라 버린 토큰
+REPORT_TEST_FRACTION = 0.4  # dev:test = 6:4
