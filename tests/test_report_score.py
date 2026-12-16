@@ -230,3 +230,14 @@ def test_saying_no_rule_was_found_is_not_a_false_regulated_mention() -> None:
 
     assert score_case(case(), record([[absent]], [absent])).false_regulated_mentions == 0
     assert score_case(case(), record([[absent, wrong]], [wrong])).false_regulated_mentions == 1
+
+
+def test_saying_there_is_no_matching_result_is_not_a_false_regulated_mention_either() -> None:
+    """D10 적용 후 dev 재실행에 나온 다른 표현."""
+    absent = Claim(
+        text="정제수는 이번 분석에서 금지·제한 규정에 해당한다는 결과가 없다.",
+        polarity="info",
+        source_ids=["R1"],
+    )
+
+    assert score_case(case(), record([[absent]], [absent])).false_regulated_mentions == 0
