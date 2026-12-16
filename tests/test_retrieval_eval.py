@@ -130,3 +130,65 @@ def test_evaluate_filter_is_never_worse_on_ingredient_confusion(tmp_path: Path) 
 
     assert filtered["hit@3"] == 1.0  # 성분을 알면 그 성분 chunk 안에서 찾는다
     assert filtered["hit@3"] >= unfiltered["hit@3"]
+
+
+def test_extra_gold_keeps_base_split_and_labels(tmp_path: Path) -> None:
+    from flipfact.eval.retrieval_gold import build_extra_gold, load_gold, write_extra_gold
+
+    kb = tmp_path / "kb"
+    kb.mkdir()
+    docs = load_knowledge(make_kb(kb, 10))
+    base = build_gold(docs, size=10)
+
+    extras = build_extra_gold(docs, base, abstain_size=5)
+
+    by_base = {(i.ingredient_id, i.section): i for i in base}
+    paraphrases = [i for i in extras if i.kind == "paraphrase"]
+    assert len(paraphrases) == len(base)
+    for item in paraphrases:  # 정답은 기존과 같고 질문만 다르다
+        original = by_base[(item.ingredient_id, item.section)]
+        assert (item.split, item.gold_claim_ids) == (original.split, original.gold_claim_ids)
+        assert item.query != original.query
+    abstains = [i for i in extras if i.kind == "abstain"]
+    assert len(abstains) == 5 and all(i.expect_abstain and not i.gold_claim_ids for i in abstains)
+    for item in abstains:  # 지식이 실제로 없는 섹션만 묻는다
+        assert not {d.ingredient_id: d for d in docs}[item.ingredient_id].section_claims(
+            item.section
+        )
+    dev_ids = {i.ingredient_id for i in extras if i.split == "dev"}
+    test_ids = {i.ingredient_id for i in extras if i.split == "test"}
+    assert not dev_ids & test_ids  # 새 문항도 성분 단위 분할을 따른다
+    assert build_extra_gold(docs, base, abstain_size=5) == extras
+
+    write_gold(base, tmp_path / "eval")
+    write_extra_gold(extras, tmp_path / "eval")
+    assert load_gold(tmp_path / "eval", "dev") == [i for i in base if i.split == "dev"]
+    both = load_gold(tmp_path / "eval", "dev", include_extra=True)
+    assert len(both) == len([i for i in base + extras if i.split == "dev"])
+
+
+def test_abstain_counts_any_evidence_as_failure_and_router_enables_abstention(
+    tmp_path: Path,
+) -> None:
+    kb = make_kb(tmp_path, 10)
+    docs = load_knowledge(kb)
+    abstain = [
+        GoldItem(
+            item_id="a",
+            split="dev",
+            ingredient_id="i00",
+            section="skin_fit",
+            query="성분00은 지성 피부에 써도 괜찮아?",
+            gold_claim_ids=[],
+            kind="abstain",
+            expect_abstain=True,
+        )
+    ]
+    embedder = FakeEmbeddingClient()
+    assert docs  # 문서가 있는 성분이다
+
+    without_router = evaluate(abstain, embedder, "section", use_filter=True, directory=kb)
+    with_router = evaluate(abstain, embedder, "section", use_filter=True, route=True, directory=kb)
+
+    assert without_router["abstain_accuracy"] == 0.0  # 다른 섹션 근거를 가져오면 실패다
+    assert with_router["abstain_accuracy"] == 1.0

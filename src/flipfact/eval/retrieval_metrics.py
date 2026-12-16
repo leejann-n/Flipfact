@@ -39,6 +39,16 @@ def score_item(item: GoldItem, evidence: Sequence[Evidence], ks: Sequence[int]) 
     )
 
 
+def abstained(evidence: Sequence[Evidence]) -> bool:
+    """기권했는가: 가져온 근거가 없으면 기권이다. 하나라도 가져오면 엉뚱한 근거로 센다."""
+    return not evidence
+
+
+def summarize_abstain(results: Sequence[bool]) -> dict[str, float]:
+    """기권 문항 결과(True = 올바르게 기권)의 정확도."""
+    return {"n_abstain": float(len(results)), "abstain_accuracy": sum(results) / len(results)}
+
+
 def summarize(scores: Sequence[ItemScore], ks: Sequence[int]) -> dict[str, float]:
     n = len(scores)
     out: dict[str, float] = {"n": float(n)}

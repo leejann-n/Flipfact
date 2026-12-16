@@ -135,9 +135,11 @@ def test_real_chroma_store_matches_memory_store_ranking(kb: Path, tmp_path: Path
     build_index(embedder, chroma, directory=kb)
 
     for ids in (None, ["i1"], ["i1", "i2"]):
-        a = Retriever(embedder, memory).retrieve("사용한도", ingredient_ids=ids, k=3)
-        b = Retriever(embedder, chroma).retrieve("사용한도", ingredient_ids=ids, k=3)
-        assert [e.chunk_id for e in a.evidence] == [e.chunk_id for e in b.evidence]
+        # 점수가 같은 chunk의 순서는 저장소마다 다를 수 있어 전부 가져와 집합·점수열로 비교한다.
+        a = Retriever(embedder, memory).retrieve("사용한도", ingredient_ids=ids, k=4)
+        b = Retriever(embedder, chroma).retrieve("사용한도", ingredient_ids=ids, k=4)
+        assert {e.chunk_id for e in a.evidence} == {e.chunk_id for e in b.evidence}
+        assert [round(e.score, 4) for e in a.evidence] == [round(e.score, 4) for e in b.evidence]
     assert chroma.count() == 4
     build_index(embedder, chroma, directory=kb)
     assert chroma.count() == 4

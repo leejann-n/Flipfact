@@ -220,3 +220,7 @@ RETRIEVAL_GOLD_FILE = "retrieval_gold.jsonl"
 RETRIEVAL_TEST_RUNS_PATH = Path("data/eval/retrieval_test_runs.csv")
 RETRIEVAL_EVAL_KS = (1, 3, 5)  # 성공 지표는 Recall@5 (EVAL_PLAN)
 RULES_TEST_RUNS_PATH = Path("data/eval/rules_test_runs.csv")
+RETRIEVAL_GOLD_EXTRA_FILE = (
+    "retrieval_gold_extra.jsonl"  # 바꿔 말한 문항과 기권 문항 (ADR-017 보강)
+)
+RETRIEVAL_ABSTAIN_SIZE = 20  # 기권 문항 수(dev 12 / test 8)
