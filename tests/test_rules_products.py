@@ -80,3 +80,19 @@ def test_candidates_carry_token_index_and_prohibited_flag() -> None:
     (candidate,) = CandidateFinder(APIS).find("p1", tokens)
 
     assert (candidate.token_index, candidate.korea_prohibited) == (1, True)
+
+
+def test_review_sheet_has_blank_answers_and_no_checker_output(tmp_path: Path) -> None:
+    from flipfact.eval.rules_products import SHEET_COLUMNS, write_sheet
+
+    tokens = parse_ingredients("정제수, 메틸파라벤")
+    candidates = CandidateFinder(APIS).find("p1", tokens)
+    path = tmp_path / "sheet.csv"
+
+    write_sheet(path, "dev", candidates)
+
+    lines = path.read_text(encoding="utf-8").splitlines()
+    assert lines[0].split(",") == SHEET_COLUMNS
+    assert "메틸파라벤" in lines[1] and "제한" in lines[1]
+    assert lines[1].split(",")[SHEET_COLUMNS.index("answer")] == ""
+    assert not any(word in lines[0] for word in ("rule", "violation", "confirmed"))

@@ -6,6 +6,7 @@ API는 별표와 독립된 출처이고, 후보 비교는 checker가 쓰지 않�
 한계: API가 놓친 규제 성분은 평가셋에서도 빠진다.
 """
 
+import csv
 import random
 from collections import defaultdict
 from collections.abc import Mapping, Sequence
@@ -108,3 +109,45 @@ class CandidateFinder:
                 )
             )
         return found
+
+
+SHEET_COLUMNS = [
+    "split",
+    "product_id",
+    "token_index",
+    "token_sha8",
+    "token_text",
+    "level",
+    "api_names",
+    "api_korea",
+    "answer",
+    "note",
+]
+
+
+def write_sheet(path: Path, split: str, candidates: Sequence[Candidate]) -> None:
+    """확인용 시트(원문 포함, 로컬 전용). `answer`는 사람이 채운다. checker 결과는 넣지 않는다."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("w", encoding="utf-8", newline="") as handle:
+        writer = csv.DictWriter(handle, fieldnames=SHEET_COLUMNS, lineterminator="\n")
+        writer.writeheader()
+        for c in candidates:
+            korea = "+".join(
+                label
+                for label, flag in (("금지", c.korea_prohibited), ("제한", c.korea_limited))
+                if flag
+            )
+            writer.writerow(
+                {
+                    "split": split,
+                    "product_id": c.product_id,
+                    "token_index": c.token_index,
+                    "token_sha8": c.token_sha8,
+                    "token_text": c.token_text,
+                    "level": c.level,
+                    "api_names": " | ".join(c.api_names),
+                    "api_korea": korea,
+                    "answer": "",
+                    "note": "",
+                }
+            )
