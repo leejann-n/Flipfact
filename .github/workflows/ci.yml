@@ -30,3 +30,8 @@ jobs:
 
       - name: Test
         run: uv run pytest -q
+
+      # 데이터(DB·제품 원문)는 커밋하지 않아 CI에서는 retrieval만 게이트한다.
+      # 나머지 suite는 로그에 "데이터 없음으로 건너뜀"이 찍히고, 로컬 pre-push 훅과 /wrap에서 돈다 (ADR-024).
+      - name: Eval regression gate
+        run: uv run python -m flipfact.eval.gate

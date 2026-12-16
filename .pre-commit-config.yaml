@@ -1,4 +1,7 @@
 # 커밋 전에 로컬에서 CI와 같은 검사를 돌린다. 설치: uv run pre-commit install
+# (pre-commit과 pre-push 훅이 함께 설치된다)
+default_install_hook_types: [pre-commit, pre-push]
+default_stages: [pre-commit]
 repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks
     rev: v5.0.0
@@ -27,3 +30,12 @@ repos:
         entry: uv run ruff format
         language: system
         types_or: [python, pyi]
+      # 데이터가 필요한 suite는 CI에서 돌 수 없어 push 전에 여기서 게이트한다 (ADR-024). 1~2분 걸린다.
+      - id: eval-gate
+        name: eval regression gate
+        entry: uv run python -X utf8 -m flipfact.eval.gate
+        language: system
+        stages: [pre-push]
+        always_run: true
+        pass_filenames: false
+        verbose: true
