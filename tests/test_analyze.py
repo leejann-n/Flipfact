@@ -1,0 +1,98 @@
+"""성분표 분석(K9) 테스트. 정규화기는 가짜, 검색은 메모리 저장소다."""
+
+from pathlib import Path
+
+from flipfact.analyze import NO_EVIDENCE, analyze_text, format_analysis
+from flipfact.clients.embedding import FakeEmbeddingClient
+from flipfact.clients.vector_store import InMemoryVectorStore
+from flipfact.normalize.models import MatchResult
+from flipfact.rag.build_index import build_index
+from flipfact.rag.retriever import Retriever
+from flipfact.regulation.checker import RuleChecker
+from flipfact.regulation.index import RuleRecord
+
+RULES = [
+    RuleRecord(
+        id="a2-1",
+        source_id="고시 별표 2 #1",
+        law_name="규정",
+        notice_no="n",
+        effective_date="2026-03-18",
+        annex=2,
+        category="보존제",
+        seq=1,
+        name="페녹시에탄올",
+        limit_raw="1.0%",
+    ),
+    RuleRecord(
+        id="a1-1",
+        source_id="고시 별표 1 #1",
+        law_name="규정",
+        notice_no="n",
+        effective_date="2026-03-18",
+        annex=1,
+        category="",
+        seq=1,
+        name="메탄올",
+    ),
+]
+IDS = {"페녹시에탄올": "i1", "메탄올": "i9"}
+
+
+class FakeNormalizer:
+    def match(self, raw: str, alternatives: tuple[str, ...] = ()) -> MatchResult:
+        ingredient_id = IDS.get(raw)
+        return MatchResult(
+            raw=raw,
+            ingredient_id=ingredient_id,
+            stage="exact" if ingredient_id else "none",
+            score=1.0 if ingredient_id else 0.0,
+        )
+
+
+KNOWLEDGE = """\
+ingredient_id: i1
+name_ko: 페녹시에탄올
+sections:
+  regulation:
+    - text: 페녹시에탄올의 사용한도는 1.0%이다.
+      source_url: https://law.example.kr/x
+      source_title: 고시
+      accessed: 2026-12-15
+      evidence_locator: 별표
+"""
+
+
+def setup(tmp_path: Path) -> Retriever:
+    (tmp_path / "i1.yaml").write_text(KNOWLEDGE, encoding="utf-8")
+    store, embedder = InMemoryVectorStore(), FakeEmbeddingClient()
+    build_index(embedder, store, directory=tmp_path)
+    return Retriever(embedder, store)
+
+
+def test_flagged_tokens_get_knowledge_or_explicit_no_evidence(tmp_path: Path) -> None:
+    retriever = setup(tmp_path)
+
+    analysis = analyze_text(
+        "정제수, 페녹시에탄올, 메탄올", FakeNormalizer(), RuleChecker(RULES), retriever
+    )
+    text = format_analysis(analysis)
+
+    by_text = {t.text: t for t in analysis.tokens}
+    assert by_text["정제수"].check.status == "no_hit"
+    assert by_text["정제수"].evidence == [] and not by_text["정제수"].no_knowledge
+    assert by_text["페녹시에탄올"].evidence[0].source_urls == ["https://law.example.kr/x"]
+    assert by_text["메탄올"].no_knowledge  # 식별됐지만 지식 문서가 없다
+    assert f"지식: {NO_EVIDENCE}" in text
+    assert "사용한도: 1.0%" in text
+    assert "근거: 고시 별표 2 #1" in text
+    assert "찾지 못했다는 것이 안전하다는 뜻은 아니다" in text
+
+
+def test_works_without_retriever_and_reports_out_of_scope() -> None:
+    analysis = analyze_text("황색5호, 메탄올", FakeNormalizer(), RuleChecker(RULES))
+    text = format_analysis(analysis)
+
+    assert all(t.evidence == [] for t in analysis.tokens)
+    assert "별표 1·2 검사 범위 밖" in text
+    assert "□ 황색5호" in text
