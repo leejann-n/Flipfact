@@ -257,3 +257,14 @@ GUARD_LOG_PATH = Path("data/processed/guard_log.jsonl")  # 의료 가드 발동 
 VERIFY_LOG_PATH = Path(
     "data/processed/verify_log.jsonl"
 )  # verify 문제 목록·재시도 사유 (gitignore)
+
+# judge 신뢰도 측정 규약 (ADR-023). 사람 채점 전에 고정한 값이라 결과를 보고 바꾸지 않는다.
+JUDGE_KAPPA_MIN = 0.6  # "지표"로 쓸 kappa 점추정 하한
+JUDGE_KAPPA_LOWER_MIN = 0.4  # "지표"로 쓸 95% 구간 하한의 하한
+JUDGE_BOOTSTRAP_RESAMPLES = 10_000
+JUDGE_BOOTSTRAP_SEED = 20261218
+JUDGE_STAGE_SIZES = (30, 20)  # 1단계 30건 먼저, 애매하면 2단계 20건 추가
+JUDGE_STRATA_STAGE_1 = {"possible_or_conditional": 12, "confirmed": 9, "knowledge": 9}
+JUDGE_STRATA_STAGE_2 = {"possible_or_conditional": 8, "confirmed": 6, "knowledge": 6}
+JUDGE_MAX_CLAIMS_PER_CASE = 3  # 한 케이스에서 표본에 넣는 문장 수 상한(문장 간 독립성 완화)
+JUDGE_CONSISTENCY_REPEATS = 5  # 같은 입력을 몇 번 판정시켜 일관성을 보나
