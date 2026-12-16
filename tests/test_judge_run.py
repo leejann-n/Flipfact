@@ -1,0 +1,120 @@
+# ruff: noqa: E501  (한국어 설명 줄 길이)
+"""judge 실행: 호출 목록(추정과 실행이 같은 목록을 쓴다), test 기록 거부. LLM은 가짜뿐이다."""
+
+import json
+from pathlib import Path
+
+import pytest
+
+from flipfact.eval.judge import JudgePair, PairEvidence
+from flipfact.eval.judge_run import (
+    Call,
+    consistency_calls,
+    estimate_calls,
+    injected_calls,
+    require_dev_records,
+    run_calls,
+)
+from flipfact.eval.report_run import EchoLLM
+
+
+def pair(n: int, case: str) -> JudgePair:
+    evidence = [
+        PairEvidence(
+            id="R1",
+            source_type="regulation",
+            ingredient=f"성분{n}",
+            text=f"성분{n}은 제한 항목이다.",
+            confidence="confirmed",
+        )
+    ]
+    return JudgePair(
+        pair_id=f"p{n}",
+        case_id=case,
+        claim_text=f"성분{n}은 제한 항목이다.",
+        source_ids=["R1"],
+        evidence=evidence,
+        stratum="confirmed",
+    )
+
+
+PAIRS = [pair(i, f"dev-{i % 3:03d}") for i in range(12)]
+
+
+def ids(calls: list[Call]) -> list[list[str]]:
+    return [[p.pair_id for p in c.pairs] for c in calls]
+
+
+def test_consistency_has_three_conditions_with_the_same_items() -> None:
+    calls = consistency_calls(PAIRS, repeats=5, max_items=12, seed=1)
+
+    by_condition: dict[str, list[Call]] = {}
+    for call in calls:
+        by_condition.setdefault(call.condition, []).append(call)
+    assert set(by_condition) == {"same_batch", "single", "shuffled_batch"}
+    for condition, group in by_condition.items():
+        for repeat in range(5):
+            judged = sorted(p.pair_id for c in group if c.repeat == repeat for p in c.pairs)
+            assert judged == sorted(p.pair_id for p in PAIRS), (condition, repeat)
+    assert all(len(c.pairs) == 1 for c in by_condition["single"])
+
+
+def test_same_batch_repeats_keep_order_and_shuffled_batches_change_it() -> None:
+    calls = consistency_calls(PAIRS, repeats=5, max_items=12, seed=1)
+
+    same = [
+        ids([c for c in calls if c.condition == "same_batch" and c.repeat == r]) for r in range(5)
+    ]
+    shuffled = [
+        ids([c for c in calls if c.condition == "shuffled_batch" and c.repeat == r])
+        for r in range(5)
+    ]
+    assert all(s == same[0] for s in same)
+    assert any(s != shuffled[0] for s in shuffled)
+
+
+def test_consistency_samples_whole_cases_up_to_the_item_limit() -> None:
+    calls = consistency_calls(PAIRS, repeats=2, max_items=8, seed=1)
+
+    items = {p.pair_id for c in calls for p in c.pairs}
+    cases = {p.case_id for c in calls for p in c.pairs}
+    assert len(items) == 8 and len(cases) == 2  # 케이스당 4문장이라 2케이스
+
+
+def test_injected_calls_judge_one_pair_per_call() -> None:
+    calls = injected_calls(PAIRS[:3])
+
+    assert ids(calls) == [["p0"], ["p1"], ["p2"]]
+
+
+def test_run_calls_returns_one_verdict_map_per_condition_and_repeat() -> None:
+    echo = EchoLLM()
+    calls = consistency_calls(PAIRS[:4], repeats=2, max_items=4, seed=1)
+
+    results = run_calls(echo, calls, "judge_support_v1")
+
+    assert echo.calls == len(calls)
+    assert results[("single", 0)] == {p.pair_id: True for p in PAIRS[:4]}
+
+
+def test_estimate_counts_every_call() -> None:
+    calls = injected_calls(PAIRS)
+
+    estimate = estimate_calls(calls, "judge_support_v1", "claude-haiku-5-5")
+
+    assert estimate.calls == 12
+    assert 0 < estimate.typical_usd < estimate.worst_usd
+
+
+def test_records_from_the_test_split_are_refused(tmp_path: Path) -> None:
+    (tmp_path / "run_config.json").write_text(
+        json.dumps({"split": "test", "llm": "real"}), encoding="utf-8"
+    )
+
+    with pytest.raises(SystemExit, match="dev"):
+        require_dev_records(tmp_path)
+
+    (tmp_path / "run_config.json").write_text(
+        json.dumps({"split": "dev", "llm": "real"}), encoding="utf-8"
+    )
+    require_dev_records(tmp_path)

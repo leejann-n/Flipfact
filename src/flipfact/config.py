@@ -281,3 +281,8 @@ TYPICAL_DRAFT_OUTPUT_TOKENS = 1500
 TYPICAL_VERIFY_OUTPUT_TOKENS = 600
 EVAL_RESULTS_DIR = Path("data/eval/results")  # gitignore
 REPORT_TEST_RUNS_PATH = Path("data/eval/report_test_runs.csv")  # test 1회 실행 기록(커밋)
+
+# judge 실행 (ADR-023). dry-run 추정의 판정 1건당 출력 크기(추정).
+TYPICAL_VERDICT_OUTPUT_TOKENS = 150
+JUDGE_CONSISTENCY_MAX_ITEMS = 30  # 일관성 측정에 쓰는 문장 수 (케이스 단위로 뽑는다)
+JUDGE_SEED = 20261220  # 오류 주입·일관성 표본 시드
