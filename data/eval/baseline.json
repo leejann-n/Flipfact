@@ -1,0 +1,74 @@
+{
+  "recorded": {
+    "normalize": {
+      "commit": "6013b21",
+      "split": "test",
+      "time": "2026-12-16T16:06:03"
+    },
+    "report_fixture": {
+      "commit": "6013b21",
+      "split": "dev+test",
+      "time": "2026-12-16T16:06:18"
+    },
+    "retrieval": {
+      "commit": "6013b21",
+      "split": "test",
+      "time": "2026-12-16T16:06:11"
+    },
+    "rules": {
+      "commit": "6013b21",
+      "split": "test",
+      "time": "2026-12-16T16:06:08"
+    }
+  },
+  "suites": {
+    "normalize": {
+      "counts": {
+        "accuracy": "631/632",
+        "accuracy_en": "40/41",
+        "accuracy_ko": "591/591"
+      },
+      "metrics": {
+        "accuracy": 0.9984177215189873,
+        "accuracy_en": 0.975609756097561,
+        "accuracy_ko": 1.0
+      }
+    },
+    "report_fixture": {
+      "counts": {
+        "cases_matching": "30/30"
+      },
+      "metrics": {
+        "cases_matching": 1.0
+      }
+    },
+    "retrieval": {
+      "counts": {
+        "abstain_accuracy": "8문항",
+        "hit@1": "40문항",
+        "mrr": "40문항",
+        "recall@5": "40문항"
+      },
+      "metrics": {
+        "abstain_accuracy": 1.0,
+        "hit@1": 1.0,
+        "mrr": 1.0,
+        "recall@5": 1.0
+      }
+    },
+    "rules": {
+      "counts": {
+        "annex_recall": "61/61",
+        "lenient_recall": "17/18",
+        "strict_recall": "16/18",
+        "type_correct": "17/17"
+      },
+      "metrics": {
+        "annex_recall": 1.0,
+        "lenient_recall": 0.9444444444444444,
+        "strict_recall": 0.8888888888888888,
+        "type_correct": 1.0
+      }
+    }
+  }
+}
