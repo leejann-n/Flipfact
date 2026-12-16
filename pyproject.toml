@@ -8,6 +8,7 @@ dependencies = [
     "httpx>=0.29.0",
     "pydantic>=2.7",
     "pydantic-settings>=2.3",
+    "pyyaml>=6.0.5",
     "rapidfuzz>=3.14.7",
     "sentence-transformers>=6.3.0",
 ]

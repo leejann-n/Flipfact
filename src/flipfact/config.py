@@ -184,3 +184,15 @@ RULES_PRODUCT_SHEET_DIR = Path("data/eval/local")  # 확인용 시트(원문 포
 FAMILY_USER_DECISIONS_PATH = Path(
     "data/manual/family_user_decisions.csv"
 )  # 판단불가 후보의 사람 결정
+
+# 지식 문서 (ADR-013)
+KNOWLEDGE_DIR = Path("data/raw/knowledge")
+# 섹션 이름 -> 설명. 공식 출처가 없는 섹션(function, skin_fit)은 비워 둘 수 있다.
+KNOWLEDGE_SECTIONS: dict[str, str] = {
+    "definition": "기원·정의",
+    "regulation": "사용기준",
+    "caution": "주의사항",
+    "function": "기능(배합목적)",
+    "skin_fit": "적합 피부",
+}
+KNOWLEDGE_MAX_INGREDIENTS = 50
