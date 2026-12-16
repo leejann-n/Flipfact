@@ -200,3 +200,6 @@ KNOWLEDGE_SELECTION_PATH = Path("data/manual/knowledge_ingredients.csv")
 KNOWLEDGE_FREQUENT_COUNT = 30  # dev 제품 빈도 상위에서 고르는 성분 수
 KNOWLEDGE_MIN_DEV_PRODUCTS = 2  # 빈도 기준에 필요한 최소 dev 제품 수
 GENERIC_DEFINITION_CUE = "다음의 구조를 갖는"  # 이 문구뿐인 정의는 정보가 거의 없다
+KNOWLEDGE_API_URL = "https://www.data.go.kr/data/15111774/openapi.do"
+KNOWLEDGE_API_TITLE = "공공데이터포털 원료성분정보 (식품의약품안전처, 15111774)"
+KNOWLEDGE_NOTICE_URL = "https://www.law.go.kr/LSW/admRulLsInfoP.do?admRulSeq=2100000276068"

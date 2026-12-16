@@ -1,0 +1,13 @@
+ingredient_id: ing_3a262403fe5f
+name_ko: 비스-에칠헥실옥시페놀메톡시페닐트리아진
+sections:
+  definition: null
+  regulation:
+  - text: 「화장품 안전기준 등에 관한 규정」 별표 2(사용상의 제한이 필요한 원료) '비스에칠헥실옥시페놀메톡시페닐트리아진' 항목은 사용한도를 '10%'로 정한다.
+    source_url: https://www.law.go.kr/LSW/admRulLsInfoP.do?admRulSeq=2100000276068
+    source_title: 화장품 안전기준 등에 관한 규정 (식품의약품안전처고시 제2026-19호, 시행 2026-03-18)
+    accessed: '2026-12-15'
+    evidence_locator: '고시 별표 2 자외선 차단 #15 [rule:a2-자외선 차단-0015]'
+  caution: null
+  function: null
+  skin_fit: null

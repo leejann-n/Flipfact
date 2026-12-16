@@ -1,0 +1,14 @@
+ingredient_id: ing_187d3f3a5e3b
+name_ko: 세트리모늄클로라이드
+sections:
+  definition: null
+  regulation:
+  - text: 「화장품 안전기준 등에 관한 규정」 별표 2(사용상의 제한이 필요한 원료) '세트리모늄 클로라이드, 스테아트리모늄 클로라이드' 항목은 사용한도를 '(단일성분 또는 혼합사용의
+      합으로서) .사용 후 씻어내는 두발용 제품류 및 두발용 염색용 제품류에 2.5% .사용 후 씻어내지 않는 두발용 제품류 및 두발 염색용 제품류에 1.0%'로 정한다.
+    source_url: https://www.law.go.kr/LSW/admRulLsInfoP.do?admRulSeq=2100000276068
+    source_title: 화장품 안전기준 등에 관한 규정 (식품의약품안전처고시 제2026-19호, 시행 2026-03-18)
+    accessed: '2026-12-15'
+    evidence_locator: '고시 별표 2 기타 #39 [rule:a2-기타-0039]'
+  caution: null
+  function: null
+  skin_fit: null

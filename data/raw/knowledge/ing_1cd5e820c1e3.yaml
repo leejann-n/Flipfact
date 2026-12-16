@@ -1,0 +1,14 @@
+ingredient_id: ing_1cd5e820c1e3
+name_ko: 향료
+sections:
+  definition:
+  - text: '식약처 원료성분정보는 향료의 기원·정의를 다음과 같이 적는다: 이 원료는 화장품에서 특정 향을 생성하거나 가리기 위해 첨가하는 물질 혹은 물질들의 조합을 포함하는
+      물질을 구별하기 위해 사용하는 성분표시명이다.'
+    source_url: https://www.data.go.kr/data/15111774/openapi.do
+    source_title: 공공데이터포털 원료성분정보 (식품의약품안전처, 15111774)
+    accessed: '2026-12-15'
+    evidence_locator: 원료성분정보 API, 원료명 향료, 기원 및 정의 항목 [ingredient:ing_1cd5e820c1e3.origin_definition]
+  regulation: null
+  caution: null
+  function: null
+  skin_fit: null

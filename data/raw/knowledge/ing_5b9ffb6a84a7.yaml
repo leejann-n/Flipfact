@@ -1,0 +1,19 @@
+ingredient_id: ing_5b9ffb6a84a7
+name_ko: 에티드로닉애씨드
+sections:
+  definition: null
+  regulation:
+  - text: 「화장품 안전기준 등에 관한 규정」 별표 2(사용상의 제한이 필요한 원료) '에티드로닉애씨드 및 그 염류(1-하이드록시에칠리덴-디-포스포닉애씨드 및 그 염류)' 항목은
+      사용한도를 '.두발용 제품류 및 두발염색용 제품류에 산으로서 1.5% .인체 세정용 제품류에 산으로서 0.2%'로 정한다.
+    source_url: https://www.law.go.kr/LSW/admRulLsInfoP.do?admRulSeq=2100000276068
+    source_title: 화장품 안전기준 등에 관한 규정 (식품의약품안전처고시 제2026-19호, 시행 2026-03-18)
+    accessed: '2026-12-15'
+    evidence_locator: '고시 별표 2 기타 #56 [rule:a2-기타-0056]'
+  caution:
+  - text: '별표 2 ''에티드로닉애씨드 및 그 염류(1-하이드록시에칠리덴-디-포스포닉애씨드 및 그 염류)'' 항목의 단서: 기타 제품에는 사용금지'
+    source_url: https://www.law.go.kr/LSW/admRulLsInfoP.do?admRulSeq=2100000276068
+    source_title: 화장품 안전기준 등에 관한 규정 (식품의약품안전처고시 제2026-19호, 시행 2026-03-18)
+    accessed: '2026-12-15'
+    evidence_locator: '고시 별표 2 기타 #56 [rule:a2-기타-0056]'
+  function: null
+  skin_fit: null

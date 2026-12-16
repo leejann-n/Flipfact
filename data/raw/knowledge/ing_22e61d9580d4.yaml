@@ -1,0 +1,31 @@
+ingredient_id: ing_22e61d9580d4
+name_ko: 살리실릭애씨드
+sections:
+  definition: null
+  regulation:
+  - text: 「화장품 안전기준 등에 관한 규정」 별표 2(사용상의 제한이 필요한 원료) '살리실릭애씨드 및 그 염류' 항목은 사용한도를 '.인체세정용 제품류에 살리실릭애씨드로서
+      2% .사용 후 씻어내는 두발용 제품류에 살리실릭애씨드로서 3%'로 정한다.
+    source_url: https://www.law.go.kr/LSW/admRulLsInfoP.do?admRulSeq=2100000276068
+    source_title: 화장품 안전기준 등에 관한 규정 (식품의약품안전처고시 제2026-19호, 시행 2026-03-18)
+    accessed: '2026-12-15'
+    evidence_locator: '고시 별표 2 기타 #38 [rule:a2-기타-0038]'
+  - text: 「화장품 안전기준 등에 관한 규정」 별표 2(사용상의 제한이 필요한 원료) '살리실릭애씨드 및 그 염류' 항목은 사용한도를 '살리실릭애씨드로서 0.5%'로 정한다.
+    source_url: https://www.law.go.kr/LSW/admRulLsInfoP.do?admRulSeq=2100000276068
+    source_title: 화장품 안전기준 등에 관한 규정 (식품의약품안전처고시 제2026-19호, 시행 2026-03-18)
+    accessed: '2026-12-15'
+    evidence_locator: '고시 별표 2 보존제 #23 [rule:a2-보존제-0023]'
+  caution:
+  - text: '별표 2 ''살리실릭애씨드 및 그 염류'' 항목의 단서: .영유아용 제품류 또는 만 13세 이하 어린이가 사용할 수 있음을 특정하여 표시하는 제품에는 사용금지(다만,
+      샴푸는 제외) .기능성화장품의 유효성분으로 사용하는 경우에 한하며 기타 제품에는 사용금지'
+    source_url: https://www.law.go.kr/LSW/admRulLsInfoP.do?admRulSeq=2100000276068
+    source_title: 화장품 안전기준 등에 관한 규정 (식품의약품안전처고시 제2026-19호, 시행 2026-03-18)
+    accessed: '2026-12-15'
+    evidence_locator: '고시 별표 2 기타 #38 [rule:a2-기타-0038]'
+  - text: '별표 2 ''살리실릭애씨드 및 그 염류'' 항목의 단서: 영유아용 제품류 또는 만 13세 이하 어린이가 사용할 수 있음을 특정하여 표시하는 제품에는 사용금지(다만,
+      샴푸는 제외)'
+    source_url: https://www.law.go.kr/LSW/admRulLsInfoP.do?admRulSeq=2100000276068
+    source_title: 화장품 안전기준 등에 관한 규정 (식품의약품안전처고시 제2026-19호, 시행 2026-03-18)
+    accessed: '2026-12-15'
+    evidence_locator: '고시 별표 2 보존제 #23 [rule:a2-보존제-0023]'
+  function: null
+  skin_fit: null

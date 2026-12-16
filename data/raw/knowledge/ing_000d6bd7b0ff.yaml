@@ -1,0 +1,14 @@
+ingredient_id: ing_000d6bd7b0ff
+name_ko: 징크글루코네이트
+sections:
+  definition: null
+  regulation:
+  - text: 「화장품 안전기준 등에 관한 규정」 별표 2(사용상의 제한이 필요한 원료) '수용성 징크 염류(징크 4-하이드록시벤젠설포네이트와 징크피리치온 제외)' 항목은 사용한도를
+      '징크로서 1%'로 정한다.
+    source_url: https://www.law.go.kr/LSW/admRulLsInfoP.do?admRulSeq=2100000276068
+    source_title: 화장품 안전기준 등에 관한 규정 (식품의약품안전처고시 제2026-19호, 시행 2026-03-18)
+    accessed: '2026-12-15'
+    evidence_locator: '고시 별표 2 기타 #42 [rule:a2-기타-0042]'
+  caution: null
+  function: null
+  skin_fit: null

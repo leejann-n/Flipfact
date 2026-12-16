@@ -1,0 +1,13 @@
+ingredient_id: ing_081c0a56a558
+name_ko: 하이알루로닉애씨드
+sections:
+  definition:
+  - text: '식약처 원료성분정보는 하이알루로닉애씨드의 기원·정의를 다음과 같이 적는다: 이 원료는 N-아세틸-D-글루코사민과 글루쿠로닉애씨드의 결합으로 얻은 천연의 뮤코폴리사카라이드이다.'
+    source_url: https://www.data.go.kr/data/15111774/openapi.do
+    source_title: 공공데이터포털 원료성분정보 (식품의약품안전처, 15111774)
+    accessed: '2026-12-15'
+    evidence_locator: 원료성분정보 API, 원료명 하이알루로닉애씨드, 기원 및 정의 항목 [ingredient:ing_081c0a56a558.origin_definition]
+  regulation: null
+  caution: null
+  function: null
+  skin_fit: null

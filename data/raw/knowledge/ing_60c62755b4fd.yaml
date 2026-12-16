@@ -1,0 +1,13 @@
+ingredient_id: ing_60c62755b4fd
+name_ko: 해바라기씨오일
+sections:
+  definition:
+  - text: '식약처 원료성분정보는 해바라기씨오일의 기원·정의를 다음과 같이 적는다: 이 원료는 해바라기 (Helianthus annuus)의 씨를 압착하여 얻은 오일이다.'
+    source_url: https://www.data.go.kr/data/15111774/openapi.do
+    source_title: 공공데이터포털 원료성분정보 (식품의약품안전처, 15111774)
+    accessed: '2026-12-15'
+    evidence_locator: 원료성분정보 API, 원료명 해바라기씨오일, 기원 및 정의 항목 [ingredient:ing_60c62755b4fd.origin_definition]
+  regulation: null
+  caution: null
+  function: null
+  skin_fit: null

@@ -1,0 +1,13 @@
+ingredient_id: ing_a8bf45bae2af
+name_ko: 메칠렌비스-벤조트리아졸릴테트라메칠부틸페놀
+sections:
+  definition: null
+  regulation:
+  - text: 「화장품 안전기준 등에 관한 규정」 별표 2(사용상의 제한이 필요한 원료) '메칠렌비스-벤조트리아졸릴테트라메칠부틸페놀' 항목은 사용한도를 '10%'로 정한다.
+    source_url: https://www.law.go.kr/LSW/admRulLsInfoP.do?admRulSeq=2100000276068
+    source_title: 화장품 안전기준 등에 관한 규정 (식품의약품안전처고시 제2026-19호, 시행 2026-03-18)
+    accessed: '2026-12-15'
+    evidence_locator: '고시 별표 2 자외선 차단 #7 [rule:a2-자외선 차단-0007]'
+  caution: null
+  function: null
+  skin_fit: null

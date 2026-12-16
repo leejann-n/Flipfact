@@ -1,0 +1,14 @@
+ingredient_id: ing_8179076837fb
+name_ko: 리모넨
+sections:
+  definition:
+  - text: '식약처 원료성분정보는 리모넨의 기원·정의를 다음과 같이 적는다: 이 원료는 d-리모넨, l-리모넨 또는 (라세믹) dl-리모넨 가운데 한 개 이상의 입체이성체로 이루어진
+      터펜이다.'
+    source_url: https://www.data.go.kr/data/15111774/openapi.do
+    source_title: 공공데이터포털 원료성분정보 (식품의약품안전처, 15111774)
+    accessed: '2026-12-15'
+    evidence_locator: 원료성분정보 API, 원료명 리모넨, 기원 및 정의 항목 [ingredient:ing_8179076837fb.origin_definition]
+  regulation: null
+  caution: null
+  function: null
+  skin_fit: null

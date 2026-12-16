@@ -1,0 +1,28 @@
+ingredient_id: ing_2fdf73db9977
+name_ko: p-아미노페놀
+sections:
+  definition: null
+  regulation:
+  - text: 「화장품 안전기준 등에 관한 규정」 별표 1(사용할 수 없는 원료)에 'p-아미노페놀' 항목이 있다.
+    source_url: https://www.law.go.kr/LSW/admRulLsInfoP.do?admRulSeq=2100000276068
+    source_title: 화장품 안전기준 등에 관한 규정 (식품의약품안전처고시 제2026-19호, 시행 2026-03-18)
+    accessed: '2026-12-15'
+    evidence_locator: '고시 별표 1 #523 [rule:a1-all-0523]'
+  - text: 「화장품 안전기준 등에 관한 규정」 별표 2(사용상의 제한이 필요한 원료) 'p-아미노페놀' 항목은 사용한도를 '산화염모제에 0.9 %'로 정한다.
+    source_url: https://www.law.go.kr/LSW/admRulLsInfoP.do?admRulSeq=2100000276068
+    source_title: 화장품 안전기준 등에 관한 규정 (식품의약품안전처고시 제2026-19호, 시행 2026-03-18)
+    accessed: '2026-12-15'
+    evidence_locator: '고시 별표 2 염모제 #8 [rule:a2-염모제-0008]'
+  caution:
+  - text: '별표 1 ''p-아미노페놀'' 항목에는 조건 또는 예외가 붙어 있다: [별표 2] 염모제 성분에서 정한 기준에 적합한 경우는 제외한다.'
+    source_url: https://www.law.go.kr/LSW/admRulLsInfoP.do?admRulSeq=2100000276068
+    source_title: 화장품 안전기준 등에 관한 규정 (식품의약품안전처고시 제2026-19호, 시행 2026-03-18)
+    accessed: '2026-12-15'
+    evidence_locator: '고시 별표 1 #523 [rule:a1-all-0523]'
+  - text: '별표 2 ''p-아미노페놀'' 항목의 단서: 기타 제품에는 사용금지'
+    source_url: https://www.law.go.kr/LSW/admRulLsInfoP.do?admRulSeq=2100000276068
+    source_title: 화장품 안전기준 등에 관한 규정 (식품의약품안전처고시 제2026-19호, 시행 2026-03-18)
+    accessed: '2026-12-15'
+    evidence_locator: '고시 별표 2 염모제 #8 [rule:a2-염모제-0008]'
+  function: null
+  skin_fit: null

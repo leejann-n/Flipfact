@@ -1,0 +1,14 @@
+ingredient_id: ing_e8d756d93211
+name_ko: 소듐벤조에이트
+sections:
+  definition: null
+  regulation:
+  - text: 「화장품 안전기준 등에 관한 규정」 별표 2(사용상의 제한이 필요한 원료) '벤조익애씨드, 그 염류 및 에스텔류' 항목은 사용한도를 '산으로서 0.5% (다만, 벤조익애씨드
+      및 그 소듐염은 사용 후 씻어내는 제품에는 산으로서 2.5%)'로 정한다.
+    source_url: https://www.law.go.kr/LSW/admRulLsInfoP.do?admRulSeq=2100000276068
+    source_title: 화장품 안전기준 등에 관한 규정 (식품의약품안전처고시 제2026-19호, 시행 2026-03-18)
+    accessed: '2026-12-15'
+    evidence_locator: '고시 별표 2 보존제 #15 [rule:a2-보존제-0015]'
+  caution: null
+  function: null
+  skin_fit: null

@@ -1,0 +1,15 @@
+ingredient_id: ing_7df7ebe80775
+name_ko: 소듐하이드록사이드
+sections:
+  definition: null
+  regulation:
+  - text: 「화장품 안전기준 등에 관한 규정」 별표 2(사용상의 제한이 필요한 원료) '포타슘하이드록사이드 또는 소듐하이드록사이드' 항목은 사용한도를 '.손톱표피 용해 목적일
+      경우 5%, pH 조정 목적으로 사용되고 최종 제품이 제5조제5항에 pH기준이 정하여 있지 아니한 경우에도 최종 제품의 pH는 11이하 .제모제에서 pH조정 목적으로 사용되는
+      경우 최종 제품의 pH는 12.7이하'로 정한다.
+    source_url: https://www.law.go.kr/LSW/admRulLsInfoP.do?admRulSeq=2100000276068
+    source_title: 화장품 안전기준 등에 관한 규정 (식품의약품안전처고시 제2026-19호, 시행 2026-03-18)
+    accessed: '2026-12-15'
+    evidence_locator: '고시 별표 2 기타 #76 [rule:a2-기타-0076]'
+  caution: null
+  function: null
+  skin_fit: null

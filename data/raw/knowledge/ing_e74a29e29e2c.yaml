@@ -1,0 +1,14 @@
+ingredient_id: ing_e74a29e29e2c
+name_ko: 잔탄검
+sections:
+  definition:
+  - text: '식약처 원료성분정보는 잔탄검의 기원·정의를 다음과 같이 적는다: 이 원료는 콩 불마름병균 (Xanthomonas campestris)으로 탄수화물을 순수배양 발효하여
+      얻은 고분자량의 헤테로폴리사카라이드검이다.'
+    source_url: https://www.data.go.kr/data/15111774/openapi.do
+    source_title: 공공데이터포털 원료성분정보 (식품의약품안전처, 15111774)
+    accessed: '2026-12-15'
+    evidence_locator: 원료성분정보 API, 원료명 잔탄검, 기원 및 정의 항목 [ingredient:ing_e74a29e29e2c.origin_definition]
+  regulation: null
+  caution: null
+  function: null
+  skin_fit: null

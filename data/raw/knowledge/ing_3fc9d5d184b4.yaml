@@ -1,0 +1,13 @@
+ingredient_id: ing_3fc9d5d184b4
+name_ko: 에칠헥실살리실레이트
+sections:
+  definition: null
+  regulation:
+  - text: 「화장품 안전기준 등에 관한 규정」 별표 2(사용상의 제한이 필요한 원료) '에칠헥실살리실레이트' 항목은 사용한도를 '5%'로 정한다.
+    source_url: https://www.law.go.kr/LSW/admRulLsInfoP.do?admRulSeq=2100000276068
+    source_title: 화장품 안전기준 등에 관한 규정 (식품의약품안전처고시 제2026-19호, 시행 2026-03-18)
+    accessed: '2026-12-15'
+    evidence_locator: '고시 별표 2 자외선 차단 #21 [rule:a2-자외선 차단-0021]'
+  caution: null
+  function: null
+  skin_fit: null

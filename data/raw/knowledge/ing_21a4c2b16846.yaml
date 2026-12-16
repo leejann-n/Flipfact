@@ -1,0 +1,15 @@
+ingredient_id: ing_21a4c2b16846
+name_ko: 시스테인에이치씨엘
+sections:
+  definition: null
+  regulation:
+  - text: 「화장품 안전기준 등에 관한 규정」 별표 2(사용상의 제한이 필요한 원료) '시스테인, 아세틸시스테인 및 그 염류' 항목은 사용한도를 '퍼머넌트웨이브용 제품에 시스테인으로서
+      3.0~7.5% (다만, 가온2욕식 퍼머넌트웨이브용 제품의 경우에는 시스테인으로서 1.5~5.5%, 안정제로서 치오글라이콜릭애씨드 1.0%를 배합할 수 있으며, 첨가하는 치오글라이콜릭애씨드의
+      양을 최대한 1.0%로 했을 때 주성분인 시스테인의 양은 6.5%를 초과할 수 없다)'로 정한다.
+    source_url: https://www.law.go.kr/LSW/admRulLsInfoP.do?admRulSeq=2100000276068
+    source_title: 화장품 안전기준 등에 관한 규정 (식품의약품안전처고시 제2026-19호, 시행 2026-03-18)
+    accessed: '2026-12-15'
+    evidence_locator: '고시 별표 2 기타 #43 [rule:a2-기타-0043]'
+  caution: null
+  function: null
+  skin_fit: null

@@ -1,0 +1,13 @@
+ingredient_id: ing_d254f346b7ab
+name_ko: 변성알코올
+sections:
+  definition:
+  - text: '식약처 원료성분정보는 변성알코올의 기원·정의를 다음과 같이 적는다: 이 원료는 한 개 혹은 그 이상의 변성제로 변성시킨 에칠알코올이다.'
+    source_url: https://www.data.go.kr/data/15111774/openapi.do
+    source_title: 공공데이터포털 원료성분정보 (식품의약품안전처, 15111774)
+    accessed: '2026-12-15'
+    evidence_locator: 원료성분정보 API, 원료명 변성알코올, 기원 및 정의 항목 [ingredient:ing_d254f346b7ab.origin_definition]
+  regulation: null
+  caution: null
+  function: null
+  skin_fit: null

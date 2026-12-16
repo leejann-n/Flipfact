@@ -1,0 +1,13 @@
+ingredient_id: ing_038d7071bde0
+name_ko: 녹차추출물
+sections:
+  definition:
+  - text: '식약처 원료성분정보는 녹차추출물의 기원·정의를 다음과 같이 적는다: 이 원료는 차나무(녹차) Camellia Sinensis의 잎에서 추출한 것이다.'
+    source_url: https://www.data.go.kr/data/15111774/openapi.do
+    source_title: 공공데이터포털 원료성분정보 (식품의약품안전처, 15111774)
+    accessed: '2026-12-15'
+    evidence_locator: 원료성분정보 API, 원료명 녹차추출물, 기원 및 정의 항목 [ingredient:ing_038d7071bde0.origin_definition]
+  regulation: null
+  caution: null
+  function: null
+  skin_fit: null
