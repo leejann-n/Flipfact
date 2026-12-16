@@ -162,3 +162,7 @@ EMBEDDING_CACHE_DIR = Path("data/processed/embeddings")  # gitignore (data/proce
 # 규정 검사(Phase 03): 별표 이름 색인. 이름 전체가 아닌 별칭·예시·군 어간은 짧으면 우연히 겹치기
 # 쉬워 이 길이 이상일 때만 키로 쓴다. 이름 전체 키는 제외(`납`은 한 글자).
 RULE_ALIAS_MIN_KEY_LENGTH = 3
+
+# 계열명 표: 원문이 성분 하나가 아니라 계열을 가리킬 때(예: rose ketones) 별표 규칙들에 연결한다.
+FAMILIES_PATH = Path("data/manual/ingredient_families.csv")
+FAMILY_MIN_SERIES_SIZE = 3  # 번호가 붙은 이름이 이만큼 모이면 계열 후보로 본다
