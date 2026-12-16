@@ -174,14 +174,20 @@ def plot_history(baseline: dict, log: Path, path: Path) -> None:
             range(len(series)), values, color=SERIES, lw=2, marker="o", ms=7, mec=SURFACE, mew=1.5
         )
         floor = min(values + ([base] if base is not None else []))
-        axis.set_ylim(floor - 0.05, 1.02)
+        axis.set_ylim(floor - 0.05, 1.008)
+        ticks = [t for t in axis.get_yticks() if floor - 0.05 <= t <= 1.0]  # 100% 넘는 눈금은 없다
+        axis.set_yticks(ticks)
         axis.set_xlim(-0.4, max(len(series) - 0.6, 0.6))
         axis.yaxis.set_major_formatter(lambda v, _: f"{v:.0%}")
         axis.grid(axis="y", color=GRID, lw=0.8)
         axis.set_axisbelow(True)
         axis.set_xticks(range(len(series)), [c for c, _ in series], fontsize=7)
+        split = baseline["recorded"].get(suite, {}).get("split", "test")
         axis.set_title(
-            f"{suite} · {metric} (test)  최근 {values[-1]:.1%}", loc="left", fontsize=9.5, color=INK
+            f"{suite} · {metric} ({split})  최근 {values[-1]:.1%}",
+            loc="left",
+            fontsize=9.5,
+            color=INK,
         )
     if not panels:
         axes[0, 0].text(0.5, 0.5, "실행 기록 없음", ha="center", va="center", color=INK_2)
@@ -211,7 +217,7 @@ def main(argv: list[str] | None = None) -> None:
     rows = table_rows(baseline)
     args.out.mkdir(parents=True, exist_ok=True)
     text = (
-        "# 평가 요약 (test)\n\n"
+        "# 평가 요약\n\n"
         + markdown(rows)
         + "\n"
         + NOTES
