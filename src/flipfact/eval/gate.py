@@ -95,7 +95,7 @@ def run_gate(baseline_path: Path, log_path: Path, *, names: Sequence[str]) -> in
             for k in expected
             if result.metrics.get(k) is not None
         )
-        print(f"[{status.upper()}] {name} (test) {shown}")
+        print(f"[{status.upper()}] {name} ({result.split or 'dev+test'}) {shown}")
         for line in failures:
             print(f"       실패: {line}")
         rows.append(
@@ -114,7 +114,7 @@ def run_gate(baseline_path: Path, log_path: Path, *, names: Sequence[str]) -> in
     return int(failed)
 
 
-def update_baseline(path: Path, *, names: Sequence[str], commit: str) -> None:
+def update_baseline(path: Path, log_path: Path, *, names: Sequence[str], commit: str) -> None:
     baseline = load_baseline(path)
     context = suites.Context()
     for name in names:
@@ -131,8 +131,11 @@ def update_baseline(path: Path, *, names: Sequence[str], commit: str) -> None:
         baseline["recorded"][name] = {
             "commit": commit,
             "time": datetime.now().isoformat(timespec="seconds"),
-            "split": "test",
+            "split": result.split or "dev+test",
         }
+        metrics = json.dumps(result.metrics, ensure_ascii=False, sort_keys=True)
+        now = datetime.now().isoformat(timespec="seconds")
+        _log(log_path, [[now, commit, "False", "gate_baseline", name, "recorded", metrics]])
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(
         json.dumps(baseline, ensure_ascii=False, indent=2, sort_keys=True) + "\n",
@@ -152,7 +155,9 @@ def main(argv: list[str] | None = None) -> None:
     names = args.suite or list(GATE_RUNNERS)
     if args.update_baseline:
         require_clean_worktree()
-        update_baseline(config.BASELINE_PATH, names=names, commit=current_commit())
+        update_baseline(
+            config.BASELINE_PATH, config.GATE_RUNS_PATH, names=names, commit=current_commit()
+        )
         return
     raise SystemExit(run_gate(config.BASELINE_PATH, config.GATE_RUNS_PATH, names=names))
 

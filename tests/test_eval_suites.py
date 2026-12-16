@@ -91,12 +91,15 @@ def test_update_baseline_records_current_values_and_keeps_other_suites(
     write_baseline(tmp_path / "b.json", retrieval={"mrr": 1.0})
     fake_runners(monkeypatch, rules=0.889)
 
-    gate.update_baseline(tmp_path / "b.json", names=["rules"], commit="abc1234")
+    gate.update_baseline(
+        tmp_path / "b.json", tmp_path / "runs.csv", names=["rules"], commit="abc1234"
+    )
 
     data = json.loads((tmp_path / "b.json").read_text(encoding="utf-8"))
     assert data["suites"]["rules"]["metrics"] == {"strict_recall": 0.889}
     assert data["suites"]["retrieval"]["metrics"] == {"mrr": 1.0}
     assert data["recorded"]["rules"]["commit"] == "abc1234"
+    assert "gate_baseline" in (tmp_path / "runs.csv").read_text(encoding="utf-8")
 
 
 def test_unimplemented_suites_say_which_phase(capsys: pytest.CaptureFixture[str]) -> None:
