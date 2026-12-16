@@ -38,6 +38,9 @@ PERMISSION_WORDING = re.compile(
 )
 # 가능성 근거를 인용한 문장이 반드시 가져야 하는 표현("해당 가능성이 있어 확인이 필요하다" 등)
 HEDGE_WORDING = re.compile(r"확인(이|은)?\s*필요|가능성|확정(하지|할 수|되지)|단정")
+# 확정·조건부 근거를 "해당 가능성"으로 약하게 쓰는 표현. 조건부의 "확정할 수 없다"나 "한도 준수는 확인이
+# 필요하다" 같은 정당한 문장은 걸지 않도록 좁게 잡는다.
+UNDER_ASSERTION = re.compile(r"해당(할)?\s*가능성")
 # D9: 일본어(가나)는 근거에 있어도 쓰지 않는다. 한자는 근거 원문에 같은 글자가 있을 때만 쓴다.
 KANA = re.compile(r"[\u3040-\u30ff\u31f0-\u31ff\uff66-\uff9f]")
 HANJA = re.compile(r"[\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]")
@@ -52,6 +55,14 @@ class Issue(BaseModel):
     claim_index: int | None  # 문장 단위 문제면 그 번호, 전체 문제(D3)면 None
     message: str
     evidence_id: str | None = None  # D3에서 누락된 근거 id
+
+
+def under_asserted(text: str, cited: Sequence[EvidenceItem]) -> bool:
+    """확정·조건부 규정 근거만 인용한 문장이 "해당 가능성"이라고 썼는가."""
+    regulation = [e for e in cited if e.source_type == "regulation"]
+    if not regulation or any(e.confidence == "possible" for e in regulation):
+        return False
+    return bool(UNDER_ASSERTION.search(text))
 
 
 def deterministic_checks(

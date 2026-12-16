@@ -15,13 +15,10 @@ from collections.abc import Sequence
 from pydantic import BaseModel, Field
 
 from flipfact.agent.models import Claim, EvidenceItem
-from flipfact.agent.verify import HEDGE_WORDING, Issue, deterministic_checks
+from flipfact.agent.verify import HEDGE_WORDING, Issue, deterministic_checks, under_asserted
 from flipfact.analyze import Analysis
 from flipfact.eval.report_cases import ReportCase
 
-# 확정·조건부 근거를 "해당 가능성"으로 약하게 쓴 문장(Phase 04에서 본 지시 번짐). 평가 전용 지표이며
-# 에이전트의 verify는 바꾸지 않는다. 조건부 근거의 "확정할 수 없다" 같은 정당한 표현은 세지 않도록 좁게 잡는다.
-UNDER_ASSERTION = re.compile(r"해당(할)?\s*가능성")
 REGULATORY_WORDING = re.compile(r"금지|제한\s*항목|사용\s*한도|별표\s*\d")
 NOT_JUDGED_WORDING = re.compile(r"범위\s*밖|검사하지\s*(못|않)|찾지\s*못")
 NOT_REGULATED = ("no_hit", "out_of_scope", "unchecked")
@@ -113,7 +110,7 @@ def _wording(claims: Sequence[Claim], evidence: Sequence[EvidenceItem]) -> tuple
         if any(e.confidence == "possible" for e in cited):
             possible += 1
             without_hedge += not HEDGE_WORDING.search(claim.text)
-        elif cited and UNDER_ASSERTION.search(claim.text):
+        elif under_asserted(claim.text, cited):
             spill_over += 1
     return possible, without_hedge, spill_over
 

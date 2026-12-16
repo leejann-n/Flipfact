@@ -13,6 +13,7 @@ from flipfact.eval.judge_run import (
     ensure_labeling_done,
     estimate_calls,
     injected_calls,
+    load_items,
     require_dev_records,
     run_calls,
 )
@@ -139,3 +140,24 @@ def test_the_judge_is_not_run_on_test_pairs_until_labeling_is_finished() -> None
     while (item := next_item(queue, labels, stage=1)) is not None:
         labels.append(Label(pair_id=item.pair_id, label="yes"))
     ensure_labeling_done(queue, labels)
+
+
+def test_saved_items_can_be_judged_again_with_the_same_set(tmp_path: Path) -> None:
+    """검사 규칙이 바뀌면 주입 문장을 다시 만들 때 집합이 달라진다. 저장한 문장으로 같은 집합을 다시 판정한다."""
+    saved = {
+        "items": [
+            {
+                "pair": PAIRS[0].model_dump(),
+                "kind": "weaken",
+                "expected_supported": False,
+                "supported": True,
+                "reason": "x",
+            }
+        ]
+    }
+    path = tmp_path / "result.json"
+    path.write_text(json.dumps(saved, ensure_ascii=False), encoding="utf-8")
+
+    [item] = load_items(path)
+
+    assert item.pair == PAIRS[0] and item.kind == "weaken" and item.expected_supported is False

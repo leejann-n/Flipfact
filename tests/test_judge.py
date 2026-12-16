@@ -15,6 +15,7 @@ from flipfact.eval.judge import (
     injected_pairs,
     judge_batch,
     natural_pairs,
+    spill_pairs,
     stratum_of,
     summarize_injected,
 )
@@ -189,3 +190,39 @@ def test_injected_summary_reports_detection_by_kind() -> None:
 def test_judge_pair_model_round_trips_through_json() -> None:
     [pair] = natural_pairs([record([C1])])
     assert JudgePair.model_validate_json(pair.model_dump_json()) == pair
+
+
+SPILL = Claim(
+    text="알파성분은 해당 가능성이 있어 확인이 필요하다.", polarity="caution", source_ids=["R1"]
+)
+
+
+def test_real_spill_pairs_come_from_first_drafts_and_are_labelled_unsupported() -> None:
+    spills = spill_pairs([record([SPILL, C2], [C1]), record([C1], [SPILL], case_id="dev-002")])
+
+    assert [(i.pair.case_id, i.pair.claim_text, i.kind, i.expected_supported) for i in spills] == [
+        ("dev-001", SPILL.text, "real_spill", False)
+    ]
+
+
+def test_real_spill_is_reported_apart_from_the_injected_errors() -> None:
+    injected = injected_pairs([record([C1, C2, C3, CK])], seed=1)
+    spills = spill_pairs([record([SPILL])])
+    verdicts = {i.pair.pair_id: i.expected_supported for i in injected}
+    verdicts[spills[0].pair.pair_id] = True  # 놓침
+
+    summary = summarize_injected(injected + spills, verdicts)
+
+    assert summary["real_spill"] == {"hit": 0, "total": 1}
+    assert summary["detected"]["hit"] == summary["detected"]["total"]
+    assert "real_spill" not in summary["by_kind"]
+
+
+def test_judge_batch_can_keep_the_reasons() -> None:
+    [pair] = natural_pairs([record([C1])])
+    llm = FakeLLM([JudgeOutput(verdicts=[Verdict(index=0, supported=False, reason="이유")])])
+    reasons: dict[str, str] = {}
+
+    judge_batch(llm, [pair], JUDGE_PROMPT, reasons=reasons)
+
+    assert reasons == {pair.pair_id: "이유"}

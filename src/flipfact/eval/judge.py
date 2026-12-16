@@ -20,12 +20,13 @@ from pydantic import BaseModel
 
 from flipfact.agent.models import Claim, Confidence, EvidenceItem, SourceType
 from flipfact.agent.prompts import load_prompt
-from flipfact.agent.verify import JudgeOutput, deterministic_checks
+from flipfact.agent.verify import JudgeOutput, deterministic_checks, under_asserted
 from flipfact.analyze import Analysis
 from flipfact.clients.llm import LLMClient, LLMMessage
 from flipfact.eval.report_score import RunRecord
 
-JUDGE_PROMPT = "judge_support_v1"
+JUDGE_PROMPT = "judge_support_v2"
+JUDGE_PROMPTS = ("judge_support_v1", JUDGE_PROMPT)
 Stratum = Literal["possible_or_conditional", "confirmed", "knowledge"]
 
 
@@ -171,7 +172,28 @@ def injected_pairs(records: Sequence[RunRecord], *, seed: int) -> list[InjectedP
     return list(out.values())
 
 
-def judge_batch(llm: LLMClient, pairs: Sequence[JudgePair], prompt: str) -> dict[str, bool | None]:
+def spill_pairs(records: Sequence[RunRecord]) -> list[InjectedPair]:
+    """첫 초안에 실제로 나온 약화 번짐 문장. 정답(뒷받침 안 됨)은 사람 채점이 아니라 규칙 기준이다."""
+    out: dict[str, InjectedPair] = {}
+    for record in records:
+        by_id = {e.id: e for e in record.evidence}
+        for claim in record.attempts[0] if record.attempts else []:
+            cited = [by_id[x] for x in claim.source_ids if x in by_id]
+            if not under_asserted(claim.text, cited):
+                continue
+            pair = _make_pair(record.case_id, claim.text, claim.source_ids, record.evidence, "real")
+            item = InjectedPair(pair=pair, kind="real_spill", expected_supported=False)
+            out.setdefault(pair.pair_id, item)
+    return list(out.values())
+
+
+def judge_batch(
+    llm: LLMClient,
+    pairs: Sequence[JudgePair],
+    prompt: str,
+    *,
+    reasons: dict[str, str] | None = None,
+) -> dict[str, bool | None]:
     """한 번의 호출로 여러 문장을 판정한다(입력 형식은 에이전트의 LLM 검사와 같다). 판정이 빠지면 None."""
     lines = []
     for i, pair in enumerate(pairs):
@@ -184,8 +206,14 @@ def judge_batch(llm: LLMClient, pairs: Sequence[JudgePair], prompt: str) -> dict
         ],
         JudgeOutput,
     )
-    verdicts = {v.index: v.supported for v in result.verdicts}
-    return {pair.pair_id: verdicts.get(i) for i, pair in enumerate(pairs)}
+    verdicts = {v.index: v for v in result.verdicts}
+    if reasons is not None:
+        reasons.update(
+            {p.pair_id: verdicts[i].reason for i, p in enumerate(pairs) if i in verdicts}
+        )
+    return {
+        p.pair_id: verdicts[i].supported if i in verdicts else None for i, p in enumerate(pairs)
+    }
 
 
 def consistency_metrics(runs: Sequence[Mapping[str, bool | None]]) -> dict[str, object]:
@@ -218,6 +246,8 @@ def summarize_injected(
     injected: Sequence[InjectedPair], verdicts: Mapping[str, bool | None]
 ) -> dict[str, object]:
     """틀린 문장을 얼마나 잡았나(민감도, 종류별)와 맞는 대조군을 얼마나 거부했나."""
+    real = [i for i in injected if i.kind == "real_spill"]
+    injected = [i for i in injected if i.kind != "real_spill"]
     wrong = [i for i in injected if not i.expected_supported]
     controls = [i for i in injected if i.expected_supported]
 
@@ -234,5 +264,6 @@ def summarize_injected(
             for k in sorted({i.kind for i in wrong})
         },
         "over_rejected": hit(controls, False),
-        "missing": sum(verdicts.get(i.pair.pair_id) is None for i in injected),
+        "real_spill": hit(real, False),
+        "missing": sum(verdicts.get(i.pair.pair_id) is None for i in [*injected, *real]),
     }
