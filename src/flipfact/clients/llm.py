@@ -16,6 +16,8 @@ from typing import Any, Literal, TypeVar
 
 from pydantic import BaseModel, SecretStr
 
+from flipfact import config
+
 T = TypeVar("T", bound=BaseModel)
 
 Role = Literal["system", "user", "assistant"]
@@ -46,6 +48,10 @@ def estimate_tokens(text: str) -> int:
 
 class RealLLMBlockedError(RuntimeError):
     """테스트(pytest) 안에서 실제 LLM 클라이언트를 만들려 할 때 난다."""
+
+
+class LargeModelNotConfirmedError(RuntimeError):
+    """작은 모델(기본 모델)이 아닌 모델을 명시적 승인 없이 쓰려 할 때 난다."""
 
 
 class LLMRefusalError(RuntimeError):
@@ -146,6 +152,7 @@ class AnthropicLLM(LLMClient):
 
     - 샘플링 인자(temperature 등)와 생각 설정은 보내지 않는다(Haiku 5.5·Sonnet 5.5는 기본값만 허용).
     - SDK가 429·5xx·연결 오류를 알아서 재시도한다(`max_retries`). 요청 하나의 제한은 `timeout`초다.
+    - 기본 모델이 아닌 모델은 `confirm_large_model=True`가 있어야 만들어진다(경로와 상관없이).
     - 테스트에서는 `client`에 가짜 SDK 객체를 넣어 요청 모양만 검증한다. `client`가 없으면
       진짜 SDK 클라이언트를 만들며, pytest 안에서는 만들 수 없다(`RealLLMBlockedError`).
     """
@@ -159,7 +166,13 @@ class AnthropicLLM(LLMClient):
         timeout: float = 120.0,
         max_retries: int = 2,
         client: Any | None = None,
+        confirm_large_model: bool = False,
     ) -> None:
+        if model not in config.LLM_MODELS_WITHOUT_CONFIRMATION and not confirm_large_model:
+            raise LargeModelNotConfirmedError(
+                f"모델 '{model}'은 기본 모델({config.DEV_LLM_MODEL})이 아니다. 큰 모델은 사용자의 "
+                "승인을 받은 뒤 confirm_large_model(CLI는 --confirm-large-model)로 명시한다."
+            )
         self.model = model
         self.max_output_tokens = max_output_tokens
         if client is None:

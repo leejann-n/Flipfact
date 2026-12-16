@@ -7,6 +7,7 @@ from pydantic import BaseModel
 
 from flipfact.clients.llm import (
     AnthropicLLM,
+    LargeModelNotConfirmedError,
     LLMMessage,
     LLMRefusalError,
     LLMTruncatedError,
@@ -91,3 +92,27 @@ def test_factory_refuses_unimplemented_provider_and_blocks_real_client_in_tests(
         build_real_llm("m", max_output_tokens=10, settings=Settings(llm_provider="openai"))
     with pytest.raises(RealLLMBlockedError):
         build_real_llm("claude-haiku-5-5", max_output_tokens=10, settings=Settings())
+
+
+def test_large_model_needs_explicit_confirmation_on_every_path() -> None:
+    from flipfact.clients.llm_factory import build_real_llm
+    from flipfact.config import Settings
+
+    with pytest.raises(LargeModelNotConfirmedError):
+        AnthropicLLM("claude-sonnet-5-5", client=_FakeSDK(_response()))
+    with pytest.raises(LargeModelNotConfirmedError):
+        build_real_llm("claude-sonnet-5-5", max_output_tokens=10, settings=Settings())
+    AnthropicLLM("claude-sonnet-5-5", client=_FakeSDK(_response()), confirm_large_model=True)
+    AnthropicLLM("claude-haiku-5-5", client=_FakeSDK(_response()))  # 기본 모델은 승인이 필요 없다
+
+
+def test_default_models_come_from_config_not_from_a_second_source(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from flipfact import config
+
+    monkeypatch.delenv("LLM_MODEL", raising=False)
+    monkeypatch.delenv("LLM_JUDGE_MODEL", raising=False)
+    settings = config.Settings(_env_file=None)  # type: ignore[call-arg]
+
+    assert settings.llm_model == settings.llm_judge_model == config.DEV_LLM_MODEL

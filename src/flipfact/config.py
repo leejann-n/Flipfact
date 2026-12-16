@@ -14,6 +14,11 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 LLMProviderName = Literal["anthropic", "openai"]
 
+# LLM 모델은 여기서 정한다. `.env`의 LLM_MODEL·LLM_JUDGE_MODEL은 이 기본값을 덮어쓰는 용도이며,
+# 아래 목록에 없는 모델(큰 모델)은 어떤 경로든 명시적 승인(confirm_large_model)이 있어야 쓰인다.
+DEV_LLM_MODEL = "claude-haiku-5-5"  # 개발 중 기본: 작은 모델로 먼저 확인한다
+LLM_MODELS_WITHOUT_CONFIRMATION = frozenset({DEV_LLM_MODEL})
+
 # 원본 데이터 위치 (프로젝트 루트에서 실행한다고 가정한다)
 RAW_DATA_DIR = Path("data/raw")
 
@@ -70,8 +75,8 @@ class Settings(BaseSettings):
 
     # LLM (모델명은 코드가 아니라 .env에서 주입한다)
     llm_provider: LLMProviderName = "anthropic"
-    llm_model: str = "claude-sonnet-5-5"
-    llm_judge_model: str = "claude-sonnet-5-5"
+    llm_model: str = DEV_LLM_MODEL
+    llm_judge_model: str = DEV_LLM_MODEL
     anthropic_api_key: SecretStr | None = None
     openai_api_key: SecretStr | None = None
 
@@ -249,5 +254,3 @@ DRAFT_MAX_OUTPUT_TOKENS = 6000  # 생각 토큰을 포함한 출력 상한
 VERIFY_MAX_OUTPUT_TOKENS = 3000
 AGENT_MAX_RETRIES = 2  # verify 실패 뒤 draft 재시도 횟수
 GUARD_LOG_PATH = Path("data/processed/guard_log.jsonl")  # 의료 가드 발동 로그 (gitignore)
-# 개발 중에는 작은 모델로 먼저 확인한다. 다른 모델은 CLI에서 --confirm-large-model이 필요하다
-DEV_LLM_MODEL = "claude-haiku-5-5"

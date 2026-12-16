@@ -5,8 +5,8 @@
   호출 없이 비용만 추정:      uv run python scripts/cli_agent.py "..." --llm real --dry-run
   실제 호출(승인한 명령에서만): uv run python scripts/cli_agent.py "..." --llm real --max-cost-usd 0.25
 
-- `--llm real`일 때만 API를 부른다. 기본 모델은 작은 모델(`config.DEV_LLM_MODEL`)이고, 다른 모델은
-  `--confirm-large-model`이 있어야 한다. 호출마다 토큰·예상 비용을 기록하고, 한 번 실행의 비용이
+- `--llm real`일 때만 API를 부른다. 기본 모델은 설정(`config.DEV_LLM_MODEL`, `.env`로 덮어쓸 수 있음)이고,
+  기본 모델이 아닌 모델은 `--confirm-large-model`이 있어야 한다. 호출마다 토큰·예상 비용을 기록하고, 한 번 실행의 비용이
   `--max-cost-usd`(기본 1달러)를 넘을 것 같으면 호출 전에 멈춘다. API 키는 출력하지 않는다.
 - 호출 기록: data/processed/llm_calls.jsonl, 의료 가드 로그: data/processed/guard_log.jsonl (gitignore)
 """
@@ -25,6 +25,7 @@ from flipfact.agent.render import render_report
 from flipfact.agent.tools import check_tokens, extract_tokens, normalize_tokens, retrieve_knowledge
 from flipfact.clients.llm import LLMClient, estimate_tokens
 from flipfact.clients.llm_factory import build_real_llm
+from flipfact.config import get_settings
 from flipfact.observability.cost import BudgetGuard, CostMeter, MeteredLLM, cost_usd
 
 TYPICAL_DRAFT_OUTPUT_TOKENS = (
@@ -38,8 +39,10 @@ def main(argv: list[str]) -> None:
     parser.add_argument("--file", type=Path, help="성분표가 든 텍스트 파일")
     parser.add_argument("--question", help="추가 질문(의료 질문이면 고정 안내문으로 답한다)")
     parser.add_argument("--llm", choices=["none", "real"], default="none")
-    parser.add_argument("--model", default=config.DEV_LLM_MODEL)
-    parser.add_argument("--judge-model", default=None, help="기본은 --model과 같다")
+    parser.add_argument(
+        "--model", default=None, help="기본은 설정(LLM_MODEL, 기본값 config.DEV_LLM_MODEL)"
+    )
+    parser.add_argument("--judge-model", default=None, help="기본은 설정(LLM_JUDGE_MODEL)")
     parser.add_argument("--confirm-large-model", action="store_true")
     parser.add_argument("--max-cost-usd", type=float, default=config.LLM_DEFAULT_MAX_COST_USD)
     parser.add_argument("--dry-run", action="store_true", help="API를 부르지 않고 비용만 추정한다")
@@ -49,7 +52,9 @@ def main(argv: list[str]) -> None:
         parser.error("성분표 텍스트나 --file이 필요하다")
     for stream in (sys.stdout, sys.stderr):
         stream.reconfigure(encoding="utf-8")  # type: ignore[attr-defined]
-    judge_model = args.judge_model or args.model
+    settings = get_settings()
+    args.model = args.model or settings.llm_model
+    judge_model = args.judge_model or settings.llm_judge_model
     if args.llm == "real":
         _require_confirmed_models(parser, args, judge_model)
 
@@ -58,13 +63,21 @@ def main(argv: list[str]) -> None:
     llm = judge = None
     if args.llm == "real" and not args.dry_run:
         llm = _metered(
-            build_real_llm(args.model, max_output_tokens=config.DRAFT_MAX_OUTPUT_TOKENS),
+            build_real_llm(
+                args.model,
+                max_output_tokens=config.DRAFT_MAX_OUTPUT_TOKENS,
+                confirm_large_model=args.confirm_large_model,
+            ),
             meter,
             guard,
             "draft_report",
         )
         judge = _metered(
-            build_real_llm(judge_model, max_output_tokens=config.VERIFY_MAX_OUTPUT_TOKENS),
+            build_real_llm(
+                judge_model,
+                max_output_tokens=config.VERIFY_MAX_OUTPUT_TOKENS,
+                confirm_large_model=args.confirm_large_model,
+            ),
             meter,
             guard,
             "verify",
@@ -90,10 +103,10 @@ def _require_confirmed_models(
     parser: argparse.ArgumentParser, args: argparse.Namespace, judge_model: str
 ) -> None:
     for model in {args.model, judge_model}:
-        if model != config.DEV_LLM_MODEL and not args.confirm_large_model:
+        if model not in config.LLM_MODELS_WITHOUT_CONFIRMATION and not args.confirm_large_model:
             parser.error(
-                f"모델 '{model}'은 개발용 작은 모델({config.DEV_LLM_MODEL})이 아니다. "
-                "큰 모델은 승인을 받은 뒤 --confirm-large-model과 함께 쓴다."
+                f"모델 '{model}'은 기본 모델({config.DEV_LLM_MODEL})이 아니다. 큰 모델은 승인을 받은 뒤 "
+                "--confirm-large-model과 함께 쓴다. (.env의 LLM_MODEL·LLM_JUDGE_MODEL 값이면 .env를 고친다)"
             )
 
 
