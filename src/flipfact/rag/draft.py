@@ -4,7 +4,7 @@
 만든다. LLM이 기억으로 쓰지 않으므로 출처에 없는 말이 생기지 않고, 다시 실행하면 같은 결과다.
 - definition: API 기원·정의가 구체적일 때만(`다음의 구조를 갖는`뿐인 일반 문구는 쓰지 않는다)
 - regulation: 이름이 닿는 별표 항목의 존재와 사용한도
-- caution: 별표 항목의 단서와 각주, 조건부 금지 항목의 조건
+- caution: 별표 항목의 비고와 각주, 조건부 금지 항목의 조건
 - function·skin_fit: 공식 출처가 없어 **비워 둔다** (ADR-013)
 `evidence_locator` 끝의 `[rule:<id>]`, `[ingredient:<id>.origin_definition]` 표시를 K4가 읽는다.
 """

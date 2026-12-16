@@ -63,8 +63,8 @@ TEMPLATES: tuple[Template, ...] = (
     Template(
         "annex2_note",
         "caution",
-        "별표 2 '{rule_name}' 항목의 단서: {note_raw}",
-        {"rule_name": "별표 2 항목 이름", "note_raw": "별표 2 단서(note) 원문"},
+        "별표 2 '{rule_name}' 항목의 비고: {note_raw}",
+        {"rule_name": "별표 2 항목 이름", "note_raw": "별표 2 비고 열 원문"},
     ),
     Template(
         "annex2_footnote",

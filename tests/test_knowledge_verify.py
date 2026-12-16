@@ -55,7 +55,7 @@ def test_drafted_documents_pass_their_own_verification() -> None:
     )
 
     assert verify_docs([knowledge], {RULE.id: RULE}, {"i": DEFINITION}) == []
-    assert len(claims) == 3  # 정의 + 사용한도 + 단서
+    assert len(claims) == 3  # 정의 + 사용한도 + 비고
 
 
 def test_correct_claim_passes() -> None:
@@ -90,7 +90,7 @@ def test_template_extraction_roundtrips_every_template() -> None:
         "annex1_condition": {"rule_name": "이름", "condition_text": "a / b"},
         "annex2_limit": {"law_name": "법", "rule_name": "이름", "limit_raw": "1%"},
         "annex2_listed": {"law_name": "법", "rule_name": "이름"},
-        "annex2_note": {"rule_name": "이름", "note_raw": "단서"},
+        "annex2_note": {"rule_name": "이름", "note_raw": "비고"},
         "annex2_footnote": {"rule_name": "이름", "footnote_text": "각주"},
     }
     assert set(samples) == set(BY_ID)  # 틀이 늘면 이 시험도 늘려야 한다
