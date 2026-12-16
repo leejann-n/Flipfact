@@ -96,3 +96,21 @@ def test_works_without_retriever_and_reports_out_of_scope() -> None:
     assert all(t.evidence == [] for t in analysis.tokens)
     assert "별표 1·2 검사 범위 밖" in text
     assert "□ 황색5호" in text
+
+
+def test_flagged_token_without_confident_match_says_so_instead_of_staying_silent(
+    tmp_path: Path,
+) -> None:
+    retriever = setup(tmp_path)
+
+    analysis = analyze_text("메탄올", _Unidentified(), RuleChecker(RULES), retriever)
+    text = format_analysis(analysis)
+
+    assert analysis.tokens[0].not_identified
+    assert "지식: 성분을 확실히 식별하지 못해 지식을 찾지 않았다" in text
+    assert NO_EVIDENCE not in text  # 식별하지 못한 것을 "근거 없음"으로 말하지 않는다
+
+
+class _Unidentified:
+    def match(self, raw: str, alternatives: tuple[str, ...] = ()) -> MatchResult:
+        return MatchResult(raw=raw, ingredient_id=None, stage="none", score=0.0)

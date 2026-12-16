@@ -18,6 +18,7 @@ from flipfact.regulation.models import CheckReport, TokenInput, TokenResult
 
 KNOWLEDGE_QUERY = "사용기준과 주의사항"
 NO_EVIDENCE = "공식 근거 없음"
+NOT_IDENTIFIED = "성분을 확실히 식별하지 못해 지식을 찾지 않았다"
 
 
 class Normalizer(Protocol):
@@ -30,6 +31,7 @@ class TokenAnalysis(BaseModel):
     check: TokenResult
     evidence: list[Evidence] = []
     no_knowledge: bool = False  # 성분은 식별됐지만 지식 문서가 없다
+    not_identified: bool = False  # 규정 검사에는 걸렸지만 성분을 확실히 식별하지 못했다
 
 
 class Analysis(BaseModel):
@@ -68,7 +70,10 @@ def analyze_text(
 def _attach_knowledge(item: TokenAnalysis, retriever: Retriever, all_knowledge: bool) -> None:
     ingredient_id = item.match.ingredient_id
     flagged = item.check.status in ("confirmed", "conditional", "possible")
-    if ingredient_id is None or item.match.is_uncertain or not (flagged or all_knowledge):
+    if not (flagged or all_knowledge):
+        return
+    if ingredient_id is None or item.match.is_uncertain:
+        item.not_identified = True  # 조용히 비워 두면 "지식이 없다"로 오해한다
         return
     result = retriever.retrieve(KNOWLEDGE_QUERY, ingredient_ids=[ingredient_id])
     item.evidence = result.evidence
@@ -101,6 +106,8 @@ def format_analysis(analysis: Analysis, *, max_flagged: int | None = None) -> st
 
 
 def _knowledge_lines(item: TokenAnalysis) -> list[str]:
+    if item.not_identified:
+        return [f"  지식: {NOT_IDENTIFIED}"]
     if item.no_knowledge:
         return [f"  지식: {NO_EVIDENCE}"]
     lines = []
