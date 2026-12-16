@@ -31,7 +31,7 @@ uv sync                                   # 의존성 설치
 uv run pytest -q                          # 테스트
 uv run ruff check . && uv run ruff format .
 uv run python -m flipfact.eval.run --suite all --split dev    # 평가 실행 (튜닝은 dev)
-uv run python -m flipfact.eval.run --suite all --split test   # 보고용 (튜닝 금지)
+uv run python -m flipfact.eval.run --suite all --split test --confirm-test   # 보고용 (튜닝 금지, 이미 실행한 기록이 있으면 --allow-rerun도 필요)
 uv run uvicorn flipfact.api.main:app --reload    # API
 uv run streamlit run app/main.py                # UI
 ```
