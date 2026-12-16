@@ -23,7 +23,10 @@
   - 승인받은 두 명령을 각각 한 번씩 실행했고 결과를 본 뒤 임계값은 바꾸지 않았다. 분석은 읽기 전용으로만 했다.
   - 포트폴리오 산출물: `docs/assets/02_stage_accuracy.png`(실제 test와 스트레스 test의 단계별 막대그래프, 재현 스크립트 `scripts/plot_stage_accuracy.py`, 확정한 test 수치를 상수로 써서 test를 다시 돌리지 않음), `docs/assets/02_mismatch_cases.md`(오매칭 대표 사례 표, 출처 구분). PORTFOLIO_STORY 에피소드 #2를 STAR로 채움(한계를 먼저 말하는 구성).
   - ADR-011(test 실행 기록과 UTF-8 출력, 채택), ADR-012(불확실 매칭 정책, **제안·Phase 03에서 결정**)를 `DECISIONS.md`에 기록.
-  - 사용자 지시로 로컬 백업 브랜치 `backup-before-rewrite`(main에 없는 커밋 3개, 원격에는 없었음)와 `flipfact-backup-before-rewrite.bundle`을 삭제. 삭제 전에 대상을 보여줬다. 객체가 `.git`에 남아 있을 수 있어 완전 제거에는 reflog 만료와 gc가 필요하다(하지 않음).
+  - 사용자 지시로 로컬 백업 브랜치 `backup-before-rewrite`(main에 없는 커밋 3개, 원격에는 없었음)와 `flipfact-backup-before-rewrite.bundle`을 삭제. 삭제 전에 대상을 보여줬다.
+  - 이어서 사용자 지시로 `git reflog expire --expire=now --all`과 `git gc --prune=now`를 실행해 백업 커밋 객체를 `.git`에서 지웠다. 실행 전에 unreachable 객체가 그 3개 커밋과 딸린 blob 16·tree 26뿐이고 stash는 없음을 확인했다(객체 790개 → 745개, 감소 45개가 일치, `git fsck --full` 통과).
+  - 검증: 로컬 원문의 성분 목록 줄에서 60자 조각 163개를 뽑아 `.git`의 모든 객체와 `.git` 안 파일 35개를 검색했다. 대조군으로 gc 전에 같은 검색을 돌려 지울 blob 2개에서 발견되는 것을 확인했고, gc 후에는 **브랜드 원문 조각이 없다.** 남은 1건은 `data/raw/products/ingredients_en_obf.txt`(Open Beauty Facts, ODbL, 정책상 커밋하는 공개 데이터)다. 처음 검색에서 `products_manifest.csv`가 걸렸는데 원문 파일의 제품명·출처 줄(http 포함)이 매니페스트에 있는 정상 겹침이라, 검색에서 그 줄을 뺐다.
+  - **확인하지 못한 것**: GitHub 쪽. 백업 번들의 ref로 보아 `origin/main`이 한때 원문이 든 커밋 `972fb91`을 가리켰고 이후 이력을 다시 써서 push한 것으로 보이는데, GitHub가 그 커밋을 아직 SHA로 제공하는지는 이 환경에 `gh`가 없어 조회하지 못했다. 로컬 `.git` 검증은 이 문제를 다루지 않는다.
   - 정정: 오연결 수를 세다가 ADR-012 초안과 사례 표에 13건·12건으로 잘못 적은 것을 바로잡았다. 맞는 값은 오연결 12건(실제 1 + 스트레스 11)이고 스트레스 실패 15건 = 오연결 11 + 미매칭 4다.
 - **실제 평가셋: dev와 test 나란히** (채점 행 수 dev 869 / test 632, 제외 dev 19 / test 13):
 
