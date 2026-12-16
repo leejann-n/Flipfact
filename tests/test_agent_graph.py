@@ -415,3 +415,131 @@ def test_draft_prompt_is_v3_and_limits_connection_explanations() -> None:
     assert "이름이 별표 항목 이름과 일치" in prompt and "이유를 쓰지 않는다" in prompt
     assert "CAS 번호나 이명" in prompt
     assert "일본어" in prompt  # 언어 혼입 금지(D9와 함께)
+
+
+# --- verify 로그 v2: 시도별 초안 전체, judge 판정 전부, 근거 스냅샷 (Phase 05 W0) -----------------
+
+
+def test_log_keeps_every_claim_of_every_attempt(retriever: Retriever, tmp_path: Path) -> None:
+    """실패한 문장만이 아니라 시도마다 초안 전체가 남아야 시도 N과 N+1을 나란히 볼 수 있다."""
+    log = tmp_path / "verify.jsonl"
+    incomplete = DraftOutput(claims=[GOOD.claims[0]])  # R2 누락 (D3)
+    deps = make_deps(
+        retriever, FakeLLM([incomplete, GOOD]), FakeLLM([supported(0, 1)]), verify_log_path=log
+    )
+
+    run_analysis(deps, TEXT, run_id="run-1")
+
+    first, second = [r for r in read_log(log) if r["event"] == "verify"]
+    assert first["log_version"] == 2
+    assert [c["text"] for c in first["claims"]] == [GOOD.claims[0].text]
+    assert [c["text"] for c in second["claims"]] == [c.text for c in GOOD.claims]
+    one = second["claims"][0]
+    assert one == {
+        "index": 0,
+        "text": GOOD.claims[0].text,
+        "polarity": "caution",
+        "source_ids": ["R1", "K1"],
+        "origin": "llm",
+    }
+
+
+def test_log_keeps_all_judge_verdicts_not_only_failures(
+    retriever: Retriever, tmp_path: Path
+) -> None:
+    """judge-사람 비교와 일관성 측정에는 '맞다'고 판정한 문장도 필요하다."""
+    log = tmp_path / "verify.jsonl"
+    mixed = JudgeOutput(
+        verdicts=[
+            Verdict(index=0, supported=True, reason="일치"),
+            Verdict(index=1, supported=False, reason="근거에 없는 사실"),
+        ]
+    )
+    deps = make_deps(
+        retriever, FakeLLM([GOOD, GOOD]), FakeLLM([mixed, supported(0, 1)]), verify_log_path=log
+    )
+
+    run_analysis(deps, TEXT)
+
+    first, second = [r for r in read_log(log) if r["event"] == "verify"]
+    assert first["judged_indices"] == [0, 1]
+    assert first["verdicts"] == [
+        {"index": 0, "supported": True, "reason": "일치"},
+        {"index": 1, "supported": False, "reason": "근거에 없는 사실"},
+    ]
+    assert [v["supported"] for v in second["verdicts"]] == [True, True]
+
+
+def test_log_has_no_verdicts_when_the_judge_did_not_run(
+    retriever: Retriever, tmp_path: Path
+) -> None:
+    log = tmp_path / "verify.jsonl"
+    incomplete = DraftOutput(claims=[GOOD.claims[0]])
+    deps = make_deps(
+        retriever, FakeLLM([incomplete, GOOD]), FakeLLM([supported(0, 1)]), verify_log_path=log
+    )
+
+    run_analysis(deps, TEXT)
+
+    first = [r for r in read_log(log) if r["event"] == "verify"][0]
+    assert first["llm_check_ran"] is False
+    assert first["judged_indices"] == [] and first["verdicts"] == []
+
+
+def test_missing_verdict_is_logged_as_unjudged_not_as_supported(
+    retriever: Retriever, tmp_path: Path
+) -> None:
+    log = tmp_path / "verify.jsonl"
+    partial = JudgeOutput(verdicts=[Verdict(index=0, supported=True, reason="ok")])
+    deps = make_deps(
+        retriever, FakeLLM([GOOD, GOOD]), FakeLLM([partial, supported(0, 1)]), verify_log_path=log
+    )
+
+    run_analysis(deps, TEXT)
+
+    first = [r for r in read_log(log) if r["event"] == "verify"][0]
+    assert first["judged_indices"] == [0, 1]
+    assert first["verdicts"][1] == {"index": 1, "supported": None, "reason": None}
+    assert first["issue_codes"] == ["L1"]
+
+
+def test_log_snapshots_the_evidence_once_before_the_first_draft(
+    retriever: Retriever, tmp_path: Path
+) -> None:
+    """judge가 본 근거 문장을 나중에 그대로 다시 볼 수 있어야 한다(데이터가 바뀔 수 있다)."""
+    log = tmp_path / "verify.jsonl"
+    incomplete = DraftOutput(claims=[GOOD.claims[0]])
+    deps = make_deps(
+        retriever, FakeLLM([incomplete, GOOD]), FakeLLM([supported(0, 1)]), verify_log_path=log
+    )
+
+    run_analysis(deps, TEXT, run_id="run-1")
+
+    rows = read_log(log)
+    assert [r["event"] for r in rows] == ["draft_start", "verify", "verify", "finalize"]
+    start = rows[0]
+    assert start["run_id"] == "run-1" and start["log_version"] == 2
+    by_id = {e["id"]: e for e in start["evidence"]}
+    assert set(by_id) == {"R1", "K1", "R2"}
+    assert by_id["R1"]["source_type"] == "regulation"
+    assert by_id["R1"]["confidence"] == "confirmed"
+    assert by_id["K1"]["confidence"] is None
+    assert "1.0%" in by_id["R1"]["text"]
+    assert by_id["R1"]["source_ref"] == "고시 별표 2 #1"
+
+
+def test_finalize_log_keeps_the_final_claims_with_origin(
+    retriever: Retriever, tmp_path: Path
+) -> None:
+    log = tmp_path / "verify.jsonl"
+    bad = DraftOutput(claims=[claim("페녹시에탄올은 안전합니다.", ["R1"]), GOOD.claims[1]])
+    deps = make_deps(
+        retriever, FakeLLM([bad, bad, bad]), FakeLLM([supported(1)] * 3), verify_log_path=log
+    )
+
+    report = run_analysis(deps, TEXT)
+
+    final = [r for r in read_log(log) if r["event"] == "finalize"][0]
+    assert [c["text"] for c in final["final_claims"]] == [c.text for c in report.claims]
+    assert [c["origin"] for c in final["final_claims"]] == [c.origin for c in report.claims]
+    assert "fixed" in {c["origin"] for c in final["final_claims"]}

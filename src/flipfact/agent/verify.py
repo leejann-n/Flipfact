@@ -181,8 +181,21 @@ def llm_check(
     evidence: Sequence[EvidenceItem],
 ) -> list[Issue]:
     """결정적 검사를 통과한 문장(`indices`)만 근거로 뒷받침되는지 LLM에게 묻는다."""
+    return llm_check_with_verdicts(judge, claims, indices, evidence)[0]
+
+
+def llm_check_with_verdicts(
+    judge: LLMClient,
+    claims: Sequence[Claim],
+    indices: Sequence[int],
+    evidence: Sequence[EvidenceItem],
+) -> tuple[list[Issue], dict[int, Verdict]]:
+    """`llm_check`와 같지만 문제 목록과 함께 judge의 판정 전부(통과한 문장 포함)를 돌려준다.
+
+    judge-사람 일치도와 판정 일관성을 재려면 "맞다"고 한 판정도 필요하다. 판정이 빠진 문장은 딕셔너리에 없다.
+    """
     if not indices:
-        return []
+        return [], {}
     by_id = {e.id: e for e in evidence}
     lines = []
     for i in indices:
@@ -209,4 +222,4 @@ def llm_check(
                     code="L1", claim_index=i, message=f"근거가 뒷받침하지 않는다: {verdict.reason}"
                 )
             )
-    return issues
+    return issues, {i: verdicts[i] for i in indices if i in verdicts}

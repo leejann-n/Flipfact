@@ -24,8 +24,8 @@ from flipfact.agent.guardrails import check_medical, log_guard_hit, medical_noti
 from flipfact.agent.models import AnalysisReport, Claim, EvidenceItem
 from flipfact.agent.state import AgentState
 from flipfact.agent.tools import check_tokens, extract_tokens, normalize_tokens, retrieve_knowledge
-from flipfact.agent.verify import Issue, deterministic_checks, llm_check
-from flipfact.agent.verify_log import log_finalize, log_verify_round
+from flipfact.agent.verify import Issue, Verdict, deterministic_checks, llm_check_with_verdicts
+from flipfact.agent.verify_log import log_draft_start, log_finalize, log_verify_round
 from flipfact.analyze import Normalizer
 from flipfact.clients.llm import LLMClient, LLMRefusalError, LLMTruncatedError
 from flipfact.observability.cost import BudgetExceededError
@@ -77,6 +77,8 @@ def build_graph(deps: AgentDeps):  # type: ignore[no-untyped-def]
 
     def draft_report(state: AgentState) -> dict:
         attempts = state.get("attempts", 0) + 1
+        if attempts == 1 and deps.verify_log_path is not None:
+            log_draft_start(deps.verify_log_path, state["run_id"], state["evidence"])
         try:
             assert deps.llm is not None
             out = draft_claims(
@@ -100,8 +102,11 @@ def build_graph(deps: AgentDeps):  # type: ignore[no-untyped-def]
         issues = deterministic_checks(claims, evidence, state["analysis"])
         final_attempt = state["attempts"] > deps.max_retries
         llm_check_ran = not issues or final_attempt
+        judged: list[int] = []
+        verdicts: dict[int, Verdict] = {}
         if llm_check_ran:
-            issues += _llm_issues(deps, claims, evidence, issues)
+            llm_found, judged, verdicts = _llm_issues(deps, claims, evidence, issues)
+            issues += llm_found
         if deps.verify_log_path is not None:
             log_verify_round(
                 deps.verify_log_path,
@@ -111,6 +116,8 @@ def build_graph(deps: AgentDeps):  # type: ignore[no-untyped-def]
                 will_retry=bool(issues) and not final_attempt,
                 issues=issues,
                 claims=claims,
+                judged=judged,
+                verdicts=verdicts,
             )
         return {"issues": issues, "feedback": [_feedback(i, claims) for i in issues]}
 
@@ -128,6 +135,7 @@ def build_graph(deps: AgentDeps):  # type: ignore[no-untyped-def]
                 kept=len(report.claims) - fixed,
                 fixed=fixed,
                 notes=report.uncertainty_notes,
+                final_claims=report.claims,
             )
         return {"report": report}
 
@@ -170,20 +178,28 @@ def run_analysis(
 
 def _llm_issues(
     deps: AgentDeps, claims: list[Claim], evidence: list[EvidenceItem], det: list[Issue]
-) -> list[Issue]:
-    """결정적 검사를 통과한 LLM 문장만 LLM 검사로 보낸다. 검사를 못 하면 그 문장은 통과시키지 않는다."""
+) -> tuple[list[Issue], list[int], dict[int, Verdict]]:
+    """결정적 검사를 통과한 LLM 문장만 LLM 검사로 보낸다. 검사를 못 하면 그 문장은 통과시키지 않는다.
+
+    문제 목록과 함께 judge에게 보낸 문장 번호와 판정 전부를 돌려준다(로그용).
+    """
     failed = {i.claim_index for i in det if i.claim_index is not None}
     pending = [i for i, c in enumerate(claims) if i not in failed and c.origin == "llm"]
     judge = deps.judge_llm or deps.llm
     if not pending:
-        return []
+        return [], [], {}
     if judge is None:
-        return [Issue(code="L2", claim_index=i, message="LLM 검사를 할 수 없다") for i in pending]
+        return (
+            [Issue(code="L2", claim_index=i, message="LLM 검사를 할 수 없다") for i in pending],
+            pending,
+            {},
+        )
     try:
-        return llm_check(judge, claims, pending, evidence)
+        issues, verdicts = llm_check_with_verdicts(judge, claims, pending, evidence)
+        return issues, pending, verdicts
     except LLM_FAILURES as error:
         message = f"LLM 검사에 실패했다({type(error).__name__})"
-        return [Issue(code="L2", claim_index=i, message=message) for i in pending]
+        return [Issue(code="L2", claim_index=i, message=message) for i in pending], pending, {}
 
 
 def _feedback(issue: Issue, claims: list[Claim]) -> str:
