@@ -206,3 +206,8 @@ KNOWLEDGE_NOTICE_URL = "https://www.law.go.kr/LSW/admRulLsInfoP.do?admRulSeq=210
 KNOWLEDGE_REVIEW_SEED = 20261219
 KNOWLEDGE_REVIEW_SIZE = 30
 KNOWLEDGE_REVIEW_PATH = Path("data/eval/knowledge_review.csv")
+
+# RAG 인덱스 (K6)
+CHROMA_DIR = Path("data/processed/chroma")  # gitignore (data/processed)
+CHROMA_COLLECTION = "flipfact_knowledge"
+RETRIEVAL_TOP_K = 3
