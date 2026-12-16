@@ -47,6 +47,7 @@ class RuleRecord(BaseModel):
     chemical_names: list[str] = Field(default_factory=list)
     cas: list[str] = Field(default_factory=list)
     footnote_marks: list[str] = Field(default_factory=list)
+    footnote_texts: list[str] = Field(default_factory=list)  # 각주 표시가 가리키는 별표 각주 원문
     limit_raw: str | None = None
     limit_percent: float | None = None
     note_raw: str | None = None
@@ -118,6 +119,12 @@ class RuleIndex:
         }
         return sorted(hits, key=lambda h: (h.rule_id, h.via, h.level))
 
+    def lookup_group_stem(self, key: str) -> list[str]:
+        """`variant_key`로 이미 바꾼 어간과 같은 군 표기 규정 항목(`X 및 그 염류` 등)의 id."""
+        return sorted(
+            {rule_id for rule_id, via, _ in self._by_variant.get(key, ()) if via == "group_stem"}
+        )
+
     def lookup_cas(self, cas: str) -> list[str]:
         return sorted(self._by_cas.get(cas, ()))
 
@@ -133,8 +140,14 @@ def load_rules(db_path: Path = DB_PATH) -> list[RuleRecord]:
             "chemical_name",
         )
         cas = _group(conn, "select rule_id, cas_no from regulation_rule_cas order by 1, 2")
+        footnotes = {
+            (row["annex"], row["category"]): json.loads(row["footnotes"])
+            for row in conn.execute("select annex, category, footnotes from annex_tables")
+        }
         rules = []
         for row in conn.execute("select * from regulation_rules order by id"):
+            marks = json.loads(row["footnote_marks"])
+            table_notes = footnotes.get((row["annex"], row["category"]), {})
             rules.append(
                 RuleRecord(
                     id=row["id"],
@@ -149,7 +162,8 @@ def load_rules(db_path: Path = DB_PATH) -> list[RuleRecord]:
                     name_lines=json.loads(row["name_lines"]),
                     chemical_names=names.get(row["id"], []),
                     cas=cas.get(row["id"], []),
-                    footnote_marks=json.loads(row["footnote_marks"]),
+                    footnote_marks=marks,
+                    footnote_texts=[table_notes[m] for m in marks if m in table_notes],
                     limit_raw=row["limit_raw"],
                     limit_percent=row["limit_percent"],
                     note_raw=row["note_raw"],
@@ -172,3 +186,21 @@ def iter_all_names(rules: Iterable[RuleRecord]) -> Iterator[tuple[str, str, Name
     for rule in rules:
         for text, via in _name_texts(rule):
             yield rule.id, text, via
+
+
+def load_master_cas(db_path: Path = DB_PATH) -> dict[str, list[str]]:
+    """성분 마스터의 성분 id -> CAS 목록. 정규화 결과로 규정을 찾는 보조 경로가 쓴다."""
+    conn = sqlite3.connect(db_path)
+    try:
+        return dict(_group(conn, "select ingredient_id, cas_no from ingredient_cas order by 1, 2"))
+    finally:
+        conn.close()
+
+
+def load_master_names(db_path: Path = DB_PATH) -> dict[str, str]:
+    """성분 마스터의 성분 id -> 표준 한글명. 정규화 결과로 별표 이름을 찾는 보조 경로가 쓴다."""
+    conn = sqlite3.connect(db_path)
+    try:
+        return dict(conn.execute("select id, name_ko from ingredients order by id"))
+    finally:
+        conn.close()
