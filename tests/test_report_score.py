@@ -201,3 +201,15 @@ def test_summary_of_no_applicable_items_has_no_rate() -> None:
     summary = summarize_scores([])
 
     assert summary["first_draft_coverage"] == {"hit": 0, "total": 0, "rate": None}
+
+
+def test_wording_metrics_are_counted_on_the_final_report_as_well() -> None:
+    """첫 초안에서 틀린 표현이 최종본에서 고쳐졌는지 나란히 볼 수 있어야 한다."""
+    score = score_case(case(), record([[SPILL_R1, NO_HEDGE_R2]], [GOOD_R1, GOOD_R2]))
+
+    assert (score.possible_claims_without_hedge, score.spill_over_claims) == (1, 1)
+    assert (score.final_possible_claims, score.final_possible_without_hedge) == (1, 0)
+    assert score.final_spill_over_claims == 0
+    summary = summarize_scores([score])
+    assert summary["final_possible_without_hedge"] == {"hit": 0, "total": 1, "rate": 0.0}
+    assert summary["final_spill_over_claims"] == 0

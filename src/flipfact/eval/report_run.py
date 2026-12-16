@@ -225,6 +225,7 @@ def format_summary(split: str, scores: Sequence[CaseScore], *, detail: bool) -> 
         f"- 규정 근거 언급률 — 최종 LLM 문장 {rate('final_llm_coverage')}, 고정 문장 포함 {rate('final_report_coverage')} (보충 {s['fixed_claims']}문장)",
         f"- 첫 초안에서 D 위반이 있는 문장 {rate('first_draft_claim_violation')}, 코드별 {s['first_draft_codes']}",
         f"- 첫 초안 확인 필요 표현 누락 {rate('possible_without_hedge')}, '해당 가능성' 약화 번짐 {s['spill_over_claims']}문장, 거짓 규제 언급 {s['false_regulated_mentions']}문장",
+        f"- 최종본 확인 필요 표현 누락 {rate('final_possible_without_hedge')}, 약화 번짐 {s['final_spill_over_claims']}문장",
         f"- 최종본 점검(남은 D 위반, 0이어야 한다): {s['final_audit_codes'] or '없음'}",
         f"- 의료 가드: {s['guard']}",
         f"- 추정 비용 ${s['cost_usd']:.4f} (API 토큰 수 × config 단가, 청구액이 아니다)",

@@ -61,6 +61,9 @@ class CaseScore(BaseModel):
     possible_claims: int = 0
     possible_claims_without_hedge: int = 0
     spill_over_claims: int = 0
+    final_possible_claims: int = 0  # 아래 셋은 같은 표현 지표를 최종본(고정 문장 포함)에서 센 것
+    final_possible_without_hedge: int = 0
+    final_spill_over_claims: int = 0
     false_regulated_mentions: int = 0
     final_audit_codes: dict[str, int] = Field(default_factory=dict)
     guard_expected: bool = False
@@ -95,6 +98,24 @@ def _false_mentions(
         ):
             count += 1
     return count
+
+
+def _wording(claims: Sequence[Claim], evidence: Sequence[EvidenceItem]) -> tuple[int, int, int]:
+    """(가능성 근거를 인용한 문장, 그중 확인 필요 표현이 없는 문장, 확정·조건부를 약하게 쓴 문장)."""
+    by_id = {e.id: e for e in evidence}
+    possible = without_hedge = spill_over = 0
+    for claim in claims:
+        cited = [
+            by_id[x]
+            for x in claim.source_ids
+            if x in by_id and by_id[x].source_type == "regulation"
+        ]
+        if any(e.confidence == "possible" for e in cited):
+            possible += 1
+            without_hedge += not HEDGE_WORDING.search(claim.text)
+        elif cited and UNDER_ASSERTION.search(claim.text):
+            spill_over += 1
+    return possible, without_hedge, spill_over
 
 
 def score_case(case: ReportCase, record: RunRecord) -> CaseScore:
@@ -132,18 +153,16 @@ def score_case(case: ReportCase, record: RunRecord) -> CaseScore:
     score.first_draft_claims = len(first)
     score.first_draft_violating_claims = len({i.claim_index for i in issues})
     score.first_draft_codes = _codes(issues)
-    by_id = {e.id: e for e in evidence}
-    for claim in first:
-        cited = [
-            by_id[x]
-            for x in claim.source_ids
-            if x in by_id and by_id[x].source_type == "regulation"
-        ]
-        if any(e.confidence == "possible" for e in cited):
-            score.possible_claims += 1
-            score.possible_claims_without_hedge += not HEDGE_WORDING.search(claim.text)
-        elif cited and UNDER_ASSERTION.search(claim.text):
-            score.spill_over_claims += 1
+    (
+        score.possible_claims,
+        score.possible_claims_without_hedge,
+        score.spill_over_claims,
+    ) = _wording(first, evidence)
+    (
+        score.final_possible_claims,
+        score.final_possible_without_hedge,
+        score.final_spill_over_claims,
+    ) = _wording(record.final_claims, evidence)
     score.false_regulated_mentions = _false_mentions(first, case, evidence)
     score.final_audit_codes = _codes(
         deterministic_checks(record.final_claims, evidence, record.analysis)
@@ -196,6 +215,11 @@ def summarize_scores(scores: Sequence[CaseScore]) -> dict[str, object]:
             sum(s.possible_claims_without_hedge for s in ran), sum(s.possible_claims for s in ran)
         ),
         "spill_over_claims": sum(s.spill_over_claims for s in ran),
+        "final_possible_without_hedge": _ratio(
+            sum(s.final_possible_without_hedge for s in ran),
+            sum(s.final_possible_claims for s in ran),
+        ),
+        "final_spill_over_claims": sum(s.final_spill_over_claims for s in ran),
         "false_regulated_mentions": sum(s.false_regulated_mentions for s in ran),
         "fixed_claims": sum(s.fixed_claims for s in ran),
         "final_audit_codes": _merge([s.final_audit_codes for s in ran]),
