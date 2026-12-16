@@ -11,6 +11,7 @@
 
 import argparse
 import csv
+import json
 import subprocess
 import sys
 from collections import Counter, defaultdict
@@ -19,6 +20,7 @@ from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
 
+from flipfact import config
 from flipfact.config import (
     NORMALIZE_EVAL_DIR,
     NORMALIZE_RESULTS_DIR,
@@ -301,20 +303,48 @@ def guard_test_run(path: Path, confirm: bool, allow_rerun: bool, suite: str) -> 
                 )
 
 
+def frozen_config() -> dict[str, str | float | int]:
+    """test를 보는 시점에 적용된 매처 설정. 결과를 바꾸는 값(임계값, 불확실 표시 기준)을 모두 담는다."""
+    return {
+        "fuzzy_scorer": config.FUZZY_SCORER,
+        "fuzzy_threshold": config.FUZZY_THRESHOLD,
+        "fuzzy_min_key_length": config.FUZZY_MIN_KEY_LENGTH,
+        "fuzzy_margin": config.FUZZY_MARGIN,
+        "fuzzy_uncertain_band": config.FUZZY_UNCERTAIN_BAND,
+        "embedding_model": config.EMBEDDING_MODEL,
+        "embedding_threshold": config.EMBEDDING_THRESHOLD,
+        "embedding_margin": config.EMBEDDING_MARGIN,
+        "embedding_uncertain_band": config.EMBEDDING_UNCERTAIN_BAND,
+    }
+
+
 def record_test_run(path: Path, suite: str, stages: list[str]) -> None:
     new = not path.exists()
     with path.open("a", encoding="utf-8", newline="") as f:
         writer = csv.writer(f, lineterminator="\n")
         if new:
-            writer.writerow(["time", "commit", "suite", "stages"])
+            writer.writerow(["time", "commit", "suite", "stages", "config"])
         writer.writerow(
             [
                 datetime.now().isoformat(timespec="seconds"),
                 current_commit(),
                 suite,
                 "+".join(stages),
+                json.dumps(frozen_config(), ensure_ascii=False, sort_keys=True),
             ]
         )
+
+
+def configure_utf8_output() -> None:
+    """리포트의 `—`·한글이 Windows 콘솔(cp949)에서 UnicodeEncodeError를 내지 않게 UTF-8로 출력한다.
+
+    출력이 깨지면 test 결과를 계산하고도 못 보여주고 실행 기록도 남지 않으므로 평가 전에 맞춘다.
+    reconfigure가 없는 스트림(테스트의 capture 등)은 그대로 둔다.
+    """
+    for stream in (sys.stdout, sys.stderr):
+        reconfigure = getattr(stream, "reconfigure", None)
+        if reconfigure is not None:
+            reconfigure(encoding="utf-8")
 
 
 def main(argv: list[str] | None = None) -> None:
@@ -329,6 +359,7 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--confirm-test", action="store_true")
     parser.add_argument("--allow-rerun", action="store_true")
     args = parser.parse_args(argv)
+    configure_utf8_output()
     stage_names = args.stages.split(",")
     suite = "stress" if args.stress else "real"
     if args.split == "test":
