@@ -11,6 +11,7 @@ guard → extract → normalize → check_rules → retrieve ─┬→ draft_rep
   그래도 실패한 문장은 제거하고, 빠진 규정 근거는 코드가 만든 고정 문장으로 채운다(ADR-019).
 """
 
+import uuid
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -24,6 +25,7 @@ from flipfact.agent.models import AnalysisReport, Claim, EvidenceItem
 from flipfact.agent.state import AgentState
 from flipfact.agent.tools import check_tokens, extract_tokens, normalize_tokens, retrieve_knowledge
 from flipfact.agent.verify import Issue, deterministic_checks, llm_check
+from flipfact.agent.verify_log import log_finalize, log_verify_round
 from flipfact.analyze import Normalizer
 from flipfact.clients.llm import LLMClient, LLMRefusalError, LLMTruncatedError
 from flipfact.observability.cost import BudgetExceededError
@@ -46,6 +48,7 @@ class AgentDeps:
     )
     max_retries: int = config.AGENT_MAX_RETRIES
     guard_log_path: Path | None = None
+    verify_log_path: Path | None = None  # verify 문제 목록과 재시도 사유를 쌓는 JSONL
 
 
 def build_graph(deps: AgentDeps):  # type: ignore[no-untyped-def]
@@ -96,8 +99,19 @@ def build_graph(deps: AgentDeps):  # type: ignore[no-untyped-def]
         claims, evidence = state["claims"], state["evidence"]
         issues = deterministic_checks(claims, evidence, state["analysis"])
         final_attempt = state["attempts"] > deps.max_retries
-        if not issues or final_attempt:
+        llm_check_ran = not issues or final_attempt
+        if llm_check_ran:
             issues += _llm_issues(deps, claims, evidence, issues)
+        if deps.verify_log_path is not None:
+            log_verify_round(
+                deps.verify_log_path,
+                state["run_id"],
+                attempt=state["attempts"],
+                llm_check_ran=llm_check_ran,
+                will_retry=bool(issues) and not final_attempt,
+                issues=issues,
+                claims=claims,
+            )
         return {"issues": issues, "feedback": [_feedback(i, claims) for i in issues]}
 
     def after_verify(state: AgentState) -> str:
@@ -105,7 +119,17 @@ def build_graph(deps: AgentDeps):  # type: ignore[no-untyped-def]
         return "draft_report" if retry else "finalize"
 
     def finalize(state: AgentState) -> dict:
-        return {"report": _finalize(state, deps)}
+        report = _finalize(state, deps)
+        if deps.verify_log_path is not None and state.get("attempts", 0) > 0:
+            fixed = sum(c.origin == "fixed" for c in report.claims)
+            log_finalize(
+                deps.verify_log_path,
+                state["run_id"],
+                kept=len(report.claims) - fixed,
+                fixed=fixed,
+                notes=report.uncertainty_notes,
+            )
+        return {"report": report}
 
     graph = StateGraph(AgentState)
     for name, node in [
@@ -135,9 +159,12 @@ def build_graph(deps: AgentDeps):  # type: ignore[no-untyped-def]
     return graph.compile()
 
 
-def run_analysis(deps: AgentDeps, text: str, question: str | None = None) -> AnalysisReport:
-    """그래프를 한 번 실행해 리포트를 돌려준다."""
-    final = build_graph(deps).invoke({"text": text, "question": question})
+def run_analysis(
+    deps: AgentDeps, text: str, question: str | None = None, run_id: str | None = None
+) -> AnalysisReport:
+    """그래프를 한 번 실행해 리포트를 돌려준다. `run_id`로 호출 기록·verify 로그와 이어 볼 수 있다."""
+    state = {"text": text, "question": question, "run_id": run_id or uuid.uuid4().hex[:12]}
+    final = build_graph(deps).invoke(state)
     return final["report"]
 
 

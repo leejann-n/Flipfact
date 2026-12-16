@@ -45,3 +45,19 @@ def test_condition_cues_in_name_and_footnote() -> None:
     assert prohibition_condition(make("메탄올", footnote_texts=["기준에 적합하면 제외"]))
     assert prohibition_condition(make("메탄올")) is None
     assert prohibition_condition(make("과산화물가가 10mmol/L을 초과하는 X", annex=2)) is None
+
+
+def test_restriction_inside_the_name_makes_it_conditional() -> None:
+    """이름에 사용 범위 조건("~로서만", "~까지 사용")이 붙은 별표 1 항목은 조건부 금지다.
+
+    실제 출력 첫 검토에서 메탄올(0277)이 확정 금지로 나오는데 설명 문장은 "5%까지만 사용 가능"으로
+    써서 어긋났다. 낱말 규칙(`CONDITION_CUES`)에 이 표현이 없던 것이 원인이다.
+    """
+    name = "메탄올(에탄올 및 이소프로필알콜의 변성제로서만 알콜 중 5%까지 사용)"
+
+    assert prohibition_condition(make(name)) == name
+    assert prohibition_condition(make("에탄올 중 3%까지 사용하는 X"))  # "까지 사용" 단독
+    assert prohibition_condition(make("변성제로서만 쓰는 X"))  # "로서만" 단독
+    assert prohibition_condition(make("메탄올")) is None  # 조건 표현이 없으면 그대로 확정 금지
+    # 범위를 한정하는 이름은 조건이 아니다
+    assert prohibition_condition(make("옥시염화비스머스 이외의 비스머스화합물")) is None

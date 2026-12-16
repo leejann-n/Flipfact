@@ -17,6 +17,7 @@ from flipfact.regulation.index import RuleRecord
 
 CONDITION_CUES = re.compile(
     r"과산화물가|함량이|함량을|함유하고|함유한|초과하는|초과하여|미만|이상|이하|다만|제외|경우|정제하지|정제되지"
+    r"|로서만|까지\s*사용"  # 사용 범위를 이름에 적은 항목(메탄올: 변성제로서만 알콜 중 5%까지 사용)
 )
 MAX_CONDITION_LENGTH = 240
 

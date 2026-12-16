@@ -11,6 +11,7 @@ from flipfact.normalize.parser import IngredientToken
 
 
 class AgentState(TypedDict, total=False):
+    run_id: str  # 실행 하나를 구분한다(호출 기록·verify 로그와 이어 보려고)
     text: str  # 입력 성분표
     question: str | None  # 사용자의 추가 질문(선택). 의료 가드가 본다
     guard: GuardResult

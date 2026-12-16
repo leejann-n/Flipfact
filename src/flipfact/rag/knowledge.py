@@ -225,3 +225,15 @@ def _message(error: dict) -> str:  # type: ignore[type-arg]
     if error["type"] == "missing":
         return "필수 항목이 없음"
     return str(error["msg"]).removeprefix("Value error, ")
+
+
+_RULE_LOCATOR = re.compile(r"\[rule:([^\]]+)\]")
+
+
+def rule_ingredient_map(docs: Iterable[KnowledgeDoc]) -> dict[str, str]:
+    """규칙 id → 그 규칙을 근거로 쓴 지식 문서의 성분 id. 근거 위치(`[rule:...]`)에서 읽는다."""
+    mapping: dict[str, str] = {}
+    for claim in iter_claims(docs):
+        for rule_id in _RULE_LOCATOR.findall(claim.claim.evidence_locator):
+            mapping.setdefault(rule_id, claim.ingredient_id)
+    return mapping

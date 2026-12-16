@@ -12,6 +12,9 @@ from pydantic import BaseModel, Field
 from flipfact.analyze import Analysis
 
 Polarity = Literal["positive", "caution", "info"]
+# 규정 근거의 확신도. confirmed: 이름·CAS로 확정, conditional: 확정이지만 조건부 금지(조건은 판단 불가),
+# possible: 해당 가능성(확인 필요). D8이 possible 근거를 인용한 문장에 확인 필요 표현을 요구한다.
+Confidence = Literal["confirmed", "conditional", "possible"]
 SourceType = Literal["regulation", "knowledge"]
 ClaimOrigin = Literal["llm", "fixed"]
 
@@ -30,6 +33,7 @@ class EvidenceItem(BaseModel):
     text: str  # LLM이 쓸 수 있는 사실 문장 (공식 필드를 그대로 옮긴 것)
     source_ref: str  # 고시 source_id 또는 지식 chunk id
     url: str | None = None
+    confidence: Confidence | None = None  # 규정 근거만. 지식 근거는 None
 
 
 class DraftClaim(BaseModel):

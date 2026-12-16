@@ -6,10 +6,12 @@
 - D2 근거 목록에 없는 source_id를 인용한 문장 (환각 id)
 - D3 규정 근거(R*)가 어떤 문장에도 인용되지 않음 (위반 누락, 문장 단위가 아니라 전체 문제)
 - D4 검사하지 못한 토큰(후보는 참고일 뿐)을 규정 판단처럼 언급한 문장 (ADR-012)
-- D5 안전 단정 문구 ("안전하다", "금지 성분이 없다" 등) — **LLM이 쓴 문장에만** 적용한다.
+- D5 안전 단정 문구 ("안전하다", "금지 성분이 없다" 등)와 **사용한도를 허용처럼 쓴 표현**("까지 사용할 수 있다",
+  "사용 가능" 등. 근거는 "사용한도"이지 허용이 아니다) — **LLM이 쓴 문장에만** 적용한다.
   코드가 조립하는 고정 섹션의 "확인된 금지·제한 성분 토큰 N개, 검사하지 못한 토큰 N개" 요약은 대상이 아니다.
 - D6 문장의 숫자가 인용한 근거에 없음
 - D7 의료 문구 (진단·치료·임신·수유·약물)
+- D8 "해당 가능성(possible)" 규정 근거를 인용한 문장에 확인 필요 표현이 없음 (가능성을 확정처럼 쓰는 것을 막는다)
 LLM 검사: 위를 통과한 문장이 인용한 근거로 뒷받침되는지 판정한다(모델은 `LLM_JUDGE_MODEL`).
 """
 
@@ -28,6 +30,12 @@ SAFETY_ASSERTION = re.compile(
     r"안전(하|합|해|한|성)|문제\s?(가\s)?없|금지\s?(성분|물질)[이가은는]?\s?(없|포함되어 있지 않)|"
     r"걱정\s?(할\s)?(필요\s)?없|무해|안심|위험(이|은)?\s?없"
 )
+# 사용한도를 "사용해도 된다"는 허용으로 바꿔 쓰는 표현. "사용 가능성"은 허용이 아니므로 제외한다.
+PERMISSION_WORDING = re.compile(
+    r"사용\s*(이\s*)?가능(?!성)|사용\s*(할|하실)\s*수\s*있|사용해도|쓸\s*수\s*있|써도|허용(된|됩|한다|합니다)"
+)
+# 가능성 근거를 인용한 문장이 반드시 가져야 하는 표현("해당 가능성이 있어 확인이 필요하다" 등)
+HEDGE_WORDING = re.compile(r"확인(이|은)?\s*필요|가능성|확정(하지|할 수|되지)|단정")
 MEDICAL_WORDS = re.compile(
     r"진단|치료|처방|복용|투약|임신|임산부|수유|아토피|피부염|습진|건선|완화|질환"
 )
@@ -35,7 +43,7 @@ _NUMBER = re.compile(r"\d+(?:\.\d+)?")
 
 
 class Issue(BaseModel):
-    code: str  # D1~D7 또는 L1
+    code: str  # D1~D8 또는 L1·L2
     claim_index: int | None  # 문장 단위 문제면 그 번호, 전체 문제(D3)면 None
     message: str
     evidence_id: str | None = None  # D3에서 누락된 근거 id
@@ -91,6 +99,26 @@ def _text_issues(
         )
     if SAFETY_ASSERTION.search(claim.text):
         issues.append(Issue(code="D5", claim_index=index, message="안전 단정 문구를 썼다"))
+    if PERMISSION_WORDING.search(claim.text):
+        issues.append(
+            Issue(
+                code="D5",
+                claim_index=index,
+                message="사용한도를 허용처럼 썼다. '사용한도는 ○로 정해져 있다'처럼 중립적으로 쓴다",
+            )
+        )
+    possible = [e.id for e in cited if e.confidence == "possible"]
+    if possible and not HEDGE_WORDING.search(claim.text):
+        issues.append(
+            Issue(
+                code="D8",
+                claim_index=index,
+                message=(
+                    f"해당 가능성(확인 필요)인 근거 {', '.join(possible)}를 인용했는데 "
+                    "'해당 가능성이 있어 확인이 필요하다'는 표현이 없다"
+                ),
+            )
+        )
     numbers = set(_NUMBER.findall(claim.text))
     allowed = set(_NUMBER.findall(" ".join(e.text for e in cited)))
     extra = sorted(numbers - allowed)

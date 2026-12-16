@@ -346,3 +346,60 @@ def test_graph_can_be_drawn_as_mermaid(retriever: Retriever) -> None:
         "verify",
     ]:
         assert node in mermaid
+
+
+# --- verify 로그 (#5) ---------------------------------------------------------
+
+
+def read_log(path: Path) -> list[dict]:  # type: ignore[type-arg]
+    return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()]
+
+
+def test_verify_log_records_issues_and_the_reason_for_each_retry(
+    retriever: Retriever, tmp_path: Path
+) -> None:
+    """재시도가 있었다면 왜였는지(어느 검사가 어느 문장을 잡았나) 로그만 보고 알 수 있어야 한다."""
+    log = tmp_path / "logs" / "verify.jsonl"
+    incomplete = DraftOutput(claims=[GOOD.claims[0]])  # R2 누락 (D3)
+    deps = make_deps(
+        retriever, FakeLLM([incomplete, GOOD]), FakeLLM([supported(0, 1)]), verify_log_path=log
+    )
+
+    run_analysis(deps, TEXT, run_id="run-1")
+
+    rounds = [r for r in read_log(log) if r["event"] == "verify"]
+    assert [r["attempt"] for r in rounds] == [1, 2]
+    first, second = rounds
+    assert first["run_id"] == "run-1"
+    assert first["will_retry"] is True and first["llm_check_ran"] is False
+    assert first["issue_codes"] == ["D3"]
+    assert first["issues"][0]["evidence_id"] == "R2"
+    assert second["will_retry"] is False and second["issues"] == []
+    assert second["llm_check_ran"] is True
+    final = [r for r in read_log(log) if r["event"] == "finalize"][0]
+    assert final["llm_claims"] == 2 and final["fixed_claims"] == 0
+
+
+def test_verify_log_keeps_the_claim_text_and_drop_reason_after_final_failure(
+    retriever: Retriever, tmp_path: Path
+) -> None:
+    log = tmp_path / "verify.jsonl"
+    bad = DraftOutput(claims=[claim("페녹시에탄올은 안전합니다.", ["R1"]), GOOD.claims[1]])
+    deps = make_deps(
+        retriever, FakeLLM([bad, bad, bad]), FakeLLM([supported(1)] * 3), verify_log_path=log
+    )
+
+    report = run_analysis(deps, TEXT)
+
+    rows = read_log(log)
+    d5 = [i for r in rows if r["event"] == "verify" for i in r["issues"] if i["code"] == "D5"]
+    assert d5 and d5[0]["claim_text"] == "페녹시에탄올은 안전합니다."
+    assert [r["will_retry"] for r in rows if r["event"] == "verify"] == [True, True, False]
+    assert any("고정 문장" in n for n in rows[-1]["notes"])
+    assert any(c.origin == "fixed" for c in report.claims)
+
+
+def test_no_log_file_when_no_path_is_given(retriever: Retriever, tmp_path: Path) -> None:
+    run_analysis(make_deps(retriever, FakeLLM([GOOD]), FakeLLM([supported(0, 1)])), TEXT)
+
+    assert list(tmp_path.glob("*.jsonl")) == []

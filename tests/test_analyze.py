@@ -98,17 +98,50 @@ def test_works_without_retriever_and_reports_out_of_scope() -> None:
     assert "□ 황색5호" in text
 
 
-def test_flagged_token_without_confident_match_says_so_instead_of_staying_silent(
+def test_rule_confirmed_token_without_normalization_says_no_evidence_not_unidentified(
     tmp_path: Path,
 ) -> None:
+    """이름으로 확정된 규칙이 있으면 정규화를 못 해도 "식별 못 함"이 아니다(ADR-021).
+
+    그 규칙에 연결된 지식 문서가 없으면 "공식 근거 없음"이다.
+    """
     retriever = setup(tmp_path)
 
     analysis = analyze_text("메탄올", _Unidentified(), RuleChecker(RULES), retriever)
     text = format_analysis(analysis)
 
-    assert analysis.tokens[0].not_identified
+    item = analysis.tokens[0]
+    assert item.knowledge_via_rule and item.no_knowledge and not item.not_identified
+    assert f"지식: {NO_EVIDENCE}" in text
+
+
+def test_rule_confirmed_token_finds_knowledge_through_the_rule_link(tmp_path: Path) -> None:
+    (tmp_path / "i1.yaml").write_text(KNOWLEDGE, encoding="utf-8")
+    store, embedder = InMemoryVectorStore(), FakeEmbeddingClient()
+    build_index(embedder, store, directory=tmp_path)
+    retriever = Retriever(embedder, store, {"a2-1": "i1"})  # 규칙 a2-1을 근거로 쓴 문서는 i1
+
+    analysis = analyze_text("페녹시에탄올", _Unidentified(), RuleChecker(RULES), retriever)
+
+    item = analysis.tokens[0]
+    assert item.knowledge_via_rule
+    assert item.evidence[0].source_urls == ["https://law.example.kr/x"]
+
+
+def test_possible_only_token_without_confident_match_still_says_not_identified(
+    tmp_path: Path,
+) -> None:
+    """이름·CAS로 확정되지 않은 토큰(가능성)은 규칙으로 지식을 찾지 않는다."""
+    retriever = setup(tmp_path)
+    checker = RuleChecker(RULES, master_names={"i1": "페녹시에탄올"}, uncertain_matches="flag")
+
+    analysis = analyze_text("이상한성분", _UncertainNormalizer(), checker, retriever)
+    text = format_analysis(analysis)
+
+    item = analysis.tokens[0]
+    assert item.check.status == "possible"
+    assert item.not_identified and not item.knowledge_via_rule
     assert "지식: 성분을 확실히 식별하지 못해 지식을 찾지 않았다" in text
-    assert NO_EVIDENCE not in text  # 식별하지 못한 것을 "근거 없음"으로 말하지 않는다
 
 
 class _Unidentified:

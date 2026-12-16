@@ -11,14 +11,13 @@ from pathlib import Path
 
 from flipfact.analyze import analyze_text, format_analysis
 from flipfact.clients.embedding import SentenceTransformerClient
-from flipfact.clients.vector_store import ChromaVectorStore
-from flipfact.config import CHROMA_DIR, EMBEDDING_MODEL
+from flipfact.config import EMBEDDING_MODEL
 from flipfact.normalize.embedding import EmbeddingMatcher
 from flipfact.normalize.exact import ExactMatcher
 from flipfact.normalize.fuzzy import FuzzyMatcher
 from flipfact.normalize.master import MasterTable
 from flipfact.normalize.pipeline import NormalizationPipeline
-from flipfact.rag.retriever import Retriever
+from flipfact.rag.factory import build_retriever
 from flipfact.regulation.factory import build_checker
 
 
@@ -39,7 +38,7 @@ def main(argv: list[str]) -> None:
     normalizer = NormalizationPipeline(
         [ExactMatcher(master), FuzzyMatcher(master), EmbeddingMatcher(master, embedder)]
     )
-    retriever = Retriever(embedder, ChromaVectorStore()) if CHROMA_DIR.exists() else None
+    retriever = build_retriever(embedder)
     analysis = analyze_text(
         text, normalizer, build_checker(), retriever, all_knowledge=args.all_knowledge
     )

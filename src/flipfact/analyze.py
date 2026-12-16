@@ -14,6 +14,7 @@ from flipfact.normalize.models import MatchResult
 from flipfact.normalize.parser import parse_ingredients
 from flipfact.rag.retriever import Evidence, Retriever
 from flipfact.regulation.checker import RuleChecker
+from flipfact.regulation.display import annex_label, display_limit
 from flipfact.regulation.models import CheckReport, TokenInput, TokenResult
 
 KNOWLEDGE_QUERY = "사용기준과 주의사항"
@@ -32,6 +33,8 @@ class TokenAnalysis(BaseModel):
     evidence: list[Evidence] = []
     no_knowledge: bool = False  # 성분은 식별됐지만 지식 문서가 없다
     not_identified: bool = False  # 규정 검사에는 걸렸지만 성분을 확실히 식별하지 못했다
+    # 정규화는 불확실하지만 이름·CAS로 확정된 규칙으로 지식을 찾았다
+    knowledge_via_rule: bool = False
 
 
 class Analysis(BaseModel):
@@ -70,17 +73,44 @@ def analyze_text(
     return Analysis(tokens=tokens, report=report)
 
 
+# 규칙이 이름·CAS로 확정된 경우(정규화와 무관하게 별표 항목을 안다)에만 규칙 기준으로 지식을 찾는다.
+RULE_CONFIRMED_ROUTES = ("name", "cas")
+
+
 def attach_knowledge(item: TokenAnalysis, retriever: Retriever, all_knowledge: bool) -> None:
     ingredient_id = item.match.ingredient_id
     flagged = item.check.status in ("confirmed", "conditional", "possible")
     if not (flagged or all_knowledge):
         return
     if ingredient_id is None or item.match.is_uncertain:
+        if _attach_via_rules(item, retriever):
+            return
         item.not_identified = True  # 조용히 비워 두면 "지식이 없다"로 오해한다
         return
     result = retriever.retrieve(KNOWLEDGE_QUERY, ingredient_ids=[ingredient_id])
     item.evidence = result.evidence
     item.no_knowledge = bool(result.without_knowledge)
+
+
+def _attach_via_rules(item: TokenAnalysis, retriever: Retriever) -> bool:
+    """이름·CAS로 확정된 규칙이 있으면, 그 규칙에 연결된 지식 문서를 찾는다(ADR-021).
+
+    정규화가 불확실해도 어느 별표 항목인지는 규칙이 정해 주기 때문이다. 연결된 지식이 없으면
+    "공식 근거 없음"이다(식별을 못 한 것이 아니라 그 규칙의 지식 문서가 없는 것).
+    """
+    rule_ids = [
+        v.rule_id
+        for v in item.check.violations
+        if v.status == "confirmed" and v.matched_by in RULE_CONFIRMED_ROUTES
+    ]
+    if not rule_ids:
+        return False
+    ingredient_ids = retriever.ingredient_ids_for_rules(rule_ids)
+    result = retriever.retrieve(KNOWLEDGE_QUERY, ingredient_ids=ingredient_ids)
+    item.evidence = result.evidence
+    item.no_knowledge = not result.evidence
+    item.knowledge_via_rule = True
+    return True
 
 
 def format_analysis(analysis: Analysis, *, max_flagged: int | None = None) -> str:
@@ -91,14 +121,16 @@ def format_analysis(analysis: Analysis, *, max_flagged: int | None = None) -> st
     for item in flagged:
         lines.append(f"■ {item.text} [{item.check.status}]")
         for v in item.check.violations:
-            kind = "금지(별표 1)" if v.type == "prohibited" else "제한(별표 2)"
-            lines.append(
-                f"  - {kind} {v.rule_name} ({v.status}, {v.matched_by}) 근거: {v.source_id}"
-            )
+            kind = "금지" if v.type == "prohibited" else "제한"
+            where = annex_label(v.annex, v.category).replace("(", "·").rstrip(")")
+            head = f"  - {kind}({where}) {v.rule_name} ({v.status}, {v.matched_by})"
+            lines.append(f"{head} 근거: {v.source_id}")
             if v.conditional:
                 lines.append(f"    조건부, 전성분표로 판단 불가: {v.condition_text}")
             elif v.limit_raw:
-                lines.append(f"    사용한도: {v.limit_raw}")
+                lines.append(f"    사용한도: {display_limit(v.limit_raw)}")
+            if v.condition:
+                lines.append(f"    비고: {v.condition}")
             if v.uncertainty:
                 lines.append(f"    ※ {v.uncertainty}")
         lines += _knowledge_lines(item)

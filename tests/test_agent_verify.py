@@ -82,3 +82,74 @@ def test_guard_topics_and_matched_keywords() -> None:
 def test_guard_does_not_fire_on_ordinary_questions() -> None:
     for q in [None, "", "약산성 클렌저인가요?", "향이 강한 성분이 있나요?", "지성 피부에 맞아요?"]:
         assert not check_medical(q).medical, q
+
+
+# --- D8: 가능성 근거를 확정처럼 쓰지 못하게 / D5: 사용한도를 허용처럼 쓰지 못하게 ----------------
+
+POSSIBLE = EvidenceItem(
+    id="R3",
+    source_type="regulation",
+    ingredient="하이드로젠퍼옥사이드",
+    text="별표 2 항목 '과산화수소'에 해당한다(해당 가능성(확인 필요)). 비고: 기타 제품 사용금지.",
+    source_ref="고시 별표 2 #3",
+    confidence="possible",
+)
+CONFIRMED = EvidenceItem(
+    id="R4",
+    source_type="regulation",
+    ingredient="페녹시에탄올",
+    text="별표 2 항목 '페녹시에탄올'에 해당한다(확정). 사용한도: 1.0%.",
+    source_ref="고시 별표 2 #1",
+    confidence="confirmed",
+)
+
+
+def codes_with(claims: list[Claim], evidence: list[EvidenceItem]) -> list[tuple[str, int | None]]:
+    return [(i.code, i.claim_index) for i in deterministic_checks(claims, evidence, EMPTY)]
+
+
+def test_d8_possible_evidence_cited_without_a_hedge_is_blocked() -> None:
+    """실제 출력 첫 검토: "하이드로젠퍼옥사이드는 기타 제품에는 사용할 수 없습니다. [R3]" (#1).
+
+    근거는 가능성인데 문장이 확정처럼 읽혔고, LLM 검사(judge)는 이를 통과시켰다.
+    """
+    evidence = [POSSIBLE, CONFIRMED]
+    bad = llm_claim("하이드로젠퍼옥사이드는 기타 제품에는 사용금지이다.", ["R3"])
+    cited_late = llm_claim("페녹시에탄올의 사용한도는 1.0%이다.", ["R4", "R3"])  # R3를 곁들여 인용
+
+    assert ("D8", 0) in codes_with([bad, llm_claim("x", ["R4"])], evidence)
+    assert ("D8", 0) in codes_with([cited_late, llm_claim("y", ["R3"])], evidence)
+
+
+def test_d8_passes_with_a_hedge_and_ignores_confirmed_or_fixed_claims() -> None:
+    evidence = [POSSIBLE, CONFIRMED]
+    hedged = llm_claim(
+        "하이드로젠퍼옥사이드는 해당 가능성이 있어 확인이 필요하며 비고는 기타 제품 사용금지다.",
+        ["R3"],
+    )
+    hedged_short = llm_claim("해당 여부는 확인이 필요하다. 비고: 기타 제품에는 사용금지.", ["R3"])
+    confirmed = llm_claim("페녹시에탄올의 사용한도는 1.0%이다.", ["R4"])
+    fixed = Claim(text=POSSIBLE.text, polarity="caution", source_ids=["R3"], origin="fixed")
+
+    assert all(c != "D8" for c, _ in codes_with([hedged, hedged_short, confirmed], evidence))
+    assert all(
+        c != "D8" for c, _ in codes_with([fixed, confirmed], evidence)
+    )  # 고정 문장은 대상 아님
+
+
+def test_d5_blocks_a_limit_written_as_permission_but_allows_neutral_wording() -> None:
+    """첫 검토: "산화염모제에는 2.0 %까지 사용할 수 있습니다" (#2). 한도는 허용이 아니다."""
+    for phrase in [
+        "산화염모제에는 2.0%까지 사용할 수 있습니다.",
+        "페녹시에탄올은 1.0% 사용 가능하다.",
+        "1.0%까지는 써도 된다.",
+        "1.0% 이하는 허용된다.",
+        "1.0%까지 사용해도 된다.",
+    ]:
+        assert ("D5", 0) in codes([llm_claim(phrase, ["R1", "K1"])]), phrase
+    for phrase in [
+        "페녹시에탄올의 사용한도는 1.0%로 정해져 있다.",
+        "기타 제품에는 사용할 수 없습니다.",  # 금지 사실은 허용이 아니다
+        "한도 준수 여부는 판단할 수 없다. 사용 가능성은 판단하지 않았다.",  # 1.0 외 숫자 없음
+    ]:
+        assert ("D5", 0) not in codes([llm_claim(phrase, ["R1", "K1"])]), phrase

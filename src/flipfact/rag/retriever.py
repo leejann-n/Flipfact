@@ -9,7 +9,7 @@
 "공식 근거 없음"으로 답해야 하며(PRD A4), 빈자리를 지어내서 채우지 않는다.
 """
 
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 
 from pydantic import BaseModel
 
@@ -37,9 +37,21 @@ class RetrievalResult(BaseModel):
 
 
 class Retriever:
-    def __init__(self, embedder: EmbeddingClient, store: VectorStore) -> None:
+    def __init__(
+        self,
+        embedder: EmbeddingClient,
+        store: VectorStore,
+        rule_ingredients: Mapping[str, str] | None = None,
+    ) -> None:
         self._embedder = embedder
         self._store = store
+        # 규칙 id → 그 규칙을 근거로 쓴 지식 성분 id
+        self._rule_ingredients = rule_ingredients or {}
+
+    def ingredient_ids_for_rules(self, rule_ids: Sequence[str]) -> list[str]:
+        """규칙 id들에 연결된 지식 성분 id. 연결된 지식이 없으면 빈 목록이다."""
+        found = (self._rule_ingredients.get(r) for r in rule_ids)
+        return list(dict.fromkeys(i for i in found if i))
 
     def retrieve(
         self,

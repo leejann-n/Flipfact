@@ -254,3 +254,6 @@ DRAFT_MAX_OUTPUT_TOKENS = 6000  # 생각 토큰을 포함한 출력 상한
 VERIFY_MAX_OUTPUT_TOKENS = 3000
 AGENT_MAX_RETRIES = 2  # verify 실패 뒤 draft 재시도 횟수
 GUARD_LOG_PATH = Path("data/processed/guard_log.jsonl")  # 의료 가드 발동 로그 (gitignore)
+VERIFY_LOG_PATH = Path(
+    "data/processed/verify_log.jsonl"
+)  # verify 문제 목록·재시도 사유 (gitignore)

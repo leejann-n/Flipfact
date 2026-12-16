@@ -8,7 +8,8 @@
 - `--llm real`일 때만 API를 부른다. 기본 모델은 설정(`config.DEV_LLM_MODEL`, `.env`로 덮어쓸 수 있음)이고,
   기본 모델이 아닌 모델은 `--confirm-large-model`이 있어야 한다. 호출마다 토큰·예상 비용을 기록하고, 한 번 실행의 비용이
   `--max-cost-usd`(기본 1달러)를 넘을 것 같으면 호출 전에 멈춘다. API 키는 출력하지 않는다.
-- 호출 기록: data/processed/llm_calls.jsonl, 의료 가드 로그: data/processed/guard_log.jsonl (gitignore)
+- 호출 기록: data/processed/llm_calls.jsonl, 의료 가드 로그: data/processed/guard_log.jsonl,
+  verify 문제 목록·재시도 사유: data/processed/verify_log.jsonl (모두 gitignore, run_id로 이어 볼 수 있다)
 """
 
 import argparse
@@ -86,11 +87,13 @@ def main(argv: list[str]) -> None:
             f"[실제 호출] 모델 {args.model} / 검증 {judge_model} / 비용 상한 ${args.max_cost_usd:.2f}",
             file=sys.stderr,
         )
-    deps = build_agent_deps(llm, judge, guard_log_path=config.GUARD_LOG_PATH)
+    deps = build_agent_deps(
+        llm, judge, guard_log_path=config.GUARD_LOG_PATH, verify_log_path=config.VERIFY_LOG_PATH
+    )
     if args.dry_run:
         _dry_run(deps, text, args, judge_model)
         return
-    print(render_report(run_analysis(deps, text, args.question)))
+    print(render_report(run_analysis(deps, text, args.question, run_id=meter.run_id)))
     if args.llm == "real":
         _print_cost(meter, args.max_cost_usd)
 
