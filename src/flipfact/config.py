@@ -224,3 +224,30 @@ RETRIEVAL_GOLD_EXTRA_FILE = (
     "retrieval_gold_extra.jsonl"  # 바꿔 말한 문항과 기권 문항 (ADR-017 보강)
 )
 RETRIEVAL_ABSTAIN_SIZE = 20  # 기권 문항 수(dev 12 / test 8)
+
+
+# --- Phase 04: 분석 에이전트와 LLM 비용 ---
+# 모델별 단가(USD / 100만 토큰). 출처: https://platform.claude.com/docs/en/about-claude/pricing
+# (2026-12-16 조회). 단가를 모르는 모델은 호출을 거부한다(추측하지 않는다). 가격이 바뀌면 고친다.
+# Haiku 5.5는 프롬프트가 100,000토큰을 넘으면 더 비싼 단가를 쓴다.
+LLM_PRICES_SOURCE = "https://platform.claude.com/docs/en/about-claude/pricing (2026-12-16)"
+LLM_PRICES_USD_PER_MTOK: dict[str, dict[str, float]] = {
+    "claude-haiku-5-5": {
+        "input": 0.10,
+        "output": 0.50,
+        "long_input": 0.50,
+        "long_output": 2.50,
+        "long_threshold": 100_000,
+    },
+    "claude-sonnet-5-5": {"input": 2.0, "output": 10.0},
+    "claude-opus-5-5": {"input": 4.0, "output": 20.0},
+    "fake": {"input": 0.0, "output": 0.0},  # 테스트용 FakeLLM
+}
+LLM_DEFAULT_MAX_COST_USD = 1.0  # 한 번 실행의 비용 상한
+LLM_CALL_LOG_PATH = Path("data/processed/llm_calls.jsonl")  # gitignore (data/processed/*)
+DRAFT_MAX_OUTPUT_TOKENS = 6000  # 생각 토큰을 포함한 출력 상한
+VERIFY_MAX_OUTPUT_TOKENS = 3000
+AGENT_MAX_RETRIES = 2  # verify 실패 뒤 draft 재시도 횟수
+GUARD_LOG_PATH = Path("data/processed/guard_log.jsonl")  # 의료 가드 발동 로그 (gitignore)
+# 개발 중에는 작은 모델로 먼저 확인한다. 다른 모델은 CLI에서 --confirm-large-model이 필요하다
+DEV_LLM_MODEL = "claude-haiku-5-5"
