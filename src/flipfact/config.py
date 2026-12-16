@@ -173,3 +173,11 @@ RULES_ANNEX_CASES_PER_ANNEX = 40  # 별표 1·2 각 40건 (모두 합쳐 80건)
 RULES_TEST_FRACTION = 0.4  # dev:test = 6:4
 RULES_ANNEX_CASES_FILE = "rules_annex_cases.jsonl"  # data/eval/dev|test/ 아래
 RULES_PRODUCT_CASES_FILE = "rules_product_cases.jsonl"  # (b) 제품 라벨, A5
+
+# rules 평가셋 (b) 실제 제품 30개 (ADR-014): 정규화 평가의 제품 dev/test 분할을 따른다.
+# 시드와 언어별 개수는 제품을 고르기 전에 정해 커밋한다. 성분 내용은 선택에 쓰지 않는다.
+RULES_PRODUCT_SEED = 20261218
+RULES_PRODUCT_QUOTA = {"dev": {"ko": 15, "en": 3}, "test": {"ko": 10, "en": 2}}  # 합 30
+RULES_PRODUCT_LIST_FILE = "rules_products.txt"  # data/eval/dev|test/ 아래 (제품 ID만)
+RULES_PRODUCT_LABELS_PATH = Path("data/eval/rules_product_labels.csv")  # 원문 없음, 커밋
+RULES_PRODUCT_SHEET_DIR = Path("data/eval/local")  # 확인용 시트(원문 포함, gitignore)
