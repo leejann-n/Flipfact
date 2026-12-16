@@ -58,7 +58,7 @@ Phase가 끝날 때마다 아래 항목을 `docs/assets/`에 남긴다. 나중�
 | 12 | 인사이트 차트 2~3개와 해석 |
 | 13 | 2분 데모 영상, 최종 README |
 
-**지금까지 남긴 것**: 01 데이터 품질 요약 표·정제 전후 예시 / 02 단계별 정확도 그래프·오매칭 사례 표 / 03 CLI 데모 GIF(`03_cli_demo.gif`, 재생성 `scripts/make_cli_demo_gif.py`, 실제 출력 기록 `03_cli_demo_outputs.txt`)와 규정 검사·검색 결과 요약 표(`03_rules_eval_summary.md`, 별도 스크린샷 대신 GIF와 표로 갈음).
+**지금까지 남긴 것**: 01 데이터 품질 요약 표·정제 전후 예시 / 02 단계별 정확도 그래프·오매칭 사례 표 / 03 CLI 데모 GIF(`03_cli_demo.gif`, 재생성 `scripts/make_cli_demo_gif.py`, 실제 출력 기록 `03_cli_demo_outputs.txt`)와 규정 검사·검색 결과 요약 표(`03_rules_eval_summary.md`, 별도 스크린샷 대신 GIF와 표로 갈음) / 04 LangGraph 그래프 다이어그램(`04_agent_graph.md`)과 검증 노드가 claim을 거른 전후 비교(`04_verify_before_after.md`, 재생성 `scripts/make_verify_before_after_md.py`, 로그 기반).
 
 ## 5. 이력서 문장 예시 (수치는 실제 값으로 교체)
 
