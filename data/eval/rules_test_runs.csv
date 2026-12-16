@@ -1,0 +1,2 @@
+time,commit,suite,config
+2026-12-16T12:35:54,b395032,rules,"{""embedding_model"": ""multilingual-e5-small"", ""embedding_threshold"": 0.92, ""eval_seed"": 20261217, ""family_min_series_size"": 3, ""fuzzy_threshold"": 82.0, ""product_seed"": 20261218, ""rule_alias_min_key_length"": 3, ""uncertain_matches"": ""ignore (ADR-012, build_checker 기본값)""}"
