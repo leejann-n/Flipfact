@@ -196,3 +196,7 @@ KNOWLEDGE_SECTIONS: dict[str, str] = {
     "skin_fit": "적합 피부",
 }
 KNOWLEDGE_MAX_INGREDIENTS = 50
+KNOWLEDGE_SELECTION_PATH = Path("data/manual/knowledge_ingredients.csv")
+KNOWLEDGE_FREQUENT_COUNT = 30  # dev 제품 빈도 상위에서 고르는 성분 수
+KNOWLEDGE_MIN_DEV_PRODUCTS = 2  # 빈도 기준에 필요한 최소 dev 제품 수
+GENERIC_DEFINITION_CUE = "다음의 구조를 갖는"  # 이 문구뿐인 정의는 정보가 거의 없다

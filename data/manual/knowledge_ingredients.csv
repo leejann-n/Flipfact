@@ -1,0 +1,51 @@
+ingredient_id,name_ko,selection,dev_product_count,annex_rule_ids,has_specific_definition
+ing_d7a9dfe65a1a,정제수,frequent,16,,true
+ing_1cd5e820c1e3,향료,frequent,13,,true
+ing_b2c638049049,"1,2-헥산다이올",frequent,10,,true
+ing_2f5e2d6bc5b0,토코페롤,frequent,7,a2-기타-0035,false
+ing_8179076837fb,리모넨,frequent,7,,true
+ing_e74a29e29e2c,잔탄검,frequent,6,,true
+ing_c4ba25c42e1a,글리세릴스테아레이트,frequent,5,,true
+ing_f02bef28283f,폴리쿼터늄-10,frequent,4,,true
+ing_0fbe09f390cf,라우릴글루코사이드,frequent,3,,true
+ing_22e61d9580d4,살리실릭애씨드,frequent,3,a2-기타-0038;a2-보존제-0023,false
+ing_24e07b2c07c8,세테아릴알코올,frequent,3,,true
+ing_60c62755b4fd,해바라기씨오일,frequent,3,,true
+ing_64425cbcf65c,시어버터,frequent,3,,true
+ing_7df7ebe80775,소듐하이드록사이드,frequent,3,a2-기타-0076,false
+ing_8033759c2106,폴리글리세릴-3메틸글루코오스다이스테아레이트,frequent,3,,true
+ing_928bc23a14db,덱스트린,frequent,3,,true
+ing_a3a4d36a8c65,스쿠알란,frequent,3,,true
+ing_d254f346b7ab,변성알코올,frequent,3,,true
+ing_e8d756d93211,소듐벤조에이트,frequent,3,a2-보존제-0015,false
+ing_f9423b166dac,데실글루코사이드,frequent,3,,true
+ing_038d7071bde0,녹차추출물,frequent,2,,true
+ing_081c0a56a558,하이알루로닉애씨드,frequent,2,,true
+ing_0be95d89abe8,올리브오일,frequent,2,,true
+ing_0f8687a7b0bf,소듐하이알루로네이트,frequent,2,,true
+ing_162d2d5f8d47,세테아릴글루코사이드,frequent,2,,true
+ing_187d3f3a5e3b,세트리모늄클로라이드,frequent,2,a2-기타-0039,false
+ing_1d1f08ec0605,포타슘솔베이트,frequent,2,a2-보존제-0028,false
+ing_21a4c2b16846,시스테인에이치씨엘,frequent,2,a2-기타-0043,false
+ing_2f2e49de83b5,약모밀추출물,frequent,2,,true
+ing_2fdf73db9977,p-아미노페놀,frequent,2,a1-all-0523;a2-염모제-0008,false
+ing_5b9ffb6a84a7,에티드로닉애씨드,annex2,2,a2-기타-0056,false
+ing_5cfb8d1f64d9,레조시놀,annex2,2,a2-기타-0010;a2-염모제-0033,false
+ing_61e71d8b425e,스테아트라이모늄클로라이드,annex2,2,a2-기타-0039,false
+ing_71f774819b30,포타슘하이드록사이드,annex2,2,a2-기타-0076,false
+ing_97e7be28fba0,"황산톨루엔-2,5-디아민",annex2,2,a1-all-0820;a2-염모제-0022,false
+ing_a06107ebc4c3,m-아미노페놀,annex2,2,a1-all-0519;a2-염모제-0007,false
+ing_e3963ea760ae,클림바졸,annex2,2,a2-보존제-0046,false
+ing_0d8184eac7b3,사이클로펜타실록세인,annex2,1,a2-기타-0037,false
+ing_3718c9d5ecaf,베헨트라이모늄클로라이드,annex2,1,a2-기타-0031,false
+ing_3a262403fe5f,비스-에칠헥실옥시페놀메톡시페닐트리아진,annex2,1,a2-자외선 차단-0015,false
+ing_3fc9d5d184b4,에칠헥실살리실레이트,annex2,1,a2-자외선 차단-0021,false
+ing_5e5b4970e0d6,2-메칠-5-하이드록시에칠아미노페놀,annex2,1,a1-all-1031;a2-염모제-0002,false
+ing_638a4239d8e4,페녹시에탄올,annex2,1,a2-보존제-0050,false
+ing_79bbc650a269,에칠헥실트리아존,annex2,1,a2-자외선 차단-0022,false
+ing_82c4e9a1cf27,소듐살리실레이트,annex2,1,a2-기타-0038;a2-보존제-0023,false
+ing_a8bf45bae2af,메칠렌비스-벤조트리아졸릴테트라메칠부틸페놀,annex2,1,a2-자외선 차단-0007,false
+ing_ce0a62094ec4,"염산2,4-디아미노페녹시에탄올",annex2,1,a2-염모제-0009,false
+ing_ce1b5d961107,디에칠아미노하이드록시벤조일헥실벤조에이트,annex2,1,a2-자외선 차단-0006,false
+ing_000d6bd7b0ff,징크글루코네이트,annex2,0,a2-기타-0042,false
+ing_00362df4eb46,p-페닐렌디아민,annex2,0,a1-all-0905;a2-염모제-0014,false
