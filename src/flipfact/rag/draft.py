@@ -20,10 +20,9 @@ from flipfact.config import (
     KNOWLEDGE_NOTICE_URL,
 )
 from flipfact.rag.select_ingredients import has_specific_definition
-from flipfact.regulation.conditions import prohibition_condition
+from flipfact.rag.templates import render
+from flipfact.regulation.conditions import condition_parts
 from flipfact.regulation.index import RuleRecord
-
-ANNEX_LABEL = {1: "별표 1(사용할 수 없는 원료)", 2: "별표 2(사용상의 제한이 필요한 원료)"}
 
 
 def _clean(text: str) -> str:
@@ -45,40 +44,36 @@ def rule_title(rule: RuleRecord) -> str:
 
 
 def rule_claims(rule: RuleRecord, accessed: date) -> dict[str, list[dict[str, Any]]]:
-    """별표 항목 하나에서 regulation·caution claim을 만든다."""
-    where = f"고시 {ANNEX_LABEL[rule.annex].split('(')[0]} {rule.category} #{rule.seq}".replace(
-        "  ", " "
-    )
+    """별표 항목 하나에서 regulation·caution claim을 만든다. 문장은 `templates.py`의 틀만 쓴다."""
+    where = f"고시 별표 {rule.annex} {rule.category} #{rule.seq}".replace("  ", " ")
     locator = f"{where} [rule:{rule.id}]"
     name = _clean(rule.name)
     out: dict[str, list[dict[str, Any]]] = {"regulation": [], "caution": []}
 
-    def make(text: str) -> dict[str, Any]:
-        return _claim(text, KNOWLEDGE_NOTICE_URL, rule_title(rule), accessed, locator)
+    def add(section: str, template_id: str, **values: str) -> None:
+        text = render(template_id, **values)
+        out[section].append(_claim(text, KNOWLEDGE_NOTICE_URL, rule_title(rule), accessed, locator))
 
     if rule.annex == 1:
-        out["regulation"].append(
-            make(f"「{rule.law_name}」 {ANNEX_LABEL[1]}에 '{name}' 항목이 있다.")
-        )
-        condition = prohibition_condition(rule)
-        if condition:
-            out["caution"].append(
-                make(f"별표 1 '{name}' 항목에는 조건 또는 예외가 붙어 있다: {condition}")
-            )
+        add("regulation", "annex1_listed", law_name=rule.law_name, rule_name=name)
+        parts = condition_parts(rule)
+        if parts:
+            add("caution", "annex1_condition", rule_name=name, condition_text=" / ".join(parts))
         return out
-    limit = _clean(rule.limit_raw) if rule.limit_raw else None
-    if limit:
-        text = (
-            f"「{rule.law_name}」 {ANNEX_LABEL[2]} '{name}' 항목은 사용한도를 '{limit}'로 정한다."
+    if rule.limit_raw:
+        add(
+            "regulation",
+            "annex2_limit",
+            law_name=rule.law_name,
+            rule_name=name,
+            limit_raw=_clean(rule.limit_raw),
         )
     else:
-        text = f"「{rule.law_name}」 {ANNEX_LABEL[2]}에 '{name}' 항목이 있다."
-    out["regulation"].append(make(text))
+        add("regulation", "annex2_listed", law_name=rule.law_name, rule_name=name)
     if rule.note_raw:
-        out["caution"].append(make(f"별표 2 '{name}' 항목의 단서: {_clean(rule.note_raw)}"))
-    out["caution"] += [
-        make(f"별표 2 '{name}' 항목의 각주: {_clean(note)}") for note in rule.footnote_texts
-    ]
+        add("caution", "annex2_note", rule_name=name, note_raw=_clean(rule.note_raw))
+    for note in rule.footnote_texts:
+        add("caution", "annex2_footnote", rule_name=name, footnote_text=_clean(note))
     return out
 
 
@@ -101,8 +96,7 @@ def draft_document(
     if has_specific_definition(definition):
         sections["definition"].append(  # type: ignore[union-attr]
             _claim(
-                f"식약처 원료성분정보는 {name_ko}의 기원·정의를 다음과 같이 적는다: "
-                f"{_clean(definition or '')}",
+                render("definition", name_ko=name_ko, origin_definition=_clean(definition or "")),
                 KNOWLEDGE_API_URL,
                 KNOWLEDGE_API_TITLE,
                 api_accessed,

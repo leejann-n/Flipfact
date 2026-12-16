@@ -21,14 +21,20 @@ CONDITION_CUES = re.compile(
 MAX_CONDITION_LENGTH = 240
 
 
-def prohibition_condition(rule: RuleRecord) -> str | None:
-    """조건부 금지 항목이면 별표 원문의 조건 문구(이름 전체 또는 각주)를, 아니면 None을 돌려준다."""
+def condition_parts(rule: RuleRecord) -> list[str]:
+    """조건부 금지 항목의 조건 문구 조각들(조건 낱말이 있는 이름, 각주 원문). 공백만 정리한다."""
     if rule.annex != 1:
-        return None
+        return []
     parts = []
     if CONDITION_CUES.search(rule.name):
         parts.append(re.sub(r"\s+", " ", rule.name).strip())
     parts += [re.sub(r"\s+", " ", note).strip() for note in rule.footnote_texts]
+    return parts
+
+
+def prohibition_condition(rule: RuleRecord) -> str | None:
+    """조건부 금지 항목이면 별표 원문의 조건 문구(이름 전체 또는 각주)를, 아니면 None을 돌려준다."""
+    parts = condition_parts(rule)
     if not parts:
         return None
     return " / ".join(parts)[:MAX_CONDITION_LENGTH]

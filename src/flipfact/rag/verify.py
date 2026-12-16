@@ -12,11 +12,14 @@
 """
 
 import re
+from collections import Counter
 from collections.abc import Mapping
 
 from pydantic import BaseModel
 
 from flipfact.rag.knowledge import KnowledgeClaim, KnowledgeDoc
+from flipfact.rag.templates import extract
+from flipfact.regulation.conditions import condition_parts
 from flipfact.regulation.index import RuleRecord
 
 LOCATOR_TAG = re.compile(r"\[(rule|ingredient):([^\]]+)\]")
@@ -94,3 +97,81 @@ def verify_docs(
         for item in doc.claims
         for problem in verify_claim(item, doc.name_ko, rules, definitions)
     ]
+
+
+def _expected_values(
+    template_id: str,
+    name_ko: str,
+    rule: RuleRecord | None,
+    definition: str | None,
+    master_name: str | None,
+) -> dict[str, set[str]]:
+    """슬롯별로 원본 필드에서 나와야 하는 값(공백 정리 후). 허용 값이 여럿일 수 있다(각주)."""
+    values: dict[str, set[str]] = {}
+    if template_id == "definition":
+        values["name_ko"] = {_squash(master_name or "")}
+        values["origin_definition"] = {_squash(definition or "")}
+        return values
+    assert rule is not None
+    values["rule_name"] = {_squash(rule.name)}
+    values["law_name"] = {rule.law_name}
+    values["limit_raw"] = {_squash(rule.limit_raw or "")}
+    values["note_raw"] = {_squash(rule.note_raw or "")}
+    values["footnote_text"] = {_squash(t) for t in rule.footnote_texts}
+    values["condition_text"] = {" / ".join(condition_parts(rule))}
+    return values
+
+
+def verify_template_values(
+    docs: list[KnowledgeDoc],
+    rules: Mapping[str, RuleRecord],
+    definitions: Mapping[str, str | None],
+    master_names: Mapping[str, str],
+) -> tuple[list[SourceProblem], Counter[str]]:
+    """모든 claim이 정해진 틀에서 나왔고, 끼워 넣은 값이 원본 필드와 글자 그대로 같은지 본다.
+
+    claim 문장에서 틀을 거꾸로 맞춰 값을 뽑고(`templates.extract`), 출처 표시가 가리키는 원본
+    레코드의 필드와 비교한다. 비교는 공백 덩어리를 한 칸으로 줄인 뒤 완전 일치다.
+    """
+    problems: list[SourceProblem] = []
+    used: Counter[str] = Counter()
+    for doc in docs:
+        for item in doc.claims:
+            found = extract(item.claim.text)
+            if found is None:
+                problems.append(
+                    SourceProblem(claim_id=item.claim_id, message="어느 틀과도 안 맞음")
+                )
+                continue
+            template, values = found
+            used[template.id] += 1
+            if template.section != item.section:
+                problems.append(
+                    SourceProblem(claim_id=item.claim_id, message=f"틀 {template.id}의 섹션이 다름")
+                )
+            tag = LOCATOR_TAG.search(item.claim.evidence_locator)
+            if tag is None:
+                problems.append(SourceProblem(claim_id=item.claim_id, message="출처 표시 없음"))
+                continue
+            kind, key = tag.groups()
+            rule = rules.get(key) if kind == "rule" else None
+            if kind == "rule" and rule is None:
+                problems.append(SourceProblem(claim_id=item.claim_id, message=f"규칙 없음: {key}"))
+                continue
+            ingredient_id = key.split(".")[0] if kind == "ingredient" else None
+            expected = _expected_values(
+                template.id,
+                doc.name_ko,
+                rule,
+                definitions.get(ingredient_id) if ingredient_id else None,
+                master_names.get(ingredient_id) if ingredient_id else None,
+            )
+            for slot, value in values.items():
+                if value not in expected.get(slot, set()):
+                    problems.append(
+                        SourceProblem(
+                            claim_id=item.claim_id,
+                            message=f"슬롯 {slot} 값이 원본 필드와 다름: {value[:40]}",
+                        )
+                    )
+    return problems, used

@@ -9,8 +9,8 @@ import sys
 
 from flipfact.config import DB_PATH, KNOWLEDGE_DIR
 from flipfact.rag.knowledge import load_knowledge
-from flipfact.rag.verify import verify_docs
-from flipfact.regulation.index import load_rules
+from flipfact.rag.verify import verify_docs, verify_template_values
+from flipfact.regulation.index import load_master_names, load_rules
 
 
 def main() -> int:
@@ -18,11 +18,17 @@ def main() -> int:
     conn = sqlite3.connect(DB_PATH)
     definitions = dict(conn.execute("select id, origin_definition from ingredients"))
     conn.close()
-    problems = verify_docs(docs, {r.id: r for r in load_rules()}, definitions)
+    rules = {r.id: r for r in load_rules()}
+    problems = verify_docs(docs, rules, definitions)
+    value_problems, used = verify_template_values(docs, rules, definitions, load_master_names())
+    problems += value_problems
+    print("틀별 claim 수:", ", ".join(f"{k} {v}" for k, v in sorted(used.items())))
     claims = sum(len(d.claims) for d in docs)
     for problem in problems:
         print(f"[불일치] {problem}")
-    print(f"claim {claims}개 중 문제 {len(problems)}건")
+    print(
+        f"claim {claims}개 중 문제 {len(problems)}건 (값 글자 일치 불일치 {len(value_problems)}건)"
+    )
     return 1 if problems else 0
 
 

@@ -79,3 +79,68 @@ def test_number_outside_quotes_is_caught() -> None:
 def test_missing_tag_or_record_is_reported() -> None:
     assert "출처 표시가 없음" in str(check("문장", "별표 2")[0])
     assert "출처 레코드를 찾지 못함" in str(check("문장", "[rule:없는-id]")[0])
+
+
+def test_template_extraction_roundtrips_every_template() -> None:
+    from flipfact.rag.templates import BY_ID, extract, render
+
+    samples = {
+        "definition": {"name_ko": "가", "origin_definition": "나"},
+        "annex1_listed": {"law_name": "법", "rule_name": "이름"},
+        "annex1_condition": {"rule_name": "이름", "condition_text": "a / b"},
+        "annex2_limit": {"law_name": "법", "rule_name": "이름", "limit_raw": "1%"},
+        "annex2_listed": {"law_name": "법", "rule_name": "이름"},
+        "annex2_note": {"rule_name": "이름", "note_raw": "단서"},
+        "annex2_footnote": {"rule_name": "이름", "footnote_text": "각주"},
+    }
+    assert set(samples) == set(BY_ID)  # 틀이 늘면 이 시험도 늘려야 한다
+    for template_id, values in samples.items():
+        found = extract(render(template_id, **values))
+        assert found is not None and found[0].id == template_id and found[1] == values
+
+
+def make_doc(text: str, locator: str, section: str = "regulation") -> KnowledgeDoc:
+    claim = Claim(
+        text=text,
+        source_url="https://example.go.kr",
+        source_title="t",
+        accessed=DAY,
+        evidence_locator=locator,
+    )
+    item = KnowledgeClaim(
+        claim_id="i/regulation/0", ingredient_id="i", section=section, claim=claim
+    )
+    return KnowledgeDoc(ingredient_id="i", name_ko="페녹시에탄올", file="i.yaml", claims=(item,))
+
+
+def values_problems(doc: KnowledgeDoc):  # type: ignore[no-untyped-def]
+    from flipfact.rag.verify import verify_template_values
+
+    problems, _ = verify_template_values([doc], {RULE.id: RULE}, {}, {"i": "페녹시에탄올"})
+    return problems
+
+
+LOCATOR = "고시 [rule:a2-보존제-0050]"
+GOOD_TEXT = (
+    "「화장품 안전기준 등에 관한 규정」 별표 2(사용상의 제한이 필요한 원료) "
+    "'페녹시에탄올' 항목은 사용한도를 '1.0%'로 정한다."
+)
+
+
+def test_template_values_match_source_exactly() -> None:
+    assert values_problems(make_doc(GOOD_TEXT, LOCATOR)) == []
+
+
+def test_any_changed_slot_value_is_a_mismatch() -> None:
+    for bad in (
+        GOOD_TEXT.replace("1.0%", "1%"),
+        GOOD_TEXT.replace("페녹시에탄올", "페녹시에탄올 "),
+        GOOD_TEXT.replace("화장품 안전기준 등에 관한 규정", "화장품법"),
+    ):
+        assert any("원본 필드와 다름" in str(p) for p in values_problems(make_doc(bad, LOCATOR)))
+
+
+def test_text_outside_any_template_is_rejected() -> None:
+    problems = values_problems(make_doc("페녹시에탄올은 안전하다.", LOCATOR))
+
+    assert "어느 틀과도 안 맞음" in str(problems[0])

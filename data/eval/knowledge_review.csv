@@ -1,31 +1,31 @@
 order,claim_id,result,note
-1,ing_f9423b166dac/definition/0,,
-2,ing_79bbc650a269/regulation/0,,
-3,ing_ce1b5d961107/regulation/0,,
-4,ing_ce0a62094ec4/caution/0,,
-5,ing_61e71d8b425e/regulation/0,,
-6,ing_d7a9dfe65a1a/definition/0,,
-7,ing_24e07b2c07c8/definition/0,,
-8,ing_2f5e2d6bc5b0/regulation/0,,
-9,ing_2fdf73db9977/regulation/1,,
-10,ing_8179076837fb/definition/0,,
-11,ing_a06107ebc4c3/regulation/1,,
-12,ing_e3963ea760ae/caution/0,,
-13,ing_a06107ebc4c3/caution/1,,
-14,ing_5b9ffb6a84a7/caution/0,,
-15,ing_5e5b4970e0d6/caution/0,,
-16,ing_5e5b4970e0d6/regulation/1,,
-17,ing_0be95d89abe8/definition/0,,
-18,ing_c4ba25c42e1a/definition/0,,
-19,ing_5b9ffb6a84a7/regulation/0,,
-20,ing_162d2d5f8d47/definition/0,,
-21,ing_82c4e9a1cf27/regulation/0,,
-22,ing_97e7be28fba0/caution/0,,
-23,ing_2fdf73db9977/caution/1,,
-24,ing_22e61d9580d4/caution/1,,
-25,ing_1d1f08ec0605/regulation/0,,
-26,ing_3a262403fe5f/regulation/0,,
-27,ing_ce0a62094ec4/regulation/0,,
-28,ing_22e61d9580d4/regulation/1,,
-29,ing_2fdf73db9977/caution/0,,
-30,ing_5e5b4970e0d6/regulation/0,,
+1,ing_f9423b166dac/definition/0,ok,사용자 확인: 원본 레코드와 일치. 이후 방식 변경(ADR-013)으로 나머지는 미사용
+2,ing_79bbc650a269/regulation/0,,"방식 변경으로 미사용 (ADR-013, 2026-12-16)"
+3,ing_ce1b5d961107/regulation/0,,"방식 변경으로 미사용 (ADR-013, 2026-12-16)"
+4,ing_ce0a62094ec4/caution/0,,"방식 변경으로 미사용 (ADR-013, 2026-12-16)"
+5,ing_61e71d8b425e/regulation/0,,"방식 변경으로 미사용 (ADR-013, 2026-12-16)"
+6,ing_d7a9dfe65a1a/definition/0,,"방식 변경으로 미사용 (ADR-013, 2026-12-16)"
+7,ing_24e07b2c07c8/definition/0,,"방식 변경으로 미사용 (ADR-013, 2026-12-16)"
+8,ing_2f5e2d6bc5b0/regulation/0,,"방식 변경으로 미사용 (ADR-013, 2026-12-16)"
+9,ing_2fdf73db9977/regulation/1,,"방식 변경으로 미사용 (ADR-013, 2026-12-16)"
+10,ing_8179076837fb/definition/0,,"방식 변경으로 미사용 (ADR-013, 2026-12-16)"
+11,ing_a06107ebc4c3/regulation/1,,"방식 변경으로 미사용 (ADR-013, 2026-12-16)"
+12,ing_e3963ea760ae/caution/0,,"방식 변경으로 미사용 (ADR-013, 2026-12-16)"
+13,ing_a06107ebc4c3/caution/1,,"방식 변경으로 미사용 (ADR-013, 2026-12-16)"
+14,ing_5b9ffb6a84a7/caution/0,,"방식 변경으로 미사용 (ADR-013, 2026-12-16)"
+15,ing_5e5b4970e0d6/caution/0,,"방식 변경으로 미사용 (ADR-013, 2026-12-16)"
+16,ing_5e5b4970e0d6/regulation/1,,"방식 변경으로 미사용 (ADR-013, 2026-12-16)"
+17,ing_0be95d89abe8/definition/0,,"방식 변경으로 미사용 (ADR-013, 2026-12-16)"
+18,ing_c4ba25c42e1a/definition/0,,"방식 변경으로 미사용 (ADR-013, 2026-12-16)"
+19,ing_5b9ffb6a84a7/regulation/0,,"방식 변경으로 미사용 (ADR-013, 2026-12-16)"
+20,ing_162d2d5f8d47/definition/0,,"방식 변경으로 미사용 (ADR-013, 2026-12-16)"
+21,ing_82c4e9a1cf27/regulation/0,,"방식 변경으로 미사용 (ADR-013, 2026-12-16)"
+22,ing_97e7be28fba0/caution/0,,"방식 변경으로 미사용 (ADR-013, 2026-12-16)"
+23,ing_2fdf73db9977/caution/1,,"방식 변경으로 미사용 (ADR-013, 2026-12-16)"
+24,ing_22e61d9580d4/caution/1,,"방식 변경으로 미사용 (ADR-013, 2026-12-16)"
+25,ing_1d1f08ec0605/regulation/0,,"방식 변경으로 미사용 (ADR-013, 2026-12-16)"
+26,ing_3a262403fe5f/regulation/0,,"방식 변경으로 미사용 (ADR-013, 2026-12-16)"
+27,ing_ce0a62094ec4/regulation/0,,"방식 변경으로 미사용 (ADR-013, 2026-12-16)"
+28,ing_22e61d9580d4/regulation/1,,"방식 변경으로 미사용 (ADR-013, 2026-12-16)"
+29,ing_2fdf73db9977/caution/0,,"방식 변경으로 미사용 (ADR-013, 2026-12-16)"
+30,ing_5e5b4970e0d6/regulation/0,,"방식 변경으로 미사용 (ADR-013, 2026-12-16)"
