@@ -211,3 +211,11 @@ KNOWLEDGE_REVIEW_PATH = Path("data/eval/knowledge_review.csv")
 CHROMA_DIR = Path("data/processed/chroma")  # gitignore (data/processed)
 CHROMA_COLLECTION = "flipfact_knowledge"
 RETRIEVAL_TOP_K = 3
+
+# 검색 평가 (K8)
+RETRIEVAL_EVAL_SEED = 20261220
+RETRIEVAL_DEV_FRACTION = 0.6  # 성분 단위로 dev:test = 6:4
+RETRIEVAL_GOLD_SIZE = 50
+RETRIEVAL_GOLD_FILE = "retrieval_gold.jsonl"
+RETRIEVAL_TEST_RUNS_PATH = Path("data/eval/retrieval_test_runs.csv")
+RETRIEVAL_EVAL_KS = (1, 3, 5)  # 성공 지표는 Recall@5 (EVAL_PLAN)

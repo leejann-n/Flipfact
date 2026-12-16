@@ -1,0 +1,30 @@
+{"item_id":"dev-000","split":"dev","ingredient_id":"ing_038d7071bde0","section":"definition","query":"녹차추출물은 무엇에서 얻은 성분인가요?","gold_claim_ids":["ing_038d7071bde0/definition/0"]}
+{"item_id":"dev-001","split":"dev","ingredient_id":"ing_081c0a56a558","section":"definition","query":"하이알루로닉애씨드의 기원과 정의가 궁금해요","gold_claim_ids":["ing_081c0a56a558/definition/0"]}
+{"item_id":"dev-002","split":"dev","ingredient_id":"ing_0be95d89abe8","section":"definition","query":"올리브오일은 무엇에서 얻은 성분인가요?","gold_claim_ids":["ing_0be95d89abe8/definition/0"]}
+{"item_id":"dev-003","split":"dev","ingredient_id":"ing_0fbe09f390cf","section":"definition","query":"라우릴글루코사이드은 무엇에서 얻은 성분인가요?","gold_claim_ids":["ing_0fbe09f390cf/definition/0"]}
+{"item_id":"dev-004","split":"dev","ingredient_id":"ing_162d2d5f8d47","section":"definition","query":"세테아릴글루코사이드은 어떤 원료인가요?","gold_claim_ids":["ing_162d2d5f8d47/definition/0"]}
+{"item_id":"dev-005","split":"dev","ingredient_id":"ing_187d3f3a5e3b","section":"regulation","query":"세트리모늄클로라이드의 사용 한도는 얼마인가요?","gold_claim_ids":["ing_187d3f3a5e3b/regulation/0"]}
+{"item_id":"dev-006","split":"dev","ingredient_id":"ing_21a4c2b16846","section":"regulation","query":"시스테인에이치씨엘은 화장품에 얼마까지 넣을 수 있나요?","gold_claim_ids":["ing_21a4c2b16846/regulation/0"]}
+{"item_id":"dev-007","split":"dev","ingredient_id":"ing_22e61d9580d4","section":"caution","query":"살리실릭애씨드을 쓸 때 주의할 점은 무엇인가요?","gold_claim_ids":["ing_22e61d9580d4/caution/0","ing_22e61d9580d4/caution/1"]}
+{"item_id":"dev-008","split":"dev","ingredient_id":"ing_22e61d9580d4","section":"regulation","query":"고시에서 살리실릭애씨드의 사용기준은 어떻게 정하나요?","gold_claim_ids":["ing_22e61d9580d4/regulation/0","ing_22e61d9580d4/regulation/1"]}
+{"item_id":"dev-009","split":"dev","ingredient_id":"ing_2f5e2d6bc5b0","section":"regulation","query":"토코페롤은 화장품에 얼마까지 넣을 수 있나요?","gold_claim_ids":["ing_2f5e2d6bc5b0/regulation/0"]}
+{"item_id":"dev-010","split":"dev","ingredient_id":"ing_2fdf73db9977","section":"caution","query":"p-아미노페놀을 쓰면 안 되는 경우가 있나요?","gold_claim_ids":["ing_2fdf73db9977/caution/0","ing_2fdf73db9977/caution/1"]}
+{"item_id":"dev-011","split":"dev","ingredient_id":"ing_3fc9d5d184b4","section":"regulation","query":"에칠헥실살리실레이트은 화장품에 얼마까지 넣을 수 있나요?","gold_claim_ids":["ing_3fc9d5d184b4/regulation/0"]}
+{"item_id":"dev-012","split":"dev","ingredient_id":"ing_5b9ffb6a84a7","section":"caution","query":"에티드로닉애씨드에 붙은 조건이나 예외가 있나요?","gold_claim_ids":["ing_5b9ffb6a84a7/caution/0"]}
+{"item_id":"dev-013","split":"dev","ingredient_id":"ing_5b9ffb6a84a7","section":"regulation","query":"에티드로닉애씨드의 사용 한도는 얼마인가요?","gold_claim_ids":["ing_5b9ffb6a84a7/regulation/0"]}
+{"item_id":"dev-014","split":"dev","ingredient_id":"ing_5e5b4970e0d6","section":"caution","query":"2-메칠-5-하이드록시에칠아미노페놀에 붙은 조건이나 예외가 있나요?","gold_claim_ids":["ing_5e5b4970e0d6/caution/0","ing_5e5b4970e0d6/caution/1"]}
+{"item_id":"dev-015","split":"dev","ingredient_id":"ing_5e5b4970e0d6","section":"regulation","query":"2-메칠-5-하이드록시에칠아미노페놀의 사용 한도는 얼마인가요?","gold_claim_ids":["ing_5e5b4970e0d6/regulation/0","ing_5e5b4970e0d6/regulation/1"]}
+{"item_id":"dev-016","split":"dev","ingredient_id":"ing_61e71d8b425e","section":"regulation","query":"고시에서 스테아트라이모늄클로라이드의 사용기준은 어떻게 정하나요?","gold_claim_ids":["ing_61e71d8b425e/regulation/0"]}
+{"item_id":"dev-017","split":"dev","ingredient_id":"ing_64425cbcf65c","section":"definition","query":"시어버터은 어떤 원료인가요?","gold_claim_ids":["ing_64425cbcf65c/definition/0"]}
+{"item_id":"dev-018","split":"dev","ingredient_id":"ing_79bbc650a269","section":"regulation","query":"고시에서 에칠헥실트리아존의 사용기준은 어떻게 정하나요?","gold_claim_ids":["ing_79bbc650a269/regulation/0"]}
+{"item_id":"dev-019","split":"dev","ingredient_id":"ing_8033759c2106","section":"definition","query":"폴리글리세릴-3메틸글루코오스다이스테아레이트은 무엇에서 얻은 성분인가요?","gold_claim_ids":["ing_8033759c2106/definition/0"]}
+{"item_id":"dev-020","split":"dev","ingredient_id":"ing_8179076837fb","section":"definition","query":"리모넨은 어떤 원료인가요?","gold_claim_ids":["ing_8179076837fb/definition/0"]}
+{"item_id":"dev-021","split":"dev","ingredient_id":"ing_82c4e9a1cf27","section":"caution","query":"소듐살리실레이트을 쓰면 안 되는 경우가 있나요?","gold_claim_ids":["ing_82c4e9a1cf27/caution/0","ing_82c4e9a1cf27/caution/1"]}
+{"item_id":"dev-022","split":"dev","ingredient_id":"ing_82c4e9a1cf27","section":"regulation","query":"고시에서 소듐살리실레이트의 사용기준은 어떻게 정하나요?","gold_claim_ids":["ing_82c4e9a1cf27/regulation/0","ing_82c4e9a1cf27/regulation/1"]}
+{"item_id":"dev-023","split":"dev","ingredient_id":"ing_a3a4d36a8c65","section":"definition","query":"스쿠알란의 기원과 정의가 궁금해요","gold_claim_ids":["ing_a3a4d36a8c65/definition/0"]}
+{"item_id":"dev-024","split":"dev","ingredient_id":"ing_c4ba25c42e1a","section":"definition","query":"글리세릴스테아레이트의 기원과 정의가 궁금해요","gold_claim_ids":["ing_c4ba25c42e1a/definition/0"]}
+{"item_id":"dev-025","split":"dev","ingredient_id":"ing_ce0a62094ec4","section":"regulation","query":"고시에서 염산2,4-디아미노페녹시에탄올의 사용기준은 어떻게 정하나요?","gold_claim_ids":["ing_ce0a62094ec4/regulation/0"]}
+{"item_id":"dev-026","split":"dev","ingredient_id":"ing_d254f346b7ab","section":"definition","query":"변성알코올의 기원과 정의가 궁금해요","gold_claim_ids":["ing_d254f346b7ab/definition/0"]}
+{"item_id":"dev-027","split":"dev","ingredient_id":"ing_d7a9dfe65a1a","section":"definition","query":"정제수의 기원과 정의가 궁금해요","gold_claim_ids":["ing_d7a9dfe65a1a/definition/0"]}
+{"item_id":"dev-028","split":"dev","ingredient_id":"ing_e74a29e29e2c","section":"definition","query":"잔탄검의 기원과 정의가 궁금해요","gold_claim_ids":["ing_e74a29e29e2c/definition/0"]}
+{"item_id":"dev-029","split":"dev","ingredient_id":"ing_f02bef28283f","section":"definition","query":"폴리쿼터늄-10은 어떤 원료인가요?","gold_claim_ids":["ing_f02bef28283f/definition/0"]}

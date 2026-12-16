@@ -1,0 +1,20 @@
+{"item_id":"test-000","split":"test","ingredient_id":"ing_000d6bd7b0ff","section":"regulation","query":"징크글루코네이트은 화장품에 얼마까지 넣을 수 있나요?","gold_claim_ids":["ing_000d6bd7b0ff/regulation/0"]}
+{"item_id":"test-001","split":"test","ingredient_id":"ing_00362df4eb46","section":"caution","query":"p-페닐렌디아민을 쓰면 안 되는 경우가 있나요?","gold_claim_ids":["ing_00362df4eb46/caution/0","ing_00362df4eb46/caution/1"]}
+{"item_id":"test-002","split":"test","ingredient_id":"ing_00362df4eb46","section":"regulation","query":"고시에서 p-페닐렌디아민의 사용기준은 어떻게 정하나요?","gold_claim_ids":["ing_00362df4eb46/regulation/0","ing_00362df4eb46/regulation/1"]}
+{"item_id":"test-003","split":"test","ingredient_id":"ing_0d8184eac7b3","section":"regulation","query":"사이클로펜타실록세인의 사용 한도는 얼마인가요?","gold_claim_ids":["ing_0d8184eac7b3/regulation/0"]}
+{"item_id":"test-004","split":"test","ingredient_id":"ing_0f8687a7b0bf","section":"definition","query":"소듐하이알루로네이트은 무엇에서 얻은 성분인가요?","gold_claim_ids":["ing_0f8687a7b0bf/definition/0"]}
+{"item_id":"test-005","split":"test","ingredient_id":"ing_1cd5e820c1e3","section":"definition","query":"향료은 무엇에서 얻은 성분인가요?","gold_claim_ids":["ing_1cd5e820c1e3/definition/0"]}
+{"item_id":"test-006","split":"test","ingredient_id":"ing_2f2e49de83b5","section":"definition","query":"약모밀추출물은 무엇에서 얻은 성분인가요?","gold_claim_ids":["ing_2f2e49de83b5/definition/0"]}
+{"item_id":"test-007","split":"test","ingredient_id":"ing_3718c9d5ecaf","section":"caution","query":"베헨트라이모늄클로라이드에 붙은 조건이나 예외가 있나요?","gold_claim_ids":["ing_3718c9d5ecaf/caution/0"]}
+{"item_id":"test-008","split":"test","ingredient_id":"ing_3a262403fe5f","section":"regulation","query":"비스-에칠헥실옥시페놀메톡시페닐트리아진의 사용 한도는 얼마인가요?","gold_claim_ids":["ing_3a262403fe5f/regulation/0"]}
+{"item_id":"test-009","split":"test","ingredient_id":"ing_5cfb8d1f64d9","section":"regulation","query":"고시에서 레조시놀의 사용기준은 어떻게 정하나요?","gold_claim_ids":["ing_5cfb8d1f64d9/regulation/0","ing_5cfb8d1f64d9/regulation/1"]}
+{"item_id":"test-010","split":"test","ingredient_id":"ing_60c62755b4fd","section":"definition","query":"해바라기씨오일은 무엇에서 얻은 성분인가요?","gold_claim_ids":["ing_60c62755b4fd/definition/0"]}
+{"item_id":"test-011","split":"test","ingredient_id":"ing_7df7ebe80775","section":"regulation","query":"고시에서 소듐하이드록사이드의 사용기준은 어떻게 정하나요?","gold_claim_ids":["ing_7df7ebe80775/regulation/0"]}
+{"item_id":"test-012","split":"test","ingredient_id":"ing_928bc23a14db","section":"definition","query":"덱스트린은 어떤 원료인가요?","gold_claim_ids":["ing_928bc23a14db/definition/0"]}
+{"item_id":"test-013","split":"test","ingredient_id":"ing_97e7be28fba0","section":"caution","query":"황산톨루엔-2,5-디아민을 쓰면 안 되는 경우가 있나요?","gold_claim_ids":["ing_97e7be28fba0/caution/0","ing_97e7be28fba0/caution/1"]}
+{"item_id":"test-014","split":"test","ingredient_id":"ing_97e7be28fba0","section":"regulation","query":"고시에서 황산톨루엔-2,5-디아민의 사용기준은 어떻게 정하나요?","gold_claim_ids":["ing_97e7be28fba0/regulation/0","ing_97e7be28fba0/regulation/1"]}
+{"item_id":"test-015","split":"test","ingredient_id":"ing_a06107ebc4c3","section":"caution","query":"m-아미노페놀에 붙은 조건이나 예외가 있나요?","gold_claim_ids":["ing_a06107ebc4c3/caution/0","ing_a06107ebc4c3/caution/1"]}
+{"item_id":"test-016","split":"test","ingredient_id":"ing_a8bf45bae2af","section":"regulation","query":"메칠렌비스-벤조트리아졸릴테트라메칠부틸페놀의 사용 한도는 얼마인가요?","gold_claim_ids":["ing_a8bf45bae2af/regulation/0"]}
+{"item_id":"test-017","split":"test","ingredient_id":"ing_e3963ea760ae","section":"regulation","query":"고시에서 클림바졸의 사용기준은 어떻게 정하나요?","gold_claim_ids":["ing_e3963ea760ae/regulation/0"]}
+{"item_id":"test-018","split":"test","ingredient_id":"ing_e8d756d93211","section":"regulation","query":"고시에서 소듐벤조에이트의 사용기준은 어떻게 정하나요?","gold_claim_ids":["ing_e8d756d93211/regulation/0"]}
+{"item_id":"test-019","split":"test","ingredient_id":"ing_f9423b166dac","section":"definition","query":"데실글루코사이드의 기원과 정의가 궁금해요","gold_claim_ids":["ing_f9423b166dac/definition/0"]}
