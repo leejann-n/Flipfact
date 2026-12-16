@@ -245,6 +245,12 @@ def main(argv: list[str] | None = None) -> None:
 
 def run(split: str) -> str:
     from flipfact.clients.embedding import SentenceTransformerClient
+
+    return format_report(split, *measure(split, SentenceTransformerClient(config.EMBEDDING_MODEL)))
+
+
+def measure(split: str, embedder) -> tuple[dict[str, Rate], dict[str, ProductReport]]:  # type: ignore[no-untyped-def]
+    """(a) 별표 집계와 (b) 정책별 제품 라벨 집계. 문자열 리포트와 통합 러너가 같이 쓴다."""
     from flipfact.eval.rules_products import read_product_list
     from flipfact.ingest.products import load_available_records
     from flipfact.normalize.embedding import EmbeddingMatcher
@@ -263,7 +269,7 @@ def run(split: str) -> str:
         [
             ExactMatcher(master),
             FuzzyMatcher(master),
-            EmbeddingMatcher(master, SentenceTransformerClient(config.EMBEDDING_MODEL)),
+            EmbeddingMatcher(master, embedder),
         ]
     )
     records = {r.product_id: r for r in load_available_records(Path(config.PRODUCTS_RAW_DIR))}
@@ -277,7 +283,7 @@ def run(split: str) -> str:
         policy: evaluate_products(labels, tokens, matches, build_checker(uncertain_matches=policy))
         for policy in policies
     }
-    return format_report(split, annex, products)
+    return annex, products
 
 
 if __name__ == "__main__":

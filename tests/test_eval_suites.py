@@ -1,0 +1,161 @@
+# ruff: noqa: E501  (한국어 설명 줄 길이)
+"""통합 러너와 회귀 게이트. 데이터·모델 없이 가짜 suite로 시험한다."""
+
+import json
+from pathlib import Path
+
+import pytest
+
+from flipfact.eval import gate, run, suites
+from flipfact.eval.suites import SuiteResult
+
+
+def result(name: str, split: str | None = "test", **metrics: float | None) -> SuiteResult:
+    return SuiteResult(suite=name, split=split, metrics=metrics)
+
+
+def test_compare_fails_only_when_a_metric_drops_more_than_allowed() -> None:
+    baseline = {"a": 0.90, "b": 0.90}
+
+    assert gate.compare(baseline, {"a": 0.89, "b": 0.95}, 0.01) == []
+    failures = gate.compare(baseline, {"a": 0.8899, "b": 0.90}, 0.01)
+    assert len(failures) == 1 and failures[0].startswith("a:")
+
+
+def test_zero_tolerance_fails_on_any_drop() -> None:
+    assert gate.compare({"a": 0.889}, {"a": 0.889}, 0.0) == []
+    assert gate.compare({"a": 0.889}, {"a": 0.888}, 0.0)
+
+
+def test_a_metric_that_disappeared_is_a_failure_not_a_pass() -> None:
+    assert gate.compare({"a": 0.5}, {}, 0.1)
+    assert gate.compare({"a": 0.5}, {"a": None}, 0.1)
+
+
+def write_baseline(path: Path, **suite_metrics: dict[str, float]) -> None:
+    data = {"recorded": {}, "suites": {k: {"metrics": v} for k, v in suite_metrics.items()}}
+    path.write_text(json.dumps(data), encoding="utf-8")
+
+
+def fake_runners(
+    monkeypatch: pytest.MonkeyPatch, *, rules: float = 0.9, missing: str | None = None
+) -> None:
+    runners = {
+        "rules": lambda ctx, split: result("rules", strict_recall=rules),
+        "normalize": lambda ctx, split: result("normalize", accuracy=0.99),
+    }
+    monkeypatch.setattr(gate, "GATE_RUNNERS", runners)
+    monkeypatch.setattr(suites, "missing_data", lambda name: "DB 없음" if name == missing else None)
+
+
+def test_gate_exits_nonzero_on_a_drop_and_logs_the_run(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    write_baseline(tmp_path / "b.json", rules={"strict_recall": 0.9}, normalize={"accuracy": 0.99})
+    fake_runners(monkeypatch, rules=0.8)
+    log = tmp_path / "runs.csv"
+
+    code = gate.run_gate(tmp_path / "b.json", log, names=["rules", "normalize"])
+
+    out = capsys.readouterr().out
+    assert code == 1 and "실패" in out and "strict_recall" in out
+    assert "rules" in log.read_text(encoding="utf-8") and "fail" in log.read_text(encoding="utf-8")
+
+
+def test_gate_states_that_a_suite_was_skipped_for_missing_data(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    write_baseline(tmp_path / "b.json", rules={"strict_recall": 0.9}, normalize={"accuracy": 0.99})
+    fake_runners(monkeypatch, missing="rules")
+
+    code = gate.run_gate(tmp_path / "b.json", tmp_path / "runs.csv", names=["rules", "normalize"])
+
+    assert code == 0
+    assert "데이터 없음으로 건너뜀(rules" in capsys.readouterr().out
+
+
+def test_gate_fails_when_a_suite_has_no_baseline(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    write_baseline(tmp_path / "b.json", normalize={"accuracy": 0.99})
+    fake_runners(monkeypatch)
+
+    assert (
+        gate.run_gate(tmp_path / "b.json", tmp_path / "runs.csv", names=["rules", "normalize"]) == 1
+    )
+
+
+def test_update_baseline_records_current_values_and_keeps_other_suites(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    write_baseline(tmp_path / "b.json", retrieval={"mrr": 1.0})
+    fake_runners(monkeypatch, rules=0.889)
+
+    gate.update_baseline(tmp_path / "b.json", names=["rules"], commit="abc1234")
+
+    data = json.loads((tmp_path / "b.json").read_text(encoding="utf-8"))
+    assert data["suites"]["rules"]["metrics"] == {"strict_recall": 0.889}
+    assert data["suites"]["retrieval"]["metrics"] == {"mrr": 1.0}
+    assert data["recorded"]["rules"]["commit"] == "abc1234"
+
+
+def test_unimplemented_suites_say_which_phase(capsys: pytest.CaptureFixture[str]) -> None:
+    run.main(["--suite", "ocr"])
+
+    assert "미구현 (Phase 06)" in capsys.readouterr().out
+
+
+def test_all_excludes_report_and_writes_one_json_per_suite(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    called: list[tuple[str, str]] = []
+
+    def fake(name: str):  # type: ignore[no-untyped-def]
+        def runner(ctx: object, split: str) -> SuiteResult:
+            called.append((name, split))
+            return result(name, split, score=1.0)
+
+        return runner
+
+    monkeypatch.setattr(
+        run,
+        "RUNNERS",
+        {n: fake(n) for n in ("normalize", "regulation_parse", "rules", "retrieval")},
+    )
+    monkeypatch.setattr(suites, "missing_data", lambda name: None)
+    monkeypatch.setattr(run, "RESULTS_DIR", tmp_path)
+
+    run.main(["--suite", "all"])
+
+    assert [n for n, _ in called] == ["normalize", "regulation_parse", "rules", "retrieval"]
+    assert {s for _, s in called} == {"dev"}
+    assert len(list(tmp_path.glob("*/dev/*.json"))) == 4
+    out = capsys.readouterr().out
+    assert "split" in out and "dev" in out and "report" in out and "미구현 (Phase 08)" in out
+
+
+def test_test_split_needs_explicit_confirmation() -> None:
+    with pytest.raises(SystemExit, match="confirm-test"):
+        run.main(["--suite", "all", "--split", "test"])
+
+
+def test_report_suite_is_delegated_to_the_report_runner(monkeypatch: pytest.MonkeyPatch) -> None:
+    seen: list[list[str]] = []
+    monkeypatch.setattr("flipfact.eval.report_run.main", lambda argv: seen.append(argv))
+
+    run.main(["--suite", "report", "--split", "dev", "--llm", "fake"])
+
+    assert seen == [["--split", "dev", "--llm", "fake"]]
+
+
+def test_unknown_options_are_rejected_for_other_suites() -> None:
+    with pytest.raises(SystemExit):
+        run.main(["--suite", "rules", "--llm", "fake"])
+
+
+def test_regulation_parse_reports_the_recorded_review_without_item_rows() -> None:
+    r = suites.regulation_parse()
+
+    assert r.split is None
+    assert 0.99 <= r.metrics["point_accuracy_before_fix"] <= 1.0  # type: ignore[operator]
+    assert r.metrics["sample_wilson_low"] is not None

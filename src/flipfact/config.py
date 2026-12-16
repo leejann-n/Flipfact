@@ -288,3 +288,8 @@ JUDGE_CONSISTENCY_MAX_ITEMS = 30  # 일관성 측정에 쓰는 문장 수 (케�
 JUDGE_SEED = 20261220  # 오류 주입·일관성 표본 시드
 JUDGE_SAMPLE_PATH = Path("data/eval/test/judge_sample.jsonl")  # 채점 대기열 (커밋)
 JUDGE_LABELS_PATH = Path("data/eval/test/judge_labels.csv")  # 사람 라벨 (커밋)
+
+# 회귀 게이트 (ADR-024). 기준선보다 이 폭을 넘게 떨어지면 실패한다.
+BASELINE_PATH = Path("data/eval/baseline.json")
+GATE_RUNS_PATH = EVAL_RESULTS_DIR / "gate_runs.csv"  # gitignore: 게이트 실행 로그
+GATE_MAX_DROP = {"normalize": 0.01, "rules": 0.0, "retrieval": 0.03, "report_fixture": 0.0}
