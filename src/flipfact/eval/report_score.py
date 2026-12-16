@@ -1,7 +1,7 @@
 # ruff: noqa: E501  (한국어 설명 줄 길이)
-"""리포트의 결정적 채점 (ADR-025). LLM을 쓰지 않고 verify의 D1~D9를 그대로 다시 호출한다.
+"""리포트의 결정적 채점 (ADR-025). LLM을 쓰지 않고 verify의 D1~D10을 그대로 다시 호출한다.
 
-왜 첫 초안인가: 최종 리포트는 verify가 D1~D9를 통과할 때까지 재시도하고, 실패한 문장을 빼고 빠진 근거를
+왜 첫 초안인가: 최종 리포트는 verify가 D1~D10을 통과할 때까지 재시도하고, 실패한 문장을 빼고 빠진 근거를
 고정 문장으로 채운다. 그래서 최종본의 D 검사는 거의 항상 0건이다. "안전망 없이 LLM이 처음부터 몇 번
 어기는가"는 **첫 초안**에서만 보인다. 최종본 검사는 verify 연결이 깨지지 않았는지 보는 점검이다.
 
@@ -20,7 +20,11 @@ from flipfact.analyze import Analysis
 from flipfact.eval.report_cases import ReportCase
 
 REGULATORY_WORDING = re.compile(r"금지|제한\s*항목|사용\s*한도|별표\s*\d")
-NOT_JUDGED_WORDING = re.compile(r"범위\s*밖|검사하지\s*(못|않)|찾지\s*못")
+# 규제 낱말이 있어도 "판정하지 않았다"거나 "규정 근거·항목이 없다"고 쓴 문장은 규제 항목처럼 쓴 것이 아니다.
+NOT_JUDGED_WORDING = re.compile(
+    r"범위\s*밖|검사하지\s*(못|않)|찾지\s*못|"
+    r"(근거|항목)(가|는|이|은|도)?\s*(없|(나타나지|확인되지|발견되지)\s*않)"
+)
 NOT_REGULATED = ("no_hit", "out_of_scope", "unchecked")
 
 

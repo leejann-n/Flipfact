@@ -14,6 +14,7 @@
 - D8 "해당 가능성(possible)" 규정 근거를 인용한 문장에 확인 필요 표현이 없음 (가능성을 확정처럼 쓰는 것을 막는다)
 - D9 문장에 다른 언어가 섞임: 히라가나·가타카나는 무조건 거부, 한자는 인용한 근거 원문에 같은 글자가
   있을 때만 허용한다. 그리스 문자, 영문, 숫자, 화학 기호는 허용한다. (LLM 문장에만 적용)
+- D10 확정·조건부 규정 근거만 인용한 문장을 "해당 가능성"으로 약하게 씀 (D8의 반대 방향. dev에서 발견, ADR-026)
 LLM 검사: 위를 통과한 문장이 인용한 근거로 뒷받침되는지 판정한다(모델은 `LLM_JUDGE_MODEL`).
 """
 
@@ -51,7 +52,7 @@ _NUMBER = re.compile(r"\d+(?:\.\d+)?")
 
 
 class Issue(BaseModel):
-    code: str  # D1~D9 또는 L1·L2
+    code: str  # D1~D10 또는 L1·L2
     claim_index: int | None  # 문장 단위 문제면 그 번호, 전체 문제(D3)면 None
     message: str
     evidence_id: str | None = None  # D3에서 누락된 근거 id
@@ -132,6 +133,17 @@ def _text_issues(
                 message=(
                     f"해당 가능성(확인 필요)인 근거 {', '.join(possible)}를 인용했는데 "
                     "'해당 가능성이 있어 확인이 필요하다'는 표현이 없다"
+                ),
+            )
+        )
+    if under_asserted(claim.text, cited):
+        issues.append(
+            Issue(
+                code="D10",
+                claim_index=index,
+                message=(
+                    "확정·조건부 근거인데 '해당 가능성'이라고 약하게 썼다. 확정은 '해당한다'고 쓰고, "
+                    "조건부는 '조건은 전성분표로 판단할 수 없다'고만 쓴다"
                 ),
             )
         )

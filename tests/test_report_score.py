@@ -213,3 +213,20 @@ def test_wording_metrics_are_counted_on_the_final_report_as_well() -> None:
     summary = summarize_scores([score])
     assert summary["final_possible_without_hedge"] == {"hit": 0, "total": 1, "rate": 0.0}
     assert summary["final_spill_over_claims"] == 0
+
+
+def test_saying_no_rule_was_found_is_not_a_false_regulated_mention() -> None:
+    """실제 dev 문장의 형태. 규제 항목처럼 쓴 것이 아니라 근거가 없다고 쓴 것이다."""
+    absent = Claim(
+        text="정제수는 이번 분석에서 금지·제한 규정 근거가 나타나지 않았다.",
+        polarity="info",
+        source_ids=["R1"],
+    )
+    wrong = Claim(
+        text="정제수는 별표 2 제한 항목이며 함량은 확인되지 않는다.",
+        polarity="caution",
+        source_ids=["R1"],
+    )
+
+    assert score_case(case(), record([[absent]], [absent])).false_regulated_mentions == 0
+    assert score_case(case(), record([[absent, wrong]], [wrong])).false_regulated_mentions == 1

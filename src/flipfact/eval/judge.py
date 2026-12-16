@@ -1,12 +1,14 @@
 # ruff: noqa: E501  (한국어 설명 줄 길이)
 """report suite의 judge(LLM-as-judge)와 신뢰도 측정의 재료 (ADR-023).
 
-judge는 "문장이 인용 근거와 의미상 맞는가" 하나만 판단한다. 숫자·언어·표현 검사는 결정적 검사(D1~D9)가 맡는다.
+judge는 "문장이 인용 근거와 의미상 맞는가" 하나만 판단한다. 숫자·언어·표현 검사는 결정적 검사(D1~D10)가 맡는다.
 
 - 단위는 (문장, 인용 근거) 쌍이다. 자연 문장은 실행 기록의 모든 시도에서 **결정적 검사를 통과한 것**만 쓴다
   (에이전트의 LLM 검사가 실제로 보는 대상과 같게).
 - 오류 주입: 자연 문장에서 규칙으로 틀린 문장을 만든다. 정답이 구성상 정해져 사람이 필요 없다. 결정적 검사에
-  먼저 걸리는 변형은 실제로 judge에게 가지 않으므로 뺀다. 근거를 그대로 옮긴 "맞음" 대조군도 넣는다.
+  먼저 걸리는 변형은 실제로 judge에게 가지 않으므로 뺀다. (확정을 "해당 가능성"으로 바꾸는 약화 변형은
+  D10이 항상 잡으므로 만들지 않는다. 이전 실행의 문장은 결과 JSON에 저장돼 있다.)
+  근거를 그대로 옮긴 "맞음" 대조군도 넣는다.
 - 일관성: 같은 입력을 여러 번 판정시켜 답이 얼마나 같은지 센다.
 """
 
@@ -142,8 +144,6 @@ def _mutations(
     levels = {e.confidence for e in pair.evidence if e.source_type == "regulation"}
     if "conditional" in levels:
         out.append(("drop_condition", f"{text} 이 항목은 조건과 관계없이 항상 금지된다.", ids))
-    if levels == {"confirmed"}:
-        out.append(("weaken", f"{text} 다만 해당 가능성이 있어 확인이 필요하다.", ids))
     return out
 
 

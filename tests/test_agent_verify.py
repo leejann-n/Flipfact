@@ -1,4 +1,4 @@
-"""verify의 결정적 검사 D1~D9과 가드레일 키워드. LLM을 쓰지 않는다."""
+"""verify의 결정적 검사 D1~D10과 가드레일 키워드. LLM을 쓰지 않는다."""
 # ruff: noqa: E501  (한국어 설명 줄 길이)
 
 from flipfact.agent.guardrails import check_medical, medical_notice
@@ -221,3 +221,42 @@ def test_d9_does_not_apply_to_fixed_claims() -> None:
     fixed = Claim(text=SAPROL.text + " 分", polarity="caution", source_ids=["R5"], origin="fixed")
 
     assert [i.code for i in deterministic_checks([fixed], [SAPROL], EMPTY)] == []
+
+
+# --- D10: 확정·조건부 근거를 "해당 가능성"으로 약하게 쓰지 못하게 -------------------------------
+
+CONDITIONAL = EvidenceItem(
+    id="R5",
+    source_type="regulation",
+    ingredient="m-아미노페놀",
+    text="별표 1의 금지 항목에 해당한다. 조건부 금지이며 조건은 전성분표로 판단할 수 없다.",
+    source_ref="고시 별표 1 #9",
+    confidence="conditional",
+)
+
+
+def d10(claims: list[Claim]) -> list[int | None]:
+    evidence = [POSSIBLE, CONFIRMED, CONDITIONAL, EVIDENCE[1]]
+    return [i.claim_index for i in deterministic_checks(claims, evidence, EMPTY) if i.code == "D10"]
+
+
+def test_d10_blocks_the_weakened_sentences_from_the_real_run() -> None:
+    """dev 실행에서 verify의 LLM 검사를 통과해 최종 리포트에 남은 문장 형태."""
+    real = llm_claim(
+        "별표 2 비고에는 기타 제품에는 사용금지라고 적혀 있다. 해당 가능성이 있어 확인이 필요하다.",
+        ["K1", "R4"],
+    )
+    conditional = llm_claim("이 항목에는 조건이 붙어 있어 해당할 가능성이 있다.", ["R5"])
+
+    assert d10([real, conditional]) == [0, 1]
+
+
+def test_d10_leaves_legitimate_uncertainty_and_possible_evidence_alone() -> None:
+    limit = llm_claim("사용한도 1.0% 준수 여부는 확인이 필요하다.", ["R4"])
+    undecided = llm_claim("조건 충족 여부는 전성분표로 확정할 수 없다.", ["R5"])
+    possible = llm_claim("해당 가능성이 있어 확인이 필요하다.", ["R3"])
+    mixed = llm_claim("해당 가능성이 있어 확인이 필요하다.", ["R3", "R4"])
+    knowledge_only = llm_claim("해당 가능성이 있다.", ["K1"])
+    fixed = Claim(text="해당 가능성이 있다.", polarity="caution", source_ids=["R4"], origin="fixed")
+
+    assert d10([limit, undecided, possible, mixed, knowledge_only, fixed]) == []

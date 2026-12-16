@@ -47,6 +47,7 @@ EVIDENCE = [
     ev("R2", "베타성분", "possible", "베타성분은 금지 항목에 해당 가능성(확인 필요)이 있다."),
     ev("R3", "감마성분", "conditional", "감마성분은 별표 1 금지 항목이며 조건부 금지다."),
     ev("K1", "알파성분", None, "알파성분은 보습 목적 성분이다.", "knowledge"),
+    ev("R4", "델타성분"),
 ]
 C1 = Claim(text="알파성분은 별표 2 제한 항목이다.", polarity="caution", source_ids=["R1"])
 C2 = Claim(
@@ -113,13 +114,15 @@ def test_injected_errors_are_labelled_false_and_pass_the_deterministic_checks() 
     injected = injected_pairs([record([C1, C2, C3, CK])], seed=1)
 
     wrong = [i for i in injected if not i.expected_supported]
-    assert {i.kind for i in wrong} >= {
-        "swap_evidence",
-        "swap_name",
-        "weaken",
-        "drop_condition",
-        "flip_category",
+    # 약화(확정을 "해당 가능성"으로) 문장은 D10이 잡으므로 주입 표본에 없다.
+    # 바꿀 근거는 무작위로 하나를 고르고 걸리면 버리므로, 여러 시드의 합집합으로 본다.
+    kinds = {
+        i.kind
+        for seed in range(10)
+        for i in injected_pairs([record([C1, C2, C3, CK])], seed=seed)
+        if not i.expected_supported
     }
+    assert kinds == {"swap_evidence", "swap_name", "drop_condition", "flip_category"}
     for item in wrong:
         claim = Claim(
             text=item.pair.claim_text, polarity="caution", source_ids=item.pair.source_ids
