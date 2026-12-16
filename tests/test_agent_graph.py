@@ -403,3 +403,15 @@ def test_no_log_file_when_no_path_is_given(retriever: Retriever, tmp_path: Path)
     run_analysis(make_deps(retriever, FakeLLM([GOOD]), FakeLLM([supported(0, 1)])), TEXT)
 
     assert list(tmp_path.glob("*.jsonl")) == []
+
+
+def test_draft_prompt_is_v3_and_limits_connection_explanations() -> None:
+    from flipfact.agent.draft import DRAFT_PROMPT
+    from flipfact.agent.prompts import load_prompt
+
+    prompt = load_prompt(DRAFT_PROMPT)
+
+    assert DRAFT_PROMPT == "draft_report_v3"
+    assert "이름이 별표 항목 이름과 일치" in prompt and "이유를 쓰지 않는다" in prompt
+    assert "CAS 번호나 이명" in prompt
+    assert "일본어" in prompt  # 언어 혼입 금지(D9와 함께)

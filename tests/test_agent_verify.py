@@ -1,4 +1,5 @@
-"""verify의 결정적 검사 D1~D7과 가드레일 키워드. LLM을 쓰지 않는다."""
+"""verify의 결정적 검사 D1~D9과 가드레일 키워드. LLM을 쓰지 않는다."""
+# ruff: noqa: E501  (한국어 설명 줄 길이)
 
 from flipfact.agent.guardrails import check_medical, medical_notice
 from flipfact.agent.models import Claim, EvidenceItem
@@ -153,3 +154,70 @@ def test_d5_blocks_a_limit_written_as_permission_but_allows_neutral_wording() ->
         "한도 준수 여부는 판단할 수 없다. 사용 가능성은 판단하지 않았다.",  # 1.0 외 숫자 없음
     ]:
         assert ("D5", 0) not in codes([llm_claim(phrase, ["R1", "K1"])]), phrase
+
+
+# --- D9: 문장 안의 언어 혼입 -----------------------------------------------------------------
+
+SAPROL = EvidenceItem(
+    id="R5",
+    source_type="regulation",
+    ingredient="사프롤",
+    text="성분표의 '사프롤'는 별표 1의 금지 항목 '사프롤(천연에센스에 자연적으로 함유되어 그 양이 최종제품에서 "
+    "100ppm을 넘지 않는 경우는 제외)'에 해당한다(확정. 연결 방식: 성분표의 이름이 별표 항목 이름과 일치).",
+    source_ref="고시 별표 1 #437",
+    confidence="conditional",
+)
+
+
+def d9_codes(text: str, evidence: list[EvidenceItem] | None = None) -> list[str]:
+    claim = llm_claim(text, ["R5"])
+    return [
+        i.code for i in deterministic_checks([claim], evidence or [SAPROL], EMPTY) if i.code == "D9"
+    ]
+
+
+def test_d9_blocks_the_japanese_mixed_sentence_from_the_real_run() -> None:
+    """실제 재실행 출력(예시 3, 사프롤)에 일본어와 한자가 섞인 문장이 judge를 통과했다."""
+    real = (
+        "성분표의 사프롤은 별표 1 금지 항목 '사프롤(천연에센스에 자연적으로 함유되어 그 양이 최종제품에서 "
+        "100ppm을 넘지 않는 경우는 제외)'에 해당します。성分 이름이 항목 이름과 일치하기 때문입니다."
+    )
+
+    assert d9_codes(real) == ["D9"]
+    issue = [
+        i
+        for i in deterministic_checks([llm_claim(real, ["R5"])], [SAPROL], EMPTY)
+        if i.code == "D9"
+    ][0]
+    assert "し" in issue.message and "分" in issue.message  # 어떤 글자인지 피드백에 담긴다
+
+
+def test_d9_kana_is_always_rejected_even_if_the_evidence_has_it() -> None:
+    with_kana = EvidenceItem(**{**SAPROL.model_dump(), "text": SAPROL.text + " ガ"})
+
+    assert d9_codes("사프롤은 ガ 항목이다.", [with_kana]) == ["D9"]
+    assert d9_codes("해당します.") == ["D9"]
+    assert d9_codes("カタカナ") == ["D9"]
+
+
+def test_d9_hanja_is_allowed_only_when_the_cited_evidence_has_the_same_character() -> None:
+    with_hanja = EvidenceItem(**{**SAPROL.model_dump(), "text": SAPROL.text + " 柏"})
+
+    assert d9_codes("사프롤은 柏 항목이다.", [with_hanja]) == []
+    assert d9_codes("사프롤은 柏 항목이다.") == ["D9"]  # 근거 원문에 없으면 거부
+    assert d9_codes("사프롤은 分 항목이다.", [with_hanja]) == ["D9"]  # 다른 한자
+
+
+def test_d9_allows_greek_english_numbers_and_chemical_symbols() -> None:
+    for text in [
+        "α-비사보롤과 β-카로틴은 근거에 적힌 이름이다.",
+        "CI 77891 Titanium Dioxide(TiO2)는 25%이다.",
+        "pH 12.7 이하, 1,2-헥산다이올, 과산화물가 20mmol/L, CO₂ Fe³⁺ 「화장품 안전기준 등에 관한 규정」",
+    ]:
+        assert d9_codes(text) == [], text
+
+
+def test_d9_does_not_apply_to_fixed_claims() -> None:
+    fixed = Claim(text=SAPROL.text + " 分", polarity="caution", source_ids=["R5"], origin="fixed")
+
+    assert [i.code for i in deterministic_checks([fixed], [SAPROL], EMPTY)] == []

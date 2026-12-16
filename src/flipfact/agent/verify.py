@@ -12,6 +12,8 @@
 - D6 문장의 숫자가 인용한 근거에 없음
 - D7 의료 문구 (진단·치료·임신·수유·약물)
 - D8 "해당 가능성(possible)" 규정 근거를 인용한 문장에 확인 필요 표현이 없음 (가능성을 확정처럼 쓰는 것을 막는다)
+- D9 문장에 다른 언어가 섞임: 히라가나·가타카나는 무조건 거부, 한자는 인용한 근거 원문에 같은 글자가
+  있을 때만 허용한다. 그리스 문자, 영문, 숫자, 화학 기호는 허용한다. (LLM 문장에만 적용)
 LLM 검사: 위를 통과한 문장이 인용한 근거로 뒷받침되는지 판정한다(모델은 `LLM_JUDGE_MODEL`).
 """
 
@@ -36,6 +38,9 @@ PERMISSION_WORDING = re.compile(
 )
 # 가능성 근거를 인용한 문장이 반드시 가져야 하는 표현("해당 가능성이 있어 확인이 필요하다" 등)
 HEDGE_WORDING = re.compile(r"확인(이|은)?\s*필요|가능성|확정(하지|할 수|되지)|단정")
+# D9: 일본어(가나)는 근거에 있어도 쓰지 않는다. 한자는 근거 원문에 같은 글자가 있을 때만 쓴다.
+KANA = re.compile(r"[\u3040-\u30ff\u31f0-\u31ff\uff66-\uff9f]")
+HANJA = re.compile(r"[\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]")
 MEDICAL_WORDS = re.compile(
     r"진단|치료|처방|복용|투약|임신|임산부|수유|아토피|피부염|습진|건선|완화|질환"
 )
@@ -43,7 +48,7 @@ _NUMBER = re.compile(r"\d+(?:\.\d+)?")
 
 
 class Issue(BaseModel):
-    code: str  # D1~D8 또는 L1·L2
+    code: str  # D1~D9 또는 L1·L2
     claim_index: int | None  # 문장 단위 문제면 그 번호, 전체 문제(D3)면 None
     message: str
     evidence_id: str | None = None  # D3에서 누락된 근거 id
@@ -128,9 +133,26 @@ def _text_issues(
                 code="D6", claim_index=index, message=f"인용한 근거에 없는 숫자: {', '.join(extra)}"
             )
         )
+    mixed = _mixed_language(claim.text, cited)
+    if mixed:
+        issues.append(
+            Issue(
+                code="D9",
+                claim_index=index,
+                message=f"한국어 문장에 다른 언어 글자가 섞였다: {', '.join(mixed)}",
+            )
+        )
     if MEDICAL_WORDS.search(claim.text):
         issues.append(Issue(code="D7", claim_index=index, message="의료 관련 문구를 썼다"))
     return issues
+
+
+def _mixed_language(text: str, cited: Sequence[EvidenceItem]) -> list[str]:
+    """가나 전부와, 인용한 근거 원문에 없는 한자를 찾는다(중복 없이 나온 순서대로)."""
+    evidence_text = " ".join(e.text for e in cited)
+    found = [c for c in text if KANA.match(c)]
+    found += [c for c in text if HANJA.match(c) and c not in evidence_text]
+    return list(dict.fromkeys(found))
 
 
 def _unchecked_names(analysis: Analysis) -> list[str]:

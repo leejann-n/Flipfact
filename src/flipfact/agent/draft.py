@@ -11,7 +11,7 @@ from flipfact.agent.models import DraftOutput, EvidenceItem
 from flipfact.agent.prompts import load_prompt
 from flipfact.clients.llm import LLMClient, LLMMessage
 
-DRAFT_PROMPT = "draft_report_v2"  # v1은 기록으로 남긴다(변경 이유: ADR-019 추가 결정)
+DRAFT_PROMPT = "draft_report_v3"  # v1·v2는 기록으로 남긴다(변경 이유: ADR-019 추가 결정)
 
 
 def build_draft_messages(
