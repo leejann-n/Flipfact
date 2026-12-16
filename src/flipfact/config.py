@@ -166,3 +166,10 @@ RULE_ALIAS_MIN_KEY_LENGTH = 3
 # 계열명 표: 원문이 성분 하나가 아니라 계열을 가리킬 때(예: rose ketones) 별표 규칙들에 연결한다.
 FAMILIES_PATH = Path("data/manual/ingredient_families.csv")
 FAMILY_MIN_SERIES_SIZE = 3  # 번호가 붙은 이름이 이만큼 모이면 계열 후보로 본다
+
+# rules 평가셋 (ADR-014). (a) 별표 항목 무작위 추출: 시드는 추출 전에 정해 커밋한다.
+RULES_EVAL_SEED = 20261217
+RULES_ANNEX_CASES_PER_ANNEX = 40  # 별표 1·2 각 40건 (모두 합쳐 80건)
+RULES_TEST_FRACTION = 0.4  # dev:test = 6:4
+RULES_ANNEX_CASES_FILE = "rules_annex_cases.jsonl"  # data/eval/dev|test/ 아래
+RULES_PRODUCT_CASES_FILE = "rules_product_cases.jsonl"  # (b) 제품 라벨, A5
