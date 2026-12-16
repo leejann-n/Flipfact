@@ -1,0 +1,202 @@
+# ruff: noqa: E501  (한국어 설명 줄 길이)
+"""분석 에이전트 그래프 (LangGraph). ARCHITECTURE의 Analyze Agent 흐름이다.
+
+guard → extract → normalize → check_rules → retrieve ─┬→ draft_report → verify ─┬→ finalize → END
+                                                      └────────────→ finalize    └→ draft_report (재시도)
+
+- guard, extract, normalize, check_rules, retrieve, finalize는 LLM을 쓰지 않는다.
+- LLM은 draft_report(문장 작성)와 verify의 두 번째 단계(근거 일치 판정)에서만 쓴다.
+- 의료 질문이 걸렸거나 근거가 없거나 LLM이 없으면 draft를 건너뛴다(LLM 호출 0회).
+- verify가 실패하면 피드백을 붙여 draft를 다시 부른다(최대 `max_retries`회).
+  그래도 실패한 문장은 제거하고, 빠진 규정 근거는 코드가 만든 고정 문장으로 채운다(ADR-019).
+"""
+
+from dataclasses import dataclass
+from pathlib import Path
+
+from langgraph.graph import END, START, StateGraph
+
+from flipfact import config
+from flipfact.agent.draft import draft_claims
+from flipfact.agent.evidence import build_evidence
+from flipfact.agent.guardrails import check_medical, log_guard_hit, medical_notice
+from flipfact.agent.models import AnalysisReport, Claim, EvidenceItem
+from flipfact.agent.state import AgentState
+from flipfact.agent.tools import check_tokens, extract_tokens, normalize_tokens, retrieve_knowledge
+from flipfact.agent.verify import Issue, deterministic_checks, llm_check
+from flipfact.analyze import Normalizer
+from flipfact.clients.llm import LLMClient, LLMRefusalError, LLMTruncatedError
+from flipfact.observability.cost import BudgetExceededError
+from flipfact.rag.retriever import Retriever
+from flipfact.regulation.checker import RuleChecker
+
+LLM_FAILURES = (LLMRefusalError, LLMTruncatedError, BudgetExceededError)
+
+
+@dataclass
+class AgentDeps:
+    """그래프가 쓰는 외부 의존성. 테스트에서는 FakeLLM과 가짜 매처를 넣는다."""
+
+    normalizer: Normalizer
+    checker: RuleChecker
+    retriever: Retriever | None = None
+    llm: LLMClient | None = None  # draft_report용. None이면 LLM 없이 결정적 섹션만 낸다
+    judge_llm: LLMClient | None = (
+        None  # verify의 LLM 검사용 (보통 llm과 같은 계열 모델, ADR-019 한계)
+    )
+    max_retries: int = config.AGENT_MAX_RETRIES
+    guard_log_path: Path | None = None
+
+
+def build_graph(deps: AgentDeps):  # type: ignore[no-untyped-def]
+    def guard(state: AgentState) -> dict:
+        result = check_medical(state.get("question"))
+        if deps.guard_log_path is not None and state.get("question"):
+            log_guard_hit(deps.guard_log_path, state["question"], result)
+        return {"guard": result}
+
+    def extract(state: AgentState) -> dict:
+        return {"tokens": extract_tokens(state["text"])}
+
+    def normalize(state: AgentState) -> dict:
+        return {"matches": normalize_tokens(state["tokens"], deps.normalizer)}
+
+    def check_rules(state: AgentState) -> dict:
+        return {"analysis": check_tokens(state["tokens"], state["matches"], deps.checker)}
+
+    def retrieve(state: AgentState) -> dict:
+        analysis = retrieve_knowledge(state["analysis"], deps.retriever)
+        return {"analysis": analysis, "evidence": build_evidence(analysis)}
+
+    def after_retrieve(state: AgentState) -> str:
+        skip = state["guard"].medical or not state["evidence"] or deps.llm is None
+        return "finalize" if skip else "draft_report"
+
+    def draft_report(state: AgentState) -> dict:
+        attempts = state.get("attempts", 0) + 1
+        try:
+            assert deps.llm is not None
+            out = draft_claims(
+                deps.llm, state["text"], state["evidence"], state.get("feedback", [])
+            )
+        except LLM_FAILURES as error:
+            note = f"LLM 초안 작성에 실패했다({type(error).__name__}): {error}"
+            return {
+                "attempts": attempts,
+                "claims": [],
+                "issues": [],
+                "llm_failed": True,
+                "notes": [*state.get("notes", []), note],
+            }
+        return {"attempts": attempts, "claims": [Claim(**c.model_dump()) for c in out.claims]}
+
+    def verify(state: AgentState) -> dict:
+        if state.get("llm_failed"):
+            return {"issues": []}
+        claims, evidence = state["claims"], state["evidence"]
+        issues = deterministic_checks(claims, evidence, state["analysis"])
+        final_attempt = state["attempts"] > deps.max_retries
+        if not issues or final_attempt:
+            issues += _llm_issues(deps, claims, evidence, issues)
+        return {"issues": issues, "feedback": [_feedback(i, claims) for i in issues]}
+
+    def after_verify(state: AgentState) -> str:
+        retry = state["issues"] and state["attempts"] <= deps.max_retries
+        return "draft_report" if retry else "finalize"
+
+    def finalize(state: AgentState) -> dict:
+        return {"report": _finalize(state, deps)}
+
+    graph = StateGraph(AgentState)
+    for name, node in [
+        ("guard", guard),
+        ("extract", extract),
+        ("normalize", normalize),
+        ("check_rules", check_rules),
+        ("retrieve", retrieve),
+        ("draft_report", draft_report),
+        ("verify", verify),
+        ("finalize", finalize),
+    ]:
+        graph.add_node(name, node)
+    graph.add_edge(START, "guard")
+    graph.add_edge("guard", "extract")
+    graph.add_edge("extract", "normalize")
+    graph.add_edge("normalize", "check_rules")
+    graph.add_edge("check_rules", "retrieve")
+    graph.add_conditional_edges(
+        "retrieve", after_retrieve, {"draft_report": "draft_report", "finalize": "finalize"}
+    )
+    graph.add_edge("draft_report", "verify")
+    graph.add_conditional_edges(
+        "verify", after_verify, {"draft_report": "draft_report", "finalize": "finalize"}
+    )
+    graph.add_edge("finalize", END)
+    return graph.compile()
+
+
+def run_analysis(deps: AgentDeps, text: str, question: str | None = None) -> AnalysisReport:
+    """그래프를 한 번 실행해 리포트를 돌려준다."""
+    final = build_graph(deps).invoke({"text": text, "question": question})
+    return final["report"]
+
+
+def _llm_issues(
+    deps: AgentDeps, claims: list[Claim], evidence: list[EvidenceItem], det: list[Issue]
+) -> list[Issue]:
+    """결정적 검사를 통과한 LLM 문장만 LLM 검사로 보낸다. 검사를 못 하면 그 문장은 통과시키지 않는다."""
+    failed = {i.claim_index for i in det if i.claim_index is not None}
+    pending = [i for i, c in enumerate(claims) if i not in failed and c.origin == "llm"]
+    judge = deps.judge_llm or deps.llm
+    if not pending:
+        return []
+    if judge is None:
+        return [Issue(code="L2", claim_index=i, message="LLM 검사를 할 수 없다") for i in pending]
+    try:
+        return llm_check(judge, claims, pending, evidence)
+    except LLM_FAILURES as error:
+        message = f"LLM 검사에 실패했다({type(error).__name__})"
+        return [Issue(code="L2", claim_index=i, message=message) for i in pending]
+
+
+def _feedback(issue: Issue, claims: list[Claim]) -> str:
+    if issue.claim_index is None:
+        return f"[{issue.code}] {issue.message}"
+    text = claims[issue.claim_index].text
+    return f"[{issue.code}] 문장 '{text[:50]}': {issue.message}"
+
+
+def _finalize(state: AgentState, deps: AgentDeps) -> AnalysisReport:
+    evidence = state["evidence"]
+    claims = state.get("claims", [])
+    issues = state.get("issues", [])
+    notes = list(state.get("notes", []))
+    dropped: dict[int, list[str]] = {}
+    for issue in issues:
+        if issue.claim_index is not None:
+            dropped.setdefault(issue.claim_index, []).append(issue.code)
+    kept = [c for i, c in enumerate(claims) if i not in dropped]
+    for index, codes in sorted(dropped.items()):
+        text = claims[index].text[:50]
+        notes.append(f"검증을 통과하지 못해 제외한 문장: '{text}' ({', '.join(codes)})")
+    drafted = state.get("attempts", 0) > 0
+    if drafted:
+        cited = {x for c in kept for x in c.source_ids}
+        for item in evidence:
+            if item.source_type == "regulation" and item.id not in cited:
+                kept.append(
+                    Claim(text=item.text, polarity="caution", source_ids=[item.id], origin="fixed")
+                )
+                notes.append(
+                    f"규정 근거 {item.id}({item.ingredient})의 설명이 검증을 통과하지 못해 "
+                    "코드가 만든 고정 문장으로 채웠다."
+                )
+    guard = state["guard"]
+    return AnalysisReport(
+        analysis=state["analysis"],
+        evidence=evidence,
+        claims=kept,
+        uncertainty_notes=notes,
+        guard=guard,
+        medical_notice=medical_notice(guard),
+    )

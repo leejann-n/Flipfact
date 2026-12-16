@@ -3,6 +3,12 @@
 > Claude Code는 세션 시작 시 이 파일을 먼저 읽고, 끝날 때 `/wrap`으로 업데이트한다.
 
 ## 현재 위치
+- **Phase 04 분석 에이전트 — 구현 완료(FakeLLM 테스트), 실제 API 첫 호출 승인 대기 (2026-12-16)**. 테스트 615개·ruff 통과.
+  - 끝난 것: `LLMClient` 실제 구현체 `AnthropicLLM`(ADR-003 채택), 비용 계측·예산 가드(`observability/cost.py`, ADR-020), 그래프 `guard → extract → normalize → check_rules → retrieve → draft_report → verify → finalize`(`agent/`, ADR-019), 결정적 검사 D1~D7 + LLM 검사, 의료 가드레일(로그 포함), 렌더러와 CLI(`scripts/cli_agent.py`), 그래프 그림(`docs/assets/04_agent_graph.md`).
+  - **실제 API는 한 번도 호출하지 않았다.** `--llm real --dry-run` 추정만 했다: 예시 3개 모두 Haiku 5.5로 1회(초안 1 + 검증 1) 약 $0.002, 재시도 포함 최악치 약 $0.016. Sonnet 5.5로 같은 목록은 약 $0.036 / 최악치 약 $0.31(큰 모델은 `--confirm-large-model`과 별도 승인).
+  - 남은 일: 사용자 승인 후 ① Haiku로 예시 3개 실행(상한 $0.25 제안) ② 검증 노드가 잡은 사례 1개 기록(자연 발생이 없으면 "유도한 사례"로 명시) ③ ADR-019·020 결과 칸 채우기 ④ 큰 모델 비교는 별도 승인.
+  - 알아둘 것: 초안과 검증을 같은 계열 모델이 하면 편향 가능성이 있다(ADR-019 한계, Phase 05에서 judge 신뢰도와 함께). 의료 가드의 미탐은 로그로 점검할 수 없다(걸린 입력만 기록). 에이전트 문장 품질은 아직 평가하지 않았다(Phase 05).
+- 아래는 Phase 03 완료 시점의 기록이다.
 - **Phase 03 규정 검사 + 지식베이스 — 완료 (한계 명시, 재현율 목표 100% 미달: test 엄격 88.9%) (2026-12-16)**. 테스트 575개·ruff 통과. 다음은 Phase 04.
   - 끝난 것: 규정 검사기(별표 이름·CAS·계열·염류·조건부 금지·색소 범위 밖·마스터 이명), 불확실 매칭 정책 확정(ADR-012 = `ignore`: 판정에 쓰지 않고 "검사하지 못한 토큰"으로 후보와 함께 보고, `TokenResult.candidates`와 `Analysis.unchecked()`를 Phase 07 UI도 쓴다), 지식 문서 76 claim(공식 필드를 고정 틀 7개에 넣어 생성, 값 전수 검증 불일치 0), 섹션 청킹 + 성분 필터 + 섹션 라우터 검색(ADR-017), 검색 평가셋 보강(바꿔 말한 질문·기권 질문), CLI(`scripts/cli_analyze.py`)와 데모 GIF(`docs/assets/03_cli_demo.gif`), test 실행 전 깨끗한 작업 트리 가드.
   - **test 결과 (rules·retrieval 각 1회, 설정은 `b395032` 그대로, 결과를 보고 바꾸지 않았다)**: 요약표 `docs/assets/03_rules_eval_summary.md`. rules (a) 별표 항목 61/61 = 100%(독립 검증 아님), (b) 제품 양성 엄격 recall 16/18 = 88.9%, 느슨 17/18 = 94.4%, 유형 일치 17/17, 놓친 묶음 에탄올아민. retrieval: 답할 수 있는 질문 40건 Recall@5 1.000, MRR 1.000, 기권 8/8(라우팅 끄면 0/8).
@@ -22,6 +28,12 @@
 
 ## 세션 로그
 <!-- 최신이 위로. 형식: ### YYYY-MM-DD / Phase NN — 한 일, 막힌 점, 다음 할 일 -->
+
+### 2026-12-16 / Phase 04 — 분석 에이전트 구현 (실제 호출 전까지)
+- 한 일: U1~U12. `langgraph`·`anthropic` 의존성 추가, LLM 구현체·사용량 기록·예산 가드, 에이전트 그래프와 검증(D1~D7 + LLM), 의료 가드, CLI(`--llm none|real`, `--dry-run`), 그래프 mermaid, ADR-003 채택·ADR-019·020 작성. 사용자 승인 사항 반영: 위반 누락은 고정 문장으로 채움(제거보다 위험이 낮다는 이유를 ADR-019에), 의료 질문은 LLM 없이 고정 안내문 + 로그, D5는 LLM 문장에만 적용, 초안·검증 같은 계열 모델의 편향은 ADR-019 한계와 Phase 05 메모로.
+- 확인한 것: `.env`에 Anthropic·OpenAI 키가 둘 다 있고 `LLM_PROVIDER=anthropic`이라 Anthropic만 구현했다(`.env`는 키 값을 열어보지 않고 설정 여부만 확인). Haiku 5.5·Sonnet 5.5는 샘플링·생각 설정을 보내면 400이라 보내지 않는다. 단가는 공식 가격 페이지에서 옮겼다.
+- 막힌 점·실수: 처음 CLI `--dry-run`에서 큰 모델 플래그 없이 Sonnet을 지정해 막힌 것은 의도한 동작이다(가드 확인). 초안 테스트에서 D6 검증 예시를 잘못 만들어 한 번 고쳤다(근거에 이미 있는 숫자).
+- 다음 할 일: 사용자 승인 후 실제 호출(Haiku, 상한 $0.25).
 
 ### 2026-12-16 / Phase 03 — ADR-012 확정, test 한 번씩 실행, 마무리
 - 한 일:

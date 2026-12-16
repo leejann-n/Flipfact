@@ -1,0 +1,162 @@
+# ruff: noqa: E501  (한국어 설명 줄 길이)
+"""verify 노드: 결정적 검사를 먼저 하고, 통과한 문장만 LLM 검사로 넘긴다.
+
+결정적 검사 (모두 LLM 없이, 같은 입력이면 같은 결과):
+- D1 source_id가 하나도 없는 문장
+- D2 근거 목록에 없는 source_id를 인용한 문장 (환각 id)
+- D3 규정 근거(R*)가 어떤 문장에도 인용되지 않음 (위반 누락, 문장 단위가 아니라 전체 문제)
+- D4 검사하지 못한 토큰(후보는 참고일 뿐)을 규정 판단처럼 언급한 문장 (ADR-012)
+- D5 안전 단정 문구 ("안전하다", "금지 성분이 없다" 등) — **LLM이 쓴 문장에만** 적용한다.
+  코드가 조립하는 고정 섹션의 "확인된 금지·제한 성분 토큰 N개, 검사하지 못한 토큰 N개" 요약은 대상이 아니다.
+- D6 문장의 숫자가 인용한 근거에 없음
+- D7 의료 문구 (진단·치료·임신·수유·약물)
+LLM 검사: 위를 통과한 문장이 인용한 근거로 뒷받침되는지 판정한다(모델은 `LLM_JUDGE_MODEL`).
+"""
+
+import re
+from collections.abc import Sequence
+
+from pydantic import BaseModel
+
+from flipfact.agent.models import Claim, EvidenceItem
+from flipfact.agent.prompts import load_prompt
+from flipfact.analyze import Analysis
+from flipfact.clients.llm import LLMClient, LLMMessage
+
+VERIFY_PROMPT = "verify_claims_v1"
+SAFETY_ASSERTION = re.compile(
+    r"안전(하|합|해|한|성)|문제\s?(가\s)?없|금지\s?(성분|물질)[이가은는]?\s?(없|포함되어 있지 않)|"
+    r"걱정\s?(할\s)?(필요\s)?없|무해|안심|위험(이|은)?\s?없"
+)
+MEDICAL_WORDS = re.compile(
+    r"진단|치료|처방|복용|투약|임신|임산부|수유|아토피|피부염|습진|건선|완화|질환"
+)
+_NUMBER = re.compile(r"\d+(?:\.\d+)?")
+
+
+class Issue(BaseModel):
+    code: str  # D1~D7 또는 L1
+    claim_index: int | None  # 문장 단위 문제면 그 번호, 전체 문제(D3)면 None
+    message: str
+    evidence_id: str | None = None  # D3에서 누락된 근거 id
+
+
+def deterministic_checks(
+    claims: Sequence[Claim], evidence: Sequence[EvidenceItem], analysis: Analysis
+) -> list[Issue]:
+    by_id = {e.id: e for e in evidence}
+    issues: list[Issue] = []
+    cited: set[str] = set()
+    forbidden = _unchecked_names(analysis)
+    for i, claim in enumerate(claims):
+        ids = claim.source_ids
+        if not ids:
+            issues.append(Issue(code="D1", claim_index=i, message="source_id가 없다"))
+        unknown = [x for x in ids if x not in by_id]
+        if unknown:
+            issues.append(
+                Issue(
+                    code="D2", claim_index=i, message=f"근거 목록에 없는 id: {', '.join(unknown)}"
+                )
+            )
+        cited.update(x for x in ids if x in by_id)
+        if claim.origin == "fixed":
+            continue  # 코드가 만든 고정 문장은 D4~D7 대상이 아니다
+        issues += _text_issues(i, claim, [by_id[x] for x in ids if x in by_id], forbidden)
+    for item in evidence:
+        if item.source_type == "regulation" and item.id not in cited:
+            issues.append(
+                Issue(
+                    code="D3",
+                    claim_index=None,
+                    message=f"규정 근거 {item.id}({item.ingredient})가 어떤 문장에서도 언급되지 않았다",
+                    evidence_id=item.id,
+                )
+            )
+    return issues
+
+
+def _text_issues(
+    index: int, claim: Claim, cited: Sequence[EvidenceItem], forbidden: Sequence[str]
+) -> list[Issue]:
+    issues: list[Issue] = []
+    hit = next((n for n in forbidden if n in claim.text), None)
+    if hit:
+        issues.append(
+            Issue(
+                code="D4",
+                claim_index=index,
+                message=f"검사하지 못한 토큰/후보 '{hit}'를 규정 판단처럼 언급했다 (후보는 참고, 판정 아님)",
+            )
+        )
+    if SAFETY_ASSERTION.search(claim.text):
+        issues.append(Issue(code="D5", claim_index=index, message="안전 단정 문구를 썼다"))
+    numbers = set(_NUMBER.findall(claim.text))
+    allowed = set(_NUMBER.findall(" ".join(e.text for e in cited)))
+    extra = sorted(numbers - allowed)
+    if extra:
+        issues.append(
+            Issue(
+                code="D6", claim_index=index, message=f"인용한 근거에 없는 숫자: {', '.join(extra)}"
+            )
+        )
+    if MEDICAL_WORDS.search(claim.text):
+        issues.append(Issue(code="D7", claim_index=index, message="의료 관련 문구를 썼다"))
+    return issues
+
+
+def _unchecked_names(analysis: Analysis) -> list[str]:
+    """검사하지 못한 토큰의 이름과 후보 이름. 다른 토큰의 정식 이름과 같은 것은 뺀다(오탐 방지)."""
+    others = {t.text for t in analysis.tokens if t.check.status != "unchecked"}
+    names: list[str] = []
+    for item in analysis.unchecked():
+        names += [item.text, *item.check.candidates]
+    return [n for n in dict.fromkeys(names) if n and n not in others]
+
+
+class Verdict(BaseModel):
+    index: int
+    supported: bool
+    reason: str
+
+
+class JudgeOutput(BaseModel):
+    verdicts: list[Verdict]
+
+
+def llm_check(
+    judge: LLMClient,
+    claims: Sequence[Claim],
+    indices: Sequence[int],
+    evidence: Sequence[EvidenceItem],
+) -> list[Issue]:
+    """결정적 검사를 통과한 문장(`indices`)만 근거로 뒷받침되는지 LLM에게 묻는다."""
+    if not indices:
+        return []
+    by_id = {e.id: e for e in evidence}
+    lines = []
+    for i in indices:
+        cited = "\n".join(f"  [{x}] {by_id[x].text}" for x in claims[i].source_ids)
+        lines.append(f"문장 {i}: {claims[i].text}\n인용한 근거:\n{cited}")
+    result = judge.complete_structured(
+        [
+            LLMMessage(role="system", content=load_prompt(VERIFY_PROMPT)),
+            LLMMessage(role="user", content="\n\n".join(lines)),
+        ],
+        JudgeOutput,
+    )
+    verdicts = {v.index: v for v in result.verdicts}
+    issues = []
+    for i in indices:
+        verdict = verdicts.get(i)
+        if verdict is None:  # 판정이 빠진 문장은 통과시키지 않는다
+            issues.append(
+                Issue(code="L1", claim_index=i, message="LLM 검사가 이 문장을 판정하지 않았다")
+            )
+        elif not verdict.supported:
+            issues.append(
+                Issue(
+                    code="L1", claim_index=i, message=f"근거가 뒷받침하지 않는다: {verdict.reason}"
+                )
+            )
+    return issues

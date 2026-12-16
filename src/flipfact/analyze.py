@@ -66,11 +66,11 @@ def analyze_text(
     ]
     if retriever is not None:
         for item in tokens:
-            _attach_knowledge(item, retriever, all_knowledge)
+            attach_knowledge(item, retriever, all_knowledge)
     return Analysis(tokens=tokens, report=report)
 
 
-def _attach_knowledge(item: TokenAnalysis, retriever: Retriever, all_knowledge: bool) -> None:
+def attach_knowledge(item: TokenAnalysis, retriever: Retriever, all_knowledge: bool) -> None:
     ingredient_id = item.match.ingredient_id
     flagged = item.check.status in ("confirmed", "conditional", "possible")
     if not (flagged or all_knowledge):
