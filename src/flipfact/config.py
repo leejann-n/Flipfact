@@ -219,3 +219,4 @@ RETRIEVAL_GOLD_SIZE = 50
 RETRIEVAL_GOLD_FILE = "retrieval_gold.jsonl"
 RETRIEVAL_TEST_RUNS_PATH = Path("data/eval/retrieval_test_runs.csv")
 RETRIEVAL_EVAL_KS = (1, 3, 5)  # 성공 지표는 Recall@5 (EVAL_PLAN)
+RULES_TEST_RUNS_PATH = Path("data/eval/rules_test_runs.csv")
