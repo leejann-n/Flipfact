@@ -114,3 +114,28 @@ def test_flagged_token_without_confident_match_says_so_instead_of_staying_silent
 class _Unidentified:
     def match(self, raw: str, alternatives: tuple[str, ...] = ()) -> MatchResult:
         return MatchResult(raw=raw, ingredient_id=None, stage="none", score=0.0)
+
+
+class _UncertainNormalizer:
+    def match(self, raw: str, alternatives: tuple[str, ...] = ()) -> MatchResult:
+        return MatchResult(
+            raw=raw,
+            ingredient_id="i1",
+            stage="fuzzy",
+            score=0.8,
+            is_uncertain=True,
+            alternative_ids=("i9",),
+        )
+
+
+def test_unchecked_tokens_are_listed_with_candidates_marked_as_reference() -> None:
+    checker = RuleChecker(RULES, master_names={"i1": "페녹시에탄올", "i9": "메탄올"})
+
+    analysis = analyze_text("이상한성분", _UncertainNormalizer(), checker)
+    text = format_analysis(analysis)
+
+    (item,) = analysis.unchecked()  # UI가 같은 자료를 쓸 수 있다
+    assert item.check.candidates == ["페녹시에탄올", "메탄올"]
+    assert "△ 검사하지 못함: 이상한성분" in text
+    assert "후보: 페녹시에탄올, 메탄올 — 참고, 판정 아님" in text
+    assert "[confirmed]" not in text and "[possible]" not in text  # 후보로 판정하지 않는다

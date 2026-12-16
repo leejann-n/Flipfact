@@ -68,6 +68,8 @@ class TokenResult(BaseModel):
     status: TokenStatus
     violations: list[Violation] = Field(default_factory=list)
     reason: str | None = None  # unchecked·no_hit의 이유
+    # 불확실한 정규화로 검사하지 못한 토큰의 후보 성분 이름. 참고용이며 규정 판정이 아니다.
+    candidates: list[str] = Field(default_factory=list)
     identified: bool | None = (
         None  # no_hit일 때 정규화가 성분을 식별했는가 (정규화 결과가 없으면 None)
     )

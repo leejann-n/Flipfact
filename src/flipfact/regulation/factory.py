@@ -18,7 +18,7 @@ def build_checker(
     db_path: Path = DB_PATH,
     *,
     families_path: Path = FAMILIES_PATH,
-    uncertain_matches: UncertainPolicy = "flag",
+    uncertain_matches: UncertainPolicy = "ignore",
 ) -> RuleChecker:
     rules = load_rules(db_path)
     return RuleChecker(

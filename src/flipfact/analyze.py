@@ -38,6 +38,9 @@ class Analysis(BaseModel):
     tokens: list[TokenAnalysis]
     report: CheckReport
 
+    def unchecked(self) -> list[TokenAnalysis]:
+        return [t for t in self.tokens if t.check.status == "unchecked"]
+
     def flagged(self) -> list[TokenAnalysis]:
         return [
             t for t in self.tokens if t.check.status in ("confirmed", "conditional", "possible")
@@ -102,7 +105,19 @@ def format_analysis(analysis: Analysis, *, max_flagged: int | None = None) -> st
     for item in analysis.tokens:
         if item.check.status == "out_of_scope":
             lines.append(f"□ {item.text}: {item.check.reason}")
+    lines += unchecked_lines(analysis)
     return "\n".join(lines)
+
+
+def unchecked_lines(analysis: "Analysis") -> list[str]:
+    """검사하지 못한 토큰을 이유와 후보(참고, 판정 아님)와 함께 보여 준다. UI도 같은 자료를 쓴다."""
+    lines = []
+    for item in analysis.unchecked():
+        line = f"△ 검사하지 못함: {item.text} — {item.check.reason}"
+        if item.check.candidates:
+            line += f" (후보: {', '.join(item.check.candidates)} — 참고, 판정 아님)"
+        lines.append(line)
+    return lines
 
 
 def _knowledge_lines(item: TokenAnalysis) -> list[str]:

@@ -72,6 +72,18 @@ def checker(tmp_path: Path) -> RuleChecker:
     return RuleChecker(RULES, families=families, salt_words=SALTS, master_cas=MASTER_CAS)
 
 
+@pytest.fixture
+def flag_checker(checker: RuleChecker) -> RuleChecker:
+    """`flag` 정책(불확실한 정규화도 possible로 판정). 기본 정책 `ignore`와 비교하는 용도다."""
+    return RuleChecker(
+        RULES,
+        families=checker._families,
+        salt_words=SALTS,
+        master_cas=MASTER_CAS,
+        uncertain_matches="flag",
+    )
+
+
 def check_one(checker: RuleChecker, raw: str, **kwargs):  # type: ignore[no-untyped-def]
     (result,) = checker.check([TokenInput(raw=raw, **kwargs)]).tokens
     return result
@@ -163,7 +175,7 @@ def test_cas_in_token_text_is_confirmed(checker: RuleChecker) -> None:
 
 
 def test_normalization_cas_is_confirmed_when_certain_and_possible_when_uncertain(
-    checker: RuleChecker,
+    checker: RuleChecker, flag_checker: RuleChecker
 ) -> None:
     certain = check_one(
         checker,
@@ -171,7 +183,7 @@ def test_normalization_cas_is_confirmed_when_certain_and_possible_when_uncertain
         match=MatchResult(raw="x", ingredient_id="m-paraben", stage="exact", score=1.0),
     )
     uncertain = check_one(
-        checker,
+        flag_checker,
         "파라벤류",
         match=MatchResult(
             raw="x", ingredient_id="m-paraben", stage="fuzzy", score=0.9, is_uncertain=True
@@ -183,26 +195,57 @@ def test_normalization_cas_is_confirmed_when_certain_and_possible_when_uncertain
     assert uncertain.violations[0].uncertainty and "불확실" in uncertain.violations[0].uncertainty
 
 
-def test_alternative_candidates_of_ambiguous_match_are_possible(checker: RuleChecker) -> None:
+def test_alternative_candidates_of_ambiguous_match_are_possible(flag_checker: RuleChecker) -> None:
     match = MatchResult(
         raw="x", ingredient_id="m-glycerin", stage="exact", score=1.0, alternative_ids=("m-other",)
     )
 
-    result = check_one(checker, "모호한이름", match=match)
+    result = check_one(flag_checker, "모호한이름", match=match)
 
     assert result.status == "possible"
     assert [v.rule_id for v in result.violations] == ["a1-all-0004"]
 
 
-def test_ignore_policy_drops_uncertain_normalization_only() -> None:
-    checker = RuleChecker(RULES, master_cas=MASTER_CAS, uncertain_matches="ignore")
+def test_default_policy_ignores_uncertain_matches_but_reports_them_with_candidates() -> None:
+    """ADR-012: 불확실한 정규화는 판정에 쓰지 않되, 검사하지 못한 토큰으로 후보와 함께 보고한다."""
+    checker = RuleChecker(RULES, master_cas=MASTER_CAS, master_names={"m-paraben": "메틸파라벤"})
     uncertain = MatchResult(
-        raw="x", ingredient_id="m-paraben", stage="fuzzy", score=0.9, is_uncertain=True
+        raw="x",
+        ingredient_id="m-paraben",
+        stage="fuzzy",
+        score=0.9,
+        is_uncertain=True,
+        alternative_ids=("m-other",),
     )
     certain = MatchResult(raw="x", ingredient_id="m-paraben", stage="exact", score=1.0)
 
-    assert check_one(checker, "파라벤류", match=uncertain).status == "no_hit"
+    result = check_one(checker, "파라벤류", match=uncertain)
+
+    assert (result.status, result.violations) == ("unchecked", [])  # 판정하지 않는다
+    assert result.reason and "불확실" in result.reason
+    assert result.candidates == ["메틸파라벤", "m-other"]  # 이름을 모르면 id를 그대로 보여 준다
     assert check_one(checker, "파라벤류", match=certain).status == "confirmed"
+    assert (
+        "검사하지 못한 토큰 1개"
+        in checker.check([TokenInput(raw="파라벤류", match=uncertain)]).summary()
+    )
+
+
+def test_ignore_policy_still_uses_name_hits_for_uncertain_tokens() -> None:
+    """불확실한 정규화를 버려도 원문 이름이 별표에 있으면 그 판정은 남는다(이름 경로는 별개다)."""
+    checker = RuleChecker(RULES, master_cas=MASTER_CAS)
+    uncertain = MatchResult(
+        raw="x", ingredient_id="m-water", stage="fuzzy", score=0.9, is_uncertain=True
+    )
+
+    assert check_one(checker, "구아네티딘", match=uncertain).status == "confirmed"
+
+
+def test_ignore_policy_does_not_mark_unmatched_tokens_unchecked() -> None:
+    checker = RuleChecker(RULES)
+    none = MatchResult(raw="x", ingredient_id=None, stage="none", score=0.0)
+
+    assert check_one(checker, "미지의성분", match=none).status == "no_hit"
 
 
 def test_parse_error_is_unchecked_not_clear(checker: RuleChecker) -> None:
@@ -277,7 +320,7 @@ def test_identifier_in_trailing_parenthesis_does_not_hide_the_name(checker: Rule
 
 
 def test_english_inci_is_found_through_master_standard_name() -> None:
-    checker = RuleChecker(RULES, master_names={"m-paraben": "메틸파라벤"})
+    checker = RuleChecker(RULES, master_names={"m-paraben": "메틸파라벤"}, uncertain_matches="flag")
     certain = MatchResult(raw="Methylparaben", ingredient_id="m-paraben", stage="exact", score=1.0)
     uncertain = MatchResult(
         raw="Methylparaben", ingredient_id="m-paraben", stage="fuzzy", score=0.9, is_uncertain=True

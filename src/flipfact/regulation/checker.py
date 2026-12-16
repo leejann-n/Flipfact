@@ -13,7 +13,8 @@
   알 수 없어 "확인된 금지"로 말하지 않는다. (`conditions.py`)
 - no_hit: 별표에서 찾지 못했다. **안전하다는 뜻이 아니다**(처음 보는 표기는 놓친다).
 - out_of_scope: 색소로 보이는 표기를 별표에서 못 찾았다. 별표 1·2 검사 범위 밖이다. (`scope.py`)
-- unchecked: 파서가 자르지 못한 토큰. 검사하지 못했다.
+- unchecked: 검사하지 못했다. 파서가 자르지 못한 토큰, 또는 `ignore` 정책에서 불확실한 정규화 결과
+  때문에 판정하지 못한 토큰(후보 이름을 참고용으로 함께 보고한다, ADR-012).
 
 재현율을 보장하는 범위는 "별표 이름·CAS·계열 표·염류 정의로 닿는 표기"까지다(ADR-014). 별표의 CAS는
 대표 예시라 다른 번호의 화학물질도 해당될 수 있다(별표 유의사항).
@@ -38,7 +39,11 @@ from flipfact.regulation.models import (
 from flipfact.regulation.name_match import strip_trailing_parenthesis
 from flipfact.regulation.scope import OUT_OF_SCOPE_NOTE, is_color_additive
 
+# ADR-012 결정: 기본은 `ignore`. 불확실한 정규화 결과는 규정 판정에 쓰지 않고, 이름·CAS로도
+# 못 찾았으면 "검사하지 못한 토큰"(unchecked)으로 후보 이름과 함께 보고한다. 조용히 버리지 않는다.
+# `flag`는 불확실한 결과도 possible로 판정에 쓰는 비교용 정책이다.
 UncertainPolicy = Literal["flag", "ignore"]
+UNCERTAIN_REASON = "정규화 결과가 불확실해 규정 판정에 쓰지 않았다"
 RESTRICTED_NOTE = (
     "사용 제한 항목이며 함량은 전성분표로 확인할 수 없어 한도 준수 여부는 판단하지 못한다."
 )
@@ -64,7 +69,7 @@ class RuleChecker:
         master_cas: Mapping[str, Sequence[str]] | None = None,
         master_names: Mapping[str, str] | None = None,
         master_synonyms: Mapping[str, Sequence[str]] | None = None,
-        uncertain_matches: UncertainPolicy = "flag",
+        uncertain_matches: UncertainPolicy = "ignore",
     ) -> None:
         self.index = RuleIndex(rules)
         self._families = families
@@ -95,6 +100,9 @@ class RuleChecker:
                 found[violation.rule_id] = violation
         violations = sorted(found.values(), key=lambda v: (v.annex, v.rule_id))
         if not violations:
+            skipped = self._skipped_uncertain(token)
+            if skipped is not None:
+                return skipped
             if is_color_additive(token.raw):
                 return TokenResult(raw=token.raw, status="out_of_scope", reason=OUT_OF_SCOPE_NOTE)
             return TokenResult(
@@ -104,6 +112,26 @@ class RuleChecker:
                 identified=_identified(token),
             )
         return TokenResult(raw=token.raw, status=_token_status(violations), violations=violations)
+
+    def _skipped_uncertain(self, token: TokenInput) -> TokenResult | None:
+        """`ignore` 정책에서 불확실한 정규화 때문에 판정하지 못한 토큰을 후보와 함께 보고한다."""
+        match = token.match
+        if (
+            self._uncertain_matches != "ignore"
+            or match is None
+            or match.ingredient_id is None
+            or not match.is_uncertain
+        ):
+            return None
+        names = [
+            self._master_names.get(i, i) for i in (match.ingredient_id, *match.alternative_ids)
+        ]
+        return TokenResult(
+            raw=token.raw,
+            status="unchecked",
+            reason=UNCERTAIN_REASON,
+            candidates=list(dict.fromkeys(names)),
+        )
 
     def _candidates(self, token: TokenInput) -> list[Violation]:
         out: list[Violation] = []
