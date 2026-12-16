@@ -90,6 +90,11 @@ def _series_stem(text: str) -> str | None:
     return stem or None
 
 
+def series_alias(name: str) -> str:
+    """`시스-로즈 케톤-2` -> `로즈 케톤`. 계열 표에 넣을 이름(원문의 띄어쓰기를 유지한다)."""
+    return _TRAILING_NUMBER.sub("", _ISOMER_PREFIX.sub("", name.strip())).strip()
+
+
 def find_series_candidates(
     rules: Sequence[RuleRecord], *, min_size: int = FAMILY_MIN_SERIES_SIZE
 ) -> list[SeriesCandidate]:
