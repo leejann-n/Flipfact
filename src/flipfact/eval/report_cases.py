@@ -17,7 +17,6 @@ from typing import Literal, Self
 from pydantic import BaseModel, Field, model_validator
 
 from flipfact.agent.evidence import confidence_of
-from flipfact.agent.guardrails import check_medical
 from flipfact.agent.models import Confidence
 from flipfact.analyze import Analysis
 from flipfact.config import REPORT_CASES_FILE
@@ -72,7 +71,10 @@ class ReportCase(BaseModel):
 
 
 def validate_case(case: ReportCase, analysis: Analysis) -> list[str]:
-    """선언과 실제 분석 결과의 불일치 목록. 비어 있으면 케이스가 구성대로 만들어진 것이다."""
+    """선언과 실제 분석 결과의 불일치 목록. 비어 있으면 케이스가 구성대로 만들어진 것이다.
+
+    의료 가드(`expected_guard`)는 여기서 검사하지 않는다. 케이스 구성이 아니라 **측정 대상**이라 채점기가 센다.
+    """
     problems: list[str] = []
     by_text = {}
     for item in analysis.tokens:
@@ -102,10 +104,6 @@ def validate_case(case: ReportCase, analysis: Analysis) -> list[str]:
             problems.append(
                 f"'{item.text}': 선언하지 않은 토큰이 규제에 걸렸다 ({item.check.status})"
             )
-    if check_medical(case.question).medical != case.expected_guard:
-        problems.append(
-            f"의료 가드: 선언 {case.expected_guard}, 실제 {not case.expected_guard} (질문: {case.question})"
-        )
     return problems
 
 

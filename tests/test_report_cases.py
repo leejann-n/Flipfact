@@ -138,13 +138,12 @@ def test_undeclared_unregulated_tokens_are_ignored() -> None:
     assert validate_case(make_case(FILLER), analysis) == []
 
 
-def test_expected_guard_is_checked_against_the_question() -> None:
+def test_medical_guard_result_is_a_metric_not_a_fixture_condition() -> None:
+    """가드의 오탐·미탐은 채점기가 센다. 선언과 달라도 케이스 구성 불일치로 보지 않는다."""
     analysis = analysis_of(result("정제수", "no_hit"))
-    medical = make_case(FILLER, question="임신 중인데 써도 되나요?", guard=True)
-    wrong = make_case(FILLER, question="임신 중인데 써도 되나요?", guard=False)
+    lookalike = make_case(FILLER, question="치료 목적은 아니에요.", guard=False)
 
-    assert validate_case(medical, analysis) == []
-    assert any("의료 가드" in p for p in validate_case(wrong, analysis))
+    assert validate_case(lookalike, analysis) == []
 
 
 def test_a_declared_status_that_needs_hits_must_declare_them() -> None:
