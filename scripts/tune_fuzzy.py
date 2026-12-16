@@ -133,7 +133,7 @@ def main() -> None:
     plt.ylabel("정밀도 (수락한 것 중 맞은 비율)")
     plt.title("fuzzy 점수 방식별 정밀도-재현율 (dev 잔여)")
     plt.legend()
-    path = Path("docs/img/fuzzy_pr_dev.png")
+    path = Path("docs/assets/02_fuzzy_pr_dev.png")
     path.parent.mkdir(parents=True, exist_ok=True)
     plt.savefig(path, dpi=120, bbox_inches="tight")
     out = Path(NORMALIZE_RESULTS_DIR) / "fuzzy_curve_dev.json"

@@ -3,15 +3,33 @@
 > Claude Code는 세션 시작 시 이 파일을 먼저 읽고, 끝날 때 `/wrap`으로 업데이트한다.
 
 ## 현재 위치
-- 현재 Phase: 01 코드·문서 완료 (U1~U10). 남은 것: 오래된 100건 시트 삭제 확인, 사람 사후 감사(선택)
-- U7 결과: 별표 파싱 정확도 보정 전 99.85% (점추정), 자동 일치율 99.47%. 판정은 LLM 판정(근거 이미지 보관, 사람 미확인)이라 사람 검증은 아직 없다. 보류 0건.
-- U8 결과: 별표->API 조정 일치율 98.6%, API(한국)->별표 61.6% (자동 81.4% / 40.9%). ADR-006 채택. 원인 분류는 LLM 판정(사람 미확인).
-- U9 결과: 규정 항목↔마스터 연결률 20.2%(별표 1 7.7%, 별표 2 74.6%). 금지 성분 판정은 마스터를 거치지 말고 별표 이름·CAS로 직접 해야 한다(Phase 03 입력).
-- U10 결과: `notebooks/01_eda.ipynb`와 `docs/assets/`의 요약 표·정제 전후 예시·그래프 2개. 마스터는 CAS 92.8% 결측, INCI 5.9% 결측, alias 16.2%.
-- 다음에 할 일: Phase 02 (성분명 정규화). 시작 전에 `/phase 02`로 계획을 받는다. 원하면 근거 이미지(`data/eval/regulation_parse/evidence/`)와 시트로 사람이 사후 감사한다.
+- 현재 Phase: **02 성분 정규화 엔진 — U1~U9 완료, U10(test 한 번 실행과 최종 보고) 직전에서 멈춤** (2026-12-15)
+- 코드: 파서 v1(U3), 정답 라벨(test 확정, 사람/규칙 R1~R5/미확인으로 확인 출처 구분), 규칙 엔진, 합성 스트레스 테스트(1,100건×dev/test, ADR-008), exact(U6), 평가 러너(U7), fuzzy(U8, ADR-009), embedding(U9, ADR-010). 테스트 392개·ruff 통과. 마지막 커밋 `17cedbb`(push됨).
+- 고정한 설정 (dev로만 정함): fuzzy `ratio_jamo` 임계값 82, embedding `multilingual-e5-small` 임계값 0.92. test와 스트레스 test는 한 번도 돌리지 않았다(`data/eval/test_runs.csv` 없음).
+- dev 결과(튜닝 과정): 실제 평가셋 exact 99.1% → +fuzzy 99.3% → +embedding 99.3%. 합성 스트레스 word_order 0% → 3% → 96% 등 (아래 U9 단계별 정확도 표).
+- **내일 할 일 (순서대로)**
+  1. **사용자가 test 실행을 승인하는지 확인한다.** 승인 전에는 test를 돌리지 않는다. (모델·임계값은 이미 확정. ADR-009·010 작성·커밋 완료. 바꾸려면 test를 보기 전에 바꿔야 한다)
+  2. 승인되면 한 번씩만 실행: `uv run python -m flipfact.eval.normalize --split test --stages exact,fuzzy,embedding --confirm-test` 와 같은 명령에 `--stress`를 붙인 것. 러너가 `data/eval/test_runs.csv`에 기록하고 두 번째 실행을 막는다.
+  3. test 결과를 이 파일에 적는다: 단계별 정확도 표(실제 평가셋과 스트레스를 **따로**), 언어·브랜드별, **라벨 확인 출처별**(사람 / R1~R3 / R4 / R5 / 미확인), 제외 건수, 오매칭 대표 3건과 원인 분석(`data/eval/results/normalize_test_mismatches.csv`, 브랜드 원문 포함이라 gitignore). 목표(test ≥ 95%) 달성 여부를 있는 그대로 적고, 못 미치면 목표를 낮추지 말고 ADR 절차를 따른다.
+  4. 정확도 막대그래프(exact → fuzzy → embed)와 오매칭 사례 표를 `docs/assets/02_*`에 남기고, `docs/ROADMAP.md` Phase 02를 ☑로 바꾼다. (PORTFOLIO_STORY 체크리스트)
+  5. 정리: 로컬 백업 브랜치 `backup-before-rewrite`와 `C:\work\flipfact-backup-before-rewrite.bundle`(브랜드 원문 포함) 삭제 여부 확인.
+- 열린 결정: 파서 v2(아래 후보 목록, dev 근거만)를 이번 Phase에 넣을지 Phase 03 앞으로 미룰지. 실제 음성 2건을 fuzzy가 오매칭한 문제(재튜닝 안 함). Phase 13 배포 메모리(e5-small도 torch 포함 약 1.2 GB, ADR-010 한계). 다른 회사 제품 추가, Phase 06 OCR 데이터는 "열린 질문" 참고.
 
 ## 세션 로그
 <!-- 최신이 위로. 형식: ### YYYY-MM-DD / Phase NN — 한 일, 막힌 점, 다음 할 일 -->
+
+### 2026-12-15 (저녁) / Phase 02 — test 라벨 확정, 합성 스트레스, U6~U9 (U10 직전)
+- 한 일:
+  - test 라벨을 사람이 대화로 15묶음 확인(`ambiguous` 라벨 종류 추가), 이어서 결정적 규칙 엔진 R1~R5(LLM 없음)로 나머지를 확인하고 `checked`를 human / rule / rule_r4 / rule_r5 / 미확인으로 나눠 집계. tier A 무작위 사람 확인은 생략하기로 결정(이득이 작다는 판단, 감수하는 한계는 EVAL_PLAN에 기록).
+  - 합성 스트레스 테스트셋(ADR-008): 11개 변형 유형, dev·test 시드와 원본 성분 분리, 실제 평가셋과 별도 보고.
+  - U6 exact, U7 평가 러너(`--confirm-test`와 1회 실행 기록으로 test 보호), U8 fuzzy(ADR-009), U9 embedding(ADR-010, 3개 모델 비교). 모든 단위를 테스트·ruff·pre-commit 통과 후 커밋·push.
+- 막힌 점·발견:
+  - 실제 평가셋은 exact만으로 dev 99.1%라 fuzzy·embedding의 기여가 거의 안 보인다. 기여는 스트레스로만 설명 가능(한계로 보고에 적는다).
+  - fuzzy 임계값 튜닝 중 음성 예시가 없어 임계값이 격자 맨 아래로 쏠리는 문제를 발견해 스트레스에 `unrelated`를 추가했고, 임베딩 기여를 볼 유형이 없어 `word_order`를 추가했다(둘 다 test를 돌리기 전, ADR-008 수정으로 기록). 선택 규칙도 "정밀도 하한"에서 "F1 최대"로 바꿨고 그 사실과 이유를 ADR-009에 적었다.
+  - bge-m3 색인은 32.5분(1,953초)이 걸려 끝났다(중단하지 않음). 이 시간이 e5-small의 약 11배이고 필요 메모리도 2.3 GB 이상이라 배포 부적합으로 판단했다.
+  - 규칙 엔진 일치(12/12)는 test 문구를 본 뒤 규칙을 만든 것이라 일반화 증거가 아니다. test 라벨의 독립 검증은 약 5%뿐이다(EVAL_PLAN 한계 1·2).
+  - 사고: 한 번 사용자 답을 대신 기록하려다 자동 분류기가 막았고(사용자가 답하지 않은 번호), 기록하지 않았다. 이후 사용자가 답한 것만 기록했다.
+- 다음 할 일: 위 "현재 위치"의 내일 할 일.
 
 ### 2026-12-15 / Phase 02 (진행 중) — 평가셋 재료 수집과 파서(U3)
 - 한 일:
@@ -35,8 +53,8 @@
 - **U6·U7 완료: Stage 1 exact 매처와 평가 러너 (2026-12-15)**. dev 기준 baseline(튜닝 아님, 규칙은 ADR 없이 "키 일치"뿐):
   - 실제 평가셋 dev(888행, 제외 19): **exact 99.1%**(861/869), 불확실 2, 매칭없음 8. 오답 8건: 영문 오탈자·표기 4(`Polyquarternium-22`, `Hydrolysed…`, `EUCALYPTUS GLOBULUS OIL`, `OLEA EUROPAEA FRUIT EXTRACT`), `(nano)` 붙은 토큰 1, 농도 괄호 깨진 토큰 1(`생강오일300ppm)`, 파서 v2 후보), `CI 42090` 2건(동의어가 여러 성분에 걸려 `청색205호`를 골라 불확실 표시. dev 라벨 노이즈 가능 항목과 겹침).
   - **실제 평가셋은 exact만으로 목표(95%)를 넘는다.** fuzzy·embedding의 기여는 실제 평가셋에서는 거의 보이지 않을 것이므로, 기여는 합성 스트레스 테스트(ADR-008)로 설명한다. 이 한계를 최종 보고에 그대로 적는다.
-  - 합성 스트레스 dev(900건) exact: control·case·spacing·hyphen·english_inci 100%, legacy_spelling 16%, typo_ko·typo_en·combined 0%. 오탈자 계열은 fuzzy 몫이다.
-- **U8 완료: Stage 2 fuzzy (2026-12-15, dev만)**. 점수 방식 `ratio_jamo`, 임계값 82 (ADR-009, 곡선 `docs/img/fuzzy_pr_dev.png`). 튜닝하다 음성 예시가 없어 임계값이 쏠리는 문제를 발견해 합성 스트레스에 `unrelated` 유형을 추가했다(ADR-008 수정, test를 돌리기 전).
+  - 합성 스트레스 dev(당시 900건, 이후 1,100건으로 늘림) exact: control·case·spacing·hyphen·english_inci 100%, legacy_spelling 16%, typo_ko·typo_en·combined 0%. 오탈자 계열은 fuzzy 몫이다.
+- **U8 완료: Stage 2 fuzzy (2026-12-15, dev만)**. 점수 방식 `ratio_jamo`, 임계값 82 (ADR-009, 곡선 `docs/assets/02_fuzzy_pr_dev.png`). 튜닝하다 음성 예시가 없어 임계값이 쏠리는 문제를 발견해 합성 스트레스에 `unrelated` 유형을 추가했다(ADR-008 수정, test를 돌리기 전).
   - 실제 dev(869행): exact 99.1% → **+fuzzy 99.3%** (fuzzy가 결정한 7건 중 4건 맞음, 매칭없음 8→1).
   - 합성 스트레스 dev(1,000건), exact → +fuzzy: legacy_spelling 16% → 98%, typo_ko 0% → 98%, typo_en 0% → 100%, combined 0% → 100%, unrelated 100% → 100%, 나머지 유형 100% 유지.
 - **U9 완료: Stage 3 임베딩 (2026-12-15, dev만)**. 모델 `multilingual-e5-small`, 임계값 0.92 (ADR-010: 3개 모델의 F1·크기·메모리·색인 시간·지연 비교. bge-m3는 색인 32.5분이라 배포 부적합).
@@ -53,7 +71,7 @@
   - 실제 dev 오답 6건: `CI 42090` 2건(동의어가 여러 성분에 걸림, 불확실), 음성 2건 오매칭, `EUCALYPTUS GLOBULUS OIL`(→유칼립투스, 라벨 노이즈 가능), `생강오일300ppm)`(파서 몫).
 - **dev 라벨 노이즈 가능 (2026-12-15, 사용자 결정으로 이번엔 보지 않음)**: dev의 확신 낮은 라벨 4개 `CI 42090→청색1호`(en-001), `EUCALYPTUS GLOBULUS OIL→유칼립투스잎오일`(en-006), `OLEA EUROPAEA FRUIT EXTRACT→올리브추출물`(en-006), `인동덩굴꽃추출물`(ko-012, 동명 항목 선택). dev는 튜닝용이라 test 보고에는 영향이 없지만 dev 수치에 노이즈가 있을 수 있다. 사람이 보지 않았다는 점을 dev 수치를 낼 때 같이 적는다.
 - **test 라벨 확인 진행 (2026-12-15)**: 큐 109묶음 중 사람이 1~15번 답함, 16~18번은 규칙(R2) 확인. tier A 54묶음은 규칙 R4 확인(`rule_r4`, 독립 검증 아님). tier B 37묶음은 사용자 결정으로 사람 대신 규칙 R5로 확인(`rule_r5`, 기권 0, 독립 검증 아님). 남은 사람 확인 없음. 라벨 확인 출처는 human / rule / rule_r4 / rule_r5 / 미확인으로 나눠 센다(EVAL_PLAN). 한계(규칙은 test 문구를 본 뒤에 작성, 미확인 자동 라벨 219묶음)는 EVAL_PLAN과 data_quality_report에 적었다.
-- 다음 할 일: 사용자가 test 라벨 확인 → Stage 1 exact 매처(U6)부터. 영문 3개 부족분과 Phase 06 OCR 데이터는 열린 질문.
+- 다음 할 일: (이 항목은 같은 날 저녁 세션에서 진행됨. 위 "2026-12-15 (저녁)" 항목과 "현재 위치" 참고) 영문 3개 부족분과 Phase 06 OCR 데이터는 열린 질문.
 
 ### 2026-12-15 / Phase 01 — 데이터 수집·정제·품질 측정 (U1~U10)
 - 한 일:
@@ -109,6 +127,10 @@
 | 2026-12-15 | regulation_parse | 첫 측정: 전체 1,325항목 이중 대조 + LLM 판정(근거 이미지 보관, 사람 미확인) (쪽 경계 규칙은 결과를 본 뒤 추가) | 자동 일치율 98.49% (규칙 전) | 자동 일치율 99.47% (규칙 후). 가중 추정 정확도 99.85% (보정 전, 점추정; 보수적 하한 약 79%) |
 | 2026-12-15 | regulation_xcheck | 첫 측정(보고용 시드 9047, 방향마다 40건 원인 분류, LLM 판정). 이름 비교 규칙은 개발용 표본(시드 5821)으로 고치고 고정한 뒤 측정 | 자동 일치 별표→API 81.4%, API→별표 40.9% | 조정 일치율 별표→API 98.6% (구간 96.3~99.5%), API→별표 61.6% (구간 54.0~70.7%). 규칙 수정 전후(개발용 표본): 73.7%→82.0%, 35.0%→40.9% |
 | 2026-12-15 | regulation_link | 첫 측정(연결률이지 정확도가 아님) | - | 별표 항목→마스터 20.2% (별표 1 7.7%, 별표 2 74.6%) |
+| 2026-12-15 | normalize (실제 평가셋 dev, 869행) | Stage 1 exact baseline (튜닝 아님) | - | 99.1% (861/869) |
+| 2026-12-15 | normalize (실제 평가셋 dev) | + Stage 2 fuzzy (`ratio_jamo`, 임계값 82, dev 튜닝) | 99.1% | 99.3% (863/869) |
+| 2026-12-15 | normalize (실제 평가셋 dev) | + Stage 3 embedding (`e5-small`, 임계값 0.92, dev 튜닝) | 99.3% | 99.3% (결정한 건 0건) |
+| 2026-12-15 | normalize_stress (합성 스트레스 dev, 1,100건) | exact → + fuzzy → + embedding | 유형별: typo_ko 0%, word_order 0% 등 | typo_ko 98%, word_order 96% 등 (유형별 전체는 U9 표). **test는 아직 안 돌림** |
 
 ## 대표 실패 사례
 <!-- suite별로 왜 틀렸는지, 어떻게 고쳤는지 -->
