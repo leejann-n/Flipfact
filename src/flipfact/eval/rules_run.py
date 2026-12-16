@@ -190,7 +190,16 @@ def record_test_run(path: Path) -> None:
         writer = csv.writer(handle, lineterminator="\n")
         if new:
             writer.writerow(["time", "commit", "suite", "config"])
-        frozen = {"rule_alias_min_key_length": config.RULE_ALIAS_MIN_KEY_LENGTH}
+        frozen = {
+            "uncertain_matches": "ignore (ADR-012, build_checker 기본값)",
+            "rule_alias_min_key_length": config.RULE_ALIAS_MIN_KEY_LENGTH,
+            "family_min_series_size": config.FAMILY_MIN_SERIES_SIZE,
+            "embedding_model": config.EMBEDDING_MODEL,
+            "embedding_threshold": config.EMBEDDING_THRESHOLD,
+            "fuzzy_threshold": config.FUZZY_THRESHOLD,
+            "eval_seed": config.RULES_EVAL_SEED,
+            "product_seed": config.RULES_PRODUCT_SEED,
+        }
         writer.writerow(
             [
                 datetime.now().isoformat(timespec="seconds"),
@@ -212,7 +221,11 @@ def build_matches(
 
 
 def main(argv: list[str] | None = None) -> None:
-    from flipfact.eval.normalize import configure_utf8_output, guard_test_run
+    from flipfact.eval.normalize import (
+        configure_utf8_output,
+        guard_test_run,
+        require_clean_worktree,
+    )
 
     parser = argparse.ArgumentParser(description="규정 검사 평가")
     parser.add_argument("--split", choices=["dev", "test"], required=True)
@@ -224,6 +237,7 @@ def main(argv: list[str] | None = None) -> None:
         guard_test_run(
             Path(config.RULES_TEST_RUNS_PATH), args.confirm_test, args.allow_rerun, "rules"
         )
+        require_clean_worktree()
     print(run(args.split))
     if args.split == "test":
         record_test_run(Path(config.RULES_TEST_RUNS_PATH))

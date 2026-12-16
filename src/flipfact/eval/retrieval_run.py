@@ -14,7 +14,12 @@ from pathlib import Path
 from flipfact import config
 from flipfact.clients.embedding import EmbeddingClient, SentenceTransformerClient
 from flipfact.clients.vector_store import InMemoryVectorStore
-from flipfact.eval.normalize import configure_utf8_output, current_commit, guard_test_run
+from flipfact.eval.normalize import (
+    configure_utf8_output,
+    current_commit,
+    guard_test_run,
+    require_clean_worktree,
+)
 from flipfact.eval.retrieval_gold import GoldItem, load_gold
 from flipfact.eval.retrieval_metrics import (
     abstained,
@@ -108,7 +113,13 @@ def record_test_run(path: Path) -> None:
         writer = csv.writer(f, lineterminator="\n")
         if new:
             writer.writerow(["time", "commit", "suite", "config"])
-        frozen = {"embedding_model": config.EMBEDDING_MODEL, "top_k": config.RETRIEVAL_TOP_K}
+        frozen = {
+            "primary_mode": "성분 필터 + 섹션 라우팅, 청킹 section",
+            "embedding_model": config.EMBEDDING_MODEL,
+            "top_k": config.RETRIEVAL_TOP_K,
+            "eval_ks": list(config.RETRIEVAL_EVAL_KS),
+            "gold_seed": config.RETRIEVAL_EVAL_SEED,
+        }
         writer.writerow(
             [
                 datetime.now().isoformat(timespec="seconds"),
@@ -130,6 +141,7 @@ def main(argv: list[str] | None = None) -> None:
         guard_test_run(
             Path(config.RETRIEVAL_TEST_RUNS_PATH), args.confirm_test, args.allow_rerun, "retrieval"
         )
+        require_clean_worktree()
     print(report(args.split, SentenceTransformerClient(config.EMBEDDING_MODEL)))
     if args.split == "test":
         record_test_run(Path(config.RETRIEVAL_TEST_RUNS_PATH))

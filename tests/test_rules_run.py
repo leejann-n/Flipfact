@@ -158,3 +158,13 @@ def test_test_split_refuses_without_confirmation_before_reading_anything() -> No
 
     with pytest.raises(SystemExit, match="confirm-test"):
         main(["--split", "test"])
+
+
+def test_dirty_worktree_blocks_test_run(monkeypatch: pytest.MonkeyPatch) -> None:
+    import flipfact.eval.normalize as normalize
+
+    monkeypatch.setattr(normalize, "worktree_is_clean", lambda: False)
+    with pytest.raises(SystemExit, match="깨끗하지 않다"):
+        normalize.require_clean_worktree()
+    monkeypatch.setattr(normalize, "worktree_is_clean", lambda: True)
+    normalize.require_clean_worktree()  # 깨끗하면 통과

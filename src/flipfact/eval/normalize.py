@@ -290,6 +290,25 @@ def current_commit() -> str:
         return "unknown"
 
 
+def worktree_is_clean() -> bool:
+    """커밋하지 않은 변경이 없는가. 있으면 기록한 커밋 SHA가 실행한 코드를 설명하지 못한다."""
+    try:
+        out = subprocess.run(
+            ["git", "status", "--porcelain"], capture_output=True, text=True, check=True
+        ).stdout
+    except Exception:
+        return False
+    return not out.strip()
+
+
+def require_clean_worktree() -> None:
+    if not worktree_is_clean():
+        raise SystemExit(
+            "작업 트리가 깨끗하지 않다. test는 기록한 커밋 SHA가 실행한 코드와 같아야 하므로 "
+            "먼저 커밋한다."
+        )
+
+
 def guard_test_run(path: Path, confirm: bool, allow_rerun: bool, suite: str) -> None:
     if not confirm:
         raise SystemExit(
