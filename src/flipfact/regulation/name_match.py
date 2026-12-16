@@ -18,6 +18,12 @@ import re
 import unicodedata
 from enum import IntEnum
 
+from flipfact.regulation.legacy_names import (
+    DYE_COLORS,
+    SPELLING_VARIANTS,
+    replace_once_per_site,
+)
+
 MIN_KEY_LENGTH = 2  # 이보다 짧은 키는 우연히 겹치기 쉬워 쓰지 않는다
 
 
@@ -27,44 +33,6 @@ class MatchLevel(IntEnum):
     GROUP = 2  # 군 표기(`및 그 염류` 등)와 `(예 : ...)`를 풀어서 같다
 
 
-# 옛 표기 -> 현행 표기. 양쪽 이름에 똑같이 적용하므로 한쪽에만 있어도 같은 키가 된다.
-SPELLING_VARIANTS: tuple[tuple[str, str], ...] = (
-    ("메칠", "메틸"),
-    ("에칠", "에틸"),
-    ("부칠", "부틸"),
-    ("펜칠", "펜틸"),
-    ("히드록시", "하이드록시"),
-    ("에치씨", "에이치시"),
-    ("니트", "나이트"),
-    ("치오", "티오"),
-    ("테르피", "터피"),
-    ("투르펜", "터펜"),
-    ("히드록실", "하이드록실"),
-    ("히드로", "하이드로"),
-    ("에스텔", "에스터"),
-    ("에텔", "에터"),
-    ("에테르", "에터"),
-    ("디", "다이"),
-    ("트리", "트라이"),
-    ("이소", "아이소"),
-    ("니트로", "나이트로"),
-    ("시클로", "사이클로"),
-    ("나트륨", "소듐"),
-    ("칼륨", "포타슘"),
-    ("알콜", "알코올"),
-    ("아미드", "아마이드"),
-)
-# 염료 색 이름: 별표는 "솔벤트블루 35", API는 "솔벤트청색35호"처럼 쓴다. 한글 색 이름으로 통일한다.
-DYE_COLORS: tuple[tuple[str, str], ...] = (
-    ("블루", "청색"),
-    ("레드", "적색"),
-    ("옐로우", "황색"),
-    ("오렌지", "등색"),
-    ("바이올렛", "자색"),
-    ("그린", "녹색"),
-    ("브라운", "갈색"),
-    ("블랙", "흑색"),
-)
 # 군 표기 꼬리. 긴 것부터 지운다.
 GROUP_SUFFIXES: tuple[str, ...] = (
     "및그염류",
@@ -96,18 +64,8 @@ def variant_key(name: str) -> str:
     """표기법과 문자 차이를 없앤 키: 옛 표기를 현행으로 바꾸고 이름이 아닌 문자를 지운다."""
     key = _NUMBER_LABEL.sub("", simple_key(name))
     for old, new in (*SPELLING_VARIANTS, *DYE_COLORS):
-        key = _replace_once_per_site(key, old, new)
+        key = replace_once_per_site(key, old, new)
     return _NOT_NAME_CHARS.sub("", _NUMBER_SUFFIX.sub("", key))
-
-
-def _replace_once_per_site(text: str, old: str, new: str) -> str:
-    """`old`를 `new`로 바꾼다. 이미 `new`로 적힌 곳(예: "아이소"의 "이소")은 다시 바꾸지 않는다.
-
-    이렇게 하지 않으면 현행 표기로 쓴 이름이 "아아이소"가 되어 옛 표기 이름과 어긋난다.
-    """
-    if old in new:
-        return re.sub(f"{re.escape(new)}|{re.escape(old)}", new, text)
-    return text.replace(old, new)
 
 
 def group_stem(key: str) -> str:

@@ -158,3 +158,7 @@ EMBEDDING_MARGIN = 0.02  # 1등과 다른 성분 2등의 차가 이보다 작으
 EMBEDDING_UNCERTAIN_BAND = 0.03  # 임계값 + 이 값보다 낮은 점수는 불확실
 EMBEDDING_BATCH_SIZE = 64
 EMBEDDING_CACHE_DIR = Path("data/processed/embeddings")  # gitignore (data/processed)
+
+# 규정 검사(Phase 03): 별표 이름 색인. 이름 전체가 아닌 별칭·예시·군 어간은 짧으면 우연히 겹치기
+# 쉬워 이 길이 이상일 때만 키로 쓴다. 이름 전체 키는 제외(`납`은 한 글자).
+RULE_ALIAS_MIN_KEY_LENGTH = 3
