@@ -275,3 +275,9 @@ REPORT_CASES_FILE = "report_cases.jsonl"  # data/eval/dev|test/ 아래
 REPORT_SPLIT_PATH = Path("data/eval/report_split.json")  # 시드, 분할 ID 목록, 유형별 건수
 REPORT_RECIPE_REJECTS_PATH = Path("data/eval/report_recipe_rejects.csv")  # 선언과 달라 버린 토큰
 REPORT_TEST_FRACTION = 0.4  # dev:test = 6:4
+
+# report suite (ADR-025). dry-run 추정의 "일반" 출력 크기(추정). 최악치는 max_output_tokens로.
+TYPICAL_DRAFT_OUTPUT_TOKENS = 1500
+TYPICAL_VERIFY_OUTPUT_TOKENS = 600
+EVAL_RESULTS_DIR = Path("data/eval/results")  # gitignore
+REPORT_TEST_RUNS_PATH = Path("data/eval/report_test_runs.csv")  # test 1회 실행 기록(커밋)

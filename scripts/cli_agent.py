@@ -29,10 +29,6 @@ from flipfact.clients.llm_factory import build_real_llm
 from flipfact.config import get_settings
 from flipfact.observability.cost import BudgetGuard, CostMeter, MeteredLLM, cost_usd
 
-TYPICAL_DRAFT_OUTPUT_TOKENS = (
-    1500  # 일반적인 초안 출력 크기(추정). 최악치는 max_output_tokens로 계산한다
-)
-
 
 def main(argv: list[str]) -> None:
     parser = argparse.ArgumentParser(description="성분표 분석 에이전트")
@@ -130,8 +126,8 @@ def _dry_run(deps, text: str, args: argparse.Namespace, judge_model: str) -> Non
         return
     draft_in = estimate_tokens("".join(m.content for m in build_draft_messages(text, evidence)))
     judge_in = estimate_tokens("".join(e.text for e in evidence)) * 2 + 1500
-    typical = cost_usd(args.model, draft_in, TYPICAL_DRAFT_OUTPUT_TOKENS) + cost_usd(
-        judge_model, judge_in, 600
+    typical = cost_usd(args.model, draft_in, config.TYPICAL_DRAFT_OUTPUT_TOKENS) + cost_usd(
+        judge_model, judge_in, config.TYPICAL_VERIFY_OUTPUT_TOKENS
     )
     worst_one = cost_usd(args.model, draft_in, config.DRAFT_MAX_OUTPUT_TOKENS) + cost_usd(
         judge_model, judge_in, config.VERIFY_MAX_OUTPUT_TOKENS
