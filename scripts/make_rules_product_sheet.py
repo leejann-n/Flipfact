@@ -14,8 +14,8 @@ from flipfact.normalize.parser import parse_ingredients
 
 
 def main() -> None:
-    _, apis = load_inputs(Path(DB_PATH))
-    finder = CandidateFinder(apis)
+    rules, apis = load_inputs(Path(DB_PATH))
+    finder = CandidateFinder(apis, rules)
     records = {r.product_id: r for r in load_available_records(Path(PRODUCTS_RAW_DIR))}
     for split in ("dev", "test"):
         candidates = []

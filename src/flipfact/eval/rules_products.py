@@ -20,7 +20,7 @@ from flipfact.config import (
     RULES_PRODUCT_SEED,
 )
 from flipfact.eval.normalize_gold import token_sha8
-from flipfact.eval.regulation_xcheck import ApiRecord, build_index, first_match
+from flipfact.eval.regulation_xcheck import ApiRecord, RuleRecord, build_index, first_match
 from flipfact.normalize.parser import IngredientToken
 
 
@@ -78,14 +78,31 @@ class Candidate(BaseModel):
     api_names: list[str]
     korea_prohibited: bool
     korea_limited: bool
+    annex_hints: list[str] = []  # 사람이 별표와 대조하도록 돕는 참고(이름 비교로 찾은 별표 항목)
 
 
 class CandidateFinder:
     """토큰을 API의 한국 금지·제한 항목과 느슨하게 대조한다. checker의 키·색인을 쓰지 않는다."""
 
-    def __init__(self, apis: Sequence[ApiRecord]) -> None:
+    def __init__(self, apis: Sequence[ApiRecord], rules: Sequence[RuleRecord] = ()) -> None:
         self._korea = {a.id: a for a in apis if a.korea}
         self._index = build_index([(a.id, [a.name_ko], a.names_en) for a in self._korea.values()])
+        self._hints = self._annex_hints(rules)
+
+    def _annex_hints(self, rules: Sequence[RuleRecord]) -> dict[str, list[str]]:
+        """API 항목마다 이름이 같은 별표 항목을 찾아 사람이 대조할 참고로 둔다. 판정이 아니다."""
+        if not rules:
+            return {}
+        by_id = {r.id: r for r in rules}
+        index = build_index([(r.id, r.names, []) for r in rules])
+        hints = {}
+        for api in self._korea.values():
+            link = first_match(api.id, [api.name_ko], api.names_en, index)
+            hints[api.id] = [
+                f"별표 {by_id[i].annex} {by_id[i].category} {by_id[i].names[0]}".replace("  ", " ")
+                for i in link.counterparts
+            ]
+        return hints
 
     def find(self, product_id: str, tokens: Sequence[IngredientToken]) -> list[Candidate]:
         found = []
@@ -106,6 +123,7 @@ class CandidateFinder:
                     api_names=[a.name_ko for a in matched],
                     korea_prohibited=any(a.korea_prohibited for a in matched),
                     korea_limited=any(a.korea_limited for a in matched),
+                    annex_hints=[h for a in matched for h in self._hints.get(a.id, [])],
                 )
             )
         return found
@@ -120,6 +138,7 @@ SHEET_COLUMNS = [
     "level",
     "api_names",
     "api_korea",
+    "annex_hint",
     "answer",
     "note",
 ]
@@ -147,6 +166,7 @@ def write_sheet(path: Path, split: str, candidates: Sequence[Candidate]) -> None
                     "level": c.level,
                     "api_names": " | ".join(c.api_names),
                     "api_korea": korea,
+                    "annex_hint": " | ".join(c.annex_hints),
                     "answer": "",
                     "note": "",
                 }
