@@ -162,3 +162,22 @@ def test_regulation_parse_reports_the_recorded_review_without_item_rows() -> Non
     assert r.split is None
     assert 0.99 <= r.metrics["point_accuracy_before_fix"] <= 1.0  # type: ignore[operator]
     assert r.metrics["sample_wilson_low"] is not None
+
+
+def test_test_split_runs_every_guard_before_computing(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """실제 test를 읽지 않고 test 경로의 순서만 시험한다."""
+    events: list[str] = []
+    monkeypatch.setattr(run, "guard_test_run", lambda p, c, a, s: events.append(f"guard:{s}"))
+    monkeypatch.setattr(run, "require_clean_worktree", lambda: events.append("clean"))
+    monkeypatch.setattr(run, "_record_test", lambda n: events.append(f"record:{n}"))
+    monkeypatch.setattr(
+        run, "RUNNERS", {"rules": lambda ctx, split: result("rules", split, score=1.0)}
+    )
+    monkeypatch.setattr(suites, "missing_data", lambda name: None)
+    monkeypatch.setattr(run, "RESULTS_DIR", tmp_path)
+
+    run.main(["--suite", "all", "--split", "test", "--confirm-test", "--allow-rerun"])
+
+    assert events == ["guard:rules", "clean", "record:rules"]

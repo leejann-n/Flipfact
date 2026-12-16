@@ -116,8 +116,11 @@ def retrieval(context: Context, split: str) -> SuiteResult:
     declined = evaluate(abstain, context.embedder, "section", use_filter=True, route=True)
     metrics = {k: scores[k] for k in ("hit@1", "recall@5", "mrr")}
     metrics["abstain_accuracy"] = declined["abstain_accuracy"]
-    counts = {k: f"{len(answerable)}문항" for k in ("hit@1", "recall@5", "mrr")}
-    counts["abstain_accuracy"] = f"{len(abstain)}문항"
+    # hit@1과 기권 정확도는 비율이라 "맞음/전체"로, recall@5와 MRR은 평균이라 문항 수만 적는다.
+    counts = {k: f"{len(answerable)}문항" for k in ("recall@5", "mrr")}
+    counts["hit@1"] = _ratio(round(metrics["hit@1"] * len(answerable)), len(answerable))
+    declined_hits = round(metrics["abstain_accuracy"] * len(abstain))
+    counts["abstain_accuracy"] = _ratio(declined_hits, len(abstain))
     return SuiteResult(suite="retrieval", split=split, metrics=metrics, counts=counts)
 
 
