@@ -203,3 +203,6 @@ GENERIC_DEFINITION_CUE = "다음의 구조를 갖는"  # 이 문구뿐인 정의
 KNOWLEDGE_API_URL = "https://www.data.go.kr/data/15111774/openapi.do"
 KNOWLEDGE_API_TITLE = "공공데이터포털 원료성분정보 (식품의약품안전처, 15111774)"
 KNOWLEDGE_NOTICE_URL = "https://www.law.go.kr/LSW/admRulLsInfoP.do?admRulSeq=2100000276068"
+KNOWLEDGE_REVIEW_SEED = 20261219
+KNOWLEDGE_REVIEW_SIZE = 30
+KNOWLEDGE_REVIEW_PATH = Path("data/eval/knowledge_review.csv")
