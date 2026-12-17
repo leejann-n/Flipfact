@@ -47,6 +47,10 @@ class Row(BaseModel):
     interval: tuple[float, float] | None
 
 
+# 이 줄부터 아래는 손으로 쓴 절이다. 표를 다시 만들어도 그대로 둔다(baseline에 없는 결과용).
+MANUAL_MARKER = "<!-- 직접 쓰는 절: 다시 생성해도 유지 -->"
+
+
 def table_rows(baseline: dict) -> list[Row]:
     rows = []
     for suite, data in baseline["suites"].items():
@@ -223,10 +227,15 @@ def main(argv: list[str] | None = None) -> None:
         + NOTES
         + "\n![구간](05_eval_intervals.png)\n\n![히스토리](05_eval_history.png)\n"
     )
-    (args.out / "05_eval_summary.md").write_text(text, encoding="utf-8", newline="\n")
+    summary = args.out / "05_eval_summary.md"
+    if summary.exists():
+        _, marker, manual = summary.read_text(encoding="utf-8").partition(MANUAL_MARKER)
+        if marker:
+            text += "\n" + marker + manual
+    summary.write_text(text, encoding="utf-8", newline="\n")
     plot_intervals(rows, args.out / "05_eval_intervals.png")
     plot_history(baseline, args.log, args.out / "05_eval_history.png")
-    print(f"저장: {args.out / '05_eval_summary.md'}")
+    print(f"저장: {summary}")
 
 
 if __name__ == "__main__":

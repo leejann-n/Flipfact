@@ -5,7 +5,7 @@ import csv
 import json
 from pathlib import Path
 
-from flipfact.eval.report_md import history, main, markdown, table_rows
+from flipfact.eval.report_md import MANUAL_MARKER, history, main, markdown, table_rows
 
 BASELINE = {
     "recorded": {"rules": {"commit": "abc1234", "split": "test"}},
@@ -82,3 +82,20 @@ def test_main_writes_the_table_and_both_images(tmp_path: Path) -> None:
     assert "test" in (tmp_path / "out" / "05_eval_summary.md").read_text(encoding="utf-8")
     for name in ("05_eval_intervals.png", "05_eval_history.png"):
         assert (tmp_path / "out" / name).stat().st_size > 1000
+
+
+def test_regenerating_the_summary_keeps_the_hand_written_section(tmp_path: Path) -> None:
+    """judge 신뢰도처럼 baseline에 없는 결과는 표시 줄 아래에 손으로 적는다. 다시 만들 때 지우지 않는다."""
+    (tmp_path / "b.json").write_text(json.dumps(BASELINE), encoding="utf-8")
+    write_log(tmp_path / "log.csv")
+    summary = tmp_path / "05_eval_summary.md"
+    manual = f"{MANUAL_MARKER}\n\n## judge 신뢰도\n\n참고용\n"
+    summary.write_text("# 지난 표\n\n" + manual, encoding="utf-8")
+    args = ["--baseline", str(tmp_path / "b.json"), "--log", str(tmp_path / "log.csv")]
+
+    main([*args, "--out", str(tmp_path)])
+    main([*args, "--out", str(tmp_path)])
+
+    text = summary.read_text(encoding="utf-8")
+    assert text.endswith(manual) and text.count(MANUAL_MARKER) == 1
+    assert "지난 표" not in text
