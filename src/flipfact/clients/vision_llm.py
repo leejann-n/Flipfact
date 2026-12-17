@@ -32,23 +32,23 @@ from flipfact.observability.cost import BudgetGuard, CostMeter, cost_usd
 _ANTHROPIC_PATCH = 28
 _ANTHROPIC_MAX_TOKENS = 4784
 _OPENAI_PATCH = 32
-_OPENAI_MULTIPLIER = 1.2  # gpt-6.x는 문서 표에 없어 gpt-6-astra 값을 쓴다(가정)
+_OPENAI_MULTIPLIER = 1.2  # 문서 표의 gpt-5.6 값. 표에 없는 gpt-6.x에는 가정이다
 
 
-def _fit(width: int, height: int) -> tuple[int, int]:
-    scale = min(1.0, config.OCR_VISION_MAX_EDGE_PX / max(width, height))
+def _fit(width: int, height: int, max_edge: int) -> tuple[int, int]:
+    scale = min(1.0, max_edge / max(width, height))
     return round(width * scale), round(height * scale)
 
 
 def anthropic_image_tokens(width: int, height: int) -> int:
     """비용 추정용. 상한을 넘으면 API가 줄여 받으므로 상한이 최대다."""
-    w, h = _fit(width, height)
+    w, h = _fit(width, height, config.OCR_VISION_MAX_EDGE_PX)
     tokens = math.ceil(w / _ANTHROPIC_PATCH) * math.ceil(h / _ANTHROPIC_PATCH)
     return min(tokens, _ANTHROPIC_MAX_TOKENS)
 
 
 def openai_image_tokens(width: int, height: int) -> int:
-    w, h = _fit(width, height)
+    w, h = _fit(width, height, config.OCR_OPENAI_MAX_EDGE_PX)
     patches = math.ceil(w / _OPENAI_PATCH) * math.ceil(h / _OPENAI_PATCH)
     return math.ceil(patches * _OPENAI_MULTIPLIER)
 
@@ -56,6 +56,7 @@ def openai_image_tokens(width: int, height: int) -> int:
 class VisionClient(ABC):
     model: str = "unknown"
     max_output_tokens: int = config.OCR_MAX_OUTPUT_TOKENS
+    max_edge: int = config.OCR_VISION_MAX_EDGE_PX  # 보내기 전에 긴 변을 이 크기로 줄인다
     last_usage: LLMUsage | None = None
 
     @abstractmethod
@@ -158,6 +159,8 @@ class AnthropicVision(VisionClient):
 
 
 class OpenAIVision(VisionClient):
+    max_edge = config.OCR_OPENAI_MAX_EDGE_PX
+
     def __init__(
         self,
         model: str,
@@ -217,6 +220,7 @@ class MeteredVision(VisionClient):
         self._node = node
         self.model = inner.model
         self.max_output_tokens = inner.max_output_tokens
+        self.max_edge = inner.max_edge
 
     def image_tokens(self, width: int, height: int) -> int:
         return self._inner.image_tokens(width, height)

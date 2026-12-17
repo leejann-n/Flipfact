@@ -7,6 +7,7 @@ import unicodedata
 from collections.abc import Callable, Mapping, Sequence
 from difflib import SequenceMatcher
 
+from PIL import Image
 from pydantic import BaseModel
 from rapidfuzz import fuzz
 
@@ -15,6 +16,7 @@ from flipfact.clients.llm import estimate_tokens
 from flipfact.clients.vision_llm import VisionClient
 from flipfact.normalize.parser import parse_ingredients
 from flipfact.observability.cost import cost_usd
+from flipfact.ocr.preprocess import limit_long_edge, to_jpeg_bytes
 from flipfact.ocr.section import extract_ingredient_section
 
 Box = tuple[int, int, int, int]  # 왼쪽, 위, 오른쪽, 아래
@@ -95,7 +97,7 @@ def resolve(segments: Sequence[Segment], choices: Mapping[int, str]) -> list[str
 
 
 def draft_images(
-    images: Sequence[tuple[str, bytes, tuple[int, int]]],
+    images: Sequence[tuple[str, Image.Image]],
     clients: Mapping[str, VisionClient],
     prompt: str,
     *,
@@ -103,11 +105,13 @@ def draft_images(
     save: Callable[[Draft], None],
 ) -> None:
     """큰 이미지부터 부른다(토큰 추정 오차가 가장 잘 드러난다). 답은 받는 즉시 저장한다."""
-    for image_id, data, (width, height) in sorted(images, key=lambda x: -x[2][0] * x[2][1]):
+    for image_id, image in sorted(images, key=lambda x: -x[1].width * x[1].height):
         for vendor, client in clients.items():
             if (image_id, vendor) in done:
                 continue
-            estimate = client.image_tokens(width, height) + estimate_tokens(prompt)
+            sized = limit_long_edge(image, client.max_edge)  # 회사마다 받을 수 있는 크기가 다르다
+            data = to_jpeg_bytes(sized, quality=config.OCR_JPEG_QUALITY)
+            estimate = client.image_tokens(*sized.size) + estimate_tokens(prompt)
             text = client.read_text(data, prompt)
             usage = client.last_usage
             assert usage is not None

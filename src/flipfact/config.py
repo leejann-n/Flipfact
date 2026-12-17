@@ -67,8 +67,9 @@ INGREDIENT_ID_HEX_LENGTH = 12
 # OCR 비교 (Phase 06)
 OCR_GOLD_ANTHROPIC_MODEL = "claude-sonnet-5-5"
 OCR_GOLD_OPENAI_MODEL = "gpt-6.2-sol"
-OCR_OPENAI_REASONING_EFFORT = "low"
-OCR_VISION_MAX_EDGE_PX = 2576  # Claude 고해상도 등급의 긴 변 상한. 두 회사에 같은 크기를 보낸다
+OCR_OPENAI_REASONING_EFFORT = "medium"  # 모델 기본값
+OCR_VISION_MAX_EDGE_PX = 2576  # Claude 고해상도 등급의 긴 변 상한
+OCR_OPENAI_MAX_EDGE_PX = 5120  # 정답 초안은 원본 크기로. 30,000패치를 넘으면 API가 거절한다
 OCR_JPEG_QUALITY = 95
 OCR_MAX_OUTPUT_TOKENS = 8192  # 생각 토큰도 여기에 포함된다
 OCR_TYPICAL_OUTPUT_TOKENS = 900  # 추정(dry-run용). 실제 사용량은 호출 뒤에 기록한다
@@ -265,6 +266,8 @@ LLM_PRICES_USD_PER_MTOK: dict[str, dict[str, float]] = {
     "gpt-6.3-astra": {"input": 8.0, "output": 40.0},
     "gpt-6.2-sol": {"input": 2.0, "output": 10.0},
     "gpt-6.1-terra": {"input": 1.0, "output": 5.0},
+    "gpt-6-luna": {"input": 0.1, "output": 0.5},
+    "gpt-5.6-luna": {"input": 0.2, "output": 1.2},
     "fake": {"input": 0.0, "output": 0.0},  # 테스트용 FakeLLM
 }
 LLM_DEFAULT_MAX_COST_USD = 1.0  # 한 번 실행의 비용 상한

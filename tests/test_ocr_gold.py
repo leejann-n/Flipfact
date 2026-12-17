@@ -1,7 +1,5 @@
 """OCR 정답: 두 초안을 만들고, 불일치만 사람이 고른다 (ADR-028)."""
 
-import io
-
 import pytest
 from PIL import Image
 
@@ -17,12 +15,6 @@ from flipfact.eval.ocr_gold import (
 )
 
 HAIKU = "claude-haiku-5-5"
-
-
-def jpeg(width: int, height: int) -> bytes:
-    buffer = io.BytesIO()
-    Image.new("RGB", (width, height), "white").save(buffer, format="JPEG")
-    return buffer.getvalue()
 
 
 def test_ingredient_names_uses_the_section_extractor_and_parser() -> None:
@@ -65,7 +57,10 @@ def clients(reply: str = "Aqua") -> dict[str, FakeVision]:
     return {v: FakeVision([reply, reply], model=HAIKU) for v in ("openai", "anthropic")}
 
 
-IMAGES = [("small", jpeg(280, 280), (280, 280)), ("large", jpeg(1400, 1400), (1400, 1400))]
+IMAGES = [
+    ("small", Image.new("RGB", (280, 280), "white")),
+    ("large", Image.new("RGB", (1400, 1400), "white")),
+]
 
 
 def test_drafts_run_largest_first_and_are_saved_one_by_one() -> None:
@@ -127,3 +122,14 @@ def test_locate_line_ignores_a_short_accidental_overlap() -> None:
     lines = [((0, 0, 10, 5), "新橋M-SQUARE")]
 
     assert locate_line(lines, ["Aqua", "Glycerin"]) is None
+
+
+def test_each_vendor_gets_the_size_it_can_use() -> None:
+    both = clients()
+    both["openai"].max_edge = 4000
+    images = [("wide", Image.new("RGB", (3000, 500), "white"))]
+
+    draft_images(images, both, "p", done=set(), save=lambda d: None)
+
+    assert both["openai"].calls[0].size == (3000, 500)
+    assert both["anthropic"].calls[0].size == (2576, 429)

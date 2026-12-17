@@ -150,7 +150,8 @@ def test_image_tokens_follow_each_vendors_patch_rule() -> None:
     assert anthropic_image_tokens(1000, 1000) == 36 * 36
     assert anthropic_image_tokens(6000, 4000) == 4784  # 상한
     assert openai_image_tokens(320, 320) == 120  # 10x10 패치 x 1.2
-    assert openai_image_tokens(5152, 320) == openai_image_tokens(2576, 160)  # 긴 변을 줄여 보낸다
+    assert openai_image_tokens(4096, 3072) == 14746  # 원본 크기로 보낸다: 128x96 패치 x 1.2
+    assert openai_image_tokens(10240, 320) == openai_image_tokens(5120, 160)  # 거절 상한 아래로
 
 
 def test_metered_vision_records_cost_and_stops_before_exceeding_the_budget() -> None:
