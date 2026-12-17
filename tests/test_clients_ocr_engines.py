@@ -89,3 +89,10 @@ def test_rapidocr_is_built_with_the_configured_model_and_orientation_classifier(
 
     assert seen["Global.use_cls"] is False
     assert seen["Rec.lang_type"].value == "korean"
+
+
+def test_rapidocr_lines_return_axis_aligned_boxes() -> None:
+    quad = [[10.4, 5.0], [50.0, 7.0], [49.0, 20.6], [9.0, 18.0]]
+    engine = RapidOcrEngine(engine=lambda image: SimpleNamespace(boxes=[quad], txts=("정제수",)))
+
+    assert engine.lines(IMAGE) == [((9, 5, 50, 21), "정제수")]

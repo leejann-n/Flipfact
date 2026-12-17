@@ -9,14 +9,18 @@
 
 import re
 
-_KOREAN_HEADING = re.compile(r"[\[【<(]?\s*(?:전|모든)\s*성분\s*[\]】>)]?\s*[:：]?")
+# "전성분"은 콜론이 없어도, 그냥 "성 분"은 콜론이 있고 앞이 한글이 아닐 때만 머리말이다
+_KOREAN_HEADING = re.compile(
+    r"[\[【<(]?\s*(?:전|모든)\s*성분\s*[\]】>)]?\s*[:：]?|(?<![가-힣])성[ \t]*분[ \t]*[:：]"
+)
+_DOTS = re.compile(r"[·・•ㆍ]")
 _WORD = r"(?:(?:active|inactive)\s+)?(?:ingr[eé]dient(?:s|es|i|en)?|inci|inhaltsstoffe)"
 _LATIN_HEADING = re.compile(
     rf"(?:{_WORD}\s*/\s*)*{_WORD}[ \t]*(?:[\]】>)][ \t]*[:：]?|[:：]|(?=\r?\n))",
     re.IGNORECASE,
 )
 _END = re.compile(
-    r"[\[【]?\s*(?:사용\s*방법|사용법|사용\s*시|주의\s*사항|용량|내용량|제조|책임\s*판매|분리\s*배출|소비자"
+    r"[\[【]?\s*(?:사용\s*방법|사용법|사용\s*시|사용\s*전|주의\s*사항|용량|내용량|제조|책임\s*판매|분리\s*배출|소비자"
     r"|how\s+to\s+use|directions|warnings?|caution|made\s+in|distributed\s+by|manufactured"
     r"|mode\s+d['’]emploi|anwendung|modo\s+de\s+empleo)",
     re.IGNORECASE,
@@ -35,6 +39,14 @@ def extract_ingredient_section(text: str) -> str:
     ]
     end = min(ends, default=len(text))
     if not heading and end == len(text):
-        return text
-    section = _LATIN_HEADING.sub(", ", text[start:end]).strip(" \t\r\n,[【")
-    return section or text
+        return _split_dots(text)
+    section = _LATIN_HEADING.sub(", ", text[start:end]).strip(" \t\r\n,[【*")
+    return _split_dots(section or text)
+
+
+def _split_dots(section: str) -> str:
+    """쉼표 대신 가운뎃점으로 나눈 목록만 바꾼다. 쉼표 목록 속의 점은 성분명의 일부일 수 있다."""
+    dots = len(_DOTS.findall(section))
+    if dots >= 3 and dots > section.count(","):
+        return _DOTS.sub(", ", section)
+    return section

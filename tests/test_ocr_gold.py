@@ -1,0 +1,129 @@
+"""OCR 정답: 두 초안을 만들고, 불일치만 사람이 고른다 (ADR-028)."""
+
+import io
+
+import pytest
+from PIL import Image
+
+from flipfact.clients.vision_llm import FakeVision
+from flipfact.eval.ocr_gold import (
+    Draft,
+    EstimateOffError,
+    align,
+    draft_images,
+    ingredient_names,
+    locate_line,
+    resolve,
+)
+
+HAIKU = "claude-haiku-5-5"
+
+
+def jpeg(width: int, height: int) -> bytes:
+    buffer = io.BytesIO()
+    Image.new("RGB", (width, height), "white").save(buffer, format="JPEG")
+    return buffer.getvalue()
+
+
+def test_ingredient_names_uses_the_section_extractor_and_parser() -> None:
+    assert ingredient_names("[전성분] 정제수, 글리세린\n[주의사항] 없음") == ["정제수", "글리세린"]
+
+
+def test_case_and_spacing_differences_are_not_disagreements() -> None:
+    segments = align(["Aqua", "Cocos Nucifera Oil"], ["AQUA", "Cocos  nucifera oil"])
+
+    assert [s.options for s in segments] == [None, None]
+
+
+def test_each_substituted_ingredient_is_asked_separately_with_its_neighbours() -> None:
+    a = ["정제수", "글리세린", "판테놀", "향료"]
+    b = ["정제수", "글리세런", "판데놀", "향료"]
+
+    asked = [s for s in align(a, b) if s.options]
+
+    assert [s.options for s in asked] == [("글리세린", "글리세런"), ("판테놀", "판데놀")]
+    assert (asked[0].before, asked[0].after, asked[0].position) == ("정제수", "판테놀", 2)
+
+
+def test_split_or_missing_ingredients_are_one_question() -> None:
+    split = [s for s in align(["A", "Coco Glucoside", "Z"], ["A", "Coco", "Glucoside", "Z"])]
+    missing = [s for s in align(["A", "B", "Z"], ["A", "Z"])]
+
+    assert [s.options for s in split if s.options] == [("Coco Glucoside", "Coco, Glucoside")]
+    assert [s.options for s in missing if s.options] == [("B", "")]
+
+
+def test_resolve_keeps_agreed_names_and_applies_the_choices() -> None:
+    segments = align(["A", "B", "C", "D"], ["A", "X", "C", "Y"])
+
+    assert resolve(segments, {0: "X", 1: ""}) == ["A", "X", "C"]
+    with pytest.raises(KeyError):
+        resolve(segments, {0: "X"})
+
+
+def clients(reply: str = "Aqua") -> dict[str, FakeVision]:
+    return {v: FakeVision([reply, reply], model=HAIKU) for v in ("openai", "anthropic")}
+
+
+IMAGES = [("small", jpeg(280, 280), (280, 280)), ("large", jpeg(1400, 1400), (1400, 1400))]
+
+
+def test_drafts_run_largest_first_and_are_saved_one_by_one() -> None:
+    saved: list[Draft] = []
+
+    draft_images(IMAGES, clients(), "p", done=set(), save=saved.append)
+
+    assert [(d.image_id, d.vendor) for d in saved] == [
+        ("large", "openai"),
+        ("large", "anthropic"),
+        ("small", "openai"),
+        ("small", "anthropic"),
+    ]
+    assert saved[0].input_tokens == saved[0].estimated_input_tokens
+    assert saved[0].cost_usd > 0
+
+
+def test_already_drafted_images_are_not_paid_for_again() -> None:
+    saved: list[Draft] = []
+
+    draft_images(
+        IMAGES,
+        clients(),
+        "p",
+        done={("large", "openai"), ("large", "anthropic")},
+        save=saved.append,
+    )
+
+    assert {d.image_id for d in saved} == {"small"}
+
+
+class Overcounting(FakeVision):
+    def read_text(self, image_jpeg: bytes, prompt: str) -> str:
+        text = super().read_text(image_jpeg, prompt)
+        self.last_usage = self.last_usage.model_copy(
+            update={"input_tokens": self.last_usage.input_tokens * 2}
+        )
+        return text
+
+
+def test_a_far_off_token_estimate_stops_the_remaining_calls_but_keeps_the_answer() -> None:
+    saved: list[Draft] = []
+    both = {"openai": Overcounting(["a"], model=HAIKU), "anthropic": FakeVision([], model=HAIKU)}
+
+    with pytest.raises(EstimateOffError):
+        draft_images(IMAGES, both, "p", done=set(), save=saved.append)
+
+    assert [d.text for d in saved] == ["a"]
+
+
+def test_locate_line_picks_the_line_containing_the_ingredients() -> None:
+    lines = [((0, 0, 10, 5), "사용방법"), ((0, 10, 10, 15), "정제수,글리세린,판테놀")]
+
+    assert locate_line(lines, ["글리세린", "판테놀"]) == (0, 10, 10, 15)
+    assert locate_line(lines, ["Aqua"]) is None
+
+
+def test_locate_line_ignores_a_short_accidental_overlap() -> None:
+    lines = [((0, 0, 10, 5), "新橋M-SQUARE")]
+
+    assert locate_line(lines, ["Aqua", "Glycerin"]) is None

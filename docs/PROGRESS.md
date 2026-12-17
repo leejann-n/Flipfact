@@ -8,6 +8,7 @@
   - **코드**: `ocr/`(인터페이스·전처리·구간 추출), `clients/ocr_rapidocr.py`·`ocr_llm.py`·`vision_llm.py`(Anthropic·OpenAI, 가짜 클라이언트 테스트), 프롬프트 `ocr_transcribe_v1`·`ocr_postprocess_v1`, `scripts/ocr_dry_run.py`.
   - **dry-run 추정** (2026-12-17): 정답 초안 30장은 Sonnet 5.5 $0.50(최악 $2.69) + gpt-6.2-sol $0.52(최악 $2.71), 후보 B·C의 dev+test는 $0.08(최악 $0.55). 합계 $1.10(최악 $5.94).
   - **U7 전에 사용자가 정할 것**: ① 정답 방법(C: 두 초안 불일치만 확인 + 일부 전수 감사 / 실버: 두 출처 일치분만) ② 라틴 사진에도 OpenAI 초안을 쓸지(권장: 씀) ③ OpenAI 모델과 초안 비용 승인. 그 뒤 첫 3장으로 작업 시간을 재고 대화형 확인 도구를 만든다.
+  - **U7 진행 (2026-12-17)**: 사용자가 dev 3장(`r-ko-06`, `r-latin-10`, `r-latin-14`) 초안 호출 승인. OpenAI 프로젝트에 `gpt-6.2-sol` 권한이 없어 멈췄다(과금 없음). 모델을 정하면 `uv run python scripts/ocr_gold.py draft --ids r-ko-06 r-latin-10 r-latin-14 --confirm-large-model --max-cost 0.6`부터.
   - **U9에서 dev로 비교할 것**: RapidOCR 방향 분류기 켬/끔(`OCR_RAPIDOCR_USE_CLS`). 연결 확인에서 긴 줄이 뒤집혀 사라졌다(DATA_SOURCES).
 - 아래는 U1 완료 시점의 기록이다.
 - **Phase 06 OCR — U1 완료 (2026-12-17)**. 승인: U1~U6, RapidOCR 설치, OBF 내보내기·사진 내려받기. 실제 사진 30장으로 시작. 정답 방법은 U7 직전에 C(두 초안 불일치만 확인 + 일부 전수 감사)와 실버 라벨(두 출처 일치분만, 사람 미확인)을 비교해 정한다. 첫 3장으로 작업 시간을 재고, 확인은 대화형으로 준비한다. 규칙은 ADR-028.

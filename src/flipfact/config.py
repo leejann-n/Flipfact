@@ -339,3 +339,7 @@ OCR_SYNTH_BLUR_RADIUS = (0.8, 1.4)
 OCR_SYNTH_TILT_DEGREES = (3.0, 8.0)
 OCR_SYNTH_GLARE_SIZE = 0.18  # 이미지 너비·높이에 대한 반지름 비율
 OCR_SYNTH_DIR = Path("data/processed/ocr_synthetic")  # gitignore
+OCR_ESTIMATE_TOLERANCE_TOKENS = 500  # 이만큼 넘게, 그리고 30% 넘게 빗나가면 남은 호출을 멈춘다
+OCR_ESTIMATE_TOLERANCE_RATIO = 0.3
+OCR_LOCATE_MIN_SCORE = 80  # 불일치 위치를 찾을 때 줄과 성분명의 부분 일치 점수 하한
+OCR_LOCATE_MIN_CHARS = 6  # 맞은 이름의 글자 수 합이 이보다 짧으면 우연으로 본다

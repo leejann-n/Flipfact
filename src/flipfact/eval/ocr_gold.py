@@ -1,0 +1,149 @@
+"""OCR 정답 만들기: 두 회사 모델의 초안을 성분 단위로 맞춰 보고, 다른 곳만 사람이 고른다 (ADR-028).
+
+사람에게 묻는 선택지 외에는 아무것도 고치지 않는다. 두 초안이 같으면 그대로 정답이 된다.
+"""
+
+import unicodedata
+from collections.abc import Callable, Mapping, Sequence
+from difflib import SequenceMatcher
+
+from pydantic import BaseModel
+from rapidfuzz import fuzz
+
+from flipfact import config
+from flipfact.clients.llm import estimate_tokens
+from flipfact.clients.vision_llm import VisionClient
+from flipfact.normalize.parser import parse_ingredients
+from flipfact.observability.cost import cost_usd
+from flipfact.ocr.section import extract_ingredient_section
+
+Box = tuple[int, int, int, int]  # 왼쪽, 위, 오른쪽, 아래
+
+
+class EstimateOffError(RuntimeError):
+    """실제 입력 토큰이 추정과 크게 다르다. 남은 호출을 멈춘다."""
+
+
+class Draft(BaseModel):
+    image_id: str
+    vendor: str
+    model: str
+    text: str
+    input_tokens: int
+    output_tokens: int
+    estimated_input_tokens: int
+    cost_usd: float
+
+
+class Segment(BaseModel):
+    """초안을 맞춘 한 구간. `options`가 없으면 두 초안이 같다."""
+
+    names: tuple[str, ...] = ()
+    options: tuple[str, str] | None = None
+    before: str | None = None
+    after: str | None = None
+    position: int = 0  # 첫 초안에서 몇 번째 성분인지(1부터)
+
+
+def ingredient_names(text: str) -> list[str]:
+    return [t.text for t in parse_ingredients(extract_ingredient_section(text))]
+
+
+def _key(name: str) -> str:
+    """대소문자와 띄어쓰기 차이는 묻지 않는다."""
+    return "".join(unicodedata.normalize("NFC", name).casefold().split())
+
+
+def align(a: Sequence[str], b: Sequence[str]) -> list[Segment]:
+    matcher = SequenceMatcher(None, [_key(n) for n in a], [_key(n) for n in b], autojunk=False)
+    segments: list[Segment] = []
+    for tag, i1, i2, j1, j2 in matcher.get_opcodes():
+        if tag == "equal":
+            segments += [Segment(names=(n,), position=i1 + k + 1) for k, n in enumerate(a[i1:i2])]
+            continue
+        # 개수가 같은 바뀜은 하나씩, 나눔·합침·빠짐은 한 번에 묻는다
+        pairs = (
+            [(i, i + 1, j, j + 1) for i, j in zip(range(i1, i2), range(j1, j2), strict=True)]
+            if i2 - i1 == j2 - j1
+            else [(i1, i2, j1, j2)]
+        )
+        segments += [
+            Segment(
+                options=(", ".join(a[p:q]), ", ".join(b[r:s])),
+                before=a[p - 1] if p else None,
+                after=a[q] if q < len(a) else None,
+                position=p + 1,
+            )
+            for p, q, r, s in pairs
+        ]
+    return segments
+
+
+def resolve(segments: Sequence[Segment], choices: Mapping[int, str]) -> list[str]:
+    """`choices`는 불일치 순번(0부터) → 고른 글. 빈 글은 "목록에 없음"이다. 빠진 답은 오류."""
+    names: list[str] = []
+    asked = 0
+    for segment in segments:
+        if segment.options is None:
+            names += segment.names
+            continue
+        choice = choices[asked]
+        asked += 1
+        if choice:
+            names.append(choice)
+    return names
+
+
+def draft_images(
+    images: Sequence[tuple[str, bytes, tuple[int, int]]],
+    clients: Mapping[str, VisionClient],
+    prompt: str,
+    *,
+    done: set[tuple[str, str]],
+    save: Callable[[Draft], None],
+) -> None:
+    """큰 이미지부터 부른다(토큰 추정 오차가 가장 잘 드러난다). 답은 받는 즉시 저장한다."""
+    for image_id, data, (width, height) in sorted(images, key=lambda x: -x[2][0] * x[2][1]):
+        for vendor, client in clients.items():
+            if (image_id, vendor) in done:
+                continue
+            estimate = client.image_tokens(width, height) + estimate_tokens(prompt)
+            text = client.read_text(data, prompt)
+            usage = client.last_usage
+            assert usage is not None
+            save(
+                Draft(
+                    image_id=image_id,
+                    vendor=vendor,
+                    model=usage.model,
+                    text=text,
+                    input_tokens=usage.input_tokens,
+                    output_tokens=usage.output_tokens,
+                    estimated_input_tokens=estimate,
+                    cost_usd=cost_usd(usage.model, usage.input_tokens, usage.output_tokens),
+                )
+            )
+            gap = abs(usage.input_tokens - estimate)
+            allowed = max(
+                config.OCR_ESTIMATE_TOLERANCE_TOKENS,
+                estimate * config.OCR_ESTIMATE_TOLERANCE_RATIO,
+            )
+            if gap > allowed:
+                raise EstimateOffError(
+                    f"{image_id} {usage.model}: 입력 토큰 "
+                    f"추정 {estimate}, 실제 {usage.input_tokens}"
+                )
+
+
+def locate_line(lines: Sequence[tuple[Box, str]], terms: Sequence[str]) -> Box | None:
+    """사람이 볼 위치를 찾는다. 성분 이름이 가장 많이 겹치는 줄의 상자. 못 찾으면 None."""
+    keys = [_key(t) for t in terms if t]
+    best, best_length = None, config.OCR_LOCATE_MIN_CHARS - 1
+    for box, text in lines:
+        line = _key(text)
+        length = sum(
+            len(k) for k in keys if fuzz.partial_ratio(k, line) >= config.OCR_LOCATE_MIN_SCORE
+        )
+        if length > best_length:
+            best, best_length = box, length
+    return best

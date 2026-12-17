@@ -57,3 +57,33 @@ def test_active_and_inactive_lists_are_both_kept() -> None:
 @pytest.mark.parametrize("text", ["Aqua, Glycerin, Parfum", "정제수, 글리세린", ""])
 def test_a_bare_list_is_returned_unchanged(text: str) -> None:
     assert extract_ingredient_section(text) == text
+
+
+def test_spaced_out_korean_heading_with_colon() -> None:
+    text = (
+        "사용법 : 바릅니다\n성    분 : 정제수, 글리세린\n*사용 전에 반드시 사용방법을 확인하십시오."
+    )
+
+    assert names(text) == ["정제수", "글리세린"]
+
+
+def test_a_word_ending_in_seongbun_is_not_a_heading() -> None:
+    text = "주요성분: 홍삼\n전성분: 정제수"
+
+    assert names(text) == ["정제수"]
+
+
+def test_middle_dot_lists_are_split_like_comma_lists() -> None:
+    text = "성 분 : 정제수·글리세린・1,2-헥산다이올•하이드로제네이\n티드레시틴·향료"
+
+    assert names(text) == [
+        "정제수",
+        "글리세린",
+        "1,2-헥산다이올",
+        "하이드로제네이티드레시틴",
+        "향료",
+    ]
+
+
+def test_a_single_middle_dot_inside_a_comma_list_stays() -> None:
+    assert names("정제수, 병풀잎·줄기추출물, 향료") == ["정제수", "병풀잎·줄기추출물", "향료"]
