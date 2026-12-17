@@ -3,7 +3,7 @@
 > Claude Code는 세션 시작 시 이 파일을 먼저 읽고, 끝날 때 `/wrap`으로 업데이트한다.
 
 ## 현재 위치
-- **Phase 05 평가 하네스 — GitHub Actions 확인만 남음 (2026-12-17)**. 테스트 764개·ruff·게이트 통과. 게이트: `uv run python -X utf8 -m flipfact.eval.gate`(push 전 훅·`/wrap`·CI), 통합 러너: `-m flipfact.eval.run --suite all`.
+- **Phase 05 평가 하네스 — GitHub Actions 확인만 남음 (2026-12-17)**. 테스트 767개·ruff·게이트 통과. 게이트: `uv run python -X utf8 -m flipfact.eval.gate`(push 전 훅·`/wrap`·CI), 통합 러너: `-m flipfact.eval.run --suite all`.
   - **완료 기준**: ① `run --suite all --split test` 동작 ✔(2026-12-17 `--allow-rerun`으로 실행, 값은 기준선과 같음) ② 게이트가 저하를 잡음 △: 로컬 pre-push와 CI 흉내(새 클론)에서 확인, **GitHub Actions에서는 미확인**(데모 PR 미생성) ③ judge-사람 kappa와 95% 구간 기록 ✔: kappa -0.13(-0.25~0.00), n=17 → **"참고용"**.
   - **Phase 05 프롬프트와 다르게 간 곳**: 사람 채점 50건 + dev 10건 → 30건/50건 단계 규칙(ADR-023), 실제 17건, dev 라벨 없이 오류 주입으로 조정. judge는 의미 일치만 맡고 가드레일 준수는 결정적 채점(ADR-025).
   - **알아둘 것**: ① judge 점수는 지표로 쓰지 않는다. ② test 리포트 12건과 judge 표본은 이미 썼으므로 judge·초안 프롬프트를 바꾸면 새 평가 문장이 필요하다. ③ 첫 초안의 '해당 가능성' 번짐은 D10이 막을 뿐 줄지 않았다(백로그). ④ GitHub의 `main` CI 결과도 확인하지 못했다(`gh` 없음).
@@ -37,11 +37,16 @@
 ## 세션 로그
 <!-- 최신이 위로. 형식: ### YYYY-MM-DD / Phase NN — 한 일, 막힌 점, 다음 할 일 -->
 
+### 2026-12-17 / Phase 05 — 마무리 뒤 후속 (사용자 승인)
+- ADR-024 추가(게이트 단계는 앞 단계가 실패해도 실행), ADR-019 결과(L1은 보조 장치, 안전은 결정적 검사. 의미 오류는 규칙도 못 잡음), Phase 11에서 judge 재측정 메모, PORTFOLIO_STORY 에피소드 #4 작성.
+- **확인한 것**: 사람이 `틀림`으로 본 test 문장 2건은 모두 D1~D10을 통과했고, 1건은 L1도 통과해 최종 리포트에 남았다(건수만 확인, 이를 보고 바꾼 것 없음).
+- 다음 할 일은 아래 항목과 같다.
+
 ### 2026-12-17 / Phase 05 — 마무리(/wrap)
 - **점검**: pytest 764 통과, ruff 통과. 회귀 게이트 통과(normalize·rules·retrieval·report_fixture 모두 PASS, 건너뜀 없음).
 - **한 일(오늘)**: CI 게이트 단계 수정, `judge_support_v2` 고정·일관성 측정, test 리포트 1회, 사람 라벨 17건과 judge 신뢰도(참고용), 요약 문서 반영, `run --suite all --split test` 재실행(커밋 `f9ec62b`, 기준선과 같은 값, 이 결과로 바꾼 것 없음). 아래 항목에 상세.
 - **막힌 점**: 데모 PR이 열리지 않아 GitHub Actions 확인을 못 했다. 사람 채점 표본이 test 케이스 구성 탓에 30건에 못 미쳤다.
-- **발견, 미수정**: `judge_sample.reliability_report`와 `judge_run.ensure_labeling_done`은 단계를 "유효 라벨 > 30"으로 판별한다. 층이 모자라 2단계 합이 30 이하면 1단계로 오인해 판정이 `extend`로 나오고, 2단계 채점 중에도 judge를 부를 수 있다. 이번 결과(1단계에서 종료)에는 영향이 없다. **다음 judge 측정 전에 고친다.**
+- **발견 후 수정**(`137e23e`, 테스트 3개 추가. 저장된 1단계 결과는 다시 계산해도 같다): `judge_sample.reliability_report`와 `judge_run.ensure_labeling_done`은 단계를 "유효 라벨 > 30"으로 판별한다. 층이 모자라 2단계 합이 30 이하면 1단계로 오인해 판정이 `extend`로 나오고, 2단계 채점 중에도 judge를 부를 수 있다. 이번 결과(1단계에서 종료)에는 영향이 없었다. 지금은 1단계 층별 할당을 넘겼는지로 단계를 판별하고, 더 채점할 문장이 없으면 `reference`를 돌려준다.
 - **다음 할 일**: ① 데모 PR 확인 후 브랜치 삭제, Phase 05 완료 처리 ② 파서 `[전성분]` 머리말·끝 마침표(재현 테스트부터) ③ Phase 06(OCR).
 
 ### 2026-12-17 / Phase 05 — judge v2 확정, 일관성 측정, CI 게이트 단계 수정 (사용자 승인)
