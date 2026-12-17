@@ -293,3 +293,17 @@ JUDGE_LABELS_PATH = Path("data/eval/test/judge_labels.csv")  # 사람 라벨 (�
 BASELINE_PATH = Path("data/eval/baseline.json")
 GATE_RUNS_PATH = EVAL_RESULTS_DIR / "gate_runs.csv"  # gitignore: 게이트 실행 로그
 GATE_MAX_DROP = {"normalize": 0.01, "rules": 0.0, "retrieval": 0.03, "report_fixture": 0.0}
+
+
+# --- Phase 06: OCR (ADR-028) ---
+# 시드는 후보 데이터를 보기 전에 정해 고정한다. 바꾸지 않는다.
+OCR_SELECT_SEED = 6021  # 후보 사진의 순서
+OCR_SPLIT_SEED = 6022  # dev/test 분할
+OCR_TEST_FRACTION = 0.4  # dev:test = 6:4
+OCR_REAL_PHOTO_COUNT = 30
+OCR_BRAND_CAP = 2  # 같은 브랜드 사진 상한
+OCR_MIN_LONG_EDGE_PX = 500
+OCR_MIN_REFERENCE_ITEMS = 5  # 참고 성분 텍스트를 쉼표로 나눈 최소 개수
+OBF_EXPORT_URL = "https://static.openbeautyfacts.org/data/openbeautyfacts-products.jsonl.gz"
+OCR_RAW_DIR = RAW_DATA_DIR / "obf"  # 내보내기 파일과 사진 (gitignore)
+OCR_SOURCES_MANIFEST_PATH = Path("data/manifests/ocr_sources.csv")
