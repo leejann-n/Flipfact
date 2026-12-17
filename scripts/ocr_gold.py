@@ -144,7 +144,8 @@ def review(ids: list[str]) -> None:
         lines = engine.lines(image)
         items = []
         for number, s in enumerate(x for x in segments if x.options):
-            box = locate_line(lines, [s.before, *s.options, s.after])
+            terms = [s.before, *(n for o in s.options for n in ingredient_names(o)), s.after]
+            box = locate_line(lines, terms)
             picture = WORK_DIR / f"{image_id}_q{number + 1}.jpg"
             if box:
                 crop(image, box, picture)

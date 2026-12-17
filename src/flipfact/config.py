@@ -66,7 +66,7 @@ INGREDIENT_ID_HEX_LENGTH = 12
 
 # OCR 비교 (Phase 06)
 OCR_GOLD_ANTHROPIC_MODEL = "claude-sonnet-5-5"
-OCR_GOLD_OPENAI_MODEL = "gpt-6.2-sol"
+OCR_GOLD_OPENAI_MODEL = "gpt-5.6-luna"
 OCR_OPENAI_REASONING_EFFORT = "medium"  # 모델 기본값
 OCR_VISION_MAX_EDGE_PX = 2576  # Claude 고해상도 등급의 긴 변 상한
 OCR_OPENAI_MAX_EDGE_PX = 5120  # 정답 초안은 원본 크기로. 30,000패치를 넘으면 API가 거절한다
@@ -346,3 +346,4 @@ OCR_ESTIMATE_TOLERANCE_TOKENS = 500  # 이만큼 넘게, 그리고 30% 넘게 �
 OCR_ESTIMATE_TOLERANCE_RATIO = 0.3
 OCR_LOCATE_MIN_SCORE = 80  # 불일치 위치를 찾을 때 줄과 성분명의 부분 일치 점수 하한
 OCR_LOCATE_MIN_CHARS = 6  # 맞은 이름의 글자 수 합이 이보다 짧으면 우연으로 본다
+OCR_GLUED_NAME_MIN_CHARS = 12  # 괄호가 끊겨 뭉친 이름을 다시 나눌 때 조각의 최소 길이

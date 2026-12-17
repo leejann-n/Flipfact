@@ -3,6 +3,7 @@
 사람에게 묻는 선택지 외에는 아무것도 고치지 않는다. 두 초안이 같으면 그대로 정답이 된다.
 """
 
+import re
 import unicodedata
 from collections.abc import Callable, Mapping, Sequence
 from difflib import SequenceMatcher
@@ -47,8 +48,20 @@ class Segment(BaseModel):
     position: int = 0  # 첫 초안에서 몇 번째 성분인지(1부터)
 
 
+_COMMA = re.compile(r",(?!\d)")  # "1,2-헥산다이올"은 나누지 않는다
+
+
 def ingredient_names(text: str) -> list[str]:
-    return [t.text for t in parse_ingredients(extract_ingredient_section(text))]
+    """파서 결과. 잘린 라벨 때문에 괄호 짝이 안 맞아 뭉친 이름은 쉼표에서 다시 나눈다."""
+    names = []
+    for token in parse_ingredients(extract_ingredient_section(text)):
+        name = token.text
+        parts = [p.strip() for p in _COMMA.split(name)]
+        cut = any(p.count("(") != p.count(")") for p in parts)
+        # 조각이 모두 길어야 나눈다. CI (77491, 77492)처럼 괄호 안의 짧은 나열은 한 이름이다
+        long = all(len(p) >= config.OCR_GLUED_NAME_MIN_CHARS for p in parts)
+        names += parts if len(parts) > 2 and cut and long else [name]
+    return names
 
 
 def _key(name: str) -> str:
@@ -58,8 +71,11 @@ def _key(name: str) -> str:
 
 def align(a: Sequence[str], b: Sequence[str]) -> list[Segment]:
     matcher = SequenceMatcher(None, [_key(n) for n in a], [_key(n) for n in b], autojunk=False)
+    opcodes = matcher.get_opcodes()
+    # 앞뒤 문맥은 두 초안이 같은 이름에서만 가져온다(한쪽 답이 새지 않게)
+    agreed = [i for tag, i1, i2, _, _ in opcodes if tag == "equal" for i in range(i1, i2)]
     segments: list[Segment] = []
-    for tag, i1, i2, j1, j2 in matcher.get_opcodes():
+    for tag, i1, i2, j1, j2 in opcodes:
         if tag == "equal":
             segments += [Segment(names=(n,), position=i1 + k + 1) for k, n in enumerate(a[i1:i2])]
             continue
@@ -72,8 +88,8 @@ def align(a: Sequence[str], b: Sequence[str]) -> list[Segment]:
         segments += [
             Segment(
                 options=(", ".join(a[p:q]), ", ".join(b[r:s])),
-                before=a[p - 1] if p else None,
-                after=a[q] if q < len(a) else None,
+                before=next((a[i] for i in reversed(agreed) if i < p), None),
+                after=next((a[i] for i in agreed if i >= q), None),
                 position=p + 1,
             )
             for p, q, r, s in pairs
@@ -91,8 +107,7 @@ def resolve(segments: Sequence[Segment], choices: Mapping[int, str]) -> list[str
             continue
         choice = choices[asked]
         asked += 1
-        if choice:
-            names.append(choice)
+        names += ingredient_names(choice) if choice else []
     return names
 
 

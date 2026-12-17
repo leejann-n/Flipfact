@@ -34,7 +34,7 @@ def test_each_substituted_ingredient_is_asked_separately_with_its_neighbours() -
     asked = [s for s in align(a, b) if s.options]
 
     assert [s.options for s in asked] == [("글리세린", "글리세런"), ("판테놀", "판데놀")]
-    assert (asked[0].before, asked[0].after, asked[0].position) == ("정제수", "판테놀", 2)
+    assert (asked[0].before, asked[0].after, asked[0].position) == ("정제수", "향료", 2)
 
 
 def test_split_or_missing_ingredients_are_one_question() -> None:
@@ -133,3 +133,44 @@ def test_each_vendor_gets_the_size_it_can_use() -> None:
 
     assert both["openai"].calls[0].size == (3000, 500)
     assert both["anthropic"].calls[0].size == (2576, 429)
+
+
+def test_context_comes_only_from_names_both_drafts_agree_on() -> None:
+    asked = [s for s in align(["A", "x", "y", "Z"], ["A", "p", "q", "Z"]) if s.options]
+
+    assert [(s.before, s.after) for s in asked] == [("A", "Z"), ("A", "Z")]
+
+
+def test_a_chosen_block_becomes_separate_ingredients() -> None:
+    segments = align(["A", "B", "C", "Z"], ["A", "BC", "Z"])
+
+    assert resolve(segments, {0: "B, C"}) == ["A", "B", "C", "Z"]
+
+
+def test_an_unbalanced_parenthesis_does_not_glue_ingredients_together() -> None:
+    text = "Aqua, Cocos (Coconu Extract, Aleurites Extract, Zingiber Inger) Root"
+
+    assert ingredient_names(text) == [
+        "Aqua",
+        "Cocos (Coconu Extract",
+        "Aleurites Extract",
+        "Zingiber Inger) Root",
+    ]
+    assert ingredient_names("Aqua, CI (77491, 77492), 1,2-Hexanediol") == [
+        "Aqua",
+        "CI (77491, 77492)",
+        "1,2-Hexanediol",
+    ]
+
+
+def test_a_colour_index_list_is_never_split() -> None:
+    assert ingredient_names("Aqua, CI (77491, 77492, 77499)") == [
+        "Aqua",
+        "CI (77491, 77492, 77499)",
+    ]
+
+
+def test_a_dangling_parenthesis_is_split_too() -> None:
+    text = "Cocos (Coconu Extract, Aleurites Seed Extract, Zingiber Root Extract"
+
+    assert len(ingredient_names(text)) == 3
