@@ -33,5 +33,7 @@ jobs:
 
       # 데이터(DB·제품 원문)는 커밋하지 않아 CI에서는 retrieval만 게이트한다.
       # 나머지 suite는 로그에 "데이터 없음으로 건너뜀"이 찍히고, 로컬 pre-push 훅과 /wrap에서 돈다 (ADR-024).
+      # 앞 단계(린트·테스트)가 실패해도 게이트 결과를 함께 보여준다. 빌드는 그대로 실패한다.
       - name: Eval regression gate
+        if: ${{ !cancelled() }}
         run: uv run python -m flipfact.eval.gate
