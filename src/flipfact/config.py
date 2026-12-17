@@ -356,5 +356,9 @@ OCR_DESKEW_STEP_DEGREES = 0.5
 OCR_DESKEW_MIN_DEGREES = 1.0  # 이보다 작으면 돌리지 않는다(다시 샘플링하면 글자가 흐려진다)
 OCR_RUNS_LOCAL_DIR = Path("data/processed/ocr_runs")  # 합성 이미지의 결과 (gitignore)
 OCR_TEST_RUNS_PATH = Path("data/eval/ocr_test_runs.csv")  # test 1회 실행 기록(커밋)
+OCR_HALLUCINATION_MIN_SIMILARITY = (
+    60  # 자모 단위 유사도가 이보다 낮으면 오독이 아니라 환각으로 센다
+)
+OCR_HALLUCINATION_MIN_CONTAINED = 6  # 뭉친 이름 판정: 이 길이 이상의 정답 이름이 그대로 들어 있다
 OCR_FABRICATED_PRECISION = 0.5  # 정밀도가 이보다 낮고
 OCR_FABRICATED_MIN_EXTRA = 3  # 틀림·추가가 이 이상이면 지어냄 의심 (ADR-032)

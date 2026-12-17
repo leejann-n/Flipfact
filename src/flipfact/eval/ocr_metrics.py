@@ -8,6 +8,7 @@ from collections.abc import Callable, Sequence
 from typing import Literal, Protocol
 
 from pydantic import BaseModel
+from rapidfuzz import fuzz
 from rapidfuzz.distance import Levenshtein
 
 from flipfact import config
@@ -43,6 +44,7 @@ class ImageScore(Score):
     cost_usd: float
     failed: bool
     fabricated: bool
+    hallucinated: int  # 어느 읽기와도 닮지 않은 성분 수 (ADR-032)
 
 
 def canonical(name: str, normalizer: Normalizer) -> str:
@@ -62,8 +64,40 @@ def character_error_rate(predicted: str, truth: str) -> float:
     return Levenshtein.distance(squeeze(predicted), expected) / max(1, len(expected))
 
 
+def _jamo(name: str) -> str:
+    """한글은 자모로 풀어 비교한다(글자 하나가 틀려도 닮은 것으로 본다)."""
+    return "".join(unicodedata.normalize("NFD", name).casefold().split())
+
+
+def _references(gold: ImageGold) -> list[str]:
+    """라벨에 있을 수 있는 이름: 정답과, 실버 라벨에서 두 모델이 다르게 읽은 것 모두."""
+    if gold.segments is None:
+        return list(gold.names or [])
+    names = [n for s in gold.segments for n in s.names]
+    return names + [n for s in gold.segments for o in s.options or () for n in ingredient_names(o)]
+
+
+def count_hallucinations(predicted: Sequence[str], references: Sequence[str], canon: Canon) -> int:
+    known = {canon(r) for r in references}
+    shapes = [_jamo(r) for r in references]
+    shortest = config.OCR_HALLUCINATION_MIN_CONTAINED
+
+    def seen(name: str) -> bool:
+        if canon(name) in known:
+            return True
+        shape = _jamo(name)
+        return any(
+            fuzz.ratio(shape, other) >= config.OCR_HALLUCINATION_MIN_SIMILARITY
+            or (len(other) >= shortest and other in shape)  # 여러 성분이 뭉쳐 읽힌 것
+            for other in shapes
+        )
+
+    return sum(not seen(name) for name in predicted)
+
+
 def score_image(prediction: Prediction, gold: ImageGold, canon: Canon) -> ImageScore:
-    predicted = [canon(n) for n in ingredient_names(prediction.text)] if prediction.text else []
+    read = ingredient_names(prediction.text) if prediction.text else []
+    predicted = [canon(n) for n in read]
     cer = None
     if gold.segments is not None:
         segments = [
@@ -90,6 +124,7 @@ def score_image(prediction: Prediction, gold: ImageGold, canon: Canon) -> ImageS
         failed=prediction.error is not None or not predicted,
         fabricated=precision < config.OCR_FABRICATED_PRECISION
         and score.fp >= config.OCR_FABRICATED_MIN_EXTRA,
+        hallucinated=count_hallucinations(read, _references(gold), canon),
     )
 
 
@@ -109,6 +144,11 @@ def summarize(scores: Sequence[ImageScore]) -> dict[str, float | None]:
     """지연과 비용은 실제 사진 기준이다(합성은 크기가 달라 섞지 않는다)."""
     real = [s for s in scores if s.source == "real"]
     synthetic = [s for s in scores if s.source == "synthetic"]
+    groups = {
+        "ko": [s for s in real if s.stratum == "ko"],
+        "latin": [s for s in real if s.stratum == "latin"],
+        "synthetic": synthetic,
+    }
     latencies = sorted(s.latency_seconds for s in real)
     cut = sum(s.truncated_total for s in real)
     overall = _micro(real)
@@ -121,6 +161,7 @@ def summarize(scores: Sequence[ImageScore]) -> dict[str, float | None]:
         "synthetic_f1": _micro(synthetic)["f1"],
         "synthetic_cer": statistics.mean(s.cer for s in synthetic) if synthetic else None,
         "truncated_recall": sum(s.truncated_hit for s in real) / cut if cut else None,
+        **{f"hallucinated_{k}": float(sum(s.hallucinated for s in v)) for k, v in groups.items()},
         "fabricated": float(sum(s.fabricated for s in scores)),
         "failed": float(sum(s.failed for s in scores)),
         "latency_p50": statistics.median(latencies) if latencies else None,

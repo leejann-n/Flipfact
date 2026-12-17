@@ -90,3 +90,40 @@ def test_summary_keeps_real_and_synthetic_apart_and_adds_up_counts() -> None:
     assert summary["latency_p50"] == 2.0 and summary["latency_p95"] == 3.0
     assert summary["cost_per_image"] == 0.5
     assert summary["failed"] == 0
+
+
+def test_hallucinations_are_names_unlike_anything_either_reader_saw() -> None:
+    segments = align(["글리세린", "화피추출물"], ["글리세린", "회화추출물"])
+    gold = ImageGold(image_id="i", source="real", stratum="ko", segments=segments)
+
+    score = score_image(_prediction("글리세린, 화괴추출물, 세라마이드엔피"), gold, _canon)
+
+    assert score.hallucinated == 1
+
+
+def test_a_glued_reading_of_listed_ingredients_is_not_a_hallucination() -> None:
+    gold = ImageGold(image_id="s", source="synthetic", stratum="ko",
+                     names=["부틸렌글라이콜", "페녹시에탄올"], truth="x")  # fmt: skip
+
+    score = score_image(_prediction("부틸렌글라이콜 페녹시에탄올", "s"), gold, _canon)
+
+    assert score.hallucinated == 0
+
+
+def test_summary_counts_hallucinations_by_language_and_source() -> None:
+    def scored(image_id: str, source: str, stratum: str, text: str):
+        extra = {"names": ["Aqua"], "truth": "Aqua"} if source == "synthetic" else {}
+        segments = None if source == "synthetic" else align(["Aqua"], ["Aqua"])
+        gold = ImageGold(image_id=image_id, source=source, stratum=stratum,
+                         segments=segments, **extra)  # fmt: skip
+        return score_image(_prediction(text, image_id), gold, _canon)
+
+    summary = summarize([
+        scored("k", "real", "ko", "Aqua, Zzzzzz"),
+        scored("l", "real", "latin", "Aqua, Qqqqqq, Wwwwww"),
+        scored("s", "synthetic", "ko", "Aqua"),
+    ])  # fmt: skip
+
+    assert summary["hallucinated_ko"] == 1
+    assert summary["hallucinated_latin"] == 2
+    assert summary["hallucinated_synthetic"] == 0
