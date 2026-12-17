@@ -163,3 +163,53 @@ def test_bare_number_in_parentheses_is_part_of_the_name_not_a_concentration() ->
     """`적색104호의(1)`의 (1)은 이름의 일부다. 농도는 단위(%, ppm 등)가 붙어야 농도로 본다."""
     [token] = parse_ingredients("적색104호의(1)")
     assert (token.text, token.concentration) == ("적색104호의(1)", None)
+
+
+@pytest.mark.parametrize(
+    "heading",
+    [
+        "[전성분] ",
+        "【전성분】",
+        "[ 전 성분 ]\n",
+        "전성분: ",
+        "전성분 : ",
+        "전성분\n",
+        "모든 성분: ",
+        "[성분] ",
+        "Ingredients: ",
+        "[INGREDIENTS] : ",
+    ],
+)
+def test_list_heading_is_not_part_of_the_first_name(heading: str) -> None:
+    """라벨 사진의 OCR 결과에는 머리말이 함께 읽힌다. 첫 성분 이름에 붙으면 매칭이 어긋난다."""
+    tokens = parse_ingredients(f"{heading}정제수, 글리세린")
+
+    assert [t.text for t in tokens] == ["정제수", "글리세린"]
+    assert tokens[0].raw == "정제수"
+
+
+def test_brackets_that_are_not_a_list_heading_are_kept() -> None:
+    assert texts("[비타민 콤플렉스] 정제수, 글리세린") == ["[비타민 콤플렉스] 정제수", "글리세린"]
+
+
+def test_a_period_that_ends_the_list_is_dropped_from_the_last_name_only() -> None:
+    tokens = parse_ingredients("alcohol denat., Potassium Sorbate. ")
+
+    assert [t.text for t in tokens] == ["alcohol denat.", "Potassium Sorbate"]
+    assert tokens[-1].raw == "Potassium Sorbate."  # 원문 조각은 남긴다
+
+
+def test_a_lone_period_after_the_list_is_not_a_token() -> None:
+    assert texts("정제수, 글리세린, .") == ["정제수", "글리세린"]
+
+
+def test_heading_and_final_period_together_with_dye_parts() -> None:
+    tokens = parse_ingredients("[전성분] 제1제 정제수, 변성알코올| 제2제 정제수, 과산화수소수*.")
+
+    assert [(t.part, t.text) for t in tokens] == [
+        ("제1제", "정제수"),
+        ("제1제", "변성알코올"),
+        ("제2제", "정제수"),
+        ("제2제", "과산화수소수"),
+    ]
+    assert tokens[-1].marks == "*"

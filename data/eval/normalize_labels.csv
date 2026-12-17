@@ -47,7 +47,7 @@ dev,en-004,19,4e2d4482,ingredient,ing_ea51a4c4422d,auto_exact,B,0,,
 dev,en-004,20,289db2a8,ingredient,ing_939829ad2b9f,auto_exact,B,0,,
 dev,en-004,21,2c95ab69,ingredient,ing_7df7ebe80775,auto_exact,B,0,,
 dev,en-004,22,aa904e5f,ingredient,ing_638a4239d8e4,auto_exact,B,0,,
-dev,en-004,23,ea4f3a23,ingredient,ing_1d1f08ec0605,auto_exact,B,0,,
+dev,en-004,23,6d0cd204,ingredient,ing_1d1f08ec0605,auto_exact,B,0,,
 dev,en-006,0,0dc24292,ingredient,ing_d7a9dfe65a1a,auto_exact,B,0,,
 dev,en-006,1,336acb3d,ingredient,ing_dfd314ebc919,auto_exact,B,0,,
 dev,en-006,2,1a4725bd,ingredient,ing_55a2cc0ff370,auto_exact,B,0,,
@@ -65,7 +65,7 @@ dev,en-006,13,5f53a535,ingredient,ing_5598cac09707,auto_exact,B,0,,
 dev,en-006,14,05c7a1c0,ingredient,ing_5b4047c49a75,auto_exact,B,0,,
 dev,en-006,15,749fe05c,ingredient,ing_2c94f5e8b84c,llm_candidate,C,1,,마스터 INCI는 Olea Europaea (Olive) Fruit Extract ((Olive)가 빠진 표기)
 dev,en-006,16,3bcad09c,ingredient,ing_7df7ebe80775,auto_exact,B,0,,
-dev,en-006,17,dfc94e08,parse_error,,llm_candidate,C,1,,프랑스어 각주가 붙음
+dev,en-006,17,c61be260,parse_error,,llm_candidate,C,1,,프랑스어 각주가 붙음
 dev,ko-001,0,d7a9dfe6,ingredient,ing_d7a9dfe65a1a,auto_exact,A,0,,
 dev,ko-001,1,c33ad47f,ingredient,ing_c33ad47fe13f,auto_exact,A,0,,
 dev,ko-001,2,dfd314eb,ingredient,ing_dfd314ebc919,auto_exact,A,0,,
@@ -901,7 +901,7 @@ test,en-003,10,27307fee,ingredient,ing_43708ccf5c61,auto_exact,B,0,rule_r5,[규�
 test,en-003,11,2c95ab69,ingredient,ing_7df7ebe80775,auto_exact,B,0,rule_r5,[규칙] R5_inci_key_equal
 test,en-003,12,aa904e5f,ingredient,ing_638a4239d8e4,auto_exact,B,0,rule_r5,[규칙] R5_inci_key_equal
 test,en-003,13,0181c54d,ingredient,ing_080f52771c5a,auto_exact,B,0,rule_r5,[규칙] R5_inci_key_equal
-test,en-003,14,ad400391,parse_error,,llm_candidate,C,1,human,스웨덴어 각주와 pH 문구가 붙음
+test,en-003,14,26b09b95,parse_error,,llm_candidate,C,1,human,스웨덴어 각주와 pH 문구가 붙음
 test,en-005,0,96970d5d,ingredient,ing_fcce9b3161d1,auto_exact,B,0,rule_r5,[규칙] R5_inci_key_equal
 test,en-005,1,b3f4f3fc,ingredient,ing_eba707e8b1bb,auto_exact,B,0,rule_r5,[규칙] R5_inci_key_equal
 test,en-005,2,79ab8a23,ingredient,ing_d254f346b7ab,auto_exact,B,0,rule_r5,[규칙] R5_inci_key_equal
@@ -916,7 +916,7 @@ test,en-005,10,db9f1423,ingredient,ing_f479873471b9,auto_exact,B,0,rule_r5,[규�
 test,en-005,11,a0a753d4,ingredient,ing_886c662afdd9,auto_exact,B,0,rule_r5,[규칙] R5_inci_key_equal
 test,en-005,12,8a9b300f,not_in_master,,llm_candidate,C,1,human,"마스터에는 로즈케톤-3/4/5처럼 번호가 붙은 항목뿐이라 같은 항목이 없다고 판단 [사람] ""rose ketones""는 복수형 계열명이라 특정 성분 하나를 가리키지 않음. 마스터에 계열 항목이 없으므로 not_in_master가 맞음(ambiguous와 구분: 2번은 성분 하나의 정체가 불확실, 3번은 애초에 계열명). Phase 03 참고: 별표 2 '기타'에 로즈케톤-3·4·5, 시스-로즈케톤-2, 트랜스-로즈케톤-1·2·3·5가 모두 사용한도 0.02%로 있음. 규정 검사에서는 계열명 'rose ketones'를 이 규칙들과 연결해야 함. [사람] ""rose ketones""는 복수형 계열명이라 특정 성분 하나를 가리키지 않음. 마스터에 계열 항목이 없으므로 not_in_master가 맞음(ambiguous와 구분: 2번은 성분 하나의 정체가 불확실, 3번은 애초에 계열명). Phase 03 참고: 별표 2 '기타'에 로즈케톤-3·4·5, 시스-로즈케톤-2, 트랜스-로즈케톤-1·2·3·5가 모두 사용한도 0.02%로 있음. 규정 검사에서는 계열명 'rose ketones'를 이 규칙들과 연결해야 함."
 test,en-005,13,095b3198,ingredient,ing_1adc2ab3a250,auto_exact,B,0,rule_r5,[규칙] R5_inci_key_equal
-test,en-005,14,22e371f9,ingredient,ing_08f7238973f5,auto_exact,B,0,rule_r5,[규칙] R5_inci_key_equal
+test,en-005,14,69edefd7,ingredient,ing_08f7238973f5,auto_exact,B,0,rule_r5,[규칙] R5_inci_key_equal
 test,en-007,0,7a4721a8,ingredient,ing_d7a9dfe65a1a,auto_exact,B,0,rule_r5,[규칙] R5_inci_key_equal
 test,en-007,1,ab5c27fb,ingredient,ing_dfd314ebc919,auto_exact,B,0,rule_r5,[규칙] R5_inci_key_equal
 test,en-007,2,101609f8,ingredient,ing_9c7be099d6bd,auto_exact,B,0,rule_r5,[규칙] R5_inci_key_equal

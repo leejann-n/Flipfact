@@ -34,7 +34,7 @@ dev,en-004,19,4e2d4482,no_candidate,,,,,후보 미검출 (사람이 음성으로
 dev,en-004,20,289db2a8,no_candidate,,,,,후보 미검출 (사람이 음성으로 확인한 것이 아님)
 dev,en-004,21,2c95ab69,positive,restricted,name_link_auto,소듐하이드록사이드,a2-기타-0076,"API 항목과 이름이 일치하는 별표 항목이 모두 같은 별표·사용한도·조건 (이름 비교, 사람 확인 아님)"
 dev,en-004,22,aa904e5f,positive,restricted,name_link_auto,페녹시에탄올,a2-보존제-0050,"API 항목과 이름이 일치하는 별표 항목이 모두 같은 별표·사용한도·조건 (이름 비교, 사람 확인 아님)"
-dev,en-004,23,ea4f3a23,positive,restricted,name_link_auto,포타슘솔베이트,a2-보존제-0028,"API 항목과 이름이 일치하는 별표 항목이 모두 같은 별표·사용한도·조건 (이름 비교, 사람 확인 아님)"
+dev,en-004,23,6d0cd204,positive,restricted,name_link_auto,포타슘솔베이트,a2-보존제-0028,"API 항목과 이름이 일치하는 별표 항목이 모두 같은 별표·사용한도·조건 (이름 비교, 사람 확인 아님)"
 dev,en-006,0,0dc24292,no_candidate,,,,,후보 미검출 (사람이 음성으로 확인한 것이 아님)
 dev,en-006,1,336acb3d,no_candidate,,,,,후보 미검출 (사람이 음성으로 확인한 것이 아님)
 dev,en-006,2,1a4725bd,no_candidate,,,,,후보 미검출 (사람이 음성으로 확인한 것이 아님)
@@ -52,7 +52,7 @@ dev,en-006,13,5f53a535,no_candidate,,,,,후보 미검출 (사람이 음성으로
 dev,en-006,14,05c7a1c0,no_candidate,,,,,후보 미검출 (사람이 음성으로 확인한 것이 아님)
 dev,en-006,15,749fe05c,no_candidate,,,,,후보 미검출 (사람이 음성으로 확인한 것이 아님)
 dev,en-006,16,3bcad09c,positive,restricted,name_link_auto,소듐하이드록사이드,a2-기타-0076,"API 항목과 이름이 일치하는 별표 항목이 모두 같은 별표·사용한도·조건 (이름 비교, 사람 확인 아님)"
-dev,en-006,17,dfc94e08,no_candidate,,,,,후보 미검출 (사람이 음성으로 확인한 것이 아님)
+dev,en-006,17,c61be260,no_candidate,,,,,후보 미검출 (사람이 음성으로 확인한 것이 아님)
 dev,ko-002,0,d7a9dfe6,no_candidate,,,,,후보 미검출 (사람이 음성으로 확인한 것이 아님)
 dev,ko-002,1,65d4e3b4,no_candidate,,,,,후보 미검출 (사람이 음성으로 확인한 것이 아님)
 dev,ko-002,2,dfd314eb,no_candidate,,,,,후보 미검출 (사람이 음성으로 확인한 것이 아님)
@@ -556,7 +556,7 @@ test,en-005,10,db9f1423,no_candidate,,,,,후보 미검출 (사람이 음성으�
 test,en-005,11,a0a753d4,no_candidate,,,,,후보 미검출 (사람이 음성으로 확인한 것이 아님)
 test,en-005,12,8a9b300f,no_candidate,,,,,후보 미검출 (사람이 음성으로 확인한 것이 아님)
 test,en-005,13,095b3198,no_candidate,,,,,후보 미검출 (사람이 음성으로 확인한 것이 아님)
-test,en-005,14,22e371f9,no_candidate,,,,,후보 미검출 (사람이 음성으로 확인한 것이 아님)
+test,en-005,14,69edefd7,no_candidate,,,,,후보 미검출 (사람이 음성으로 확인한 것이 아님)
 test,en-007,0,7a4721a8,no_candidate,,,,,후보 미검출 (사람이 음성으로 확인한 것이 아님)
 test,en-007,1,ab5c27fb,no_candidate,,,,,후보 미검출 (사람이 음성으로 확인한 것이 아님)
 test,en-007,2,101609f8,no_candidate,,,,,후보 미검출 (사람이 음성으로 확인한 것이 아님)

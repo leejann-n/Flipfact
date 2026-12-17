@@ -1,9 +1,10 @@
 # ruff: noqa: E501  (한국어 설명 줄 길이)
 """성분표 원문을 성분 토큰으로 나누는 파서. (LLM·사전 없이 규칙만 쓴다)
 
-원문의 오탈자·마침표·붙은 각주는 고치지 않는다. 철자 보정은 정규화(매처)의 몫이고,
+원문의 오탈자·붙은 각주는 고치지 않는다. 마침표도 목록 전체를 끝내는 것만 떼고 나머지는 둔다. 철자 보정은 정규화(매처)의 몫이고,
 파서는 "어디까지가 성분 하나인가"만 결정한다. 애매한 구분자는 보수적으로 둔다.
 
+- 맨 앞의 머리말(`[전성분]`, `전성분:`, `Ingredients:`)은 성분이 아니라 뗀다. 괄호·콜론·줄바꿈 없이 공백만 있는 형태는 두고 본다.
 - `,` 구분. 단 숫자,숫자(`1,2-헥산다이올`)와 괄호 안 쉼표는 이름의 일부다.
 - `/`와 `·`는 **양옆에 공백이 있을 때만** 구분자다. `병풀꽃/잎/줄기추출물`, `water/eau`는 한 이름이고,
   `/`로 나눈 후보는 `alternatives`에 남겨 매처가 시도할 수 있게 한다.
@@ -18,6 +19,14 @@ from pydantic import BaseModel, ConfigDict
 
 PART_SEPARATOR = "|"
 _JOINED = "\u2063"  # 줄바꿈을 붙인 자리를 표시하는 보이지 않는 문자(결과에는 남기지 않는다)
+_HEADING_WORD = r"(?:(?:전|모든)\s*)?(?:성분|ingredients?)"
+_LIST_HEADING = re.compile(
+    rf"^\s*(?:[\[【<(]\s*{_HEADING_WORD}\s*[\]】>)]\s*[:：]?"
+    rf"|{_HEADING_WORD}\s*[:：]"
+    r"|전\s*성분[ \t]*\r?\n)\s*",
+    re.IGNORECASE,
+)
+_FINAL_PERIOD = re.compile(r"[\s.。]+$")
 _PART_LABEL = re.compile(r"^\s*(제\s*\d+\s*제(?:\s*\([^)]*\))?)\s*")
 _CONCENTRATION = re.compile(
     r"\s*\(\s*(\d[\d,]*(?:\.\d+)?\s*(?:%|ppm|ppb|mg|g|ml))\s*\)", re.IGNORECASE
@@ -46,10 +55,31 @@ class IngredientToken(BaseModel):
 
 def parse_ingredients(raw: str) -> list[IngredientToken]:
     tokens: list[IngredientToken] = []
-    for part_label, part_text in _split_parts(raw):
+    for part_label, part_text in _split_parts(_LIST_HEADING.sub("", raw)):
         for piece in _split_pieces(_join_line_breaks(part_text)):
             tokens.append(_build_token(len(tokens), piece, part_label))
-    return tokens
+    return _drop_final_period(tokens)
+
+
+def _drop_final_period(tokens: list[IngredientToken]) -> list[IngredientToken]:
+    """목록을 끝내는 마침표를 마지막 이름에서 뗀다. 원문 조각(`raw`)은 그대로 둔다.
+
+    마침표를 떼고 남는 것이 없으면 그 토큰은 버린다.
+    """
+    if not tokens:
+        return tokens
+    *head, last = tokens
+    text = _FINAL_PERIOD.sub("", last.text)
+    if not text:
+        return _drop_final_period(head)
+    # 표시(*)는 마침표 앞에 있을 수 있다(`이름*.`)
+    marks = last.marks
+    if trailing := _TRAILING_MARKS.search(text):
+        marks = (marks or "") + trailing.group(1)
+        text = text[: trailing.start()]
+    alternatives = tuple(p.strip() for p in text.split("/")) if "/" in text else ()
+    update = {"text": text, "marks": marks, "alternatives": alternatives}
+    return [*head, last.model_copy(update=update)]
 
 
 def _split_parts(raw: str) -> list[tuple[str | None, str]]:
