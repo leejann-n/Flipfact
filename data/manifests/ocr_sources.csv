@@ -1,0 +1,2 @@
+path,source,snapshot_date,sha256,size_bytes,retrieved_from,notice_no,effective_date,license_checked
+obf/20261217/openbeautyfacts-products.jsonl.gz,Open Beauty Facts JSONL export,20261217,03394e257a1b48301d3b9fe00056eb1f6d4a087092ee9ad6e2a0e25f3fa01d76,110248636,https://static.openbeautyfacts.org/data/openbeautyfacts-products.jsonl.gz,,,"DB ODbL 1.0, 내용 DbCL 1.0, 사진 CC BY-SA 3.0 (openbeautyfacts.org/terms-of-use, 2026-12-17)"

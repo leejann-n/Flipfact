@@ -161,3 +161,22 @@
 - 약관 제9조 ②항이 "얻은 정보를 … 영리목적으로 이용하거나 **제3자에게 이용하게 하여서는 안 된다**"고 한다. 지식 문서를 공개 저장소에 커밋하고 배포 데모에서 제3자에게 보여 주는 것이 이 문구와 충돌할 여지가 있어, 협회 성분사전은 출처로 쓰지 않는다. 약관 원문(제9조 ①②, 제11조 ④)은 위에서 확인했다. 해석이 갈릴 수 있다는 점은 그대로이고 법률 자문이 아니다.
 - **지식 문서의 출처는 식약처 원료성분정보 API(이용허락 제한 없음)와 고시(국가법령정보센터)뿐이다.** API에 없는 항목은 비워 둔다. 따라서 API에 필드가 없는 **기능(배합목적)은 지식 문서에 담지 않는다.**
 - 이미 받은 협회 페이지(robots·약관 확인용 몇 건)는 저장소에 없고 로컬 임시 폴더에만 있었다.
+
+## OCR 평가용 성분표 사진: Open Beauty Facts (Phase 06, 2026-12-17 확인, ADR-028)
+
+**robots.txt** (world·images·static 세 곳이 같다): 일반 봇(`*`)은 `/api`·`/cgi`·`/facets`만 금지한다. 일부 봇(Scrapy 등)은 이름으로 전체 금지한다. 이 프로젝트의 User-Agent(`flipfact-research/0.1`)는 일반 봇 규칙을 따른다.
+
+**이용 조건** (`https://world.openbeautyfacts.org/terms-of-use`)
+- 데이터베이스는 ODbL, 개별 내용은 DbCL, **제품 사진은 CC BY-SA 3.0**이다.
+- 재사용하면 라이선스를 적고 제품 페이지 링크로 출처를 표시한다. 파생물은 같은 조건으로 공유한다.
+- CC BY-SA는 사진 촬영자의 권리만 다룬다. 포장 디자인·상표·인물 등 제3자 권리는 덮지 않고, 확인은 재사용자 책임이다.
+- 데이터의 정확성을 보장하지 않는다.
+- `scrap`·`crawl`·`robot`·`automat`·`bot`·`rate limit`·`bulk`로 찾은 자동 수집 금지 조항은 없다.
+
+**수집 방식**
+- 후보는 공식 내보내기 파일(`https://static.openbeautyfacts.org/data/openbeautyfacts-products.jsonl.gz`, 데이터 페이지가 안내, 매일 갱신)에서 고른다. 검색 API는 쓰지 않는다.
+- 사진은 `images.openbeautyfacts.org/images/products/`에서 요청 간격 1초로 받는다.
+- 내보내기 파일과 사진은 커밋하지 않는다. `data/manifests/ocr_sources.csv`(내보내기 파일)와 사진 매니페스트에 URL·라이선스·sha256·접근일을 커밋한다.
+- 실행: `uv run python scripts/collect_ocr_photos.py fetch-export`, `... candidates`
+
+**한계**: 법률 자문이 아니다. 사진을 저장소나 문서에 싣게 되면(실패 사례 등) 출처 링크와 라이선스를 같이 표시하고, 포장의 제3자 권리를 그때 다시 본다.

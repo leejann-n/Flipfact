@@ -8,6 +8,7 @@
 import ssl
 import time
 from collections.abc import Callable
+from pathlib import Path
 from urllib.parse import urlsplit
 from urllib.robotparser import RobotFileParser
 
@@ -52,12 +53,30 @@ class WebPageClient:
             self._robots[origin] = parser
         return self._robots[origin]
 
-    def get_text(self, url: str) -> str:
+    def _before_request(self, url: str) -> None:
         if not self._robots_for(url).can_fetch(WEB_USER_AGENT, url):
             raise RobotsDisallowedError(url)
         if self._requested:
             self._sleep(self._interval)
         self._requested = True
+
+    def download(self, url: str, path: Path) -> None:
+        """파일을 `path`에 받는다. 실패하면 반쪽 파일을 남기지 않는다."""
+        self._before_request(url)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        partial = path.with_name(path.name + ".part")
+        try:
+            with self._http.stream("GET", url) as response:
+                response.raise_for_status()
+                with partial.open("wb") as handle:
+                    for chunk in response.iter_bytes():
+                        handle.write(chunk)
+            partial.replace(path)
+        finally:
+            partial.unlink(missing_ok=True)
+
+    def get_text(self, url: str) -> str:
+        self._before_request(url)
         response = self._http.get(url)
         response.raise_for_status()
         return response.text
