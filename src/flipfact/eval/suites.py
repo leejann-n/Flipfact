@@ -37,6 +37,11 @@ class Context:
 
 def missing_data(suite: str) -> str | None:
     """이 suite를 돌릴 로컬 데이터가 없으면 무엇이 없는지 말한다."""
+    if suite == "ocr":
+        if not config.DB_PATH.exists():
+            return f"DB 없음({config.DB_PATH.as_posix()})"
+        if not any(Path(config.NORMALIZE_EVAL_DIR).glob("*/ocr_runs/*.jsonl")):
+            return "OCR 실행 결과 없음(scripts/ocr_run.py)"
     if suite in ("normalize", "rules", "report_fixture") and not config.DB_PATH.exists():
         return f"DB 없음({config.DB_PATH.as_posix()})"
     if suite in ("normalize", "rules") and not (
@@ -170,6 +175,27 @@ def report_fixture(context: Context, split: str) -> SuiteResult:
         metrics={"cases_matching": matched / len(cases)},
         counts={"cases_matching": _ratio(matched, len(cases))},
     )
+
+
+def ocr(context: Context, split: str) -> SuiteResult:
+    """저장해 둔 OCR 결과를 채점한다(호출 없음, ADR-032). 지표 이름은 `조건/지표`."""
+    from functools import lru_cache
+
+    from flipfact.eval.normalize import build_matchers
+    from flipfact.eval.ocr_data import evaluate_conditions, load_gold, read_predictions
+    from flipfact.eval.ocr_metrics import canonical
+    from flipfact.normalize.master import MasterTable
+    from flipfact.normalize.pipeline import NormalizationPipeline
+
+    normalizer = NormalizationPipeline(build_matchers(NORMALIZE_STAGES, MasterTable()))
+    canon = lru_cache(maxsize=None)(lambda name: canonical(name, normalizer))
+    scored = evaluate_conditions(load_gold(split), read_predictions(split), canon)
+    metrics, counts = {}, {}
+    for name, (summary, scores) in scored.items():
+        metrics |= {f"{name}/{k}": v for k, v in summary.items()}
+        real = sum(s.source == "real" for s in scores)
+        counts[f"{name}/real_f1"] = f"실제 {real}장, 합성 {len(scores) - real}장"
+    return SuiteResult(suite="ocr", split=split, metrics=metrics, counts=counts)
 
 
 Runner = Callable[[Context, str], SuiteResult]

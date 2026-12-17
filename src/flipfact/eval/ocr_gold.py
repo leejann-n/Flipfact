@@ -226,7 +226,8 @@ def disputed_count(segment: Segment) -> int:
 def score_against(predicted: Sequence[str], segments: Sequence[Segment]) -> Score:
     """실버 라벨 채점. 일치한 성분만 정답이고, 불일치 자리에 온 예측은 맞음도 틀림도 아니다.
 
-    순서를 맞춰 보고, 정답에 없는 예측은 그 자리의 불일치 성분 수까지만 눈감는다.
+    맞음·빠짐은 순서와 상관없이 센다. 정답에 없는 예측은 순서를 맞춰 보아 그 자리의 불일치 성분
+    수까지만 눈감는다(ADR-031, ADR-032).
     """
     anchors: list[str] = []
     gaps = [0]  # gaps[i]: i번째 일치 성분 앞의 불일치 성분 수
@@ -236,20 +237,31 @@ def score_against(predicted: Sequence[str], segments: Sequence[Segment]) -> Scor
             gaps.append(0)
         else:
             gaps[-1] += disputed_count(segment)
-    matcher = SequenceMatcher(
-        None, [_key(n) for n in predicted], [_key(n) for n in anchors], autojunk=False
-    )
-    tp = fp = fn = 0
+    found, expected = [_key(n) for n in predicted], [_key(n) for n in anchors]
+    opcodes = SequenceMatcher(None, found, expected, autojunk=False).get_opcodes()
+    matched = _matched_positions(found, expected, opcodes)
+    fp = 0
     used: set[int] = set()
-    for tag, i1, i2, j1, j2 in matcher.get_opcodes():
+    for tag, i1, i2, j1, j2 in opcodes:
         if tag == "equal":
-            tp += i2 - i1
             continue
         allowed = sum(gaps[j] for j in range(j1, j2 + 1) if j not in used)
         used.update(range(j1, j2 + 1))
-        fp += max(0, (i2 - i1) - allowed)
-        fn += j2 - j1
-    return Score(tp=tp, fp=fp, fn=fn)
+        fp += max(0, sum(i not in matched for i in range(i1, i2)) - allowed)
+    return Score(tp=len(matched), fp=fp, fn=len(expected) - len(matched))
+
+
+def _matched_positions(
+    found: Sequence[str], expected: Sequence[str], opcodes: Sequence[tuple]
+) -> set[int]:
+    """정답과 짝지어진 예측의 위치. 순서대로 맞은 것을 먼저, 남은 것은 순서와 상관없이 짝짓는다."""
+    matched = {i for tag, i1, i2, _, _ in opcodes if tag == "equal" for i in range(i1, i2)}
+    left = Counter(expected) - Counter(found[i] for i in matched)
+    for i, name in enumerate(found):
+        if i not in matched and left[name] > 0:
+            left[name] -= 1
+            matched.add(i)
+    return matched
 
 
 class SilverGaps(BaseModel):

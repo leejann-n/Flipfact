@@ -32,8 +32,9 @@ RUNNERS: dict[str, suites.Runner] = {
     "regulation_parse": suites.regulation_parse,
     "rules": suites.rules,
     "retrieval": suites.retrieval,
+    "ocr": suites.ocr,
 }
-NOT_IMPLEMENTED = {"routine": "Phase 08", "ocr": "Phase 06", "router": "Phase 09"}
+NOT_IMPLEMENTED = {"routine": "Phase 08", "router": "Phase 09"}
 RESULTS_DIR = config.EVAL_RESULTS_DIR
 
 
@@ -42,6 +43,7 @@ def _test_runs_path(name: str) -> str | None:
         "normalize": str(config.NORMALIZE_TEST_RUNS_PATH),
         "rules": str(config.RULES_TEST_RUNS_PATH),
         "retrieval": str(config.RETRIEVAL_TEST_RUNS_PATH),
+        "ocr": str(config.OCR_TEST_RUNS_PATH),
     }.get(name)
 
 
@@ -55,6 +57,8 @@ def _record_test(name: str) -> None:
         return
     if name == "normalize":
         record_test_run(Path(path), "real", suites.NORMALIZE_STAGES)
+    elif name == "ocr":
+        record_test_run(Path(path), "ocr", suites.NORMALIZE_STAGES)
     else:
         {"rules": rules_run.record_test_run, "retrieval": retrieval_run.record_test_run}[name](
             Path(path)
@@ -127,7 +131,7 @@ def main(argv: list[str] | None = None) -> None:
             continue
         result = RUNNERS[name](context, args.split)
         _save(result, args.split, stamp)
-        if args.split == "test":
+        if args.split == "test" and result.metrics:  # 잰 것이 없으면 실행으로 치지 않는다
             _record_test(name)
         results.append(result)
     print(f"\n## 평가 요약 (split={args.split}, commit {current_commit()})\n")

@@ -285,3 +285,11 @@ def test_silver_gaps_list_what_the_silver_label_loses_or_gets_wrong() -> None:
     assert gaps.missed == ["B", "C"]
     assert gaps.wrong == ["Cx"]
     assert gaps.missed_truncated == ["B"]
+
+
+def test_silver_scoring_does_not_depend_on_reading_order() -> None:
+    segments = align(["A", "B", "C", "D"], ["A", "B", "C", "D"])
+
+    score = score_against(["C", "D", "A", "B"], segments)
+
+    assert (score.tp, score.fp, score.fn) == (4, 0, 0)

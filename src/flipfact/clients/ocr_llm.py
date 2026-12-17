@@ -12,13 +12,20 @@ from flipfact.ocr.preprocess import limit_long_edge, to_jpeg_bytes
 
 
 class VisionOcrEngine(OcrEngine):
-    def __init__(self, client: VisionClient, prompt: str) -> None:
+    def __init__(
+        self,
+        client: VisionClient,
+        prompt: str,
+        *,
+        max_edge: int | None = config.OCR_VISION_MAX_EDGE_PX,  # None이면 원본 크기로 보낸다
+    ) -> None:
+        self._max_edge = max_edge
         self._client = client
         self._prompt = prompt
         self.name = f"vision:{client.model}"
 
     def read(self, image: Image.Image) -> OcrOutput:
-        small = limit_long_edge(image, config.OCR_VISION_MAX_EDGE_PX)
+        small = limit_long_edge(image, self._max_edge) if self._max_edge else image
         data = to_jpeg_bytes(small, quality=config.OCR_JPEG_QUALITY)
         start = time.perf_counter()
         text = self._client.read_text(data, self._prompt)

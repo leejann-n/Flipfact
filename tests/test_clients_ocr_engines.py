@@ -97,3 +97,11 @@ def test_rapidocr_lines_return_axis_aligned_boxes() -> None:
     engine = RapidOcrEngine(engine=lambda image: SimpleNamespace(boxes=[quad], txts=("정제수",)))
 
     assert engine.lines(IMAGE) == [((9, 5, 50, 21), "정제수")]
+
+
+def test_vision_engine_can_send_the_original_size() -> None:
+    client = FakeVision(["a"])
+
+    VisionOcrEngine(client, "p", max_edge=None).read(Image.new("RGB", (3000, 100), "white"))
+
+    assert client.calls[0].size == (3000, 100)

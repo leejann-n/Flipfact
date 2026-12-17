@@ -103,9 +103,9 @@ def test_update_baseline_records_current_values_and_keeps_other_suites(
 
 
 def test_unimplemented_suites_say_which_phase(capsys: pytest.CaptureFixture[str]) -> None:
-    run.main(["--suite", "ocr"])
+    run.main(["--suite", "routine"])
 
-    assert "미구현 (Phase 06)" in capsys.readouterr().out
+    assert "미구현 (Phase 08)" in capsys.readouterr().out
 
 
 def test_all_excludes_report_and_writes_one_json_per_suite(
