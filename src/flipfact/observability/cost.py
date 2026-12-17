@@ -110,7 +110,10 @@ class BudgetGuard:
     def check_before(
         self, meter: CostMeter, llm: LLMClient, messages: Sequence[LLMMessage]
     ) -> None:
-        worst = self.worst_case_usd(llm, messages)  # 단가를 모르면 여기서 거부된다
+        self.check(meter, self.worst_case_usd(llm, messages))  # 단가를 모르면 여기서 거부된다
+
+    def check(self, meter: CostMeter, worst: float) -> None:
+        """이번 호출의 최악치를 이미 계산한 경우(이미지 입력 등)."""
         if meter.total_usd >= self.max_usd or meter.total_usd + worst > self.max_usd:
             raise BudgetExceededError(
                 f"비용 상한 ${self.max_usd:.2f} 초과 가능: 누적 ${meter.total_usd:.4f} + "

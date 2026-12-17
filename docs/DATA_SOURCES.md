@@ -187,3 +187,15 @@
 **합성 이미지** (`scripts/build_ocr_synthetic.py`, 30장): `data/raw/products`의 한국어 전성분을 Noto Sans KR(SIL OFL, sha256 `018174e8cdd366aff67c8d366c7dc806a7babbe7f2819fc23b00d59f7b8353d0`) Regular로 그리고 clean·blur·tilt·glare를 돌아가며 건다. 원문과 이미지는 커밋하지 않고 매니페스트의 제품 id·sha256만 남긴다. 태그 자리에는 변형 이름을 적는다. **실제 사진보다 쉬울 수 있다**(인쇄 질감·곡면·배경이 없다).
 
 **한계**: 법률 자문이 아니다. 사진을 저장소나 문서에 싣게 되면(실패 사례 등) 출처 링크와 라이선스를 같이 표시하고, 포장의 제3자 권리를 그때 다시 본다.
+
+## OCR 모델: RapidOCR 3.10.1 (Phase 06, 2026-12-17)
+
+PaddleOCR 모델을 ONNX로 실행한다. 파일은 패키지의 `rapidocr/models/`에 있고 커밋하지 않는다. 검출·방향 분류 모델은 패키지에 들어 있고, 한국어 인식 모델은 처음 실행할 때 `www.modelscope.cn/models/RapidAI/RapidOCR`에서 받는다(라이브러리가 sha256을 확인). 모델 파일의 이용 조건은 확인하지 않았다(배포하기 전에 확인).
+
+| 파일 | 용도 | sha256 |
+|---|---|---|
+| `PP-OCRv6_det_small.onnx` | 글자 영역 검출 | `090f04abcd9d9a7498bc4ebf677e4cb9bdce1fe4197ddb7e529f1ef44e1ff94f` |
+| `ch_ppocr_mobile_v2.0_cls_mobile.onnx` | 180도 방향 분류 | `e47acedf663230f8863ff1ab0e64dd2d82b838fceb5957146dab185a89d6215c` |
+| `korean_PP-OCRv5_rec_mobile.onnx` | 한국어·영문 인식 | `cd6e2ea50f6943ca7271eb8c56a877a5a90720b7047fe9c41a2e541a25773c9b` |
+
+**연결 확인에서 본 현상** (평가셋이 아닌 임시 라벨): 900px 폭의 긴 한국어 줄 하나를 방향 분류기가 뒤집어 인식 점수 0.42의 깨진 글이 됐고 기본 점수 필터(0.5)에서 사라졌다. 분류기를 끄면 0.97로 읽혔다. `OCR_RAPIDOCR_USE_CLS`를 U9에서 dev로 비교한다.

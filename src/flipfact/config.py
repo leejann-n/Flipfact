@@ -64,6 +64,20 @@ REGULATION_LINK_DIR = Path("data/eval/regulation_link")  # U9 규정 항목 <-> 
 INGREDIENT_ID_HEX_LENGTH = 12
 
 
+# OCR 비교 (Phase 06)
+OCR_GOLD_ANTHROPIC_MODEL = "claude-sonnet-5-5"
+OCR_GOLD_OPENAI_MODEL = "gpt-6.2-sol"
+OCR_OPENAI_REASONING_EFFORT = "low"
+OCR_VISION_MAX_EDGE_PX = 2576  # Claude 고해상도 등급의 긴 변 상한. 두 회사에 같은 크기를 보낸다
+OCR_JPEG_QUALITY = 95
+OCR_MAX_OUTPUT_TOKENS = 8192  # 생각 토큰도 여기에 포함된다
+OCR_TYPICAL_OUTPUT_TOKENS = 900  # 추정(dry-run용). 실제 사용량은 호출 뒤에 기록한다
+OCR_TYPICAL_TEXT_TOKENS = 1500  # 후처리에 넣는 OCR 글 길이 추정
+OCR_WORST_TEXT_TOKENS = 6000
+OCR_RAPIDOCR_LANG = "korean"  # PP-OCRv5 한국어 모델은 영문도 읽는다
+OCR_RAPIDOCR_USE_CLS = True  # 180도 방향 분류기(라이브러리 기본값). 켬·끔은 dev에서 비교한다
+
+
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(
         env_file=".env",
@@ -79,6 +93,7 @@ class Settings(BaseSettings):
     llm_judge_model: str = DEV_LLM_MODEL
     anthropic_api_key: SecretStr | None = None
     openai_api_key: SecretStr | None = None
+    openai_vision_model: str = OCR_GOLD_OPENAI_MODEL  # OCR 정답 초안 전용 (ADR-028)
 
     # 임베딩 (provider 종류와 모델은 Phase 02에서 정한다)
     embedding_provider: str = "openai"
@@ -246,6 +261,10 @@ LLM_PRICES_USD_PER_MTOK: dict[str, dict[str, float]] = {
     },
     "claude-sonnet-5-5": {"input": 2.0, "output": 10.0},
     "claude-opus-5-5": {"input": 4.0, "output": 20.0},
+    # OpenAI (developers.openai.com/api/docs/pricing, 2026-12-17, 입력 272k 토큰 이하 요금)
+    "gpt-6.3-astra": {"input": 8.0, "output": 40.0},
+    "gpt-6.2-sol": {"input": 2.0, "output": 10.0},
+    "gpt-6.1-terra": {"input": 1.0, "output": 5.0},
     "fake": {"input": 0.0, "output": 0.0},  # 테스트용 FakeLLM
 }
 LLM_DEFAULT_MAX_COST_USD = 1.0  # 한 번 실행의 비용 상한
