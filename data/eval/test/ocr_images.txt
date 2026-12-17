@@ -1,0 +1,26 @@
+# OCR 평가 이미지 분할 (ADR-028, 시드 6022). 옮기지 않는다.
+r-ko-02
+r-ko-05
+r-ko-07
+r-ko-08
+r-ko-09
+r-ko-12
+r-latin-02
+r-latin-06
+r-latin-09
+r-latin-12
+r-latin-13
+r-latin-15
+r-latin-17
+s-ko-19
+s-ko-20
+s-ko-21
+s-ko-22
+s-ko-23
+s-ko-24
+s-ko-25
+s-ko-26
+s-ko-27
+s-ko-28
+s-ko-29
+s-ko-30

@@ -299,8 +299,6 @@ GATE_MAX_DROP = {"normalize": 0.01, "rules": 0.0, "retrieval": 0.03, "report_fix
 # 시드는 후보 데이터를 보기 전에 정해 고정한다. 바꾸지 않는다.
 OCR_SELECT_SEED = 6021  # 후보 사진의 순서
 OCR_SPLIT_SEED = 6022  # dev/test 분할
-OCR_TEST_FRACTION = 0.4  # dev:test = 6:4
-OCR_REAL_PHOTO_COUNT = 30
 OCR_BRAND_CAP = 2  # 같은 브랜드 사진 상한
 OCR_MIN_LONG_EDGE_PX = 500
 OCR_MIN_REFERENCE_ITEMS = 5  # 참고 성분 텍스트를 쉼표로 나눈 최소 개수

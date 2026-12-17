@@ -145,3 +145,14 @@
 - dev용(시드 `STRESS_DEV_SEED`)과 test용(`STRESS_TEST_SEED`)은 원본 성분이 겹치지 않는다. **test용은 튜닝에 쓰지 않는다.** 최종에 한 번만 돌리고, 러너는 `--confirm-test` 없이 거부한다.
 - 보고 형식: 변형 유형 × 단계(exact / +fuzzy / +embedding) 정확도 표. 한계(합성 오류는 실제 분포가 아님)를 표 옆에 적는다.
 - 재생성: `uv run python scripts/make_stress_set.py` (마스터 DB와 시드가 같으면 같은 파일).
+
+## OCR 평가 이미지 (Phase 06, ADR-028)
+
+| 구분 | dev | test |
+|---|---|---|
+| 실제 사진, 한국어 | 6 | 6 |
+| 실제 사진, 라틴 | 11 | 7 |
+| 합성 이미지, 한국어 | 18 | 12 |
+
+- 분할 파일 `data/eval/{dev,test}/ocr_images.txt`는 정답을 만들거나 OCR을 돌리기 전에 커밋했고 옮기지 않는다. `scripts/split_ocr_images.py`는 파일이 있으면 덮어쓰지 않는다.
+- 실제와 합성 수치는 합치지 않는다. 한국어 test 6장, 라틴 test 7장이라 신뢰구간이 넓다.
