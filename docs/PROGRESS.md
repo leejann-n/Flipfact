@@ -3,9 +3,11 @@
 > Claude Code는 세션 시작 시 이 파일을 먼저 읽고, 끝날 때 `/wrap`으로 업데이트한다.
 
 ## 현재 위치
-- **Phase 05 평가 하네스 — 진행 중 (2026-12-16)**. LLM이 필요 없는 부분(W0~W9)은 끝났고, 실제 API 호출과 사람 채점이 남았다. 게이트 사용: `uv run python -X utf8 -m flipfact.eval.gate`(push 전 훅·`/wrap`), 통합 러너: `-m flipfact.eval.run --suite all`.
-  - **완료 기준**: ① `run --suite all --split test`: 코드 경로는 가짜 suite 테스트로만 확인, 실제 test로는 아직 안 돌림(이미 실행 기록이 있어 `--allow-rerun` 필요) ☐ ② 게이트가 저하를 잡음: 로컬 pre-push와 CI 흉내(새 클론)에서 확인(`docs/assets/05_gate_failure.md`), GitHub Actions에서는 미확인 △ ③ judge-사람 kappa: 실제 호출·사람 채점 전 ☐
-  - **남은 순서**(dev report, judge v2 조정·재판정, D10까지 끝남, 아래 로그): judge v2 고정 승인 → 오류 주입으로 `judge_support_v1` 확인·조정 → 일관성 측정 → 프롬프트 고정 → test report 1회 → 채점 표본 → 사람 채점 30건(ADR-023) → 신뢰도 계산.
+- **Phase 05 평가 하네스 — GitHub Actions 확인만 남음 (2026-12-17)**. 테스트 764개·ruff·게이트 통과. 게이트: `uv run python -X utf8 -m flipfact.eval.gate`(push 전 훅·`/wrap`·CI), 통합 러너: `-m flipfact.eval.run --suite all`.
+  - **완료 기준**: ① `run --suite all --split test` 동작 ✔(2026-12-17 `--allow-rerun`으로 실행, 값은 기준선과 같음) ② 게이트가 저하를 잡음 △: 로컬 pre-push와 CI 흉내(새 클론)에서 확인, **GitHub Actions에서는 미확인**(데모 PR 미생성) ③ judge-사람 kappa와 95% 구간 기록 ✔: kappa -0.13(-0.25~0.00), n=17 → **"참고용"**.
+  - **Phase 05 프롬프트와 다르게 간 곳**: 사람 채점 50건 + dev 10건 → 30건/50건 단계 규칙(ADR-023), 실제 17건, dev 라벨 없이 오류 주입으로 조정. judge는 의미 일치만 맡고 가드레일 준수는 결정적 채점(ADR-025).
+  - **알아둘 것**: ① judge 점수는 지표로 쓰지 않는다. ② test 리포트 12건과 judge 표본은 이미 썼으므로 judge·초안 프롬프트를 바꾸면 새 평가 문장이 필요하다. ③ 첫 초안의 '해당 가능성' 번짐은 D10이 막을 뿐 줄지 않았다(백로그). ④ GitHub의 `main` CI 결과도 확인하지 못했다(`gh` 없음).
+  - **남은 일**: 데모 PR을 열어 CI 실패 확인·캡처 → 원격 `demo/gate-regression` 삭제 → Phase 05 완료 처리. Phase 06 전에 파서 `[전성분]` 머리말(백로그).
 - 아래는 Phase 04 완료 시점의 기록이다.
 - **Phase 04 분석 에이전트 — 완료 (2026-12-16)**. 테스트 638개·ruff 통과. 완료 기준 3개 충족(아래). 에이전트 문장 품질은 평가하지 않았고 개선을 주장하지 않는다. 다음은 Phase 05(평가 하네스).
   - 끝난 것: `AnthropicLLM`(ADR-003 채택), 비용 계측·예산 가드(ADR-020), 그래프와 verify(결정적 D1~D9 → LLM 검사, ADR-019), 의료 가드, CLI(`scripts/cli_agent.py`, `.env`의 모델 그대로 `--model` 없이 동작 확인), 프롬프트 v3, verify 로그(`data/processed/verify_log.jsonl`), ADR-021(규칙 기준 지식 검색)·ADR-022(별표 1 조건 분류).
@@ -34,6 +36,13 @@
 
 ## 세션 로그
 <!-- 최신이 위로. 형식: ### YYYY-MM-DD / Phase NN — 한 일, 막힌 점, 다음 할 일 -->
+
+### 2026-12-17 / Phase 05 — 마무리(/wrap)
+- **점검**: pytest 764 통과, ruff 통과. 회귀 게이트 통과(normalize·rules·retrieval·report_fixture 모두 PASS, 건너뜀 없음).
+- **한 일(오늘)**: CI 게이트 단계 수정, `judge_support_v2` 고정·일관성 측정, test 리포트 1회, 사람 라벨 17건과 judge 신뢰도(참고용), 요약 문서 반영, `run --suite all --split test` 재실행(커밋 `f9ec62b`, 기준선과 같은 값, 이 결과로 바꾼 것 없음). 아래 항목에 상세.
+- **막힌 점**: 데모 PR이 열리지 않아 GitHub Actions 확인을 못 했다. 사람 채점 표본이 test 케이스 구성 탓에 30건에 못 미쳤다.
+- **발견, 미수정**: `judge_sample.reliability_report`와 `judge_run.ensure_labeling_done`은 단계를 "유효 라벨 > 30"으로 판별한다. 층이 모자라 2단계 합이 30 이하면 1단계로 오인해 판정이 `extend`로 나오고, 2단계 채점 중에도 judge를 부를 수 있다. 이번 결과(1단계에서 종료)에는 영향이 없다. **다음 judge 측정 전에 고친다.**
+- **다음 할 일**: ① 데모 PR 확인 후 브랜치 삭제, Phase 05 완료 처리 ② 파서 `[전성분]` 머리말·끝 마침표(재현 테스트부터) ③ Phase 06(OCR).
 
 ### 2026-12-17 / Phase 05 — judge v2 확정, 일관성 측정, CI 게이트 단계 수정 (사용자 승인)
 - **judge 신뢰도 (test, 사람 라벨 17건, ADR-023): "참고용"**. kappa -0.13(95% -0.25~0.00), 일치율 13/17 = 76.5%(52.7~90.4%), AC1 0.70. 층별 확정 8/9, 가능·조건부 4/7, 지식 1/1. 엇갈림: 사람 yes·judge no 2(가능·조건부), 사람 no·judge yes 2(확정 1, 가능·조건부 1). 구간 상한 < 0.6이라 중단 규칙 2로 종료. 추정 $0.0038.
@@ -281,6 +290,7 @@
 |---|---|---|---|---|
 | 2026-12-16 | report (**dev** 18건, Haiku 5.5) | 첫 실제 측정 (튜닝 아님) | - | 근거 언급 32/32, 첫 초안 D 위반 1/65, 약화 번짐 첫 7 → 최종 3문장 |
 | 2026-12-17 | report (**test** 12건, 1회, `9dfa64b`) | 첫 실행 | - | 언급률 13/13, 첫 초안 D 위반 7/36, 최종본 0, 시도 4·3·2, $0.0155 |
+| 2026-12-17 | run --suite all (**test** 재실행, `f9ec62b`) | Phase 05 완료 기준 ① 확인. 코드·설정 변경 없음 | 기준선 | 같음 (normalize 631/632, rules 엄격 16/18, retrieval hit@1 40/40·기권 8/8) |
 | 2026-12-17 | judge 신뢰도 v2 (**test** 문장 17건, 사람 라벨) | 첫 측정, 조정 없음 | - | kappa -0.13 (-0.25~0.00), 일치 13/17, AC1 0.70 → 참고용 |
 | 2026-12-17 | judge 일관성 v2 (**dev** 30문장 × 5회) | 임계값 없이 보고 | - | 만장일치 같은 배치 87% / 하나씩 83% / 섞은 배치 53% |
 | 2026-12-16 | judge 프롬프트 v2 (**dev** 문장, in-sample) | 확정·조건부를 가능성으로 쓰면 false, 근거 원문 그대로는 true | 검출 171/179, 맞는 문장 거부 6/39 | 검출 179/179, 거부 1/39 |
