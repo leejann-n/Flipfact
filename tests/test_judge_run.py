@@ -161,3 +161,21 @@ def test_saved_items_can_be_judged_again_with_the_same_set(tmp_path: Path) -> No
     [item] = load_items(path)
 
     assert item.pair == PAIRS[0] and item.kind == "weaken" and item.expected_supported is False
+
+
+def test_judge_is_not_run_during_a_short_second_stage() -> None:
+    """층이 모자라면 2단계 합이 30 이하일 수 있다. 총 건수로 1단계라고 보면 채점 중에 judge를 돌리게 된다."""
+    strata = ["possible_or_conditional"] * 7 + ["confirmed"] * 19 + ["knowledge"]
+    queue = [
+        pair(i, f"c{i}").model_copy(update={"pair_id": f"p{i}", "stratum": x})
+        for i, x in enumerate(strata)
+    ]
+    labels: list[Label] = []
+    while (item := next_item(queue, labels, stage=1)) is not None:
+        labels.append(Label(pair_id=item.pair_id, label="yes"))
+    ensure_labeling_done(queue, labels)
+
+    extra = next_item(queue, labels, stage=2)
+    assert extra is not None
+    with pytest.raises(SystemExit, match="2단계"):
+        ensure_labeling_done(queue, [*labels, Label(pair_id=extra.pair_id, label="yes")])

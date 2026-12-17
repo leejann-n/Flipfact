@@ -263,7 +263,7 @@ JUDGE_KAPPA_MIN = 0.6  # "지표"로 쓸 kappa 점추정 하한
 JUDGE_KAPPA_LOWER_MIN = 0.4  # "지표"로 쓸 95% 구간 하한의 하한
 JUDGE_BOOTSTRAP_RESAMPLES = 10_000
 JUDGE_BOOTSTRAP_SEED = 20261218
-JUDGE_STAGE_SIZES = (30, 20)  # 1단계 30건 먼저, 애매하면 2단계 20건 추가
+# 1단계 30건 먼저, 애매하면 2단계 20건 추가 (ADR-023). 층별 수:
 JUDGE_STRATA_STAGE_1 = {"possible_or_conditional": 12, "confirmed": 9, "knowledge": 9}
 JUDGE_STRATA_STAGE_2 = {"possible_or_conditional": 8, "confirmed": 6, "knowledge": 6}
 JUDGE_MAX_CLAIMS_PER_CASE = 3  # 한 케이스에서 표본에 넣는 문장 수 상한(문장 간 독립성 완화)

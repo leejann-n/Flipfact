@@ -184,3 +184,36 @@ def test_reliability_refuses_an_unfinished_stage() -> None:
 
     with pytest.raises(ValueError, match="30"):
         reliability_report(queue, labels, judged(queue, labels))
+
+
+def short_queue(confirmed: int = 19):  # type: ignore[no-untyped-def]
+    """첫 test 실행의 모양: 가능·조건부 7, 확정 19, 지식 1. 2단계까지 가도 합이 30이 안 된다."""
+    limits = {"possible_or_conditional": 7, "confirmed": confirmed, "knowledge": 1}
+    return build_queue([p for p in pool() if int(p.pair_id[4:]) < limits[p.stratum]], seed=1)
+
+
+def test_stage_two_is_recognised_even_when_short_strata_keep_the_total_under_thirty() -> None:
+    queue = short_queue()
+    first = label_all(queue, stage=1)
+    extra = next_item(queue, first, stage=2)
+    assert len(first) == 17 and extra is not None and extra.stratum == "confirmed"
+    partial = [*first, Label(pair_id=extra.pair_id, label="yes")]
+
+    with pytest.raises(ValueError, match="2단계"):
+        reliability_report(queue, partial, judged(queue, partial))
+
+    full = partial[:]
+    while (item := next_item(queue, full, stage=2)) is not None:
+        full.append(Label(pair_id=item.pair_id, label="no"))
+    report = reliability_report(queue, full, judged(queue, full))
+    assert report["stage"] == 2 and report["n"] == 23
+
+
+def test_an_ambiguous_first_stage_extends_only_if_something_is_left_to_label() -> None:
+    for confirmed, expected in ((19, "extend"), (9, "reference")):
+        queue = short_queue(confirmed)
+        labels = label_all(queue, stage=1)  # 전부 yes라 kappa를 계산할 수 없다(애매함)
+
+        report = reliability_report(queue, labels, judged(queue, labels))
+
+        assert report["stage"] == 1 and report["status"] == expected, confirmed

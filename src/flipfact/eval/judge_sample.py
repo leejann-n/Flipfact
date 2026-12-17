@@ -129,11 +129,20 @@ def _agreement(human: Sequence[bool], judge: Sequence[bool]) -> dict[str, object
     return {"hit": hit, "total": len(human), "wilson": [low, high]}
 
 
+def current_stage(queue: Sequence[JudgePair], labels: Sequence[Label]) -> int:
+    """지금 채점이 몇 단계인가. 1단계 할당을 넘겨 채점한 층이 있으면 2단계다.
+
+    총 건수로는 판별하지 않는다. 층이 모자라면 2단계까지 채점해도 30건 이하일 수 있다.
+    """
+    first = quotas(1)
+    return 2 if any(n > first[s] for s, n in valid_counts(queue, labels).items()) else 1
+
+
 def reliability_report(
     queue: Sequence[JudgePair], labels: Sequence[Label], verdicts: Mapping[str, bool | None]
 ) -> dict[str, object]:
     valid = [x for x in labels if x.label != "unsure"]
-    stage = 2 if len(valid) > config.JUDGE_STAGE_SIZES[0] else 1
+    stage = current_stage(queue, labels)
     if next_item(queue, labels, stage=stage) is not None:
         raise ValueError(
             f"{stage}단계 채점이 끝나지 않았다(30건 또는 50건이 차야 계산한다): 현재 유효 {len(valid)}건"
@@ -145,6 +154,9 @@ def reliability_report(
     kappa = cohen_kappa(human, judge)
     interval = bootstrap_interval(human, judge, cohen_kappa)
     clustered = cluster_bootstrap_interval(human, judge, cases, cohen_kappa)
+    status = decide_judge_status(kappa, interval, stage=stage)
+    if status == "extend" and next_item(queue, labels, stage=2) is None:
+        status = "reference"  # 2단계에서 더 채점할 문장이 없다(ADR-023: 못 채우면 참고용)
     strata = {}
     for stratum in sorted({by_id[x.pair_id].stratum for x in valid}):
         index = [i for i, x in enumerate(valid) if by_id[x.pair_id].stratum == stratum]
@@ -166,5 +178,5 @@ def reliability_report(
         "agreement_by_stratum": strata,
         "unsure": len(labels) - len(valid),
         "missing_verdicts": sum(verdicts.get(x.pair_id) is None for x in valid),
-        "status": decide_judge_status(kappa, interval, stage=stage),
+        "status": status,
     }

@@ -42,7 +42,13 @@ from flipfact.eval.judge import (
     spill_pairs,
     summarize_injected,
 )
-from flipfact.eval.judge_sample import Label, next_item, read_labels, reliability_report
+from flipfact.eval.judge_sample import (
+    Label,
+    current_stage,
+    next_item,
+    read_labels,
+    reliability_report,
+)
 from flipfact.eval.report_run import EchoLLM, load_records
 from flipfact.observability.cost import BudgetGuard, CostMeter, MeteredLLM, cost_usd
 
@@ -135,7 +141,7 @@ def run_calls(
 
 def ensure_labeling_done(queue: Sequence[JudgePair], labels: Sequence[Label]) -> None:
     valid = sum(x.label != "unsure" for x in labels)
-    stage = 2 if valid > config.JUDGE_STAGE_SIZES[0] else 1
+    stage = current_stage(queue, labels)
     if next_item(queue, labels, stage=stage) is not None:
         raise SystemExit(
             f"{stage}단계 사람 채점이 끝나지 않았다(유효 {valid}건). 끝나기 전에는 judge를 부르지 않는다."
