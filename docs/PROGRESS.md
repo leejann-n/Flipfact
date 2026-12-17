@@ -3,7 +3,7 @@
 > Claude Code는 세션 시작 시 이 파일을 먼저 읽고, 끝날 때 `/wrap`으로 업데이트한다.
 
 ## 현재 위치
-- **Phase 05 평가 하네스 — 완료 (judge는 "참고용"으로 한계 명시) (2026-12-17)**. 테스트 767개·ruff·게이트 통과. 다음은 Phase 06(OCR). 게이트: `uv run python -X utf8 -m flipfact.eval.gate`(push 전 훅·`/wrap`·CI), 통합 러너: `-m flipfact.eval.run --suite all`.
+- **Phase 05 평가 하네스 — 완료 (judge는 "참고용"으로 한계 명시) (2026-12-17)**. 테스트 781개·ruff·게이트 통과. Phase 06 전에 고치기로 한 파서 문제(머리말·끝 마침표)도 고쳤다(`71646d1`). 다음은 새 세션에서 `/phase 06`(OCR). 게이트: `uv run python -X utf8 -m flipfact.eval.gate`(push 전 훅·`/wrap`·CI), 통합 러너: `-m flipfact.eval.run --suite all`.
   - **완료 기준**: ① `run --suite all --split test` 동작 ✔(2026-12-17 `--allow-rerun`으로 실행, 값은 기준선과 같음) ② 게이트가 저하를 잡음 ✔: 로컬 pre-push, 새 클론, **GitHub Actions([PR #1](https://github.com/leejann-n/Flipfact/pull/1), 게이트 단계 실패)** ③ judge-사람 kappa와 95% 구간 기록 ✔: kappa -0.13(-0.25~0.00), n=17 → "참고용".
   - **Phase 05 프롬프트와 다르게 간 곳**: 사람 채점 50건 + dev 10건 → 30건/50건 단계 규칙(ADR-023), 실제 17건, dev 라벨 없이 오류 주입으로 조정. judge는 의미 일치만 맡고 가드레일 준수는 결정적 채점(ADR-025).
   - **알아둘 것**: ① judge 점수는 지표로 쓰지 않는다. ② test 리포트 12건과 judge 표본은 이미 썼으므로 judge·초안 프롬프트를 바꾸면 새 평가 문장이 필요하다. ③ 첫 초안의 '해당 가능성' 번짐은 D10이 막을 뿐 줄지 않았다(백로그). ④ GitHub의 `main` CI 결과는 확인한 기록이 없다(`gh` 없음).
@@ -42,11 +42,17 @@
 ## 세션 로그
 <!-- 최신이 위로. 형식: ### YYYY-MM-DD / Phase NN — 한 일, 막힌 점, 다음 할 일 -->
 
+### 2026-12-17 / 마무리(/wrap) — 파서 수정 뒤
+- **점검**: pytest 781 통과, ruff 통과, 회귀 게이트 통과(normalize·rules·retrieval·report_fixture 모두 PASS, 건너뜀 없음).
+- **한 일**: 파서의 머리말·끝 마침표 수정과 push(`71646d1`), Phase 06 데이터 계획 메모를 "다음에 할 일"에 기록.
+- **막힌 점**: 없음. 알게 된 점: push 전 훅이 게이트를 돌려서, "test를 다시 돌리지 않는" 작업도 push하면 test 집계가 실행된다(집계만, ADR-024).
+- **다음 할 일**: ① Actions 탭에서 `main` CI 확인(사용자) ② 새 세션에서 `/phase 06`. 계획에 "현재 위치"의 데이터 메모를 반영한다.
+
 ### 2026-12-17 / Phase 06 전 — 파서의 머리말·끝 마침표 수정 (사용자 지시)
 - 맨 앞의 머리말(`[전성분]`, `전성분:`, `Ingredients:` 등)을 떼고, 목록을 끝내는 마침표를 마지막 이름에서 뗀다(`raw`는 그대로). 재현 테스트 14개를 먼저 썼다.
 - **dev 근거**: 끝 마침표는 dev 제품 2건(en-004, en-006)에 있었다. **머리말은 dev 제품 30개와 dev 리포트 케이스에 없어** 합성 문자열로만 재현했고, 효과를 dev 수치로 잴 수 없다.
-- **회귀 확인은 dev만**: 변경 전후 `run --suite all --split dev` 표가 같다(normalize 863/869, rules 엄격 49/55, retrieval hit@1 60/60). normalize test는 다시 돌리지 않았다.
-- **평가 라벨 지문 갱신**: 라벨은 토큰 글자의 해시로 대조해서, 끝 마침표를 뗀 7행(normalize dev 2·test 2, rules 제품 dev 2·test 1)의 `token_sha8`만 새 값으로 바꿨다. 원인이 마침표뿐임을 행마다 확인한 뒤 바꿨고, 정답 내용은 그대로다. 매칭 키는 원래 마침표를 버리므로 결과는 같을 것으로 보지만 test로 확인하지는 않았다.
+- **회귀 확인은 dev로**: 변경 전후 `run --suite all --split dev` 표가 같다(normalize 863/869, rules 엄격 49/55, retrieval hit@1 60/60). 평가 러너로 test를 따로 돌리지는 않았다. 다만 push 전 훅의 게이트가 test 집계를 돌리며(사용자 선택: 훅 그대로 push), 기준선과 같았다(normalize 631/632, rules 엄격 16/18, retrieval 40/40). 문항별 결과는 보지 않았고 이 값으로 바꾼 것은 없다.
+- **평가 라벨 지문 갱신**: 라벨은 토큰 글자의 해시로 대조해서, 끝 마침표를 뗀 7행(normalize dev 2·test 2, rules 제품 dev 2·test 1)의 `token_sha8`만 새 값으로 바꿨다. 원인이 마침표뿐임을 행마다 확인한 뒤 바꿨고, 정답 내용은 그대로다. 매칭 키는 원래 마침표를 버려서 결과가 같으리라 봤고, push 게이트의 test 집계도 기준선과 같았다.
 
 ### 2026-12-17 / Phase 05 — 완료
 - 사용자가 [PR #1](https://github.com/leejann-n/Flipfact/pull/1)을 열어 CI의 "Eval regression gate" 단계가 실행돼 실패하는 것을 확인하고 캡처했다(`docs/assets/05_ci_gate_fail.png`, retrieval abstain 1.0 → 0.0, hit@1 1.0 → 0.925, mrr 1.0 → 0.9625). 원격 `demo/gate-regression`은 삭제했고(PR은 병합하지 않음) 로컬 브랜치는 남겼다.
@@ -310,6 +316,7 @@
 |---|---|---|---|---|
 | 2026-12-16 | report (**dev** 18건, Haiku 5.5) | 첫 실제 측정 (튜닝 아님) | - | 근거 언급 32/32, 첫 초안 D 위반 1/65, 약화 번짐 첫 7 → 최종 3문장 |
 | 2026-12-17 | report (**test** 12건, 1회, `9dfa64b`) | 첫 실행 | - | 언급률 13/13, 첫 초안 D 위반 7/36, 최종본 0, 시도 4·3·2, $0.0155 |
+| 2026-12-17 | 회귀 게이트 (**test** 집계, push 전 훅, `71646d1`) | 파서 수정 뒤 회귀 확인. 이 값으로 바꾼 것 없음 | 기준선 | 같음 (631/632, 엄격 16/18, 40/40) |
 | 2026-12-17 | normalize·rules·retrieval (**dev**) | 파서: 머리말·끝 마침표 제거 | 863/869, 49/55, 60/60 | 같음 |
 | 2026-12-17 | run --suite all (**test** 재실행, `f9ec62b`) | Phase 05 완료 기준 ① 확인. 코드·설정 변경 없음 | 기준선 | 같음 (normalize 631/632, rules 엄격 16/18, retrieval hit@1 40/40·기권 8/8) |
 | 2026-12-17 | judge 신뢰도 v2 (**test** 문장 17건, 사람 라벨) | 첫 측정, 조정 없음 | - | kappa -0.13 (-0.25~0.00), 일치 13/17, AC1 0.70 → 참고용 |
