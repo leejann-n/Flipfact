@@ -3,11 +3,11 @@
 > Claude Code는 세션 시작 시 이 파일을 먼저 읽고, 끝날 때 `/wrap`으로 업데이트한다.
 
 ## 현재 위치
-- **Phase 05 평가 하네스 — GitHub Actions 확인만 남음 (2026-12-17)**. 테스트 767개·ruff·게이트 통과. 게이트: `uv run python -X utf8 -m flipfact.eval.gate`(push 전 훅·`/wrap`·CI), 통합 러너: `-m flipfact.eval.run --suite all`.
-  - **완료 기준**: ① `run --suite all --split test` 동작 ✔(2026-12-17 `--allow-rerun`으로 실행, 값은 기준선과 같음) ② 게이트가 저하를 잡음 △: 로컬 pre-push와 CI 흉내(새 클론)에서 확인, **GitHub Actions에서는 미확인**(데모 PR 미생성) ③ judge-사람 kappa와 95% 구간 기록 ✔: kappa -0.13(-0.25~0.00), n=17 → **"참고용"**.
+- **Phase 05 평가 하네스 — 완료 (judge는 "참고용"으로 한계 명시) (2026-12-17)**. 테스트 767개·ruff·게이트 통과. 다음은 Phase 06(OCR). 게이트: `uv run python -X utf8 -m flipfact.eval.gate`(push 전 훅·`/wrap`·CI), 통합 러너: `-m flipfact.eval.run --suite all`.
+  - **완료 기준**: ① `run --suite all --split test` 동작 ✔(2026-12-17 `--allow-rerun`으로 실행, 값은 기준선과 같음) ② 게이트가 저하를 잡음 ✔: 로컬 pre-push, 새 클론, **GitHub Actions([PR #1](https://github.com/leejann-n/Flipfact/pull/1), 게이트 단계 실패)** ③ judge-사람 kappa와 95% 구간 기록 ✔: kappa -0.13(-0.25~0.00), n=17 → "참고용".
   - **Phase 05 프롬프트와 다르게 간 곳**: 사람 채점 50건 + dev 10건 → 30건/50건 단계 규칙(ADR-023), 실제 17건, dev 라벨 없이 오류 주입으로 조정. judge는 의미 일치만 맡고 가드레일 준수는 결정적 채점(ADR-025).
-  - **알아둘 것**: ① judge 점수는 지표로 쓰지 않는다. ② test 리포트 12건과 judge 표본은 이미 썼으므로 judge·초안 프롬프트를 바꾸면 새 평가 문장이 필요하다. ③ 첫 초안의 '해당 가능성' 번짐은 D10이 막을 뿐 줄지 않았다(백로그). ④ GitHub의 `main` CI 결과도 확인하지 못했다(`gh` 없음).
-  - **남은 일**: 데모 PR을 열어 CI 실패 확인·캡처 → 원격 `demo/gate-regression` 삭제 → Phase 05 완료 처리. Phase 06 전에 파서 `[전성분]` 머리말(백로그).
+  - **알아둘 것**: ① judge 점수는 지표로 쓰지 않는다. ② test 리포트 12건과 judge 표본은 이미 썼으므로 judge·초안 프롬프트를 바꾸면 새 평가 문장이 필요하다. ③ 첫 초안의 '해당 가능성' 번짐은 D10이 막을 뿐 줄지 않았다(백로그). ④ GitHub의 `main` CI 결과는 확인한 기록이 없다(`gh` 없음).
+  - **남은 일**: Phase 06 전에 파서 `[전성분]` 머리말·끝 마침표(백로그). Actions 탭에서 `main`의 CI가 통과하는지 확인.
 - 아래는 Phase 04 완료 시점의 기록이다.
 - **Phase 04 분석 에이전트 — 완료 (2026-12-16)**. 테스트 638개·ruff 통과. 완료 기준 3개 충족(아래). 에이전트 문장 품질은 평가하지 않았고 개선을 주장하지 않는다. 다음은 Phase 05(평가 하네스).
   - 끝난 것: `AnthropicLLM`(ADR-003 채택), 비용 계측·예산 가드(ADR-020), 그래프와 verify(결정적 D1~D9 → LLM 검사, ADR-019), 의료 가드, CLI(`scripts/cli_agent.py`, `.env`의 모델 그대로 `--model` 없이 동작 확인), 프롬프트 v3, verify 로그(`data/processed/verify_log.jsonl`), ADR-021(규칙 기준 지식 검색)·ADR-022(별표 1 조건 분류).
@@ -36,6 +36,10 @@
 
 ## 세션 로그
 <!-- 최신이 위로. 형식: ### YYYY-MM-DD / Phase NN — 한 일, 막힌 점, 다음 할 일 -->
+
+### 2026-12-17 / Phase 05 — 완료
+- 사용자가 [PR #1](https://github.com/leejann-n/Flipfact/pull/1)을 열어 CI의 "Eval regression gate" 단계가 실행돼 실패하는 것을 확인하고 캡처했다(`docs/assets/05_ci_gate_fail.png`, retrieval abstain 1.0 → 0.0, hit@1 1.0 → 0.925, mrr 1.0 → 0.9625). 원격 `demo/gate-regression`은 삭제했고(PR은 병합하지 않음) 로컬 브랜치는 남겼다.
+- Phase 05 완료 기준 3개 충족. 다음: 파서 `[전성분]` 머리말 → Phase 06.
 
 ### 2026-12-17 / Phase 05 — 마무리 뒤 후속 (사용자 승인)
 - ADR-024 추가(게이트 단계는 앞 단계가 실패해도 실행), ADR-019 결과(L1은 보조 장치, 안전은 결정적 검사. 의미 오류는 규칙도 못 잡음), Phase 11에서 judge 재측정 메모, PORTFOLIO_STORY 에피소드 #4 작성.

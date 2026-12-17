@@ -48,7 +48,7 @@ Phase가 끝날 때마다 아래 항목을 `docs/assets/`에 남긴다. 나중�
 | 02 | 단계별 정확도 막대그래프 (exact → fuzzy → embed), 오매칭 사례 표 |
 | 03 | CLI 데모 터미널 GIF, 규정 검사 결과 스크린샷 |
 | 04 | LangGraph 그래프 다이어그램, 검증 노드가 claim을 거른 전후 비교 |
-| 05 | 평가 결과 요약 표(`assets/05_eval_summary.md`, 있음), CI가 회귀를 잡아 실패한 화면 캡처(로컬 기록 `assets/05_gate_failure.md`만 있음, GitHub Actions 화면은 없음) |
+| 05 | 평가 결과 요약 표(`assets/05_eval_summary.md`, 있음), CI가 회귀를 잡아 실패한 화면 캡처(있음: `assets/05_ci_gate_fail.png`, [PR #1](https://github.com/leejann-n/Flipfact/pull/1), 설명은 `assets/05_gate_failure.md`) |
 | 06 | OCR 비교 표 (정확도, 비용, 속도), 실패 이미지 예시 |
 | 07 | 웹 데모 GIF (사진 업로드 → 리포트 → 근거 각주 클릭) |
 | 08 | 루틴 충돌 경고 화면, 반응 기록 분석 화면 |
