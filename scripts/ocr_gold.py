@@ -25,7 +25,7 @@ from flipfact.ingest.manifest import sha256_file
 from flipfact.ingest.ocr_manifest import read_image_manifest
 from flipfact.ingest.ocr_split import read_split
 from flipfact.observability.cost import BudgetGuard, CostMeter
-from flipfact.ocr.preprocess import limit_long_edge, load_image, to_jpeg_bytes
+from flipfact.ocr.preprocess import load_image
 
 EVAL_DIR = Path("data/eval")
 WORK_DIR = Path("data/processed/ocr_gold")  # 사람이 볼 그림과 질문 (gitignore)
@@ -94,10 +94,7 @@ def draft(ids: list[str], max_cost: float, confirm: bool) -> None:
         )
         for vendor, (cls, model, key) in makers.items()
     }
-    images = []
-    for image_id, path in image_paths(ids).items():
-        small = limit_long_edge(load_image(path), config.OCR_VISION_MAX_EDGE_PX)
-        images.append((image_id, to_jpeg_bytes(small, quality=config.OCR_JPEG_QUALITY), small.size))
+    images = [(image_id, load_image(path)) for image_id, path in image_paths(ids).items()]
 
     def save(record: Draft) -> None:
         path = drafts_path(split_of(record.image_id))
