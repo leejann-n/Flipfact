@@ -14,7 +14,7 @@ from pydantic import BaseModel
 from rapidfuzz import fuzz
 
 from flipfact import config
-from flipfact.clients.llm import estimate_tokens
+from flipfact.clients.llm import LLMRefusalError, LLMTruncatedError, estimate_tokens
 from flipfact.clients.vision_llm import VisionClient
 from flipfact.normalize.parser import parse_ingredients
 from flipfact.observability.cost import cost_usd
@@ -66,8 +66,8 @@ def ingredient_names(text: str) -> list[str]:
 
 
 def _key(name: str) -> str:
-    """대소문자와 띄어쓰기 차이는 묻지 않는다."""
-    return "".join(unicodedata.normalize("NFC", name).casefold().split())
+    """대소문자·띄어쓰기·하이픈 차이는 같은 것으로 본다(줄 끝에서 "CHLO-/RIDE"로 끊긴다)."""
+    return "".join(unicodedata.normalize("NFC", name).casefold().replace("-", "").split())
 
 
 def align(a: Sequence[str], b: Sequence[str]) -> list[Segment]:
@@ -78,7 +78,10 @@ def align(a: Sequence[str], b: Sequence[str]) -> list[Segment]:
     segments: list[Segment] = []
     for tag, i1, i2, j1, j2 in opcodes:
         if tag == "equal":
-            segments += [Segment(names=(n,), position=i1 + k + 1) for k, n in enumerate(a[i1:i2])]
+            segments += [
+                Segment(names=(min(a[i], b[j], key=len),), position=i + 1)  # 끊긴 표기보다 짧은 쪽
+                for i, j in zip(range(i1, i2), range(j1, j2), strict=True)
+            ]
             continue
         # 개수가 같은 바뀜은 하나씩, 나눔·합침·빠짐은 한 번에 묻는다
         pairs = (
@@ -119,6 +122,7 @@ def draft_images(
     *,
     done: set[tuple[str, str]],
     save: Callable[[Draft], None],
+    on_error: Callable[[str, str, Exception], None] | None = None,
 ) -> None:
     """큰 이미지부터 부른다(토큰 추정 오차가 가장 잘 드러난다). 답은 받는 즉시 저장한다."""
     for image_id, image in sorted(images, key=lambda x: -x[1].width * x[1].height):
@@ -128,7 +132,13 @@ def draft_images(
             sized = limit_long_edge(image, client.max_edge)  # 회사마다 받을 수 있는 크기가 다르다
             data = to_jpeg_bytes(sized, quality=config.OCR_JPEG_QUALITY)
             estimate = client.image_tokens(*sized.size) + estimate_tokens(prompt)
-            text = client.read_text(data, prompt)
+            try:
+                text = client.read_text(data, prompt)
+            except (LLMTruncatedError, LLMRefusalError) as error:
+                if on_error is None:
+                    raise
+                on_error(image_id, vendor, error)  # 한 장의 실패로 남은 호출을 버리지 않는다
+                continue
             usage = client.last_usage
             assert usage is not None
             save(
@@ -193,6 +203,76 @@ def score_names(
         fn=sum(expected.values()) - tp,
         truncated_hit=sum((found & Counter(map(_key, truncated))).values()),
         truncated_total=len(truncated),
+    )
+
+
+def silver_segments(openai: Draft, anthropic: Draft) -> list[Segment]:
+    """교차 실버 라벨 (ADR-031). 정해 둔 두 정답 모델의 초안만 받는다.
+
+    비교 후보(RapidOCR, Haiku)의 출력이 정답에 섞이면 그 후보에게 유리해진다.
+    """
+    expected = (config.OCR_GOLD_OPENAI_MODEL, config.OCR_GOLD_ANTHROPIC_MODEL)
+    if (openai.model, anthropic.model) != expected or openai.image_id != anthropic.image_id:
+        raise ValueError(f"실버 라벨은 {expected}의 같은 사진 초안으로만 만든다")
+    return align(ingredient_names(openai.text), ingredient_names(anthropic.text))
+
+
+def disputed_count(segment: Segment) -> int:
+    """불일치 자리에 있을 수 있는 성분 수(두 초안 중 많은 쪽)."""
+    assert segment.options is not None
+    return max([1, *(len(ingredient_names(o)) for o in segment.options if o)])
+
+
+def score_against(predicted: Sequence[str], segments: Sequence[Segment]) -> Score:
+    """실버 라벨 채점. 일치한 성분만 정답이고, 불일치 자리에 온 예측은 맞음도 틀림도 아니다.
+
+    순서를 맞춰 보고, 정답에 없는 예측은 그 자리의 불일치 성분 수까지만 눈감는다.
+    """
+    anchors: list[str] = []
+    gaps = [0]  # gaps[i]: i번째 일치 성분 앞의 불일치 성분 수
+    for segment in segments:
+        if segment.options is None:
+            anchors.append(segment.names[0])
+            gaps.append(0)
+        else:
+            gaps[-1] += disputed_count(segment)
+    matcher = SequenceMatcher(
+        None, [_key(n) for n in predicted], [_key(n) for n in anchors], autojunk=False
+    )
+    tp = fp = fn = 0
+    used: set[int] = set()
+    for tag, i1, i2, j1, j2 in matcher.get_opcodes():
+        if tag == "equal":
+            tp += i2 - i1
+            continue
+        allowed = sum(gaps[j] for j in range(j1, j2 + 1) if j not in used)
+        used.update(range(j1, j2 + 1))
+        fp += max(0, (i2 - i1) - allowed)
+        fn += j2 - j1
+    return Score(tp=tp, fp=fp, fn=fn)
+
+
+class SilverGaps(BaseModel):
+    disputed: int  # 채점에서 빠진 불일치 구간 수
+    missed: list[str]  # 기준 정답에는 있는데 실버 라벨에 없는 성분
+    wrong: list[str]  # 두 모델이 똑같이 읽었지만 기준 정답에 없는 성분
+    missed_truncated: list[str]
+
+
+def silver_gaps(
+    segments: Sequence[Segment], gold: Sequence[str], *, truncated: Sequence[str] = ()
+) -> SilverGaps:
+    agreed = [s.names[0] for s in segments if s.options is None]
+    kept = Counter(map(_key, agreed))
+    expected = Counter(map(_key, gold))
+    lost, extra = expected - kept, kept - expected
+    missed = [n for n in gold if _key(n) in lost]
+    cut = {_key(t) for t in truncated}
+    return SilverGaps(
+        disputed=sum(s.options is not None for s in segments),
+        missed=missed,
+        wrong=[n for n in agreed if _key(n) in extra],
+        missed_truncated=[n for n in missed if _key(n) in cut],
     )
 
 

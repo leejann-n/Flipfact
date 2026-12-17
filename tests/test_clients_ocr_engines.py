@@ -73,7 +73,8 @@ def test_postprocess_engine_skips_the_llm_when_ocr_found_nothing() -> None:
 
 
 def test_prompts_exist() -> None:
-    assert load_prompt("ocr_transcribe_v1").strip() and load_prompt("ocr_postprocess_v1").strip()
+    for name in ("ocr_transcribe_v1", "ocr_transcribe_en_v1", "ocr_postprocess_v1"):
+        assert load_prompt(name).strip()
 
 
 def test_rapidocr_is_built_with_the_configured_model_and_orientation_classifier(

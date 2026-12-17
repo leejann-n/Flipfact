@@ -66,10 +66,11 @@ INGREDIENT_ID_HEX_LENGTH = 12
 
 # OCR 비교 (Phase 06)
 OCR_GOLD_ANTHROPIC_MODEL = "claude-sonnet-5-5"
-OCR_GOLD_OPENAI_MODEL = "gpt-5.4-mini"  # 30장에 쓸지는 r-latin-10 원인 확인 뒤 정한다
+OCR_GOLD_OPENAI_MODEL = "gpt-5.4-mini"
 OCR_OPENAI_REASONING_EFFORT = "medium"  # 모델 기본값
 OCR_VISION_MAX_EDGE_PX = 2576  # Claude 고해상도 등급의 긴 변 상한
-OCR_OPENAI_MAX_EDGE_PX = 5120  # 정답 초안은 원본 크기로. 30,000패치를 넘으면 API가 거절한다
+# 원본 크기(4254px)로 보내면 선명한 사진에서도 목록을 지어냈다(ADR-031). 2576px에서는 정확히 읽었다
+OCR_OPENAI_MAX_EDGE_PX = 2576
 OCR_JPEG_QUALITY = 95
 OCR_MAX_OUTPUT_TOKENS = 8192  # 생각 토큰도 여기에 포함된다
 OCR_TYPICAL_OUTPUT_TOKENS = 900  # 추정(dry-run용). 실제 사용량은 호출 뒤에 기록한다

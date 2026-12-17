@@ -3,6 +3,8 @@
 import pytest
 from PIL import Image
 
+from flipfact import config
+from flipfact.clients.llm import LLMTruncatedError
 from flipfact.clients.vision_llm import FakeVision
 from flipfact.eval.ocr_gold import (
     Draft,
@@ -14,7 +16,10 @@ from flipfact.eval.ocr_gold import (
     ingredient_names,
     locate_line,
     resolve,
+    score_against,
     score_names,
+    silver_gaps,
+    silver_segments,
 )
 
 HAIKU = "claude-haiku-5-5"
@@ -218,3 +223,65 @@ def test_score_counts_repeats_and_reports_truncated_recall_separately() -> None:
     assert (score.tp, score.fp, score.fn) == (2, 2, 1)
     assert (score.truncated_hit, score.truncated_total) == (1, 2)
     assert score.f1 == pytest.approx(4 / 7)
+
+
+def test_line_break_hyphens_do_not_make_a_disagreement() -> None:
+    segments = align(["SODIUM CHLO- RIDE"], ["Sodium Chloride"])
+
+    assert [(s.options, s.names) for s in segments] == [(None, ("Sodium Chloride",))]
+
+
+def test_predictions_in_a_disputed_slot_are_neither_right_nor_wrong() -> None:
+    segments = align(["A", "x", "C"], ["A", "y", "C"])
+
+    assert score_against(["A", "anything", "C"], segments).model_dump()["fp"] == 0
+    extra = score_against(["A", "p", "q", "C"], segments)
+    assert (extra.tp, extra.fp, extra.fn) == (2, 1, 0)
+    outside = score_against(["q", "A", "C", "r"], segments)
+    assert (outside.tp, outside.fp, outside.fn) == (2, 2, 0)
+    assert score_against(["A"], segments).fn == 1
+
+
+def _draft(model: str, text: str) -> Draft:
+    return Draft(image_id="i", vendor="v", model=model, text=text, input_tokens=1,
+                 output_tokens=1, estimated_input_tokens=1, cost_usd=0)  # fmt: skip
+
+
+def test_silver_labels_are_built_only_from_the_two_gold_models() -> None:
+    sonnet = _draft(config.OCR_GOLD_ANTHROPIC_MODEL, "A, B")
+
+    segments = silver_segments(_draft(config.OCR_GOLD_OPENAI_MODEL, "A, X"), sonnet)
+
+    assert [s.names for s in segments if not s.options] == [("A",)]
+    with pytest.raises(ValueError):
+        silver_segments(_draft("claude-haiku-5-5", "A, B"), sonnet)
+
+
+class Truncating(FakeVision):
+    def read_text(self, image_jpeg: bytes, prompt: str) -> str:
+        raise LLMTruncatedError("cut")
+
+
+def test_one_truncated_answer_is_reported_and_the_rest_still_run() -> None:
+    saved: list[Draft] = []
+    failed: list[tuple[str, str]] = []
+    both = {"openai": Truncating(model=HAIKU), "anthropic": FakeVision(["a", "b"], model=HAIKU)}
+
+    def note(image_id: str, vendor: str, error: Exception) -> None:
+        failed.append((image_id, vendor))
+
+    draft_images(IMAGES, both, "p", done=set(), save=saved.append, on_error=note)
+
+    assert failed == [("large", "openai"), ("small", "openai")]
+    assert [d.vendor for d in saved] == ["anthropic", "anthropic"]
+
+
+def test_silver_gaps_list_what_the_silver_label_loses_or_gets_wrong() -> None:
+    segments = align(["A", "B", "Cx", "D"], ["A", "y", "Cx", "D"])
+
+    gaps = silver_gaps(segments, ["a", "B", "C", "D"], truncated=["B", "D"])
+
+    assert gaps.disputed == 1
+    assert gaps.missed == ["B", "C"]
+    assert gaps.wrong == ["Cx"]
+    assert gaps.missed_truncated == ["B"]

@@ -5,6 +5,7 @@ uv run python scripts/ocr_gold.py pick                      # 작업 시간을 �
 uv run python scripts/ocr_gold.py draft --ids ... --confirm-large-model --max-cost 0.6
 uv run python scripts/ocr_gold.py review --ids ...          # 불일치 질문과 위치 그림 (로컬)
 uv run python scripts/ocr_gold.py record --answers <json>   # 사용자가 고른 답만 기록
+uv run python scripts/ocr_gold.py silver --ids ...          # 교차 실버 라벨 정답 (ADR-031, 로컬)
 """
 
 import argparse
@@ -30,6 +31,8 @@ from flipfact.eval.ocr_gold import (
     ingredient_names,
     locate_line,
     score_names,
+    silver_gaps,
+    silver_segments,
 )
 from flipfact.ingest.manifest import sha256_file
 from flipfact.ingest.ocr_manifest import read_image_manifest
@@ -52,6 +55,9 @@ DECISION_FIELDS = (
     "flags",
 )
 PROMPT_NAME = "ocr_transcribe_v1"
+REVIEWED_MODELS = ("gpt-5.6-luna", config.OCR_GOLD_ANTHROPIC_MODEL)  # AI 판독 답이 가리키는 초안
+GOLD_MODELS = {"openai": config.OCR_GOLD_OPENAI_MODEL, "anthropic": config.OCR_GOLD_ANTHROPIC_MODEL}
+AI_READ_NAME = "ocr_gold_ai_read.jsonl"  # dev 3장, 실버 라벨과 견줄 기준
 
 
 def rows_by_id() -> dict:
@@ -97,8 +103,8 @@ def draft(ids: list[str], max_cost: float, confirm: bool) -> None:
     meter = CostMeter(f"ocr-gold-{time.strftime('%Y%m%d-%H%M%S')}", config.LLM_CALL_LOG_PATH)
     guard = BudgetGuard(max_cost)
     makers = {
-        "openai": (OpenAIVision, settings.openai_vision_model, settings.openai_api_key),
-        "anthropic": (AnthropicVision, config.OCR_GOLD_ANTHROPIC_MODEL, settings.anthropic_api_key),
+        "openai": (OpenAIVision, GOLD_MODELS["openai"], settings.openai_api_key),
+        "anthropic": (AnthropicVision, GOLD_MODELS["anthropic"], settings.anthropic_api_key),
     }
     clients = {
         vendor: MeteredVision(
@@ -118,8 +124,12 @@ def draft(ids: list[str], max_cost: float, confirm: bool) -> None:
             flush=True,
         )
 
-    done = {(d.image_id, d.vendor) for d in read_drafts()}
-    draft_images(images, clients, load_prompt(PROMPT_NAME), done=done, save=save)
+    def failed(image_id: str, vendor: str, error: Exception) -> None:
+        print(f"{image_id} {vendor}: 초안 실패 ({type(error).__name__})", flush=True)
+
+    done = {(d.image_id, d.vendor) for d in read_drafts() if d.model == GOLD_MODELS[d.vendor]}
+    prompt = load_prompt(PROMPT_NAME)
+    draft_images(images, clients, prompt, done=done, save=save, on_error=failed)
     print(f"이번 실행 합계 ${meter.total_usd:.4f}")
 
 
@@ -203,12 +213,23 @@ def trials_path(split: str) -> Path:
     return EVAL_DIR / split / "ocr_gold_model_trials.jsonl"
 
 
-def trial(ids: list[str], model: str, max_cost: float, confirm: bool) -> None:
+def trial(
+    ids: list[str],
+    model: str,
+    max_cost: float,
+    confirm: bool,
+    max_edge: int | None,
+    prompt_name: str,
+    label: str,
+) -> None:
     meter = CostMeter(f"ocr-trial-{time.strftime('%Y%m%d-%H%M%S')}", config.LLM_CALL_LOG_PATH)
     client = OpenAIVision(
         model, api_key=config.get_settings().openai_api_key, confirm_large_model=confirm
     )
-    clients = {model: MeteredVision(client, meter, BudgetGuard(max_cost), node="ocr_gold_trial")}
+    client.max_edge = max_edge or client.max_edge
+    clients = {
+        label or model: MeteredVision(client, meter, BudgetGuard(max_cost), node="ocr_gold_trial")
+    }
     images = [(image_id, load_image(path)) for image_id, path in image_paths(ids).items()]
     path = trials_path("dev")
     if any(split_of(i) != "dev" for i in ids):
@@ -224,7 +245,7 @@ def trial(ids: list[str], model: str, max_cost: float, confirm: bool) -> None:
             flush=True,
         )
 
-    draft_images(images, clients, load_prompt(PROMPT_NAME), done=done, save=save)
+    draft_images(images, clients, load_prompt(prompt_name), done=done, save=save)
     print(f"이번 실행 합계 ${meter.total_usd:.4f}")
 
 
@@ -234,7 +255,7 @@ def read_csv(path: Path) -> list[dict[str, str]]:
 
 
 def gold_for(image_id: str) -> tuple[list[str], list[str], set[str]]:
-    drafts = {(d.image_id, d.vendor): d.text for d in read_drafts()}
+    drafts = {(d.image_id, d.vendor): d.text for d in read_drafts() if d.model in REVIEWED_MODELS}
     segments = align(
         ingredient_names(drafts[image_id, "openai"]),
         ingredient_names(drafts[image_id, "anthropic"]),
@@ -252,7 +273,7 @@ def gold(ids: list[str]) -> None:
         chosen = [i for i in ids if split_of(i) == split]
         if not chosen:
             continue
-        path = EVAL_DIR / split / "ocr_gold.jsonl"
+        path = EVAL_DIR / split / AI_READ_NAME
         old = (
             {
                 r["image_id"]: r
@@ -273,9 +294,44 @@ def gold(ids: list[str]) -> None:
         )
 
 
+def silver(ids: list[str]) -> None:
+    """두 정답 모델이 똑같이 읽은 성분만 정답으로 쓴다. 후보(RapidOCR, Haiku) 결과는 읽지 않는다."""
+    drafts = {(d.image_id, d.model): d for d in read_drafts()}
+    reference = {
+        r["image_id"]: r
+        for split in ("dev", "test")
+        if (path := EVAL_DIR / split / AI_READ_NAME).exists()
+        for r in map(json.loads, path.read_text(encoding="utf-8").splitlines())
+    }
+    for split in ("dev", "test"):
+        rows = []
+        for image_id in sorted(i for i in ids if split_of(i) == split):
+            pair = [drafts.get((image_id, GOLD_MODELS[v])) for v in ("openai", "anthropic")]
+            if None in pair:
+                print(f"{image_id}: 초안이 모자라 뺀다")
+                continue
+            segments = silver_segments(*pair)
+            agreed = sum(s.options is None for s in segments)
+            disputed = len(segments) - agreed
+            rows.append({"image_id": image_id, "label": "cross_silver", "agreed": agreed,
+                         "disputed": disputed, "segments": [s.model_dump() for s in segments]})  # fmt: skip
+            print(f"{image_id}: 일치 {agreed}, 불일치 구간 {disputed}")
+            if image_id in reference:
+                gold = reference[image_id]
+                gaps = silver_gaps(segments, gold["names"], truncated=gold["edge_truncated"])
+                print(
+                    f"  AI 판독 정답 대비 누락 {gaps.missed} (잘림 {len(gaps.missed_truncated)}), 다른 성분 {gaps.wrong}"
+                )
+        if rows:
+            path = EVAL_DIR / split / "ocr_gold.jsonl"
+            text = "".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows)
+            path.write_text(text, encoding="utf-8", newline="\n")
+
+
 def compare(ids: list[str]) -> None:
     """초안 모델마다 확정 답과 대조한 점수, Sonnet 초안과의 불일치 질문 수, 비용."""
-    records = read_drafts() + read_jsonl(trials_path("dev"))
+    trials = read_jsonl(trials_path("dev"))
+    records = read_drafts() + [t.model_copy(update={"model": t.vendor}) for t in trials]
     by_model: dict[str, dict[str, Draft]] = {}
     for d in records:
         by_model.setdefault(d.model, {})[d.image_id] = d
@@ -311,13 +367,16 @@ def main() -> None:
     drafting.add_argument("--ids", nargs="+", required=True)
     drafting.add_argument("--max-cost", type=float, required=True)
     drafting.add_argument("--confirm-large-model", action="store_true")
-    for name in ("review", "gold", "compare"):
+    for name in ("review", "gold", "compare", "silver"):
         sub.add_parser(name).add_argument("--ids", nargs="+", required=True)
     trying = sub.add_parser("trial")
     trying.add_argument("--ids", nargs="+", required=True)
     trying.add_argument("--model", required=True)
     trying.add_argument("--max-cost", type=float, required=True)
     trying.add_argument("--confirm-large-model", action="store_true")
+    trying.add_argument("--max-edge", type=int)
+    trying.add_argument("--prompt", default=PROMPT_NAME)
+    trying.add_argument("--label", default="")
     sub.add_parser("record").add_argument("--answers", type=Path, required=True)
     args = parser.parse_args()
     if args.command == "pick":
@@ -327,11 +386,21 @@ def main() -> None:
     elif args.command == "review":
         review(args.ids)
     elif args.command == "trial":
-        trial(args.ids, args.model, args.max_cost, args.confirm_large_model)
+        trial(
+            args.ids,
+            args.model,
+            args.max_cost,
+            args.confirm_large_model,
+            args.max_edge,
+            args.prompt,
+            args.label,
+        )
     elif args.command == "gold":
         gold(args.ids)
     elif args.command == "compare":
         compare(args.ids)
+    elif args.command == "silver":
+        silver(args.ids)
     else:
         record(args.answers)
 
