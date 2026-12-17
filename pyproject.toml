@@ -9,10 +9,15 @@ dependencies = [
     "chromadb>=1.5.9",
     "httpx>=0.29.0",
     "langgraph>=1.3.3",
+    "numpy>=2.5.5",
+    "onnxruntime>=1.32.0",
+    "openai>=3.72.0",
+    "pillow>=12",
     "pydantic>=2.7",
     "pydantic-settings>=2.3",
     "pyyaml>=6.0.5",
     "rapidfuzz>=3.14.7",
+    "rapidocr>=3.10.1",
     "sentence-transformers>=6.3.0",
 ]
 
