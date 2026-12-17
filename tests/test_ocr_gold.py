@@ -8,11 +8,13 @@ from flipfact.eval.ocr_gold import (
     Draft,
     EstimateOffError,
     align,
+    build_gold,
     decision_row,
     draft_images,
     ingredient_names,
     locate_line,
     resolve,
+    score_names,
 )
 
 HAIKU = "claude-haiku-5-5"
@@ -200,3 +202,19 @@ def test_a_typed_answer_keeps_its_value_and_flags() -> None:
 def test_an_answer_without_a_source_or_with_an_unknown_choice_is_rejected(answer) -> None:
     with pytest.raises((KeyError, ValueError)):
         decision_row("r-ko-01", ITEM, answer)
+
+
+def test_gold_is_agreed_names_plus_choices_with_flags_matched_by_name() -> None:
+    segments = align(["A", "B", "C"], ["A", "X", "C"])
+
+    assert build_gold(segments, {0: "X, Y"}, ["y"]) == (["A", "X", "Y", "C"], ["Y"])
+    with pytest.raises(ValueError):
+        build_gold(segments, {0: "X"}, ["nope"])
+
+
+def test_score_counts_repeats_and_reports_truncated_recall_separately() -> None:
+    score = score_names(["a", "a", "B C", "z"], ["A", "bc", "d"], truncated=["d", "bc"])
+
+    assert (score.tp, score.fp, score.fn) == (2, 2, 1)
+    assert (score.truncated_hit, score.truncated_total) == (1, 2)
+    assert score.f1 == pytest.approx(4 / 7)

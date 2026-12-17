@@ -5,6 +5,7 @@
 
 import re
 import unicodedata
+from collections import Counter
 from collections.abc import Callable, Mapping, Sequence
 from difflib import SequenceMatcher
 
@@ -152,6 +153,47 @@ def draft_images(
                     f"{image_id} {usage.model}: 입력 토큰 "
                     f"추정 {estimate}, 실제 {usage.input_tokens}"
                 )
+
+
+def build_gold(
+    segments: Sequence[Segment], choices: Mapping[int, str], truncated: Sequence[str]
+) -> tuple[list[str], list[str]]:
+    """(정답 성분, 그중 끝이 잘린 성분). 표시한 이름이 정답에 없으면 오타로 보고 멈춘다."""
+    names = resolve(segments, choices)
+    by_key = {_key(n): n for n in names}
+    missing = [t for t in truncated if _key(t) not in by_key]
+    if missing:
+        raise ValueError(f"잘림 표시한 이름이 정답에 없다: {missing}")
+    return names, [by_key[_key(t)] for t in truncated]
+
+
+class Score(BaseModel):
+    tp: int
+    fp: int
+    fn: int
+    truncated_hit: int = 0
+    truncated_total: int = 0
+
+    @property
+    def f1(self) -> float:
+        total = 2 * self.tp + self.fp + self.fn
+        return 2 * self.tp / total if total else 1.0
+
+
+def score_names(
+    predicted: Sequence[str], gold: Sequence[str], *, truncated: Sequence[str] = ()
+) -> Score:
+    """성분 글자 단위(대소문자·띄어쓰기 무시). 정규화를 거치는 채점은 U8에서 한다."""
+    found = Counter(map(_key, predicted))
+    expected = Counter(map(_key, gold))
+    tp = sum((found & expected).values())
+    return Score(
+        tp=tp,
+        fp=sum(found.values()) - tp,
+        fn=sum(expected.values()) - tp,
+        truncated_hit=sum((found & Counter(map(_key, truncated))).values()),
+        truncated_total=len(truncated),
+    )
 
 
 def decision_row(image_id: str, item: Mapping, answer: Mapping) -> dict[str, str | int]:

@@ -1,0 +1,12 @@
+image_id,ingredient,flag,source
+r-latin-14,KAOLIN,edge_truncated,llm_suggested_unconfirmed
+r-latin-14,COCOS NUCIFERA (COCONUT) FRUIT EXTRACT,edge_truncated,llm_suggested_unconfirmed
+r-latin-14,ZINGIBER OFFICINALE (GINGER) ROOT EXTRACT,edge_truncated,llm_suggested_unconfirmed
+r-latin-14,CYMBOPOGON SCHOENANTHUS EXTRACT,edge_truncated,llm_suggested_unconfirmed
+r-latin-14,RUBUS IDAEUS (RASPBERRY) FRUIT EXTRACT,edge_truncated,llm_suggested_unconfirmed
+r-latin-14,SANTALUM ALBUM (SANDALWOOD) EXTRACT,edge_truncated,llm_suggested_unconfirmed
+r-latin-14,MACROCYSTIS PYRIFERA (KELP) EXTRACT,edge_truncated,llm_suggested_unconfirmed
+r-latin-14,NASTURTIUM OFFICINALE EXTRACT,edge_truncated,llm_suggested_unconfirmed
+r-latin-14,MARANTA ARUNDINACEA ROOT EXTRACT,edge_truncated,llm_suggested_unconfirmed
+r-latin-14,LAVANDULA ANGUSTIFOLIA (LAVENDER) OIL,edge_truncated,llm_suggested_unconfirmed
+r-latin-14,CARBOMER,edge_truncated,llm_suggested_unconfirmed

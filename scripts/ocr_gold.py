@@ -12,6 +12,7 @@ import csv
 import json
 import random
 import time
+from collections import Counter
 from pathlib import Path
 
 from PIL import Image, ImageDraw
@@ -23,10 +24,12 @@ from flipfact.clients.vision_llm import AnthropicVision, MeteredVision, OpenAIVi
 from flipfact.eval.ocr_gold import (
     Draft,
     align,
+    build_gold,
     decision_row,
     draft_images,
     ingredient_names,
     locate_line,
+    score_names,
 )
 from flipfact.ingest.manifest import sha256_file
 from flipfact.ingest.ocr_manifest import read_image_manifest
@@ -69,13 +72,13 @@ def drafts_path(split: str) -> Path:
     return EVAL_DIR / split / "ocr_gold_drafts.jsonl"
 
 
+def read_jsonl(path: Path) -> list[Draft]:
+    lines = path.read_text(encoding="utf-8").splitlines() if path.exists() else []
+    return [Draft.model_validate_json(line) for line in lines]
+
+
 def read_drafts() -> list[Draft]:
-    return [
-        Draft.model_validate_json(line)
-        for split in ("dev", "test")
-        if drafts_path(split).exists()
-        for line in drafts_path(split).read_text(encoding="utf-8").splitlines()
-    ]
+    return read_jsonl(drafts_path("dev")) + read_jsonl(drafts_path("test"))
 
 
 def pick() -> None:
@@ -192,6 +195,114 @@ def record(answers: Path) -> None:
         writer.writerows(rows)
 
 
+FLAGS_PATH = Path("data/manual/ocr_gold_flags.csv")  # image_id, ingredient, flag, source
+
+
+def trials_path(split: str) -> Path:
+    """초안 모델을 비교하려고 만든 초안. 정답에는 쓰지 않는다."""
+    return EVAL_DIR / split / "ocr_gold_model_trials.jsonl"
+
+
+def trial(ids: list[str], model: str, max_cost: float, confirm: bool) -> None:
+    meter = CostMeter(f"ocr-trial-{time.strftime('%Y%m%d-%H%M%S')}", config.LLM_CALL_LOG_PATH)
+    client = OpenAIVision(
+        model, api_key=config.get_settings().openai_api_key, confirm_large_model=confirm
+    )
+    clients = {model: MeteredVision(client, meter, BudgetGuard(max_cost), node="ocr_gold_trial")}
+    images = [(image_id, load_image(path)) for image_id, path in image_paths(ids).items()]
+    path = trials_path("dev")
+    if any(split_of(i) != "dev" for i in ids):
+        raise ValueError("모델 비교는 dev 사진으로만 한다")
+    done = {(d.image_id, d.vendor) for d in read_jsonl(path)}
+
+    def save(record: Draft) -> None:
+        with path.open("a", encoding="utf-8", newline="\n") as f:
+            f.write(json.dumps(record.model_dump(), ensure_ascii=False) + "\n")
+        print(
+            f"{record.image_id} {record.model}: 입력 추정 {record.estimated_input_tokens} / 실제 {record.input_tokens}, "
+            f"출력 {record.output_tokens}, ${record.cost_usd:.4f}",
+            flush=True,
+        )
+
+    draft_images(images, clients, load_prompt(PROMPT_NAME), done=done, save=save)
+    print(f"이번 실행 합계 ${meter.total_usd:.4f}")
+
+
+def read_csv(path: Path) -> list[dict[str, str]]:
+    with path.open(encoding="utf-8", newline="") as f:
+        return list(csv.DictReader(f))
+
+
+def gold_for(image_id: str) -> tuple[list[str], list[str], set[str]]:
+    drafts = {(d.image_id, d.vendor): d.text for d in read_drafts()}
+    segments = align(
+        ingredient_names(drafts[image_id, "openai"]),
+        ingredient_names(drafts[image_id, "anthropic"]),
+    )
+    decided = [r for r in read_csv(DECISIONS_PATH) if r["image_id"] == image_id]
+    choices = {int(r["item"]) - 1: r["value"] for r in decided}  # 같은 항목은 마지막 답
+    flagged = [r["ingredient"] for r in read_csv(FLAGS_PATH) if r["image_id"] == image_id]
+    names, truncated = build_gold(segments, choices, flagged)
+    return names, truncated, {r["source"] for r in decided}
+
+
+def gold(ids: list[str]) -> None:
+    """확정한 답으로 정답 파일을 만든다. 두 초안이 일치한 성분은 아직 감사하지 않았다."""
+    for split in ("dev", "test"):
+        chosen = [i for i in ids if split_of(i) == split]
+        if not chosen:
+            continue
+        path = EVAL_DIR / split / "ocr_gold.jsonl"
+        old = (
+            {
+                r["image_id"]: r
+                for r in map(json.loads, path.read_text(encoding="utf-8").splitlines())
+            }
+            if path.exists()
+            else {}
+        )
+        for image_id in chosen:
+            names, truncated, sources = gold_for(image_id)
+            old[image_id] = {"image_id": image_id, "names": names, "edge_truncated": truncated,
+                             "sources": sorted(sources), "audited": False}  # fmt: skip
+            print(f"{image_id}: 성분 {len(names)}, 잘림 {len(truncated)}, 출처 {sorted(sources)}")
+        path.write_text(
+            "".join(json.dumps(old[i], ensure_ascii=False) + "\n" for i in sorted(old)),
+            encoding="utf-8",
+            newline="\n",
+        )
+
+
+def compare(ids: list[str]) -> None:
+    """초안 모델마다 확정 답과 대조한 점수, Sonnet 초안과의 불일치 질문 수, 비용."""
+    records = read_drafts() + read_jsonl(trials_path("dev"))
+    by_model: dict[str, dict[str, Draft]] = {}
+    for d in records:
+        by_model.setdefault(d.model, {})[d.image_id] = d
+    sonnet = by_model[config.OCR_GOLD_ANTHROPIC_MODEL]
+    golds = {i: gold_for(i) for i in ids}
+    for model, drafts in by_model.items():
+        total = Counter()
+        for image_id in ids:
+            if image_id not in drafts:
+                continue
+            names = ingredient_names(drafts[image_id].text)
+            score = score_names(names, golds[image_id][0], truncated=golds[image_id][1])
+            questions = sum(
+                bool(s.options) for s in align(names, ingredient_names(sonnet[image_id].text))
+            )
+            total.update(tp=score.tp, fp=score.fp, fn=score.fn, hit=score.truncated_hit,
+                         cut=score.truncated_total, questions=questions, images=1, cost=drafts[image_id].cost_usd)  # fmt: skip
+            print(
+                f"  {model} {image_id}: 맞음 {score.tp}, 틀림·추가 {score.fp}, 빠짐 {score.fn}, F1 {score.f1:.3f}"
+            )
+        f1 = 2 * total["tp"] / (2 * total["tp"] + total["fp"] + total["fn"])
+        print(
+            f"{model}: {total['images']}장 F1 {f1:.3f}, 잘린 성분 재현 {total['hit']}/{total['cut']}, "
+            f"Sonnet과 다른 질문 {total['questions']}, ${total['cost']:.4f}"
+        )
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="OCR 정답")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -200,7 +311,13 @@ def main() -> None:
     drafting.add_argument("--ids", nargs="+", required=True)
     drafting.add_argument("--max-cost", type=float, required=True)
     drafting.add_argument("--confirm-large-model", action="store_true")
-    sub.add_parser("review").add_argument("--ids", nargs="+", required=True)
+    for name in ("review", "gold", "compare"):
+        sub.add_parser(name).add_argument("--ids", nargs="+", required=True)
+    trying = sub.add_parser("trial")
+    trying.add_argument("--ids", nargs="+", required=True)
+    trying.add_argument("--model", required=True)
+    trying.add_argument("--max-cost", type=float, required=True)
+    trying.add_argument("--confirm-large-model", action="store_true")
     sub.add_parser("record").add_argument("--answers", type=Path, required=True)
     args = parser.parse_args()
     if args.command == "pick":
@@ -209,6 +326,12 @@ def main() -> None:
         draft(args.ids, args.max_cost, args.confirm_large_model)
     elif args.command == "review":
         review(args.ids)
+    elif args.command == "trial":
+        trial(args.ids, args.model, args.max_cost, args.confirm_large_model)
+    elif args.command == "gold":
+        gold(args.ids)
+    elif args.command == "compare":
+        compare(args.ids)
     else:
         record(args.answers)
 

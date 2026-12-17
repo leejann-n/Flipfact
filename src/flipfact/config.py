@@ -268,6 +268,7 @@ LLM_PRICES_USD_PER_MTOK: dict[str, dict[str, float]] = {
     "gpt-6.1-terra": {"input": 1.0, "output": 5.0},
     "gpt-6-luna": {"input": 0.1, "output": 0.5},
     "gpt-5.6-luna": {"input": 0.2, "output": 1.2},
+    "gpt-5.4-mini": {"input": 0.75, "output": 4.5},
     "fake": {"input": 0.0, "output": 0.0},  # 테스트용 FakeLLM
 }
 LLM_DEFAULT_MAX_COST_USD = 1.0  # 한 번 실행의 비용 상한
