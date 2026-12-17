@@ -29,3 +29,33 @@ r-latin-15,real,latin,4005808916887,https://images.openbeautyfacts.org/images/pr
 r-latin-16,real,latin,6001159113294,https://images.openbeautyfacts.org/images/products/600/115/911/3294/ingredients_fr.4.full.jpg,https://world.openbeautyfacts.org/product/6001159113294,CC BY-SA 3.0,2026-12-17,1144e2a43a17bd7d24299fa180e4c5e1f2a39b3f0683ba1eb0409f432b570874,1311,1200,glare
 r-latin-17,real,latin,4305615627427,https://images.openbeautyfacts.org/images/products/430/561/562/7427/ingredients_tr.7.full.jpg,https://world.openbeautyfacts.org/product/4305615627427,CC BY-SA 3.0,2026-12-17,31bb1f8473661f9abcef74f8a038f3cad12047d14dd4d384ed9482d01f3bc15f,2128,4608,glare
 r-latin-18,real,latin,3770001319148,https://images.openbeautyfacts.org/images/products/377/000/131/9148/ingredients_fr.7.full.jpg,https://world.openbeautyfacts.org/product/3770001319148,CC BY-SA 3.0,2026-12-17,cf6ba9f44c00eef6a0e8e7c6ac4bba869e78b0b110f9d90a86158402892754eb,2688,3226,glare
+s-ko-01,synthetic,ko,ko-024,,,,,bea9cf58ca4dc5cb8041292df6252387233a14200c886040cd17f804fe97372f,1100,196,clean
+s-ko-02,synthetic,ko,ko-020,,,,,93fd0643ef8a2272611ffb835089aa6f69b409cc5fb5d90790786ebb62d1bbc7,1100,254,blur
+s-ko-03,synthetic,ko,ko-004,,,,,9cf5031c494bb0d7e6f14dc32401b04700d9405a2f53ea2aef7d998709fff51d,1116,315,tilt
+s-ko-04,synthetic,ko,ko-008,,,,,0e135edb184d62a04411056b55f9e653cb0392d0c9965466462f795b2880364e,1100,196,glare
+s-ko-05,synthetic,ko,ko-042,,,,,3c4a354b8e14a66cb78943d42b7d2b8907baaf4655564065c8af3914c1a11ef1,1100,225,clean
+s-ko-06,synthetic,ko,ko-034,,,,,cd4bd0c08737afd41a6ac6b2f89ec38496eb380d95e8f29903a1f3c830ad5ef7,1100,196,blur
+s-ko-07,synthetic,ko,ko-001,,,,,036043d722f79e43d52c6b7307ff1fcf7dcb722fbf6b9187174f83a0dfad6b24,1122,465,tilt
+s-ko-08,synthetic,ko,ko-028,,,,,78598a8f61b9a6860f74999f40620eaaf9bc3144ff97e819707f79f77a49d9ba,1100,225,glare
+s-ko-09,synthetic,ko,ko-027,,,,,835b7258974edc66b1d21d68e10488ff4dcf48877914028bf9eca1930bedc03f,1100,254,clean
+s-ko-10,synthetic,ko,ko-040,,,,,291c55a007231358333f9bc380ed4fc49b09e6ad7889b361ef67bd58650a74ed,1100,225,blur
+s-ko-11,synthetic,ko,ko-022,,,,,60c546375354fd036fc6efad1403cc12e836a52c4b693b0571bfe87905251ec7,1110,262,tilt
+s-ko-12,synthetic,ko,ko-007,,,,,13c7537cddcb22b118b7a6848d9df881598388eef63ecad4ece5043797e749b7,1100,254,glare
+s-ko-13,synthetic,ko,ko-002,,,,,3bcff3e3c4613fba4a70e0412fa476b406cdfd9f493b904df64d56e1262aeb89,1100,283,clean
+s-ko-14,synthetic,ko,ko-030,,,,,c114c2951985ad54e4fe043b541e52b563142846acc32ab92b1884a9497554a2,1100,254,blur
+s-ko-15,synthetic,ko,ko-021,,,,,cc96ab0325aec8663d2e185a9a56e9e745a166bc6479f480fbb0564811af7d52,1114,307,tilt
+s-ko-16,synthetic,ko,ko-037,,,,,16689352ac6af411ec8b7575b04ca699f64ee03af3a56b20f8deb1e8bad28ffe,1100,283,glare
+s-ko-17,synthetic,ko,ko-012,,,,,445ddd4c8f37ff0d923c5621170b562507706f65dee5ec94a1ec16beba148153,1100,341,clean
+s-ko-18,synthetic,ko,ko-033,,,,,da8b663187ad607351214e9882b854ac266a1751cc57ffe1ecd09062c9f0d32a,1100,225,blur
+s-ko-19,synthetic,ko,ko-013,,,,,f6ce781cd78e81354e43ff0a8f83e5dc3584545f9b9202de71355f8e419e7ad8,1100,1095,clean
+s-ko-20,synthetic,ko,ko-003,,,,,16dffe37022df25642334616969ce62d2699afcaf833948cee8012e5ec6dd5b6,1100,254,blur
+s-ko-21,synthetic,ko,ko-016,,,,,ed93d99be57531e45e33db94ef9885ad8083454dbe50dbbdffc73c921ff0d87c,1138,517,tilt
+s-ko-22,synthetic,ko,ko-023,,,,,580be767f716e6ff73aab105352c05c7476ec32316ac4341cf974cdcdacff6d1,1100,196,glare
+s-ko-23,synthetic,ko,ko-035,,,,,7336d5a7e9c4e95f6eb5bd61b091c4ed3de87db3dc44ad9e13617cd3278a9733,1100,312,clean
+s-ko-24,synthetic,ko,ko-009,,,,,1e3c20c3a3d07c5aeacbd683ff478a92a97a9d683da6f4d12eb535952ec42869,1100,225,blur
+s-ko-25,synthetic,ko,ko-026,,,,,8ab3557a6e4f42ff53d4141e7b9b7aa564519fd9afc3240caed14c11da6822c1,1124,390,tilt
+s-ko-26,synthetic,ko,ko-032,,,,,77f8518c7a95b1da1643930512a6153238273d9b1896868af2df8efd21917f2c,1100,167,glare
+s-ko-27,synthetic,ko,ko-006,,,,,962a3460f108d0c76a3747fd32894d5a5f151c45bcc96fb638d5bae5ac8d043d,1100,196,clean
+s-ko-28,synthetic,ko,ko-041,,,,,d25c1dd4747a3255aab01e697c12efa66472079c43b480f76e135e1e10f75af0,1100,138,blur
+s-ko-29,synthetic,ko,ko-005,,,,,88e2898011227c76acc3ee650e10e93fa17a25c7a512aeeed72994f66e35653b,1128,423,tilt
+s-ko-30,synthetic,ko,ko-043,,,,,b833d13920985d6b8e61a1ad417de00bb5298a3666082fbd87008a78b7ee8c65,1100,312,glare
