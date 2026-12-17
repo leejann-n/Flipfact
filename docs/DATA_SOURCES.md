@@ -177,6 +177,11 @@
 - 후보는 공식 내보내기 파일(`https://static.openbeautyfacts.org/data/openbeautyfacts-products.jsonl.gz`, 데이터 페이지가 안내, 매일 갱신)에서 고른다. 검색 API는 쓰지 않는다.
 - 사진은 `images.openbeautyfacts.org/images/products/`에서 요청 간격 1초로 받는다.
 - 내보내기 파일과 사진은 커밋하지 않는다. `data/manifests/ocr_sources.csv`(내보내기 파일)와 사진 매니페스트에 URL·라이선스·sha256·접근일을 커밋한다.
-- 실행: `uv run python scripts/collect_ocr_photos.py fetch-export`, `... candidates`
+- 실행: `uv run python scripts/collect_ocr_photos.py fetch-export`, `... candidates`, `... queue`·`decide`(선별), `... select`(매니페스트)
+
+**선별과 태그** (`data/manual/ocr_screening.csv`, 사진 매니페스트는 `data/manifests/ocr_images.csv`)
+- `curved`: 병·튜브·파우치처럼 둥근 면에 인쇄돼 줄이 휘거나 가장자리 글자가 돌아간다.
+- `small_text`: 900px 칸의 모아보기에서는 성분 글자를 읽을 수 없고 원본에서는 읽힌다.
+- `glare`: 반사광이 성분 목록 글자 위에 걸쳐 일부가 옅어진다.
 
 **한계**: 법률 자문이 아니다. 사진을 저장소나 문서에 싣게 되면(실패 사례 등) 출처 링크와 라이선스를 같이 표시하고, 포장의 제3자 권리를 그때 다시 본다.

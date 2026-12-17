@@ -72,7 +72,7 @@ def classify_script(text: str) -> Script:
     return "latin" if latin / letters >= _LATIN_MAJORITY else "other"
 
 
-def _selected_images(record: dict[str, Any]) -> dict[str, tuple[str, dict[str, Any]]]:
+def selected_images(record: dict[str, Any]) -> dict[str, tuple[str, dict[str, Any]]]:
     """언어 -> (이미지 키, 이미지 정보). 언어 표시가 없는 사진은 제품의 대표 언어로 본다."""
     images = record.get("images")
     if not isinstance(images, dict):
@@ -91,7 +91,7 @@ def _selected_images(record: dict[str, Any]) -> dict[str, tuple[str, dict[str, A
     return found
 
 
-def _full_size(info: dict[str, Any]) -> tuple[int, int] | None:
+def full_size(info: dict[str, Any]) -> tuple[int, int] | None:
     full = (info.get("sizes") or {}).get("full") or {}
     try:
         return int(full["w"]), int(full["h"])
@@ -106,13 +106,13 @@ def _reference_text(record: dict[str, Any], lang: str, image_key: str) -> str:
     return (text or "").strip()
 
 
-def _brand(record: dict[str, Any]) -> str:
+def brand_of(record: dict[str, Any]) -> str:
     tags = record.get("brands_tags") or []
     raw = tags[0] if tags else (record.get("brands") or "").split(",")[0]
     return raw.strip().lower()
 
 
-def _language_order(record: dict[str, Any], langs: Iterable[str]) -> list[str]:
+def language_order(record: dict[str, Any], langs: Iterable[str]) -> list[str]:
     main = record.get("lang")
     preferred = ["ko", main, "en"]
     return sorted(langs, key=lambda x: (preferred.index(x) if x in preferred else 3, x))
@@ -123,10 +123,10 @@ def candidate_from_record(record: dict[str, Any]) -> ObfCandidate | None:
     code = str(record.get("code") or "")
     if not code:
         return None
-    images = _selected_images(record)
-    for lang in _language_order(record, images):
+    images = selected_images(record)
+    for lang in language_order(record, images):
         image_key, info = images[lang]
-        size = _full_size(info)
+        size = full_size(info)
         text = _reference_text(record, lang, image_key)
         items = [p for p in _ITEM_SEPARATOR.split(text) if p.strip()]
         if not size or max(size) < config.OCR_MIN_LONG_EDGE_PX or not info.get("rev"):
@@ -140,7 +140,7 @@ def candidate_from_record(record: dict[str, Any]) -> ObfCandidate | None:
             rev=str(info["rev"]),
             width=size[0],
             height=size[1],
-            brand=_brand(record),
+            brand=brand_of(record),
             product_name=(record.get("product_name") or "").strip(),
             reference_text=text,
         )
@@ -154,7 +154,7 @@ def summarize(records: Iterable[dict[str, Any]]) -> ObfSummary:
     scripts: Counter[str] = Counter()
     for record in records:
         summary.records += 1
-        images = _selected_images(record)
+        images = selected_images(record)
         if not images:
             continue
         summary.with_ingredient_image += 1
