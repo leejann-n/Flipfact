@@ -87,3 +87,22 @@ def test_middle_dot_lists_are_split_like_comma_lists() -> None:
 
 def test_a_single_middle_dot_inside_a_comma_list_stays() -> None:
     assert names("정제수, 병풀잎·줄기추출물, 향료") == ["정제수", "병풀잎·줄기추출물", "향료"]
+
+
+def test_drug_facts_label_keeps_active_and_inactive_ingredients() -> None:
+    text = "\n".join([
+        "Drug Facts", "Active ingredient (w/w)", "Purpose", "Homosalate 8%", "Zinc oxide 7.5%",
+        "Sun protectant/", "Warnings For external use only.", "Directions", "Apply as needed.",
+        "Inactive ingredients / Ingrédients inactifs", "Aqua, Glycerin,", "Carbomer.",
+    ])  # fmt: skip
+
+    section = extract_ingredient_section(text)
+
+    assert section.startswith("Homosalate 8%, Zinc oxide 7.5%, Aqua, Glycerin,")
+    assert "Warnings" not in section and "Purpose" not in section
+
+
+def test_inactive_heading_without_actives_is_enough() -> None:
+    section = extract_ingredient_section("Other text\nInactive ingredients: Aqua, Glycerin")
+
+    assert section == "Aqua, Glycerin"

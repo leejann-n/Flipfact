@@ -50,12 +50,14 @@ class Segment(BaseModel):
 
 
 _COMMA = re.compile(r",(?!\d)")  # "1,2-헥산다이올"은 나누지 않는다
+_PERCENT_BREAK = re.compile(r"(\d[ \t]*%)[ \t]*\r?\n")  # 함량 뒤 줄바꿈은 성분의 끝이다
 
 
 def ingredient_names(text: str) -> list[str]:
     """파서 결과. 잘린 라벨 때문에 괄호 짝이 안 맞아 뭉친 이름은 쉼표에서 다시 나눈다."""
     names = []
-    for token in parse_ingredients(extract_ingredient_section(text)):
+    section = _PERCENT_BREAK.sub(r"\1, ", extract_ingredient_section(text))
+    for token in parse_ingredients(section):
         name = token.text
         parts = [p.strip() for p in _COMMA.split(name)]
         cut = any(p.count("(") != p.count(")") for p in parts)
