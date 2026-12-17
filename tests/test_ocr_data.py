@@ -61,3 +61,12 @@ def test_stored_text_keeps_the_latency_of_the_first_reading() -> None:
     output = StoredOcr(_prediction("r", text="x, y")).read(None)
 
     assert (output.text, output.latency_seconds) == ("x, y", 1.5)
+
+
+def test_synthetic_gold_is_split_the_same_way_as_predictions() -> None:
+    rows = [_row("s", "synthetic", "ko-1")]
+    text = "정제수, 리모넨*제조과정에 인위적으로 첨가하지 않은 성분"
+
+    gold = gold_items(rows, silver={}, products={"ko-1": text}, truncated={})["s"]
+
+    assert gold.names == ["정제수", "리모넨"]

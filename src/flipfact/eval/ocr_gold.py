@@ -58,7 +58,9 @@ def ingredient_names(text: str) -> list[str]:
     names = []
     section = _PERCENT_BREAK.sub(r"\1, ", extract_ingredient_section(text))
     for token in parse_ingredients(section):
-        name = token.text
+        name = token.text.lstrip("* ").split("*")[0].strip()  # "*"부터는 각주다
+        if not name:
+            continue
         parts = [p.strip() for p in _COMMA.split(name)]
         cut = any(p.count("(") != p.count(")") for p in parts)
         # 조각이 모두 길어야 나눈다. CI (77491, 77492)처럼 괄호 안의 짧은 나열은 한 이름이다

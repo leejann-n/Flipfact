@@ -9,14 +9,13 @@ from collections.abc import Mapping, Sequence
 from pathlib import Path
 
 from flipfact import config
-from flipfact.eval.ocr_gold import Segment
+from flipfact.eval.ocr_gold import Segment, ingredient_names
 from flipfact.eval.ocr_metrics import Canon, ImageGold, ImageScore, score_image, summarize
 from flipfact.eval.ocr_runs import CONDITIONS, Prediction
 from flipfact.ingest.manifest import sha256_file
 from flipfact.ingest.ocr_manifest import ImageRow, read_image_manifest
 from flipfact.ingest.ocr_split import read_split
 from flipfact.ingest.products import load_available_records
-from flipfact.normalize.parser import parse_ingredients
 
 EVAL_DIR = Path(config.NORMALIZE_EVAL_DIR)
 
@@ -83,7 +82,7 @@ def gold_items(
         common = {"image_id": row.image_id, "source": row.source, "stratum": row.stratum}
         if row.source == "synthetic":
             text = products[row.code]
-            names = [t.text for t in parse_ingredients(text)]
+            names = ingredient_names(text)  # 예측과 같은 방법으로 나눈다
             golds[row.image_id] = ImageGold(**common, names=names, truth=text)
         elif row.image_id in silver:
             segments = [Segment.model_validate(s) for s in silver[row.image_id]]

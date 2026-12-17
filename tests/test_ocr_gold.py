@@ -299,3 +299,9 @@ def test_actives_listed_one_per_line_are_separate_ingredients() -> None:
     names = ingredient_names("Homosalate 8%\nZinc oxide 7%\n\nAqua, Glycerin")
 
     assert names == ["Homosalate 8%", "Zinc oxide 7%", "Aqua", "Glycerin"]
+
+
+def test_footnote_marks_and_their_text_are_not_part_of_a_name() -> None:
+    names = ingredient_names("*리모넨, 토코페롤\n* 아미노산 콤플렉스 300ppm 함유")
+
+    assert names == ["리모넨", "토코페롤"]
