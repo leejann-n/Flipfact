@@ -20,7 +20,14 @@ from flipfact import config
 from flipfact.agent.prompts import load_prompt
 from flipfact.clients.ocr_rapidocr import RapidOcrEngine
 from flipfact.clients.vision_llm import AnthropicVision, MeteredVision, OpenAIVision
-from flipfact.eval.ocr_gold import Draft, align, draft_images, ingredient_names, locate_line
+from flipfact.eval.ocr_gold import (
+    Draft,
+    align,
+    decision_row,
+    draft_images,
+    ingredient_names,
+    locate_line,
+)
 from flipfact.ingest.manifest import sha256_file
 from flipfact.ingest.ocr_manifest import read_image_manifest
 from flipfact.ingest.ocr_split import read_split
@@ -38,6 +45,8 @@ DECISION_FIELDS = (
     "draft_openai",
     "draft_anthropic",
     "seconds",
+    "source",
+    "flags",
 )
 PROMPT_NAME = "ocr_transcribe_v1"
 
@@ -169,25 +178,18 @@ def review(ids: list[str]) -> None:
 
 
 def record(answers: Path) -> None:
-    """`[{image_id, item, choice: 1|2|"absent"|"unreadable"|"typed", value?, seconds}]`"""
+    """`[{image_id, item, choice: 1|2|"absent"|"unreadable"|"typed", source, value?, flags?}]`"""
     reviewed = json.loads((WORK_DIR / "review.json").read_text(encoding="utf-8"))
+    rows = [
+        decision_row(a["image_id"], reviewed[a["image_id"]]["items"][a["item"] - 1], a)
+        for a in json.loads(answers.read_text(encoding="utf-8"))
+    ]  # 한 건이라도 잘못이면 아무것도 쓰지 않는다
     new = not DECISIONS_PATH.exists()
     with DECISIONS_PATH.open("a", encoding="utf-8", newline="") as f:
         writer = csv.DictWriter(f, fieldnames=DECISION_FIELDS, lineterminator="\n")
         if new:
             writer.writeheader()
-        for a in json.loads(answers.read_text(encoding="utf-8")):
-            item = reviewed[a["image_id"]]["items"][a["item"] - 1]
-            drafted = dict(zip(item["vendors"], item["choices"], strict=True))
-            choice = a["choice"]
-            if choice in (1, 2):
-                kind, value = item["vendors"][choice - 1], item["choices"][choice - 1]
-            else:
-                kind, value = choice, a.get("value", "")
-            writer.writerow({
-                "image_id": a["image_id"], "item": a["item"], "kind": kind, "value": value,
-                "draft_openai": drafted["openai"], "draft_anthropic": drafted["anthropic"], "seconds": a.get("seconds", ""),
-            })  # fmt: skip
+        writer.writerows(rows)
 
 
 def main() -> None:

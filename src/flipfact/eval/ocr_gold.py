@@ -154,6 +154,29 @@ def draft_images(
                 )
 
 
+def decision_row(image_id: str, item: Mapping, answer: Mapping) -> dict[str, str | int]:
+    """사람이 고른 답 한 건. 답을 얻은 방법(`source`)은 반드시 적는다."""
+    drafted = dict(zip(item["vendors"], item["choices"], strict=True))
+    choice = answer["choice"]
+    if choice in (1, 2):
+        kind, value = item["vendors"][choice - 1], item["choices"][choice - 1]
+    elif choice in ("typed", "absent", "unreadable"):
+        kind, value = choice, answer.get("value", "")
+    else:
+        raise ValueError(f"알 수 없는 답: {choice}")
+    return {
+        "image_id": image_id,
+        "item": item["item"],
+        "kind": kind,
+        "value": value,
+        "draft_openai": drafted["openai"],
+        "draft_anthropic": drafted["anthropic"],
+        "seconds": answer.get("seconds", ""),
+        "source": answer["source"],
+        "flags": answer.get("flags", ""),
+    }
+
+
 def locate_line(lines: Sequence[tuple[Box, str]], terms: Sequence[str]) -> Box | None:
     """사람이 볼 위치를 찾는다. 성분 이름이 가장 많이 겹치는 줄의 상자. 못 찾으면 None."""
     keys = [_key(t) for t in terms if t]

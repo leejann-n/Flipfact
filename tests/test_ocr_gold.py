@@ -8,6 +8,7 @@ from flipfact.eval.ocr_gold import (
     Draft,
     EstimateOffError,
     align,
+    decision_row,
     draft_images,
     ingredient_names,
     locate_line,
@@ -174,3 +175,28 @@ def test_a_dangling_parenthesis_is_split_too() -> None:
     text = "Cocos (Coconu Extract, Aleurites Seed Extract, Zingiber Root Extract"
 
     assert len(ingredient_names(text)) == 3
+
+
+ITEM = {"item": 2, "choices": ["판데놀", "판테놀"], "vendors": ["anthropic", "openai"]}
+
+
+def test_a_numbered_answer_records_the_chosen_draft_and_its_source() -> None:
+    row = decision_row("r-ko-01", ITEM, {"choice": 2, "source": "llm_suggested_human_confirmed"})
+
+    assert (row["kind"], row["value"]) == ("openai", "판테놀")
+    assert (row["draft_openai"], row["draft_anthropic"]) == ("판테놀", "판데놀")
+    assert row["source"] == "llm_suggested_human_confirmed" and row["flags"] == ""
+
+
+def test_a_typed_answer_keeps_its_value_and_flags() -> None:
+    answer = {"choice": "typed", "value": "KAOLIN", "source": "human", "flags": "edge_truncated"}
+
+    row = decision_row("r-latin-14", ITEM, answer)
+
+    assert (row["kind"], row["value"], row["flags"]) == ("typed", "KAOLIN", "edge_truncated")
+
+
+@pytest.mark.parametrize("answer", [{"choice": 1}, {"choice": "maybe", "source": "human"}])
+def test_an_answer_without_a_source_or_with_an_unknown_choice_is_rejected(answer) -> None:
+    with pytest.raises((KeyError, ValueError)):
+        decision_row("r-ko-01", ITEM, answer)
