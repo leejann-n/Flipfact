@@ -64,10 +64,14 @@ class AnalysisService:
                 "웹 서비스는 사용자 입력을 남기는 로그(guard_log, verify_log)를 쓰지 않는다"
             )
         self._has_ocr = deps.ocr is not None
-        self._graphs = {
-            "full": build_graph(deps),
-            "deterministic": build_graph(replace(deps, llm=None, judge_llm=None)),
-        }
+        self._deps = deps
+        self._graphs: dict[str, object] = {}  # 쓰는 모드의 그래프만 처음 쓸 때 컴파일한다
+
+    def _graph(self, mode: Mode):  # type: ignore[no-untyped-def]
+        if mode not in self._graphs:
+            deps = self._deps if mode == "full" else replace(self._deps, llm=None, judge_llm=None)
+            self._graphs[mode] = build_graph(deps)
+        return self._graphs[mode]
 
     def analyze(self, request: AnalysisRequest) -> AnalysisReport:
         """진행 이벤트를 모두 소비하고 최종 리포트만 돌려준다 (스트리밍과 같은 경로)."""
@@ -115,7 +119,7 @@ class AnalysisService:
     # ---- 실행 ----
 
     def _run(self, prepared: _Prepared) -> Iterator[ProgressEvent | ResultEvent]:
-        graph = self._graphs[prepared.mode]
+        graph = self._graph(prepared.mode)
         report: AnalysisReport | None = None
         attempt = 0
         for update in graph.stream(prepared.state, stream_mode="updates"):

@@ -351,3 +351,69 @@ def test_guarded_analyze_returns_the_report(retriever, clock: Clock) -> None:
     report = wrapper.analyze(AnalysisRequest(text=TEXT), "s1")
 
     assert report.claims
+
+
+# --- 세션 id가 없을 때: 세션 한도 없이 하루 전체 한도만 -------------------------------------------
+
+
+def test_without_a_session_id_only_the_daily_limits_apply(clock: Clock) -> None:
+    limiter = make_limiter(clock, daily_total=8, session_total=2)
+
+    modes = [limiter.admit("text", None).mode for _ in range(10)]
+
+    assert modes == ["full"] * 8 + ["deterministic"] * 2  # 세션 한도 2건에 걸리지 않는다
+    assert limiter.admit("text", None).degraded_reason == "daily_limit"
+
+
+def test_without_a_session_id_photos_are_limited_by_the_daily_photo_limit(clock: Clock) -> None:
+    limiter = make_limiter(clock, daily_photo=3, session_photo=1)
+    for _ in range(3):
+        limiter.admit("photo", None)
+
+    with pytest.raises(LimitExceededError) as error:
+        limiter.admit("photo", None)
+
+    assert error.value.code == "photo_daily_limit"
+
+
+def test_requests_without_a_session_id_are_not_remembered_per_session(clock: Clock) -> None:
+    limiter = make_limiter(clock)
+
+    for _ in range(20):
+        limiter.admit("text", None)
+
+    assert limiter.tracked_sessions == 0
+
+
+def test_release_and_usage_work_without_a_session_id(clock: Clock) -> None:
+    limiter = make_limiter(clock)
+    admission = limiter.admit("photo", None)
+    assert limiter.usage(None).daily_photo_remaining == 19
+    assert limiter.usage(None).session_remaining is None  # 세션 한도가 없다는 뜻
+
+    limiter.release(admission)
+
+    assert limiter.usage(None).daily_photo_remaining == 20
+
+
+def test_guarded_accepts_a_missing_session_id(retriever, clock: Clock) -> None:  # type: ignore[no-untyped-def]
+    llm, judge = FakeLLM([GOOD]), FakeLLM([supported(0, 1)])
+    wrapper, _ = guarded(retriever, make_limiter(clock), llm, judge)
+
+    assert wrapper.analyze(AnalysisRequest(text=TEXT), None).claims
+
+
+@pytest.mark.parametrize(
+    ("now", "seconds"),
+    [
+        (kst(2026, 12, 21, 12, 0), 12 * 3600),
+        (kst(2026, 12, 21, 23, 59, 30), 30),
+        (kst(2026, 12, 22, 0, 0, 0), 24 * 3600),
+    ],
+)
+def test_seconds_until_reset_counts_to_the_next_kst_midnight(
+    clock: Clock, now: datetime, seconds: int
+) -> None:
+    clock.current = now
+
+    assert make_limiter(clock).seconds_until_reset() == seconds

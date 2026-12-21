@@ -387,3 +387,10 @@ SERVICE_MAX_TRACKED_SESSIONS = (
     10_000  # 한도 카운터가 기억하는 세션 수. 넘으면 가장 오래된 것부터 잊는다
 )
 SERVICE_DAY_UTC_OFFSET_HOURS = 9  # 하루의 경계는 KST 자정 (한국은 서머타임이 없다)
+
+# API (src/flipfact/api/)
+SERVICE_MAX_REQUEST_BYTES = (
+    SERVICE_MAX_IMAGE_BYTES + 512 * 1024
+)  # 사진 + 멀티파트 머리글·프로필 필드
+SERVICE_MAX_JSON_BYTES = 64 * 1024  # 텍스트 요청 본문 상한 (성분표는 5,000자 이하)
+SERVICE_SESSION_ID_PATTERN = r"^[A-Za-z0-9_-]{8,64}$"  # X-Session-Id 헤더 형식 (UUID 등)

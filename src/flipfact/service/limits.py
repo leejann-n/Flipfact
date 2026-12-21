@@ -4,6 +4,7 @@
 - 사진은 닿으면 **막는다**. 사진은 OCR 호출이 먼저 나가고 개인정보이기도 해서 더 엄격하다.
 - 사진 요청은 사진 한도와 전체 한도 **둘 다**에 센다(사진 20건은 하루 100건 안에 들어 있다).
 - 하루의 경계는 KST 자정이다.
+- 세션 id가 없는 요청(`None`)은 세션 한도 없이 하루 한도만 적용한다(ADR-036).
 - 카운터는 프로세스 메모리에 있다. 재시작하면 0으로 돌아가고, 세션 한도는 새로고침으로 우회된다.
   그래서 실질 방어선은 하루 전체 건수와 비용 상한이고, 마지막 방어선은 콘솔의 월 한도다(ADR-036).
 - 결정적 요청(LLM 없음)은 세지 않는다. 이 요청의 CPU 부담은 따로 제한하지 않았다(ADR-036 열린 질문).
@@ -15,7 +16,7 @@ import threading
 from collections import OrderedDict
 from collections.abc import Callable
 from dataclasses import dataclass, field
-from datetime import date, datetime, timedelta, timezone
+from datetime import date, datetime, time, timedelta, timezone
 from typing import Literal
 
 from flipfact import config
@@ -50,7 +51,7 @@ class Admission:
     """요청 하나가 받은 허가. 끝나면 `settle`(또는 실패하면 `release`)로 돌려준다."""
 
     kind: Kind
-    session_id: str
+    session_id: str | None  # None이면 세션 한도 없이 하루 한도만 적용된 요청
     day: date
     mode: Granted
     budget_usd: float  # 이 요청이 쓸 수 있는 최대 비용 (BudgetGuard에 넘긴다)
@@ -76,8 +77,8 @@ class Usage:
     day: str
     daily_remaining: int
     daily_photo_remaining: int
-    session_remaining: int
-    session_photo_remaining: int
+    session_remaining: int | None  # None = 세션 id가 없어 세션 한도가 없다
+    session_photo_remaining: int | None
     spent_usd: float
     daily_cost_usd: float
 
@@ -111,10 +112,12 @@ class UsageLimiter:
 
     # ---- 허가 ----
 
-    def admit(self, kind: Kind, session_id: str, requested_mode: Granted = "full") -> Admission:
+    def admit(
+        self, kind: Kind, session_id: str | None, requested_mode: Granted = "full"
+    ) -> Admission:
         with self._lock:
             day = self._roll_day()
-            session = self._session(session_id)
+            session = self._session(session_id) if session_id is not None else None
             if kind == "photo":
                 self._check_photo(day, session)  # 막히면 예외
             elif requested_mode == "deterministic":
@@ -126,10 +129,12 @@ class UsageLimiter:
             remaining = self.limits.daily_cost_usd - day.spent_usd
             budget = min(self.limits.request_cost_usd, remaining)
             day.counts.total += 1
-            session.total += 1
+            if session is not None:
+                session.total += 1
             if kind == "photo":
                 day.counts.photo += 1
-                session.photo += 1
+                if session is not None:
+                    session.photo += 1
             return Admission(kind, session_id, day.day, "full", budget)
 
     def settle(self, admission: Admission, cost_usd: float) -> None:
@@ -145,26 +150,41 @@ class UsageLimiter:
             return
         with self._lock:
             day = self._roll_day()
-            session = self._sessions.get(admission.session_id)
-            if admission.day != day.day or session is None:
+            if admission.day != day.day:
                 return
+            session = self._sessions.get(admission.session_id) if admission.session_id else None
             day.counts.total -= 1
-            session.total -= 1
+            if session is not None:
+                session.total -= 1
             if admission.kind == "photo":
                 day.counts.photo -= 1
-                session.photo -= 1
+                if session is not None:
+                    session.photo -= 1
 
-    def usage(self, session_id: str) -> Usage:
+    def seconds_until_reset(self) -> int:
+        """다음 KST 자정까지 남은 초. 하루 한도에 닿은 요청에 `Retry-After`로 알려 준다."""
+        now = self._now()
+        if now.tzinfo is None:
+            raise ValueError("시계는 시간대가 있는 시각을 돌려줘야 한다 (하루 경계가 KST라서)")
+        local = now.astimezone(KST)
+        midnight = datetime.combine(local.date() + timedelta(days=1), time.min, tzinfo=KST)
+        return int((midnight - local).total_seconds())
+
+    def usage(self, session_id: str | None) -> Usage:
         with self._lock:
             day = self._roll_day()
-            session = self._sessions.get(session_id, _Counts())
+            session = self._sessions.get(session_id, _Counts()) if session_id is not None else None
             lim = self.limits
             return Usage(
                 day=day.day.isoformat(),
                 daily_remaining=max(0, lim.daily_total - day.counts.total),
                 daily_photo_remaining=max(0, lim.daily_photo - day.counts.photo),
-                session_remaining=max(0, lim.session_total - session.total),
-                session_photo_remaining=max(0, lim.session_photo - session.photo),
+                session_remaining=None
+                if session is None
+                else max(0, lim.session_total - session.total),
+                session_photo_remaining=(
+                    None if session is None else max(0, lim.session_photo - session.photo)
+                ),
                 spent_usd=day.spent_usd,
                 daily_cost_usd=lim.daily_cost_usd,
             )
@@ -190,30 +210,34 @@ class UsageLimiter:
             self._sessions.popitem(last=False)
         return counts
 
-    def _degrade_reason(self, day: _Day, session: _Counts) -> str | None:
+    def _degrade_reason(self, day: _Day, session: _Counts | None) -> str | None:
         if day.spent_usd >= self.limits.daily_cost_usd:
             return "daily_cost_cap"
         if day.counts.total >= self.limits.daily_total:
             return "daily_limit"
-        if session.total >= self.limits.session_total:
+        if session is not None and session.total >= self.limits.session_total:
             return "session_limit"
         return None
 
-    def _check_photo(self, day: _Day, session: _Counts) -> None:
+    def _check_photo(self, day: _Day, session: _Counts | None) -> None:
         lim = self.limits
         blocked: tuple[str, str] | None = None
-        if session.photo >= lim.session_photo:
+        if session is not None and session.photo >= lim.session_photo:
             blocked = ("photo_session_limit", "이 화면의 사진 분석 한도를 모두 썼다.")
         elif day.counts.photo >= lim.daily_photo:
             blocked = ("photo_daily_limit", "오늘 서비스 전체의 사진 분석 한도를 모두 썼다.")
         elif day.spent_usd >= lim.daily_cost_usd:
             blocked = ("photo_daily_cost_cap", "오늘 서비스의 AI 비용 한도에 닿았다.")
-        elif day.counts.total >= lim.daily_total or session.total >= lim.session_total:
+        elif day.counts.total >= lim.daily_total or (
+            session is not None and session.total >= lim.session_total
+        ):
             blocked = ("photo_total_limit", "AI 설명 사용 한도를 모두 썼다.")
         if blocked:
             code, why = blocked
             raise LimitExceededError(code, f"{why} {PHOTO_BLOCKED_HINT}")
 
     @staticmethod
-    def _free(kind: Kind, session_id: str, day: date, reason: str | None = None) -> Admission:
+    def _free(
+        kind: Kind, session_id: str | None, day: date, reason: str | None = None
+    ) -> Admission:
         return Admission(kind, session_id, day, "deterministic", 0.0, reason, counted=False)

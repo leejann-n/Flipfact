@@ -33,16 +33,20 @@ class GuardedAnalysis:
         self._limiter = limiter
         self._factory = service_factory
 
-    def analyze(self, request: AnalysisRequest, session_id: str) -> AnalysisReport:
+    def analyze(self, request: AnalysisRequest, session_id: str | None) -> AnalysisReport:
+        return self.run(request, session_id).report
+
+    def run(self, request: AnalysisRequest, session_id: str | None) -> ResultEvent:
+        """스트림을 끝까지 소비하고 결과 이벤트를 돌려준다. 돌려줄 때는 비용 정산이 끝나 있다."""
         result = None
         for event in self.stream(request, session_id):
             if isinstance(event, ResultEvent):
                 result = event
         assert result is not None
-        return result.report
+        return result
 
     def stream(
-        self, request: AnalysisRequest, session_id: str
+        self, request: AnalysisRequest, session_id: str | None
     ) -> Iterator[ProgressEvent | ResultEvent]:
         """허가를 받고(사진이 막히면 `LimitExceededError`), 입력 오류는 시작 시점에 낸다."""
         kind = "photo" if request.image_bytes is not None else "text"
