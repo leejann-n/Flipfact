@@ -12,6 +12,7 @@ from flipfact.agent.factory import build_agent_deps
 from flipfact.api.main import Runtime
 from flipfact.clients.llm_factory import build_real_llm, build_real_vision
 from flipfact.deploy.startup import prepare_data
+from flipfact.observability.ledger import ledger_from_setting
 from flipfact.service.factory import make_service_factory
 from flipfact.service.guarded import GuardedAnalysis
 from flipfact.service.ingredients import SqliteIngredientReader
@@ -49,7 +50,9 @@ def build_runtime() -> Runtime:
     limiter = UsageLimiter()
     reader = SqliteIngredientReader(config.DB_PATH, base.checker)
     return Runtime(
-        analysis=GuardedAnalysis(limiter, factory),
+        analysis=GuardedAnalysis(
+            limiter, factory, ledger=ledger_from_setting(settings.cost_ledger)
+        ),
         limiter=limiter,
         ingredients=reader,
         data_info=reader.data_info(),

@@ -119,6 +119,9 @@ class Settings(BaseSettings):
     # 값이 있으면 UI가 서비스를 직접 부르는 대신 HTTP로 API를 부른다(로컬 end-to-end). 비우면 직접.
     api_url: str | None = Field(default=None, validation_alias="FLIPFACT_API_URL")
 
+    # 요청별 비용 기록 파일. 비우면 기본 경로, "off"면 파일 기록을 끈다(표준 출력 기록은 남는다)
+    cost_ledger: str | None = Field(default=None, validation_alias="FLIPFACT_COST_LEDGER")
+
     # 경로
     sqlite_path: Path = Path("data/processed/flipfact.db")
     chroma_dir: Path = Path("data/processed/chroma")
@@ -395,6 +398,13 @@ SERVICE_LIMIT_REQUEST_COST_USD = 0.05  # 요청 하나의 비용 상한
 SERVICE_MAX_TRACKED_SESSIONS = (
     10_000  # 한도 카운터가 기억하는 세션 수. 넘으면 가장 오래된 것부터 잊는다
 )
+SERVICE_LEDGER_PATH = Path(
+    "data/processed/service_cost.jsonl"
+)  # 요청별 비용 기록 (gitignore: data/processed)
+SERVICE_LEDGER_ECHO_PREFIX = (
+    "[ledger] "  # 표준 출력에도 같은 줄을 남긴다(배포 환경은 파일이 사라진다)
+)
+SERVICE_LEDGER_OFF = "off"  # FLIPFACT_COST_LEDGER 값이 이것이면 파일 기록을 끈다
 SERVICE_DAY_UTC_OFFSET_HOURS = 9  # 하루의 경계는 KST 자정 (한국은 서머타임이 없다)
 
 # API (src/flipfact/api/)

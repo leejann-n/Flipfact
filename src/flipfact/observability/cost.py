@@ -102,6 +102,7 @@ class CostMeter:
 class BudgetGuard:
     def __init__(self, max_usd: float = config.LLM_DEFAULT_MAX_COST_USD) -> None:
         self.max_usd = max_usd
+        self.blocked_calls = 0  # 상한 때문에 호출하지 않고 멈춘 횟수 (요청별 비용 기록용)
 
     def worst_case_usd(self, llm: LLMClient, messages: Sequence[LLMMessage]) -> float:
         tokens = estimate_tokens("".join(m.content for m in messages))
@@ -115,6 +116,7 @@ class BudgetGuard:
     def check(self, meter: CostMeter, worst: float) -> None:
         """이번 호출의 최악치를 이미 계산한 경우(이미지 입력 등)."""
         if meter.total_usd >= self.max_usd or meter.total_usd + worst > self.max_usd:
+            self.blocked_calls += 1
             raise BudgetExceededError(
                 f"비용 상한 ${self.max_usd:.2f} 초과 가능: 누적 ${meter.total_usd:.4f} + "
                 f"이번 호출 최악치 ${worst:.4f}. 호출하지 않고 멈춘다."

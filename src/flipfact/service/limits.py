@@ -137,12 +137,13 @@ class UsageLimiter:
                     session.photo += 1
             return Admission(kind, session_id, day.day, "full", budget)
 
-    def settle(self, admission: Admission, cost_usd: float) -> None:
-        """요청이 끝난 뒤 실제로 쓴 (추정) 비용을 오늘 합계에 더한다."""
+    def settle(self, admission: Admission, cost_usd: float) -> float:
+        """끝난 요청의 (추정) 비용을 오늘 합계에 더하고, 더한 뒤의 오늘 합계를 돌려준다."""
         with self._lock:
             day = self._roll_day()
             if admission.day == day.day:  # 자정을 넘겨 끝난 요청은 어제 합계에 더하지 않는다
                 day.spent_usd += cost_usd
+            return day.spent_usd
 
     def release(self, admission: Admission) -> None:
         """일을 하기 전에 실패한 요청(잘못된 입력)의 건수를 돌려준다."""

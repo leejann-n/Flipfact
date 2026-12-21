@@ -2,17 +2,21 @@
 
 요청마다 새 `CostMeter`와 `BudgetGuard`(상한 = 허가가 준 요청 예산)를 만들어 서비스 조립 함수에
 넘긴다. 끝나면 실제로 쓴 (추정) 비용을 한도 계산기에 돌려준다. 스트림을 중간에 닫아도 돌려준다.
+`ledger`가 있으면 요청마다 요청 id·비용·호출 수만 기록한다(입력 내용은 남기지 않는다).
 """
 
 from __future__ import annotations
 
 import uuid
+from collections import Counter
 from collections.abc import Callable, Iterator
+from datetime import datetime
 from typing import Protocol
 
 from flipfact.agent.models import AnalysisReport
 from flipfact.observability.cost import BudgetGuard, CostMeter
-from flipfact.service.limits import DEGRADE_MESSAGES, UsageLimiter
+from flipfact.observability.ledger import LedgerEntry, Outcome, RequestLedger
+from flipfact.service.limits import DEGRADE_MESSAGES, KST, Admission, UsageLimiter
 from flipfact.service.models import (
     AnalysisRequest,
     InvalidRequestError,
@@ -29,9 +33,15 @@ ServiceFactory = Callable[[CostMeter, BudgetGuard], Streamer]
 
 
 class GuardedAnalysis:
-    def __init__(self, limiter: UsageLimiter, service_factory: ServiceFactory) -> None:
+    def __init__(
+        self,
+        limiter: UsageLimiter,
+        service_factory: ServiceFactory,
+        ledger: RequestLedger | None = None,
+    ) -> None:
         self._limiter = limiter
         self._factory = service_factory
+        self._ledger = ledger
 
     def analyze(self, request: AnalysisRequest, session_id: str | None) -> AnalysisReport:
         return self.run(request, session_id).report
@@ -52,22 +62,61 @@ class GuardedAnalysis:
         kind = "photo" if request.image_bytes is not None else "text"
         admission = self._limiter.admit(kind, session_id, request.mode)
         meter = CostMeter(uuid.uuid4().hex[:12])
+        guard = BudgetGuard(admission.budget_usd)
         try:
-            service = self._factory(meter, BudgetGuard(admission.budget_usd))
+            service = self._factory(meter, guard)
             inner = service.stream(request.model_copy(update={"mode": admission.mode}))
         except InvalidRequestError:
             self._limiter.release(admission)  # 일을 하기 전에 실패했으니 건수를 돌려준다
             raise
-        return self._run(inner, admission, meter)
+        return self._run(inner, admission, meter, guard)
 
-    def _run(self, inner, admission, meter):  # type: ignore[no-untyped-def]
+    def _run(self, inner, admission, meter, guard):  # type: ignore[no-untyped-def]
+        outcome: Outcome = "error"  # 예외로 빠져나가면 이 값이 남는다
+        got_result = False
         try:
             for event in inner:
-                if isinstance(event, ResultEvent) and admission.degraded_reason:
-                    event = _with_degrade_notice(event, admission.degraded_reason)
+                if isinstance(event, ResultEvent):
+                    got_result = True
+                    if admission.degraded_reason:
+                        event = _with_degrade_notice(event, admission.degraded_reason)
                 yield event
+            outcome = "ok"
+        except GeneratorExit:  # 받는 쪽이 스트림을 닫았다. 결과를 이미 냈다면 정상이다
+            outcome = "ok" if got_result else "aborted"
+            raise
         finally:
-            self._limiter.settle(admission, meter.total_usd)
+            day_spent = self._limiter.settle(admission, meter.total_usd)
+            self._record(admission, meter, guard, outcome, day_spent)
+
+    def _record(
+        self,
+        admission: Admission,
+        meter: CostMeter,
+        guard: BudgetGuard,
+        outcome: Outcome,
+        day_spent: float,
+    ) -> None:
+        if self._ledger is None:
+            return
+        tokens_in, tokens_out = meter.total_tokens
+        self._ledger.record(
+            LedgerEntry(
+                time=datetime.now(KST).isoformat(timespec="seconds"),
+                request_id=meter.run_id,
+                kind=admission.kind,
+                granted_mode=admission.mode,
+                degraded_reason=admission.degraded_reason,
+                outcome=outcome,
+                calls=dict(Counter(r.node for r in meter.records)),
+                input_tokens=tokens_in,
+                output_tokens=tokens_out,
+                cost_usd=meter.total_usd,
+                budget_usd=admission.budget_usd,
+                budget_blocked_calls=guard.blocked_calls,
+                day_spent_usd=day_spent,
+            )
+        )
 
 
 def _with_degrade_notice(event: ResultEvent, reason: str) -> ResultEvent:
