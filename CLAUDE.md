@@ -32,8 +32,10 @@ uv run pytest -q                          # 테스트
 uv run ruff check . && uv run ruff format .
 uv run python -m flipfact.eval.run --suite all --split dev    # 평가 실행 (튜닝은 dev)
 uv run python -m flipfact.eval.run --suite all --split test --confirm-test   # 보고용 (튜닝 금지, 이미 실행한 기록이 있으면 --allow-rerun도 필요)
-uv run uvicorn flipfact.api.main:app --reload    # API
-uv run streamlit run app/main.py                # UI
+uv run uvicorn flipfact.api.main:app --reload --host 127.0.0.1    # API (주소를 꼭 적는다)
+uv run streamlit run app/main.py --server.address 127.0.0.1       # UI (주소를 꼭 적는다)
+uv run python scripts/serve_local.py api        # 로컬 API 서버. 주소는 127.0.0.1 고정 (--port로 포트만 바꾼다)
+uv run python scripts/serve_local.py ui         # 로컬 Streamlit. HTTP 모드는 --api-url http://127.0.0.1:8000
 ```
 
 ## 폴더 구조
@@ -82,6 +84,7 @@ docs/             기획·설계·결정 기록·진행 상황·Phase별 프롬�
 - 중요한 설계 선택(라이브러리, 알고리즘, 트레이드오프)은 `docs/DECISIONS.md`에 ADR로 남긴다.
 - 데이터 형식을 모르면 추측하지 말고, 샘플을 직접 열어보거나 나에게 물어본다.
 - **git에 올라가지 않은 파일(미추적·gitignore)을 변이 테스트나 실험으로 고치기 전에는 반드시 복사본을 만들고 sha256을 기록한다.** 끝난 뒤 `sha256sum -c`로 원본과 같은지 확인하고, 같다는 말은 그 확인 결과로만 한다. `git checkout`은 미추적 파일을 복구하지 못하고, `sed -i` 같은 도구는 줄바꿈을 바꿀 수 있다. (2026-12-21, 예시 파일을 백업 없이 되돌렸다가 확인할 근거가 크기 계산뿐이었던 일)
+- **로컬 서버는 항상 127.0.0.1로 띄운다.** Streamlit은 주소를 안 주면 모든 네트워크 인터페이스에 열려 외부 주소로도 접속된다. 키가 있는 서버라면 남이 내 키로 분석을 돌릴 수 있다. `scripts/serve_local.py`가 주소를 고정하니 이걸 쓰고, 직접 띄워야 하면 `--server.address 127.0.0.1` / `--host 127.0.0.1`을 꼭 적는다. 주소는 `.streamlit/config.toml`에 넣지 않는다(Community Cloud가 이 옵션을 어떻게 다루는지 문서로 확인하지 못했고, 잘못 넣으면 배포 앱이 접속 불가가 될 수 있다). (2026-12-21, 키가 있는 Streamlit을 주소 없이 띄워 외부 주소가 열렸던 일)
 - 세션이 끝나면 `docs/PROGRESS.md`를 업데이트한다. (`/wrap` 명령)
 
 ## 나에 대해

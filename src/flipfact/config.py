@@ -417,6 +417,12 @@ DEMO_DIR = Path("data/demo")  # specs.json(입력)과 examples/(결과)를 커�
 DEMO_LABEL = "예시용 가상 목록"  # 화면에 항상 함께 표시한다 (ADR-036)
 DEMO_MAX_COST_USD = 0.02  # 예시 3개를 만드는 한 번의 실행 상한 (사용자 승인, 2026-12-21)
 
+# 로컬 서버 실행 (src/flipfact/devserver.py). 주소는 바꿀 수 없게 고정한다(CLAUDE.md 작업 규칙)
+LOCAL_SERVER_HOST = "127.0.0.1"
+LOCAL_API_PORT = 8000
+LOCAL_UI_PORT = 8501
+LOCAL_PORT_MIN = 1024  # 1024 미만은 관리자 권한이 필요한 포트다
+
 # README 맨 위에 거는 UI 데모 GIF (src/flipfact/demo/ui_gif.py)
 DEMO_GIF_MIN_SECONDS = 15.0  # 사용자 요청: 전체 15~20초
 DEMO_GIF_MAX_SECONDS = 20.0
