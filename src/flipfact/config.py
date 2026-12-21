@@ -401,6 +401,14 @@ SERVICE_MAX_REQUEST_BYTES = (
 SERVICE_MAX_JSON_BYTES = 64 * 1024  # 텍스트 요청 본문 상한 (성분표는 5,000자 이하)
 SERVICE_SESSION_ID_PATTERN = r"^[A-Za-z0-9_-]{8,64}$"  # X-Session-Id 헤더 형식 (UUID 등)
 
+# UI가 API를 HTTP로 부를 때 (FLIPFACT_API_URL). 분석은 LLM을 여러 번 부르므로 읽기 제한을 길게 둔다
+API_CLIENT_CONNECT_TIMEOUT_S = 5.0
+API_CLIENT_READ_TIMEOUT_S = 120.0
+API_CLIENT_URL_PATTERN = (
+    r"^https?://[^\s/?#]+(/[^\s?#]*)?$"  # http(s) 주소만. 질의·조각은 받지 않는다
+)
+API_CLIENT_MAX_ERROR_CHARS = 200  # 서버가 보낸 오류 문구를 화면에 쓸 때의 길이 상한
+
 # 데모 예시 리포트 (src/flipfact/demo/)
 DEMO_DIR = Path("data/demo")  # specs.json(입력)과 examples/(결과)를 커밋한다
 DEMO_LABEL = "예시용 가상 목록"  # 화면에 항상 함께 표시한다 (ADR-036)
