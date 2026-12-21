@@ -28,7 +28,7 @@
 | retrieval | 질문 → 정답 청크 쌍 50개 (`retrieval_gold.jsonl`), 성분 단위 분할 | Recall@k, MRR | test Recall@5 ≥ 90% | -3%p 하락 시 실패 |
 | report | 제품+프로필 시나리오 30개 (`report_cases.jsonl`) | 근거 충실도, 금지 성분 언급 누락 여부, 가드레일 준수 | test 충실도 ≥ 95% | 경고만 (LLM 비용) |
 | routine | 루틴 시나리오 40개 (`routine_cases.jsonl`), 규칙별 층화 분할 | 충돌 탐지 precision/recall | test ≥ 95% | 하락 시 실패 |
-| ocr | 실제 제품 사진 20장 이상 + 정답 텍스트 | 성분 단위 F1, CER | 비교 실험용 | 없음 |
+| ocr | 실제 제품 사진 30장(dev 17/test 13) + 합성 30장, 정답은 사람 미확인 교차 실버 라벨 | 성분 단위 F1(실사진·합성 분리), CER, 환각 수, 지연, 장당 비용 | 비교 실험용. 채택 b, test 실사진 F1 0.977 (표: `assets/06_ocr_comparison.md`) | 없음(게이트 제외, 유료 호출) |
 | router | 발화 → 의도 라벨 60개 | accuracy, 혼동 행렬 | test ≥ 95% | 경고만 |
 
 위 목표는 `docs/PRD.md`의 성공 지표와 같은 값이며, **지금 고정한다.** 바꿔야 하면 이유와 근거 수치를 `docs/DECISIONS.md`에 ADR로 남긴 뒤에만 바꾼다.
@@ -156,3 +156,5 @@
 
 - 분할 파일 `data/eval/{dev,test}/ocr_images.txt`는 정답을 만들거나 OCR을 돌리기 전에 커밋했고 옮기지 않는다. `scripts/split_ocr_images.py`는 파일이 있으면 덮어쓰지 않는다.
 - 실제와 합성 수치는 합치지 않는다. 한국어 test 6장, 라틴 test 7장이라 신뢰구간이 넓다.
+- 정답은 두 모델이 똑같이 읽은 성분만 남긴 실버 라벨이다(ADR-031). 실버로 남은 비율은 dev 한국어 41%·라틴 93%, test 한국어 77%·라틴 95%이며 표마다 함께 적는다.
+- test는 2026-12-21에 a·b·c를 한 번씩 실행했다(`data/eval/ocr_test_runs.csv`). 다시 돌리려면 `--allow-rerun`이 필요하고 보고 수치로는 쓰지 않는다.

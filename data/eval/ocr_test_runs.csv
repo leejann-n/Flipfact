@@ -1,0 +1,2 @@
+time,commit,suite,stages,config
+2026-12-21T09:28:13,2f87426,ocr,exact+fuzzy+embedding,"{""embedding_margin"": 0.02, ""embedding_model"": ""multilingual-e5-small"", ""embedding_threshold"": 0.92, ""embedding_uncertain_band"": 0.03, ""fuzzy_margin"": 3.0, ""fuzzy_min_key_length"": 3, ""fuzzy_scorer"": ""ratio_jamo"", ""fuzzy_threshold"": 82.0, ""fuzzy_uncertain_band"": 4.0}"
