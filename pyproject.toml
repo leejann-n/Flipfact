@@ -11,17 +11,15 @@ dependencies = [
     "httpx>=0.29.0",
     "langgraph>=1.3.3",
     "numpy>=2.5.5",
-    "onnxruntime>=1.32.0",
-    "openai>=3.72.0",
     "pillow>=12",
     "pydantic>=2.7",
     "pydantic-settings>=2.3",
     "python-multipart>=0.0.37",
     "pyyaml>=6.0.5",
     "rapidfuzz>=3.14.7",
-    "rapidocr>=3.10.1",
     "sentence-transformers>=6.3.0",
     "streamlit>=1.68.0",
+    "torch>=2.15.0",  # 임베딩 모델용. Linux 배포는 CPU판 인덱스에서 받는다 (아래 tool.uv)
 ]
 
 [build-system]
@@ -29,7 +27,14 @@ requires = ["uv_build>=0.13,<0.14"]
 build-backend = "uv_build"
 
 [dependency-groups]
+# OCR 비교 실험(rapidocr)과 OCR 정답 초안(openai)용. 웹 앱 런타임은 쓰지 않는다.
+ocr = [
+    "onnxruntime>=1.32.0",
+    "openai>=3.72.0",
+    "rapidocr>=3.10.1",
+]
 dev = [
+    { include-group = "ocr" },
     "ipykernel>=7.4.0",
     "matplotlib>=3.11.2",
     "mypy>=1.10",
@@ -69,3 +74,12 @@ files = ["src"]
 warn_unused_ignores = true
 warn_redundant_casts = true
 # 타입 힌트가 아직 적은 초기 단계라 strict는 쓰지 않는다. CI 게이트에도 넣지 않는다.
+
+# Linux(배포 환경)에서는 CUDA 없는 CPU판 PyTorch를 받는다. 기본 PyPI 휠은 CUDA 라이브러리를 함께 끌어온다.
+[tool.uv.sources]
+torch = [{ index = "pytorch-cpu", marker = "sys_platform == 'linux'" }]
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true

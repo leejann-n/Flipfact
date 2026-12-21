@@ -1,0 +1,499 @@
+# 자동 생성 파일이다. 직접 고치지 않는다.
+# 다시 만들기: uv run python scripts/export_runtime_requirements.py
+# Streamlit Community Cloud는 진입 파일(app/main.py) 폴더의 이 파일을
+# 루트의 uv.lock보다 먼저 쓴다.
+
+aiohappyeyeballs==2.7.1
+    # via aiohttp
+aiohttp==3.14.5
+    # via
+    #   aiohttp-retry
+    #   kubernetes
+aiohttp-retry==2.9.1
+    # via kubernetes
+aiosignal==1.4.0
+    # via aiohttp
+altair==6.4.0
+    # via streamlit
+annotated-doc==0.0.7
+    # via
+    #   fastapi
+    #   typer
+annotated-types==0.8.0
+    # via pydantic
+anthropic==2.21.0
+    # via flipfact
+anyio==4.16.0
+    # via
+    #   anthropic
+    #   fastapi
+    #   httpx
+    #   httpx2
+    #   langsmith
+    #   starlette
+    #   streamlit
+    #   watchfiles
+attrs==26.1.0
+    # via
+    #   aiohttp
+    #   jsonschema
+    #   referencing
+bcrypt==5.1.0
+    # via chromadb
+build==1.6.1
+    # via chromadb
+certifi==2026.11.20
+    # via
+    #   httpcore
+    #   httpx
+    #   kubernetes
+    #   langchain-core
+    #   requests
+charset-normalizer==3.5.3
+    # via requests
+chromadb==1.5.9
+    # via flipfact
+click==8.5.1
+    # via
+    #   huggingface-hub
+    #   streamlit
+    #   uvicorn
+cloudpickle==3.1.3
+    # via joblib
+colorama==0.4.6 ; os_name == 'nt' or sys_platform == 'win32'
+    # via
+    #   build
+    #   tqdm
+    #   typer
+distro==1.9.0
+    # via langsmith
+docstring-parser==0.18.0
+    # via anthropic
+durationpy==0.12
+    # via kubernetes
+fastapi==0.168.3
+    # via flipfact
+filelock==4.6.1
+    # via
+    #   huggingface-hub
+    #   torch
+flatbuffers==26.12.11
+    # via onnxruntime
+frozenlist==1.8.0
+    # via
+    #   aiohttp
+    #   aiosignal
+fsspec==2026.9.0
+    # via
+    #   huggingface-hub
+    #   torch
+googleapis-common-protos==1.76.0
+    # via opentelemetry-exporter-otlp-proto-grpc
+grpcio==1.86.1
+    # via
+    #   chromadb
+    #   opentelemetry-exporter-otlp-proto-grpc
+h11==0.16.0
+    # via
+    #   httpcore
+    #   httpcore2
+    #   uvicorn
+hf-xet==1.8.2 ; platform_machine == 'AMD64' or platform_machine == 'ARM64' or platform_machine == 'aarch64' or platform_machine == 'amd64' or platform_machine == 'arm64' or platform_machine == 'x86_64'
+    # via huggingface-hub
+httpcore==1.0.9
+    # via httpx
+httpcore2==2.18.1 ; sys_platform != 'emscripten'
+    # via httpx2
+httptools==0.9.0
+    # via uvicorn
+httpx==0.29.0
+    # via
+    #   chromadb
+    #   flipfact
+    #   langchain-core
+    #   langgraph-sdk
+httpx2==2.18.1
+    # via
+    #   anthropic
+    #   huggingface-hub
+    #   langsmith
+httpx2-jsfetch==1.0 ; sys_platform == 'emscripten'
+    # via httpx2
+huggingface-hub==2.7.0
+    # via
+    #   kernels
+    #   sentence-transformers
+    #   tokenizers
+    #   transformers
+idna==3.22
+    # via
+    #   anyio
+    #   httpx
+    #   httpx2
+    #   requests
+    #   yarl
+importlib-resources==7.1.0
+    # via chromadb
+itsdangerous==2.2.0
+    # via streamlit
+jinja2==3.1.6
+    # via
+    #   altair
+    #   pydeck
+    #   torch
+jiter==0.19.0
+    # via anthropic
+joblib==1.6.0
+    # via scikit-learn
+jsonpatch==1.49
+    # via langchain-core
+jsonpointer==3.12
+    # via
+    #   jsonpatch
+    #   langchain-core
+jsonschema==4.26.0
+    # via
+    #   altair
+    #   chromadb
+jsonschema-specifications==2025.9.1
+    # via jsonschema
+kernels==0.19.1
+    # via transformers
+kubernetes==37.0.3
+    # via chromadb
+langchain-core==1.9.5
+    # via
+    #   langgraph
+    #   langgraph-checkpoint
+    #   langgraph-prebuilt
+    #   langgraph-sdk
+langchain-protocol==0.0.22
+    # via
+    #   langchain-core
+    #   langgraph-sdk
+langgraph==1.3.3
+    # via flipfact
+langgraph-checkpoint==4.4.0
+    # via
+    #   langgraph
+    #   langgraph-prebuilt
+langgraph-prebuilt==1.1.3
+    # via langgraph
+langgraph-sdk==0.4.17
+    # via langgraph
+langsmith==0.17.0
+    # via langchain-core
+markdown-it-py==4.3.0
+    # via rich
+markupsafe==3.0.4
+    # via jinja2
+mdurl==0.1.2
+    # via markdown-it-py
+meteorjson==3.13.0
+    # via
+    #   langgraph-sdk
+    #   langsmith
+mmh3==5.3.2
+    # via chromadb
+mpmath==1.3.0
+    # via sympy
+multidict==7.3.0
+    # via
+    #   aiohttp
+    #   yarl
+narwhals==2.31.0
+    # via
+    #   altair
+    #   scikit-learn
+networkx==3.7
+    # via torch
+numpy==2.5.5
+    # via
+    #   chromadb
+    #   flipfact
+    #   onnxruntime
+    #   pandas
+    #   pydeck
+    #   scikit-learn
+    #   scipy
+    #   sentence-transformers
+    #   streamlit
+    #   transformers
+oauthlib==4.0.1
+    # via
+    #   kubernetes
+    #   requests-oauthlib
+onnxruntime==1.32.0
+    # via chromadb
+opentelemetry-api==1.46.1
+    # via
+    #   anthropic
+    #   chromadb
+    #   fastapi
+    #   opentelemetry-exporter-otlp-proto-grpc
+    #   opentelemetry-sdk
+    #   opentelemetry-semantic-conventions
+opentelemetry-exporter-otlp-common==0.67b1
+    # via opentelemetry-exporter-otlp-proto-grpc
+opentelemetry-exporter-otlp-proto-common==1.46.1
+    # via opentelemetry-exporter-otlp-proto-grpc
+opentelemetry-exporter-otlp-proto-grpc==1.46.1
+    # via chromadb
+opentelemetry-proto==1.46.1
+    # via
+    #   opentelemetry-exporter-otlp-proto-common
+    #   opentelemetry-exporter-otlp-proto-grpc
+opentelemetry-sdk==1.46.1
+    # via
+    #   chromadb
+    #   opentelemetry-exporter-otlp-common
+    #   opentelemetry-exporter-otlp-proto-grpc
+opentelemetry-semantic-conventions==0.67b1
+    # via opentelemetry-sdk
+orjson==3.13.0
+    # via chromadb
+ormsgpack==1.13.1
+    # via langgraph-checkpoint
+overrides==7.7.0
+    # via chromadb
+packaging==26.4
+    # via
+    #   altair
+    #   build
+    #   huggingface-hub
+    #   kernels
+    #   langchain-core
+    #   langsmith
+    #   onnxruntime
+    #   streamlit
+    #   transformers
+pandas==3.1.2
+    # via streamlit
+pillow==13.0.0
+    # via
+    #   flipfact
+    #   streamlit
+propcache==0.5.4
+    # via
+    #   aiohttp
+    #   yarl
+protobuf==7.37.0
+    # via
+    #   googleapis-common-protos
+    #   onnxruntime
+    #   opentelemetry-proto
+    #   streamlit
+pyarrow==26.0.1
+    # via streamlit
+pybase64==1.5.3
+    # via chromadb
+pydantic==2.14.4
+    # via
+    #   anthropic
+    #   chromadb
+    #   fastapi
+    #   flipfact
+    #   kubernetes
+    #   langchain-core
+    #   langgraph
+    #   langsmith
+    #   pydantic-settings
+    #   typer
+pydantic-core==2.50.5
+    # via pydantic
+pydantic-settings==2.16.4
+    # via
+    #   chromadb
+    #   flipfact
+pydeck==0.9.4
+    # via streamlit
+pygments==2.21.0
+    # via rich
+pypika==0.51.1
+    # via chromadb
+pyproject-hooks==1.3.3
+    # via build
+python-dateutil==4.0.0
+    # via
+    #   kubernetes
+    #   pandas
+python-dotenv==1.2.4
+    # via
+    #   pydantic-settings
+    #   uvicorn
+python-multipart==0.0.37
+    # via
+    #   flipfact
+    #   streamlit
+pyyaml==6.0.5
+    # via
+    #   chromadb
+    #   flipfact
+    #   huggingface-hub
+    #   kernels
+    #   kubernetes
+    #   langchain-core
+    #   transformers
+    #   uvicorn
+rapidfuzz==3.14.7
+    # via flipfact
+referencing==0.37.0
+    # via
+    #   jsonschema
+    #   jsonschema-specifications
+regex==2026.12.10
+    # via transformers
+requests==2.34.2
+    # via
+    #   kubernetes
+    #   langsmith
+    #   requests-oauthlib
+    #   requests-toolbelt
+    #   streamlit
+requests-oauthlib==2.0.0
+    # via kubernetes
+requests-toolbelt==1.0.0
+    # via langsmith
+rich==15.0.0
+    # via
+    #   chromadb
+    #   typer
+rpds-py==2026.9.1
+    # via
+    #   jsonschema
+    #   referencing
+safetensors==0.8.0
+    # via transformers
+scikit-learn==1.10.0
+    # via sentence-transformers
+scipy==1.18.1
+    # via
+    #   scikit-learn
+    #   sentence-transformers
+sentence-transformers==6.3.0
+    # via flipfact
+setuptools==84.2.1
+    # via torch
+shellingham==1.5.4
+    # via typer
+sniffio==1.3.1
+    # via
+    #   anthropic
+    #   langsmith
+starlette==1.11.2
+    # via
+    #   fastapi
+    #   streamlit
+streamlit==1.68.0
+    # via flipfact
+sympy==1.14.0
+    # via torch
+tenacity==9.2.1
+    # via
+    #   chromadb
+    #   langchain-core
+threadpoolctl==3.8.0
+    # via scikit-learn
+tokenizers==0.23.3
+    # via
+    #   chromadb
+    #   sentence-transformers
+    #   transformers
+tomlkit==0.15.3
+    # via kernels
+torch==2.15.0 ; sys_platform != 'linux'
+    # via
+    #   flipfact
+    #   sentence-transformers
+torch @ https://download-r2.pytorch.org/whl/cpu/torch-2.16.0%2Bcpu-cp312-cp312-manylinux_2_28_x86_64.whl#sha256=3fbb45061f100b1ecc181ae0f4cae84f485569b51b59d069dff1127e2afb199e ; sys_platform == 'linux' and platform_machine == 'x86_64'
+    # via
+    #   flipfact
+    #   sentence-transformers
+tqdm==4.70.1
+    # via
+    #   chromadb
+    #   huggingface-hub
+    #   sentence-transformers
+    #   transformers
+transformers==5.27.1
+    # via sentence-transformers
+truststore==0.10.5 ; sys_platform != 'emscripten'
+    # via
+    #   httpcore2
+    #   httpx2
+typer==0.29.3
+    # via
+    #   chromadb
+    #   transformers
+typing-extensions==4.16.0
+    # via
+    #   aiohttp
+    #   aiosignal
+    #   altair
+    #   anthropic
+    #   anyio
+    #   chromadb
+    #   fastapi
+    #   grpcio
+    #   httpx2
+    #   huggingface-hub
+    #   kubernetes
+    #   langchain-core
+    #   langchain-protocol
+    #   langsmith
+    #   opentelemetry-api
+    #   opentelemetry-exporter-otlp-proto-grpc
+    #   opentelemetry-sdk
+    #   opentelemetry-semantic-conventions
+    #   pydantic
+    #   pydantic-core
+    #   pydantic-settings
+    #   referencing
+    #   sentence-transformers
+    #   starlette
+    #   streamlit
+    #   torch
+    #   typing-inspection
+typing-inspection==0.4.5
+    # via
+    #   fastapi
+    #   pydantic
+    #   pydantic-settings
+tzdata==2026.6
+    # via
+    #   pandas
+    #   python-dateutil
+urllib3==2.8.1
+    # via
+    #   kubernetes
+    #   requests
+uuid-utils==0.20.0
+    # via
+    #   langchain-core
+    #   langsmith
+uvicorn==0.57.0
+    # via
+    #   chromadb
+    #   streamlit
+uvloop==0.24.0 ; platform_python_implementation != 'PyPy' and sys_platform != 'cygwin' and sys_platform != 'win32'
+    # via uvicorn
+watchdog==7.1.1 ; sys_platform != 'darwin'
+    # via streamlit
+watchfiles==1.3.0
+    # via uvicorn
+websocket-client==1.9.2
+    # via kubernetes
+websockets==17.4
+    # via
+    #   langgraph-sdk
+    #   langsmith
+    #   streamlit
+    #   uvicorn
+xxhash==4.1.0
+    # via
+    #   langgraph
+    #   langsmith
+yarl==1.25.1
+    # via aiohttp
+zstandard==0.26.0
+    # via langsmith
