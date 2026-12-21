@@ -1,0 +1,485 @@
+{
+  "id": "transparency",
+  "order": 2,
+  "title": "투명성: 검사하지 못한 것을 숨기지 않는다",
+  "focus": [
+    "검사하지 못한 토큰과 후보 이름",
+    "검사 범위 밖(색소)",
+    "공식 근거 없음"
+  ],
+  "label": "예시용 가상 목록",
+  "request": {
+    "text": "정제수, 부틸렌글라이콜, 폴리소베이트, 판테놀액, 디메티콘크로스폴리머, 소르빅애씨드, 적색102호, 병풀추출물, 시트릭애씨드, 향료",
+    "profile": {
+      "pregnant_or_nursing": false,
+      "allergies": []
+    },
+    "question": null
+  },
+  "report": {
+    "analysis": {
+      "tokens": [
+        {
+          "text": "정제수",
+          "match": {
+            "raw": "정제수",
+            "ingredient_id": "ing_d7a9dfe65a1a",
+            "stage": "exact",
+            "score": 1.0,
+            "is_uncertain": false,
+            "alternative_ids": [],
+            "matched_via": "name"
+          },
+          "check": {
+            "raw": "정제수",
+            "status": "no_hit",
+            "violations": [],
+            "reason": "별표에서 찾지 못함",
+            "candidates": [],
+            "identified": true
+          },
+          "evidence": [],
+          "no_knowledge": false,
+          "not_identified": false,
+          "knowledge_via_rule": false
+        },
+        {
+          "text": "부틸렌글라이콜",
+          "match": {
+            "raw": "부틸렌글라이콜",
+            "ingredient_id": "ing_65d4e3b4636d",
+            "stage": "exact",
+            "score": 1.0,
+            "is_uncertain": false,
+            "alternative_ids": [],
+            "matched_via": "name"
+          },
+          "check": {
+            "raw": "부틸렌글라이콜",
+            "status": "no_hit",
+            "violations": [],
+            "reason": "별표에서 찾지 못함",
+            "candidates": [],
+            "identified": true
+          },
+          "evidence": [],
+          "no_knowledge": false,
+          "not_identified": false,
+          "knowledge_via_rule": false
+        },
+        {
+          "text": "폴리소베이트",
+          "match": {
+            "raw": "폴리소베이트",
+            "ingredient_id": "ing_3f9d3b16e6b6",
+            "stage": "fuzzy",
+            "score": 0.896551724137931,
+            "is_uncertain": true,
+            "alternative_ids": [
+              "ing_60507f885e28",
+              "ing_26951e7d3950",
+              "ing_e0fedd627ad2",
+              "ing_135c4811c113"
+            ],
+            "matched_via": "fuzzy_name"
+          },
+          "check": {
+            "raw": "폴리소베이트",
+            "status": "unchecked",
+            "violations": [],
+            "reason": "정규화 결과가 불확실해 규정 판정에 쓰지 않았다",
+            "candidates": [
+              "폴리솔베이트20",
+              "폴리솔베이트21",
+              "폴리솔베이트40",
+              "폴리솔베이트60",
+              "폴리솔베이트61"
+            ],
+            "identified": null
+          },
+          "evidence": [],
+          "no_knowledge": false,
+          "not_identified": false,
+          "knowledge_via_rule": false
+        },
+        {
+          "text": "판테놀액",
+          "match": {
+            "raw": "판테놀액",
+            "ingredient_id": "ing_a860f5f04976",
+            "stage": "fuzzy",
+            "score": 0.8421052631578947,
+            "is_uncertain": true,
+            "alternative_ids": [],
+            "matched_via": "fuzzy_name"
+          },
+          "check": {
+            "raw": "판테놀액",
+            "status": "unchecked",
+            "violations": [],
+            "reason": "정규화 결과가 불확실해 규정 판정에 쓰지 않았다",
+            "candidates": [
+              "판테놀"
+            ],
+            "identified": null
+          },
+          "evidence": [],
+          "no_knowledge": false,
+          "not_identified": false,
+          "knowledge_via_rule": false
+        },
+        {
+          "text": "디메티콘크로스폴리머",
+          "match": {
+            "raw": "디메티콘크로스폴리머",
+            "ingredient_id": "ing_8edb116b7ae5",
+            "stage": "fuzzy",
+            "score": 0.9565217391304348,
+            "is_uncertain": true,
+            "alternative_ids": [
+              "ing_fb64fa1231b7",
+              "ing_428163224892"
+            ],
+            "matched_via": "fuzzy_name"
+          },
+          "check": {
+            "raw": "디메티콘크로스폴리머",
+            "status": "unchecked",
+            "violations": [],
+            "reason": "정규화 결과가 불확실해 규정 판정에 쓰지 않았다",
+            "candidates": [
+              "다이메티콘크로스폴리머",
+              "메티콘크로스폴리머",
+              "다이메티콘크로스폴리머-3"
+            ],
+            "identified": null
+          },
+          "evidence": [],
+          "no_knowledge": false,
+          "not_identified": false,
+          "knowledge_via_rule": false
+        },
+        {
+          "text": "소르빅애씨드",
+          "match": {
+            "raw": "소르빅애씨드",
+            "ingredient_id": "ing_4b604613c0f6",
+            "stage": "exact",
+            "score": 1.0,
+            "is_uncertain": false,
+            "alternative_ids": [],
+            "matched_via": "name"
+          },
+          "check": {
+            "raw": "소르빅애씨드",
+            "status": "confirmed",
+            "violations": [
+              {
+                "type": "restricted",
+                "status": "confirmed",
+                "conditional": false,
+                "condition_text": null,
+                "matched_by": "name",
+                "matched_detail": "chemical_name(exact) `소르빅애씨드`",
+                "rule_id": "a2-보존제-0028",
+                "rule_name": "소르빅애씨드(헥사-2,4-디에노익 애씨드) 및 그 염류",
+                "limit_raw": "소르빅애씨드로서 0.6%",
+                "limit_percent": null,
+                "condition": null,
+                "footnotes": [],
+                "uncertainty": "사용 제한 항목이며 함량은 전성분표로 확인할 수 없어 한도 준수 여부는 판단하지 못한다.",
+                "source_id": "식품의약품안전처고시 제2026-19호 별표 2 보존제 #28",
+                "law_name": "화장품 안전기준 등에 관한 규정",
+                "notice_no": "식품의약품안전처고시 제2026-19호",
+                "effective_date": "2026-03-18",
+                "annex": 2,
+                "category": "보존제"
+              }
+            ],
+            "reason": null,
+            "candidates": [],
+            "identified": null
+          },
+          "evidence": [],
+          "no_knowledge": true,
+          "not_identified": false,
+          "knowledge_via_rule": false
+        },
+        {
+          "text": "적색102호",
+          "match": {
+            "raw": "적색102호",
+            "ingredient_id": "ing_37dea8954e3a",
+            "stage": "exact",
+            "score": 1.0,
+            "is_uncertain": false,
+            "alternative_ids": [],
+            "matched_via": "name"
+          },
+          "check": {
+            "raw": "적색102호",
+            "status": "out_of_scope",
+            "violations": [],
+            "reason": "색소는 「화장품의 색소 종류와 기준 및 시험방법」 소관이라 별표 1·2 검사 범위 밖이다. 허용 여부를 판단하지 않았다.",
+            "candidates": [],
+            "identified": null
+          },
+          "evidence": [],
+          "no_knowledge": false,
+          "not_identified": false,
+          "knowledge_via_rule": false
+        },
+        {
+          "text": "병풀추출물",
+          "match": {
+            "raw": "병풀추출물",
+            "ingredient_id": "ing_8a1c1da62588",
+            "stage": "exact",
+            "score": 1.0,
+            "is_uncertain": false,
+            "alternative_ids": [],
+            "matched_via": "name"
+          },
+          "check": {
+            "raw": "병풀추출물",
+            "status": "no_hit",
+            "violations": [],
+            "reason": "별표에서 찾지 못함",
+            "candidates": [],
+            "identified": true
+          },
+          "evidence": [],
+          "no_knowledge": false,
+          "not_identified": false,
+          "knowledge_via_rule": false
+        },
+        {
+          "text": "시트릭애씨드",
+          "match": {
+            "raw": "시트릭애씨드",
+            "ingredient_id": "ing_939829ad2b9f",
+            "stage": "exact",
+            "score": 1.0,
+            "is_uncertain": false,
+            "alternative_ids": [],
+            "matched_via": "name"
+          },
+          "check": {
+            "raw": "시트릭애씨드",
+            "status": "no_hit",
+            "violations": [],
+            "reason": "별표에서 찾지 못함",
+            "candidates": [],
+            "identified": true
+          },
+          "evidence": [],
+          "no_knowledge": false,
+          "not_identified": false,
+          "knowledge_via_rule": false
+        },
+        {
+          "text": "향료",
+          "match": {
+            "raw": "향료",
+            "ingredient_id": "ing_1cd5e820c1e3",
+            "stage": "exact",
+            "score": 1.0,
+            "is_uncertain": false,
+            "alternative_ids": [],
+            "matched_via": "name"
+          },
+          "check": {
+            "raw": "향료",
+            "status": "no_hit",
+            "violations": [],
+            "reason": "별표에서 찾지 못함",
+            "candidates": [],
+            "identified": true
+          },
+          "evidence": [],
+          "no_knowledge": false,
+          "not_identified": false,
+          "knowledge_via_rule": false
+        }
+      ],
+      "report": {
+        "tokens": [
+          {
+            "raw": "정제수",
+            "status": "no_hit",
+            "violations": [],
+            "reason": "별표에서 찾지 못함",
+            "candidates": [],
+            "identified": true
+          },
+          {
+            "raw": "부틸렌글라이콜",
+            "status": "no_hit",
+            "violations": [],
+            "reason": "별표에서 찾지 못함",
+            "candidates": [],
+            "identified": true
+          },
+          {
+            "raw": "폴리소베이트",
+            "status": "unchecked",
+            "violations": [],
+            "reason": "정규화 결과가 불확실해 규정 판정에 쓰지 않았다",
+            "candidates": [
+              "폴리솔베이트20",
+              "폴리솔베이트21",
+              "폴리솔베이트40",
+              "폴리솔베이트60",
+              "폴리솔베이트61"
+            ],
+            "identified": null
+          },
+          {
+            "raw": "판테놀액",
+            "status": "unchecked",
+            "violations": [],
+            "reason": "정규화 결과가 불확실해 규정 판정에 쓰지 않았다",
+            "candidates": [
+              "판테놀"
+            ],
+            "identified": null
+          },
+          {
+            "raw": "디메티콘크로스폴리머",
+            "status": "unchecked",
+            "violations": [],
+            "reason": "정규화 결과가 불확실해 규정 판정에 쓰지 않았다",
+            "candidates": [
+              "다이메티콘크로스폴리머",
+              "메티콘크로스폴리머",
+              "다이메티콘크로스폴리머-3"
+            ],
+            "identified": null
+          },
+          {
+            "raw": "소르빅애씨드",
+            "status": "confirmed",
+            "violations": [
+              {
+                "type": "restricted",
+                "status": "confirmed",
+                "conditional": false,
+                "condition_text": null,
+                "matched_by": "name",
+                "matched_detail": "chemical_name(exact) `소르빅애씨드`",
+                "rule_id": "a2-보존제-0028",
+                "rule_name": "소르빅애씨드(헥사-2,4-디에노익 애씨드) 및 그 염류",
+                "limit_raw": "소르빅애씨드로서 0.6%",
+                "limit_percent": null,
+                "condition": null,
+                "footnotes": [],
+                "uncertainty": "사용 제한 항목이며 함량은 전성분표로 확인할 수 없어 한도 준수 여부는 판단하지 못한다.",
+                "source_id": "식품의약품안전처고시 제2026-19호 별표 2 보존제 #28",
+                "law_name": "화장품 안전기준 등에 관한 규정",
+                "notice_no": "식품의약품안전처고시 제2026-19호",
+                "effective_date": "2026-03-18",
+                "annex": 2,
+                "category": "보존제"
+              }
+            ],
+            "reason": null,
+            "candidates": [],
+            "identified": null
+          },
+          {
+            "raw": "적색102호",
+            "status": "out_of_scope",
+            "violations": [],
+            "reason": "색소는 「화장품의 색소 종류와 기준 및 시험방법」 소관이라 별표 1·2 검사 범위 밖이다. 허용 여부를 판단하지 않았다.",
+            "candidates": [],
+            "identified": null
+          },
+          {
+            "raw": "병풀추출물",
+            "status": "no_hit",
+            "violations": [],
+            "reason": "별표에서 찾지 못함",
+            "candidates": [],
+            "identified": true
+          },
+          {
+            "raw": "시트릭애씨드",
+            "status": "no_hit",
+            "violations": [],
+            "reason": "별표에서 찾지 못함",
+            "candidates": [],
+            "identified": true
+          },
+          {
+            "raw": "향료",
+            "status": "no_hit",
+            "violations": [],
+            "reason": "별표에서 찾지 못함",
+            "candidates": [],
+            "identified": true
+          }
+        ]
+      }
+    },
+    "evidence": [
+      {
+        "id": "R1",
+        "source_type": "regulation",
+        "ingredient": "소르빅애씨드",
+        "text": "성분표의 '소르빅애씨드'는 별표 2(보존제)의 제한 항목 '소르빅애씨드(헥사-2,4-디에노익 애씨드) 및 그 염류'에 해당한다(확정. 연결 방식: 성분표의 이름이 별표 항목 이름과 일치). 사용한도: 소르빅애씨드로서 0.6%. 함량은 전성분표로 확인할 수 없어 한도 준수 여부는 판단하지 못한다. 사용 제한 항목이며 함량은 전성분표로 확인할 수 없어 한도 준수 여부는 판단하지 못한다.",
+        "source_ref": "식품의약품안전처고시 제2026-19호 별표 2 보존제 #28",
+        "url": null,
+        "confidence": "confirmed"
+      }
+    ],
+    "claims": [
+      {
+        "text": "성분표의 소르빅애씨드는 별표 2(보존제)의 제한 항목 '소르빅애씨드(헥사-2,4-디에노익 애씨드) 및 그 염류'에 해당한다.",
+        "polarity": "caution",
+        "source_ids": [
+          "R1"
+        ],
+        "origin": "llm"
+      },
+      {
+        "text": "소르빅애씨드의 사용한도는 소르빅애씨드로서 0.6%로 정해져 있다.",
+        "polarity": "caution",
+        "source_ids": [
+          "R1"
+        ],
+        "origin": "llm"
+      },
+      {
+        "text": "소르빅애씨드는 사용 제한 항목이며, 함량은 전성분표로 확인할 수 없어 한도 준수 여부는 판단하지 못한다.",
+        "polarity": "caution",
+        "source_ids": [
+          "R1"
+        ],
+        "origin": "llm"
+      }
+    ],
+    "uncertainty_notes": [],
+    "guard": {
+      "medical": false,
+      "topics": [],
+      "matched": []
+    },
+    "medical_notice": null,
+    "profile_notes": [],
+    "disclaimer": "이 분석은 공식 자료(식품의약품안전처 고시, 원료성분정보)에 근거한 정보이며 의학적 진단이 아니다. 피부 질환이나 임신·수유와 관련된 판단은 의사·약사 등 전문가와 상의한다."
+  },
+  "generation": {
+    "model": "claude-haiku-5-5",
+    "judge_model": "claude-haiku-5-5",
+    "draft_prompt": "draft_report_v3",
+    "verify_prompt": "verify_claims_v1",
+    "commit_sha": "be1da0fd61bd802aea74ff40e27304fb61acd516",
+    "git_dirty": false,
+    "data_snapshot": "20261215",
+    "notice_no": "식품의약품안전처고시 제2026-19호",
+    "effective_date": "2026-03-18",
+    "generated_on": "2026-12-21",
+    "cost_usd": 0.000678,
+    "llm_calls": 2
+  }
+}

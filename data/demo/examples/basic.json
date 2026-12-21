@@ -1,0 +1,658 @@
+{
+  "id": "basic",
+  "order": 1,
+  "title": "기본형: 사용한도·조건부 판정·근거",
+  "focus": [
+    "별표 2 제한 성분의 사용한도",
+    "조건부 판정(조건은 전성분표로 알 수 없음)",
+    "각주로 연결된 공식 근거"
+  ],
+  "label": "예시용 가상 목록",
+  "request": {
+    "text": "정제수, 글리세린, 나이아신아마이드, 페녹시에탄올, 리모넨, 토코페롤, 카보머, 잔탄검",
+    "profile": {
+      "pregnant_or_nursing": false,
+      "allergies": []
+    },
+    "question": null
+  },
+  "report": {
+    "analysis": {
+      "tokens": [
+        {
+          "text": "정제수",
+          "match": {
+            "raw": "정제수",
+            "ingredient_id": "ing_d7a9dfe65a1a",
+            "stage": "exact",
+            "score": 1.0,
+            "is_uncertain": false,
+            "alternative_ids": [],
+            "matched_via": "name"
+          },
+          "check": {
+            "raw": "정제수",
+            "status": "no_hit",
+            "violations": [],
+            "reason": "별표에서 찾지 못함",
+            "candidates": [],
+            "identified": true
+          },
+          "evidence": [],
+          "no_knowledge": false,
+          "not_identified": false,
+          "knowledge_via_rule": false
+        },
+        {
+          "text": "글리세린",
+          "match": {
+            "raw": "글리세린",
+            "ingredient_id": "ing_dfd314ebc919",
+            "stage": "exact",
+            "score": 1.0,
+            "is_uncertain": false,
+            "alternative_ids": [],
+            "matched_via": "name"
+          },
+          "check": {
+            "raw": "글리세린",
+            "status": "no_hit",
+            "violations": [],
+            "reason": "별표에서 찾지 못함",
+            "candidates": [],
+            "identified": true
+          },
+          "evidence": [],
+          "no_knowledge": false,
+          "not_identified": false,
+          "knowledge_via_rule": false
+        },
+        {
+          "text": "나이아신아마이드",
+          "match": {
+            "raw": "나이아신아마이드",
+            "ingredient_id": "ing_bd61ba0b455d",
+            "stage": "exact",
+            "score": 1.0,
+            "is_uncertain": false,
+            "alternative_ids": [],
+            "matched_via": "name"
+          },
+          "check": {
+            "raw": "나이아신아마이드",
+            "status": "no_hit",
+            "violations": [],
+            "reason": "별표에서 찾지 못함",
+            "candidates": [],
+            "identified": true
+          },
+          "evidence": [],
+          "no_knowledge": false,
+          "not_identified": false,
+          "knowledge_via_rule": false
+        },
+        {
+          "text": "페녹시에탄올",
+          "match": {
+            "raw": "페녹시에탄올",
+            "ingredient_id": "ing_638a4239d8e4",
+            "stage": "exact",
+            "score": 1.0,
+            "is_uncertain": false,
+            "alternative_ids": [],
+            "matched_via": "name"
+          },
+          "check": {
+            "raw": "페녹시에탄올",
+            "status": "confirmed",
+            "violations": [
+              {
+                "type": "restricted",
+                "status": "confirmed",
+                "conditional": false,
+                "condition_text": null,
+                "matched_by": "name",
+                "matched_detail": "name(exact) `페녹시에탄올`",
+                "rule_id": "a2-보존제-0050",
+                "rule_name": "페녹시에탄올",
+                "limit_raw": "1.0%",
+                "limit_percent": 1.0,
+                "condition": null,
+                "footnotes": [],
+                "uncertainty": "사용 제한 항목이며 함량은 전성분표로 확인할 수 없어 한도 준수 여부는 판단하지 못한다.",
+                "source_id": "식품의약품안전처고시 제2026-19호 별표 2 보존제 #50",
+                "law_name": "화장품 안전기준 등에 관한 규정",
+                "notice_no": "식품의약품안전처고시 제2026-19호",
+                "effective_date": "2026-03-18",
+                "annex": 2,
+                "category": "보존제"
+              }
+            ],
+            "reason": null,
+            "candidates": [],
+            "identified": null
+          },
+          "evidence": [
+            {
+              "chunk_id": "ing_638a4239d8e4/regulation",
+              "ingredient_id": "ing_638a4239d8e4",
+              "section": "regulation",
+              "text": "페녹시에탄올 — 사용기준\n「화장품 안전기준 등에 관한 규정」 별표 2(사용상의 제한이 필요한 원료) '페녹시에탄올' 항목은 사용한도를 '1.0%'로 정한다.",
+              "claim_ids": [
+                "ing_638a4239d8e4/regulation/0"
+              ],
+              "source_urls": [
+                "https://www.law.go.kr/LSW/admRulLsInfoP.do?admRulSeq=2100000276068"
+              ],
+              "score": 0.8357592225074768
+            }
+          ],
+          "no_knowledge": false,
+          "not_identified": false,
+          "knowledge_via_rule": false
+        },
+        {
+          "text": "리모넨",
+          "match": {
+            "raw": "리모넨",
+            "ingredient_id": "ing_8179076837fb",
+            "stage": "exact",
+            "score": 1.0,
+            "is_uncertain": false,
+            "alternative_ids": [],
+            "matched_via": "name"
+          },
+          "check": {
+            "raw": "리모넨",
+            "status": "conditional",
+            "violations": [
+              {
+                "type": "prohibited",
+                "status": "confirmed",
+                "conditional": true,
+                "condition_text": "과산화물가가 20mmol/L을 초과하는 d-리모넨",
+                "matched_by": "normalization_cas",
+                "matched_detail": "마스터 ing_8179076837fb의 CAS 5989-27-5",
+                "rule_id": "a1-all-0225",
+                "rule_name": "과산화물가가 20mmol/L을 초과하는 d-리모넨",
+                "limit_raw": null,
+                "limit_percent": null,
+                "condition": null,
+                "footnotes": [],
+                "uncertainty": null,
+                "source_id": "식품의약품안전처고시 제2026-19호 별표 1 #225",
+                "law_name": "화장품 안전기준 등에 관한 규정",
+                "notice_no": "식품의약품안전처고시 제2026-19호",
+                "effective_date": "2026-03-18",
+                "annex": 1,
+                "category": ""
+              },
+              {
+                "type": "prohibited",
+                "status": "confirmed",
+                "conditional": true,
+                "condition_text": "과산화물가가 20mmol/L을 초과하는 dl-리모넨",
+                "matched_by": "normalization_cas",
+                "matched_detail": "마스터 ing_8179076837fb의 CAS 138-86-3",
+                "rule_id": "a1-all-0226",
+                "rule_name": "과산화물가가 20mmol/L을 초과하는 dl-리모넨",
+                "limit_raw": null,
+                "limit_percent": null,
+                "condition": null,
+                "footnotes": [],
+                "uncertainty": null,
+                "source_id": "식품의약품안전처고시 제2026-19호 별표 1 #226",
+                "law_name": "화장품 안전기준 등에 관한 규정",
+                "notice_no": "식품의약품안전처고시 제2026-19호",
+                "effective_date": "2026-03-18",
+                "annex": 1,
+                "category": ""
+              }
+            ],
+            "reason": null,
+            "candidates": [],
+            "identified": null
+          },
+          "evidence": [
+            {
+              "chunk_id": "ing_8179076837fb/definition",
+              "ingredient_id": "ing_8179076837fb",
+              "section": "definition",
+              "text": "리모넨 — 기원·정의\n식약처 원료성분정보는 리모넨의 기원·정의를 다음과 같이 적는다: 이 원료는 d-리모넨, l-리모넨 또는 (라세믹) dl-리모넨 가운데 한 개 이상의 입체이성체로 이루어진 터펜이다.",
+              "claim_ids": [
+                "ing_8179076837fb/definition/0"
+              ],
+              "source_urls": [
+                "https://www.data.go.kr/data/15111774/openapi.do"
+              ],
+              "score": 0.7910834550857544
+            }
+          ],
+          "no_knowledge": false,
+          "not_identified": false,
+          "knowledge_via_rule": false
+        },
+        {
+          "text": "토코페롤",
+          "match": {
+            "raw": "토코페롤",
+            "ingredient_id": "ing_2f5e2d6bc5b0",
+            "stage": "exact",
+            "score": 1.0,
+            "is_uncertain": false,
+            "alternative_ids": [],
+            "matched_via": "name"
+          },
+          "check": {
+            "raw": "토코페롤",
+            "status": "confirmed",
+            "violations": [
+              {
+                "type": "restricted",
+                "status": "confirmed",
+                "conditional": false,
+                "condition_text": null,
+                "matched_by": "name",
+                "matched_detail": "name_paren(exact) `토코페롤`",
+                "rule_id": "a2-기타-0035",
+                "rule_name": "비타민E(토코페롤)",
+                "limit_raw": "20%",
+                "limit_percent": 20.0,
+                "condition": null,
+                "footnotes": [],
+                "uncertainty": "사용 제한 항목이며 함량은 전성분표로 확인할 수 없어 한도 준수 여부는 판단하지 못한다.",
+                "source_id": "식품의약품안전처고시 제2026-19호 별표 2 기타 #35",
+                "law_name": "화장품 안전기준 등에 관한 규정",
+                "notice_no": "식품의약품안전처고시 제2026-19호",
+                "effective_date": "2026-03-18",
+                "annex": 2,
+                "category": "기타"
+              }
+            ],
+            "reason": null,
+            "candidates": [],
+            "identified": null
+          },
+          "evidence": [
+            {
+              "chunk_id": "ing_2f5e2d6bc5b0/regulation",
+              "ingredient_id": "ing_2f5e2d6bc5b0",
+              "section": "regulation",
+              "text": "토코페롤 — 사용기준\n「화장품 안전기준 등에 관한 규정」 별표 2(사용상의 제한이 필요한 원료) '비타민E(토코페롤)' 항목은 사용한도를 '20%'로 정한다.",
+              "claim_ids": [
+                "ing_2f5e2d6bc5b0/regulation/0"
+              ],
+              "source_urls": [
+                "https://www.law.go.kr/LSW/admRulLsInfoP.do?admRulSeq=2100000276068"
+              ],
+              "score": 0.8378186225891113
+            }
+          ],
+          "no_knowledge": false,
+          "not_identified": false,
+          "knowledge_via_rule": false
+        },
+        {
+          "text": "카보머",
+          "match": {
+            "raw": "카보머",
+            "ingredient_id": "ing_ea51a4c4422d",
+            "stage": "exact",
+            "score": 1.0,
+            "is_uncertain": false,
+            "alternative_ids": [],
+            "matched_via": "name"
+          },
+          "check": {
+            "raw": "카보머",
+            "status": "no_hit",
+            "violations": [],
+            "reason": "별표에서 찾지 못함",
+            "candidates": [],
+            "identified": true
+          },
+          "evidence": [],
+          "no_knowledge": false,
+          "not_identified": false,
+          "knowledge_via_rule": false
+        },
+        {
+          "text": "잔탄검",
+          "match": {
+            "raw": "잔탄검",
+            "ingredient_id": "ing_e74a29e29e2c",
+            "stage": "exact",
+            "score": 1.0,
+            "is_uncertain": false,
+            "alternative_ids": [],
+            "matched_via": "name"
+          },
+          "check": {
+            "raw": "잔탄검",
+            "status": "no_hit",
+            "violations": [],
+            "reason": "별표에서 찾지 못함",
+            "candidates": [],
+            "identified": true
+          },
+          "evidence": [],
+          "no_knowledge": false,
+          "not_identified": false,
+          "knowledge_via_rule": false
+        }
+      ],
+      "report": {
+        "tokens": [
+          {
+            "raw": "정제수",
+            "status": "no_hit",
+            "violations": [],
+            "reason": "별표에서 찾지 못함",
+            "candidates": [],
+            "identified": true
+          },
+          {
+            "raw": "글리세린",
+            "status": "no_hit",
+            "violations": [],
+            "reason": "별표에서 찾지 못함",
+            "candidates": [],
+            "identified": true
+          },
+          {
+            "raw": "나이아신아마이드",
+            "status": "no_hit",
+            "violations": [],
+            "reason": "별표에서 찾지 못함",
+            "candidates": [],
+            "identified": true
+          },
+          {
+            "raw": "페녹시에탄올",
+            "status": "confirmed",
+            "violations": [
+              {
+                "type": "restricted",
+                "status": "confirmed",
+                "conditional": false,
+                "condition_text": null,
+                "matched_by": "name",
+                "matched_detail": "name(exact) `페녹시에탄올`",
+                "rule_id": "a2-보존제-0050",
+                "rule_name": "페녹시에탄올",
+                "limit_raw": "1.0%",
+                "limit_percent": 1.0,
+                "condition": null,
+                "footnotes": [],
+                "uncertainty": "사용 제한 항목이며 함량은 전성분표로 확인할 수 없어 한도 준수 여부는 판단하지 못한다.",
+                "source_id": "식품의약품안전처고시 제2026-19호 별표 2 보존제 #50",
+                "law_name": "화장품 안전기준 등에 관한 규정",
+                "notice_no": "식품의약품안전처고시 제2026-19호",
+                "effective_date": "2026-03-18",
+                "annex": 2,
+                "category": "보존제"
+              }
+            ],
+            "reason": null,
+            "candidates": [],
+            "identified": null
+          },
+          {
+            "raw": "리모넨",
+            "status": "conditional",
+            "violations": [
+              {
+                "type": "prohibited",
+                "status": "confirmed",
+                "conditional": true,
+                "condition_text": "과산화물가가 20mmol/L을 초과하는 d-리모넨",
+                "matched_by": "normalization_cas",
+                "matched_detail": "마스터 ing_8179076837fb의 CAS 5989-27-5",
+                "rule_id": "a1-all-0225",
+                "rule_name": "과산화물가가 20mmol/L을 초과하는 d-리모넨",
+                "limit_raw": null,
+                "limit_percent": null,
+                "condition": null,
+                "footnotes": [],
+                "uncertainty": null,
+                "source_id": "식품의약품안전처고시 제2026-19호 별표 1 #225",
+                "law_name": "화장품 안전기준 등에 관한 규정",
+                "notice_no": "식품의약품안전처고시 제2026-19호",
+                "effective_date": "2026-03-18",
+                "annex": 1,
+                "category": ""
+              },
+              {
+                "type": "prohibited",
+                "status": "confirmed",
+                "conditional": true,
+                "condition_text": "과산화물가가 20mmol/L을 초과하는 dl-리모넨",
+                "matched_by": "normalization_cas",
+                "matched_detail": "마스터 ing_8179076837fb의 CAS 138-86-3",
+                "rule_id": "a1-all-0226",
+                "rule_name": "과산화물가가 20mmol/L을 초과하는 dl-리모넨",
+                "limit_raw": null,
+                "limit_percent": null,
+                "condition": null,
+                "footnotes": [],
+                "uncertainty": null,
+                "source_id": "식품의약품안전처고시 제2026-19호 별표 1 #226",
+                "law_name": "화장품 안전기준 등에 관한 규정",
+                "notice_no": "식품의약품안전처고시 제2026-19호",
+                "effective_date": "2026-03-18",
+                "annex": 1,
+                "category": ""
+              }
+            ],
+            "reason": null,
+            "candidates": [],
+            "identified": null
+          },
+          {
+            "raw": "토코페롤",
+            "status": "confirmed",
+            "violations": [
+              {
+                "type": "restricted",
+                "status": "confirmed",
+                "conditional": false,
+                "condition_text": null,
+                "matched_by": "name",
+                "matched_detail": "name_paren(exact) `토코페롤`",
+                "rule_id": "a2-기타-0035",
+                "rule_name": "비타민E(토코페롤)",
+                "limit_raw": "20%",
+                "limit_percent": 20.0,
+                "condition": null,
+                "footnotes": [],
+                "uncertainty": "사용 제한 항목이며 함량은 전성분표로 확인할 수 없어 한도 준수 여부는 판단하지 못한다.",
+                "source_id": "식품의약품안전처고시 제2026-19호 별표 2 기타 #35",
+                "law_name": "화장품 안전기준 등에 관한 규정",
+                "notice_no": "식품의약품안전처고시 제2026-19호",
+                "effective_date": "2026-03-18",
+                "annex": 2,
+                "category": "기타"
+              }
+            ],
+            "reason": null,
+            "candidates": [],
+            "identified": null
+          },
+          {
+            "raw": "카보머",
+            "status": "no_hit",
+            "violations": [],
+            "reason": "별표에서 찾지 못함",
+            "candidates": [],
+            "identified": true
+          },
+          {
+            "raw": "잔탄검",
+            "status": "no_hit",
+            "violations": [],
+            "reason": "별표에서 찾지 못함",
+            "candidates": [],
+            "identified": true
+          }
+        ]
+      }
+    },
+    "evidence": [
+      {
+        "id": "R1",
+        "source_type": "regulation",
+        "ingredient": "페녹시에탄올",
+        "text": "성분표의 '페녹시에탄올'는 별표 2(보존제)의 제한 항목 '페녹시에탄올'에 해당한다(확정. 연결 방식: 성분표의 이름이 별표 항목 이름과 일치). 사용한도: 1.0%. 함량은 전성분표로 확인할 수 없어 한도 준수 여부는 판단하지 못한다. 사용 제한 항목이며 함량은 전성분표로 확인할 수 없어 한도 준수 여부는 판단하지 못한다.",
+        "source_ref": "식품의약품안전처고시 제2026-19호 별표 2 보존제 #50",
+        "url": null,
+        "confidence": "confirmed"
+      },
+      {
+        "id": "K1",
+        "source_type": "knowledge",
+        "ingredient": "페녹시에탄올",
+        "text": "페녹시에탄올 — 사용기준\n「화장품 안전기준 등에 관한 규정」 별표 2(사용상의 제한이 필요한 원료) '페녹시에탄올' 항목은 사용한도를 '1.0%'로 정한다.",
+        "source_ref": "ing_638a4239d8e4/regulation",
+        "url": "https://www.law.go.kr/LSW/admRulLsInfoP.do?admRulSeq=2100000276068",
+        "confidence": null
+      },
+      {
+        "id": "R2",
+        "source_type": "regulation",
+        "ingredient": "리모넨",
+        "text": "성분표의 '리모넨'는 별표 1의 금지 항목 '과산화물가가 20mmol/L을 초과하는 d-리모넨'에 해당한다(확정. 연결 방식: 정규화한 성분의 CAS 번호가 별표 항목의 CAS 번호와 일치). 조건부 금지이며 조건은 전성분표로 판단할 수 없다. 조건: 과산화물가가 20mmol/L을 초과하는 d-리모넨.",
+        "source_ref": "식품의약품안전처고시 제2026-19호 별표 1 #225",
+        "url": null,
+        "confidence": "conditional"
+      },
+      {
+        "id": "R3",
+        "source_type": "regulation",
+        "ingredient": "리모넨",
+        "text": "성분표의 '리모넨'는 별표 1의 금지 항목 '과산화물가가 20mmol/L을 초과하는 dl-리모넨'에 해당한다(확정. 연결 방식: 정규화한 성분의 CAS 번호가 별표 항목의 CAS 번호와 일치). 조건부 금지이며 조건은 전성분표로 판단할 수 없다. 조건: 과산화물가가 20mmol/L을 초과하는 dl-리모넨.",
+        "source_ref": "식품의약품안전처고시 제2026-19호 별표 1 #226",
+        "url": null,
+        "confidence": "conditional"
+      },
+      {
+        "id": "K2",
+        "source_type": "knowledge",
+        "ingredient": "리모넨",
+        "text": "리모넨 — 기원·정의\n식약처 원료성분정보는 리모넨의 기원·정의를 다음과 같이 적는다: 이 원료는 d-리모넨, l-리모넨 또는 (라세믹) dl-리모넨 가운데 한 개 이상의 입체이성체로 이루어진 터펜이다.",
+        "source_ref": "ing_8179076837fb/definition",
+        "url": "https://www.data.go.kr/data/15111774/openapi.do",
+        "confidence": null
+      },
+      {
+        "id": "R4",
+        "source_type": "regulation",
+        "ingredient": "토코페롤",
+        "text": "성분표의 '토코페롤'는 별표 2(기타)의 제한 항목 '비타민E(토코페롤)'에 해당한다(확정. 연결 방식: 성분표의 이름이 별표 항목 이름과 일치). 사용한도: 20%. 함량은 전성분표로 확인할 수 없어 한도 준수 여부는 판단하지 못한다. 사용 제한 항목이며 함량은 전성분표로 확인할 수 없어 한도 준수 여부는 판단하지 못한다.",
+        "source_ref": "식품의약품안전처고시 제2026-19호 별표 2 기타 #35",
+        "url": null,
+        "confidence": "confirmed"
+      },
+      {
+        "id": "K3",
+        "source_type": "knowledge",
+        "ingredient": "토코페롤",
+        "text": "토코페롤 — 사용기준\n「화장품 안전기준 등에 관한 규정」 별표 2(사용상의 제한이 필요한 원료) '비타민E(토코페롤)' 항목은 사용한도를 '20%'로 정한다.",
+        "source_ref": "ing_2f5e2d6bc5b0/regulation",
+        "url": "https://www.law.go.kr/LSW/admRulLsInfoP.do?admRulSeq=2100000276068",
+        "confidence": null
+      }
+    ],
+    "claims": [
+      {
+        "text": "페녹시에탄올은 별표 2(보존제)의 제한 항목 '페녹시에탄올'에 해당하며, 사용한도는 1.0%로 정해져 있다.",
+        "polarity": "caution",
+        "source_ids": [
+          "R1",
+          "K1"
+        ],
+        "origin": "llm"
+      },
+      {
+        "text": "페녹시에탄올의 함량은 전성분표로 확인할 수 없어 한도 준수 여부는 판단하지 못한다.",
+        "polarity": "caution",
+        "source_ids": [
+          "R1"
+        ],
+        "origin": "llm"
+      },
+      {
+        "text": "성분표의 리모넨은 별표 1의 금지 항목 '과산화물가가 20mmol/L을 초과하는 d-리모넨'에 해당한다.",
+        "polarity": "caution",
+        "source_ids": [
+          "R2"
+        ],
+        "origin": "llm"
+      },
+      {
+        "text": "성분표의 리모넨은 별표 1의 금지 항목 '과산화물가가 20mmol/L을 초과하는 dl-리모넨'에 해당한다.",
+        "polarity": "caution",
+        "source_ids": [
+          "R3"
+        ],
+        "origin": "llm"
+      },
+      {
+        "text": "리모넨의 금지 조건은 과산화물가가 20mmol/L을 초과하는 경우이며, 이 조건은 전성분표로 판단할 수 없다.",
+        "polarity": "caution",
+        "source_ids": [
+          "R2",
+          "R3"
+        ],
+        "origin": "llm"
+      },
+      {
+        "text": "식약처 원료성분정보에 따르면 리모넨은 d-리모넨, l-리모넨 또는 dl-리모넨 가운데 한 개 이상의 입체이성체로 이루어진 터펜이다.",
+        "polarity": "info",
+        "source_ids": [
+          "K2"
+        ],
+        "origin": "llm"
+      },
+      {
+        "text": "토코페롤은 별표 2(기타)의 제한 항목 '비타민E(토코페롤)'에 해당하며, 사용한도는 20%로 정해져 있다.",
+        "polarity": "caution",
+        "source_ids": [
+          "R4",
+          "K3"
+        ],
+        "origin": "llm"
+      },
+      {
+        "text": "토코페롤의 함량은 전성분표로 확인할 수 없어 한도 준수 여부는 판단하지 못한다.",
+        "polarity": "caution",
+        "source_ids": [
+          "R4"
+        ],
+        "origin": "llm"
+      }
+    ],
+    "uncertainty_notes": [],
+    "guard": {
+      "medical": false,
+      "topics": [],
+      "matched": []
+    },
+    "medical_notice": null,
+    "profile_notes": [],
+    "disclaimer": "이 분석은 공식 자료(식품의약품안전처 고시, 원료성분정보)에 근거한 정보이며 의학적 진단이 아니다. 피부 질환이나 임신·수유와 관련된 판단은 의사·약사 등 전문가와 상의한다."
+  },
+  "generation": {
+    "model": "claude-haiku-5-5",
+    "judge_model": "claude-haiku-5-5",
+    "draft_prompt": "draft_report_v3",
+    "verify_prompt": "verify_claims_v1",
+    "commit_sha": "be1da0fd61bd802aea74ff40e27304fb61acd516",
+    "git_dirty": false,
+    "data_snapshot": "20261215",
+    "notice_no": "식품의약품안전처고시 제2026-19호",
+    "effective_date": "2026-03-18",
+    "generated_on": "2026-12-21",
+    "cost_usd": 0.002334,
+    "llm_calls": 3
+  }
+}

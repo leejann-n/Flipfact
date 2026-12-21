@@ -1,0 +1,544 @@
+{
+  "id": "profile",
+  "order": 3,
+  "title": "프로필: 임신·수유 안내와 알레르기 표시",
+  "focus": [
+    "임신·수유 중 사용 안내(판정이 아님)",
+    "알레르기 정확 일치 표시와 그 범위"
+  ],
+  "label": "예시용 가상 목록",
+  "request": {
+    "text": "정제수, 스쿠알란, 살리실릭애씨드, 리날룰, 시트로넬올, 세라마이드엔피, 시어버터, 토코페릴아세테이트, 글리세릴스테아레이트",
+    "profile": {
+      "pregnant_or_nursing": true,
+      "allergies": [
+        "리날룰",
+        "Citronellol",
+        "땅콩오일"
+      ]
+    },
+    "question": null
+  },
+  "report": {
+    "analysis": {
+      "tokens": [
+        {
+          "text": "정제수",
+          "match": {
+            "raw": "정제수",
+            "ingredient_id": "ing_d7a9dfe65a1a",
+            "stage": "exact",
+            "score": 1.0,
+            "is_uncertain": false,
+            "alternative_ids": [],
+            "matched_via": "name"
+          },
+          "check": {
+            "raw": "정제수",
+            "status": "no_hit",
+            "violations": [],
+            "reason": "별표에서 찾지 못함",
+            "candidates": [],
+            "identified": true
+          },
+          "evidence": [],
+          "no_knowledge": false,
+          "not_identified": false,
+          "knowledge_via_rule": false
+        },
+        {
+          "text": "스쿠알란",
+          "match": {
+            "raw": "스쿠알란",
+            "ingredient_id": "ing_a3a4d36a8c65",
+            "stage": "exact",
+            "score": 1.0,
+            "is_uncertain": false,
+            "alternative_ids": [],
+            "matched_via": "name"
+          },
+          "check": {
+            "raw": "스쿠알란",
+            "status": "no_hit",
+            "violations": [],
+            "reason": "별표에서 찾지 못함",
+            "candidates": [],
+            "identified": true
+          },
+          "evidence": [],
+          "no_knowledge": false,
+          "not_identified": false,
+          "knowledge_via_rule": false
+        },
+        {
+          "text": "살리실릭애씨드",
+          "match": {
+            "raw": "살리실릭애씨드",
+            "ingredient_id": "ing_22e61d9580d4",
+            "stage": "exact",
+            "score": 1.0,
+            "is_uncertain": false,
+            "alternative_ids": [],
+            "matched_via": "name"
+          },
+          "check": {
+            "raw": "살리실릭애씨드",
+            "status": "confirmed",
+            "violations": [
+              {
+                "type": "restricted",
+                "status": "confirmed",
+                "conditional": false,
+                "condition_text": null,
+                "matched_by": "name",
+                "matched_detail": "chemical_name(exact) `살리실릭애씨드`",
+                "rule_id": "a2-기타-0038",
+                "rule_name": "살리실릭애씨드 및 그 염류",
+                "limit_raw": ".인체세정용 제품류에 살리실릭애씨드로서 2%\n.사용 후 씻어내는 두발용 제품류에 살리실릭애씨드로서 3%",
+                "limit_percent": null,
+                "condition": ".영유아용 제품류 또는 만 13세 이하 어린이가 사용할 수 있음을 특정하여 표시하는 제품에는 사용금지(다만, 샴푸는 제외)\n.기능성화장품의 유효성분으로 사용하는 경우에 한하며 기타 제품에는 사용금지",
+                "footnotes": [],
+                "uncertainty": "사용 제한 항목이며 함량은 전성분표로 확인할 수 없어 한도 준수 여부는 판단하지 못한다.",
+                "source_id": "식품의약품안전처고시 제2026-19호 별표 2 기타 #38",
+                "law_name": "화장품 안전기준 등에 관한 규정",
+                "notice_no": "식품의약품안전처고시 제2026-19호",
+                "effective_date": "2026-03-18",
+                "annex": 2,
+                "category": "기타"
+              },
+              {
+                "type": "restricted",
+                "status": "confirmed",
+                "conditional": false,
+                "condition_text": null,
+                "matched_by": "name",
+                "matched_detail": "chemical_name(exact) `살리실릭애씨드`",
+                "rule_id": "a2-보존제-0023",
+                "rule_name": "살리실릭애씨드 및 그 염류",
+                "limit_raw": "살리실릭애씨드로서 0.5%",
+                "limit_percent": null,
+                "condition": "영유아용 제품류 또는 만 13세 이하 어린이가 사용할 수 있음을 특정하여 표시하는 제품에는 사용금지(다만, 샴푸는 제외)",
+                "footnotes": [],
+                "uncertainty": "사용 제한 항목이며 함량은 전성분표로 확인할 수 없어 한도 준수 여부는 판단하지 못한다.",
+                "source_id": "식품의약품안전처고시 제2026-19호 별표 2 보존제 #23",
+                "law_name": "화장품 안전기준 등에 관한 규정",
+                "notice_no": "식품의약품안전처고시 제2026-19호",
+                "effective_date": "2026-03-18",
+                "annex": 2,
+                "category": "보존제"
+              }
+            ],
+            "reason": null,
+            "candidates": [],
+            "identified": null
+          },
+          "evidence": [
+            {
+              "chunk_id": "ing_22e61d9580d4/caution",
+              "ingredient_id": "ing_22e61d9580d4",
+              "section": "caution",
+              "text": "살리실릭애씨드 — 주의사항\n별표 2 '살리실릭애씨드 및 그 염류' 항목의 비고: .영유아용 제품류 또는 만 13세 이하 어린이가 사용할 수 있음을 특정하여 표시하는 제품에는 사용금지(다만, 샴푸는 제외) .기능성화장품의 유효성분으로 사용하는 경우에 한하며 기타 제품에는 사용금지\n별표 2 '살리실릭애씨드 및 그 염류' 항목의 비고: 영유아용 제품류 또는 만 13세 이하 어린이가 사용할 수 있음을 특정하여 표시하는 제품에는 사용금지(다만, 샴푸는 제외)",
+              "claim_ids": [
+                "ing_22e61d9580d4/caution/0",
+                "ing_22e61d9580d4/caution/1"
+              ],
+              "source_urls": [
+                "https://www.law.go.kr/LSW/admRulLsInfoP.do?admRulSeq=2100000276068"
+              ],
+              "score": 0.8615192174911499
+            },
+            {
+              "chunk_id": "ing_22e61d9580d4/regulation",
+              "ingredient_id": "ing_22e61d9580d4",
+              "section": "regulation",
+              "text": "살리실릭애씨드 — 사용기준\n「화장품 안전기준 등에 관한 규정」 별표 2(사용상의 제한이 필요한 원료) '살리실릭애씨드 및 그 염류' 항목은 사용한도를 '.인체세정용 제품류에 살리실릭애씨드로서 2% .사용 후 씻어내는 두발용 제품류에 살리실릭애씨드로서 3%'로 정한다.\n「화장품 안전기준 등에 관한 규정」 별표 2(사용상의 제한이 필요한 원료) '살리실릭애씨드 및 그 염류' 항목은 사용한도를 '살리실릭애씨드로서 0.5%'로 정한다.",
+              "claim_ids": [
+                "ing_22e61d9580d4/regulation/0",
+                "ing_22e61d9580d4/regulation/1"
+              ],
+              "source_urls": [
+                "https://www.law.go.kr/LSW/admRulLsInfoP.do?admRulSeq=2100000276068"
+              ],
+              "score": 0.8512284755706787
+            }
+          ],
+          "no_knowledge": false,
+          "not_identified": false,
+          "knowledge_via_rule": false
+        },
+        {
+          "text": "리날룰",
+          "match": {
+            "raw": "리날룰",
+            "ingredient_id": "ing_731c44008793",
+            "stage": "exact",
+            "score": 1.0,
+            "is_uncertain": false,
+            "alternative_ids": [],
+            "matched_via": "name"
+          },
+          "check": {
+            "raw": "리날룰",
+            "status": "no_hit",
+            "violations": [],
+            "reason": "별표에서 찾지 못함",
+            "candidates": [],
+            "identified": true
+          },
+          "evidence": [],
+          "no_knowledge": false,
+          "not_identified": false,
+          "knowledge_via_rule": false
+        },
+        {
+          "text": "시트로넬올",
+          "match": {
+            "raw": "시트로넬올",
+            "ingredient_id": "ing_d2aec4dda970",
+            "stage": "exact",
+            "score": 1.0,
+            "is_uncertain": false,
+            "alternative_ids": [],
+            "matched_via": "name"
+          },
+          "check": {
+            "raw": "시트로넬올",
+            "status": "no_hit",
+            "violations": [],
+            "reason": "별표에서 찾지 못함",
+            "candidates": [],
+            "identified": true
+          },
+          "evidence": [],
+          "no_knowledge": false,
+          "not_identified": false,
+          "knowledge_via_rule": false
+        },
+        {
+          "text": "세라마이드엔피",
+          "match": {
+            "raw": "세라마이드엔피",
+            "ingredient_id": "ing_d421eb0ca103",
+            "stage": "exact",
+            "score": 1.0,
+            "is_uncertain": false,
+            "alternative_ids": [],
+            "matched_via": "name"
+          },
+          "check": {
+            "raw": "세라마이드엔피",
+            "status": "no_hit",
+            "violations": [],
+            "reason": "별표에서 찾지 못함",
+            "candidates": [],
+            "identified": true
+          },
+          "evidence": [],
+          "no_knowledge": false,
+          "not_identified": false,
+          "knowledge_via_rule": false
+        },
+        {
+          "text": "시어버터",
+          "match": {
+            "raw": "시어버터",
+            "ingredient_id": "ing_64425cbcf65c",
+            "stage": "exact",
+            "score": 1.0,
+            "is_uncertain": false,
+            "alternative_ids": [],
+            "matched_via": "name"
+          },
+          "check": {
+            "raw": "시어버터",
+            "status": "no_hit",
+            "violations": [],
+            "reason": "별표에서 찾지 못함",
+            "candidates": [],
+            "identified": true
+          },
+          "evidence": [],
+          "no_knowledge": false,
+          "not_identified": false,
+          "knowledge_via_rule": false
+        },
+        {
+          "text": "토코페릴아세테이트",
+          "match": {
+            "raw": "토코페릴아세테이트",
+            "ingredient_id": "ing_cf55d35e5bb7",
+            "stage": "exact",
+            "score": 1.0,
+            "is_uncertain": false,
+            "alternative_ids": [],
+            "matched_via": "name"
+          },
+          "check": {
+            "raw": "토코페릴아세테이트",
+            "status": "no_hit",
+            "violations": [],
+            "reason": "별표에서 찾지 못함",
+            "candidates": [],
+            "identified": true
+          },
+          "evidence": [],
+          "no_knowledge": false,
+          "not_identified": false,
+          "knowledge_via_rule": false
+        },
+        {
+          "text": "글리세릴스테아레이트",
+          "match": {
+            "raw": "글리세릴스테아레이트",
+            "ingredient_id": "ing_c4ba25c42e1a",
+            "stage": "exact",
+            "score": 1.0,
+            "is_uncertain": false,
+            "alternative_ids": [],
+            "matched_via": "name"
+          },
+          "check": {
+            "raw": "글리세릴스테아레이트",
+            "status": "no_hit",
+            "violations": [],
+            "reason": "별표에서 찾지 못함",
+            "candidates": [],
+            "identified": true
+          },
+          "evidence": [],
+          "no_knowledge": false,
+          "not_identified": false,
+          "knowledge_via_rule": false
+        }
+      ],
+      "report": {
+        "tokens": [
+          {
+            "raw": "정제수",
+            "status": "no_hit",
+            "violations": [],
+            "reason": "별표에서 찾지 못함",
+            "candidates": [],
+            "identified": true
+          },
+          {
+            "raw": "스쿠알란",
+            "status": "no_hit",
+            "violations": [],
+            "reason": "별표에서 찾지 못함",
+            "candidates": [],
+            "identified": true
+          },
+          {
+            "raw": "살리실릭애씨드",
+            "status": "confirmed",
+            "violations": [
+              {
+                "type": "restricted",
+                "status": "confirmed",
+                "conditional": false,
+                "condition_text": null,
+                "matched_by": "name",
+                "matched_detail": "chemical_name(exact) `살리실릭애씨드`",
+                "rule_id": "a2-기타-0038",
+                "rule_name": "살리실릭애씨드 및 그 염류",
+                "limit_raw": ".인체세정용 제품류에 살리실릭애씨드로서 2%\n.사용 후 씻어내는 두발용 제품류에 살리실릭애씨드로서 3%",
+                "limit_percent": null,
+                "condition": ".영유아용 제품류 또는 만 13세 이하 어린이가 사용할 수 있음을 특정하여 표시하는 제품에는 사용금지(다만, 샴푸는 제외)\n.기능성화장품의 유효성분으로 사용하는 경우에 한하며 기타 제품에는 사용금지",
+                "footnotes": [],
+                "uncertainty": "사용 제한 항목이며 함량은 전성분표로 확인할 수 없어 한도 준수 여부는 판단하지 못한다.",
+                "source_id": "식품의약품안전처고시 제2026-19호 별표 2 기타 #38",
+                "law_name": "화장품 안전기준 등에 관한 규정",
+                "notice_no": "식품의약품안전처고시 제2026-19호",
+                "effective_date": "2026-03-18",
+                "annex": 2,
+                "category": "기타"
+              },
+              {
+                "type": "restricted",
+                "status": "confirmed",
+                "conditional": false,
+                "condition_text": null,
+                "matched_by": "name",
+                "matched_detail": "chemical_name(exact) `살리실릭애씨드`",
+                "rule_id": "a2-보존제-0023",
+                "rule_name": "살리실릭애씨드 및 그 염류",
+                "limit_raw": "살리실릭애씨드로서 0.5%",
+                "limit_percent": null,
+                "condition": "영유아용 제품류 또는 만 13세 이하 어린이가 사용할 수 있음을 특정하여 표시하는 제품에는 사용금지(다만, 샴푸는 제외)",
+                "footnotes": [],
+                "uncertainty": "사용 제한 항목이며 함량은 전성분표로 확인할 수 없어 한도 준수 여부는 판단하지 못한다.",
+                "source_id": "식품의약품안전처고시 제2026-19호 별표 2 보존제 #23",
+                "law_name": "화장품 안전기준 등에 관한 규정",
+                "notice_no": "식품의약품안전처고시 제2026-19호",
+                "effective_date": "2026-03-18",
+                "annex": 2,
+                "category": "보존제"
+              }
+            ],
+            "reason": null,
+            "candidates": [],
+            "identified": null
+          },
+          {
+            "raw": "리날룰",
+            "status": "no_hit",
+            "violations": [],
+            "reason": "별표에서 찾지 못함",
+            "candidates": [],
+            "identified": true
+          },
+          {
+            "raw": "시트로넬올",
+            "status": "no_hit",
+            "violations": [],
+            "reason": "별표에서 찾지 못함",
+            "candidates": [],
+            "identified": true
+          },
+          {
+            "raw": "세라마이드엔피",
+            "status": "no_hit",
+            "violations": [],
+            "reason": "별표에서 찾지 못함",
+            "candidates": [],
+            "identified": true
+          },
+          {
+            "raw": "시어버터",
+            "status": "no_hit",
+            "violations": [],
+            "reason": "별표에서 찾지 못함",
+            "candidates": [],
+            "identified": true
+          },
+          {
+            "raw": "토코페릴아세테이트",
+            "status": "no_hit",
+            "violations": [],
+            "reason": "별표에서 찾지 못함",
+            "candidates": [],
+            "identified": true
+          },
+          {
+            "raw": "글리세릴스테아레이트",
+            "status": "no_hit",
+            "violations": [],
+            "reason": "별표에서 찾지 못함",
+            "candidates": [],
+            "identified": true
+          }
+        ]
+      }
+    },
+    "evidence": [
+      {
+        "id": "R1",
+        "source_type": "regulation",
+        "ingredient": "살리실릭애씨드",
+        "text": "성분표의 '살리실릭애씨드'는 별표 2(기타)의 제한 항목 '살리실릭애씨드 및 그 염류'에 해당한다(확정. 연결 방식: 성분표의 이름이 별표 항목 이름과 일치). 사용한도: 인체세정용 제품류에 살리실릭애씨드로서 2% / 사용 후 씻어내는 두발용 제품류에 살리실릭애씨드로서 3%. 함량은 전성분표로 확인할 수 없어 한도 준수 여부는 판단하지 못한다. 비고: .영유아용 제품류 또는 만 13세 이하 어린이가 사용할 수 있음을 특정하여 표시하는 제품에는 사용금지(다만, 샴푸는 제외)\n.기능성화장품의 유효성분으로 사용하는 경우에 한하며 기타 제품에는 사용금지. 사용 제한 항목이며 함량은 전성분표로 확인할 수 없어 한도 준수 여부는 판단하지 못한다.",
+        "source_ref": "식품의약품안전처고시 제2026-19호 별표 2 기타 #38",
+        "url": null,
+        "confidence": "confirmed"
+      },
+      {
+        "id": "R2",
+        "source_type": "regulation",
+        "ingredient": "살리실릭애씨드",
+        "text": "성분표의 '살리실릭애씨드'는 별표 2(보존제)의 제한 항목 '살리실릭애씨드 및 그 염류'에 해당한다(확정. 연결 방식: 성분표의 이름이 별표 항목 이름과 일치). 사용한도: 살리실릭애씨드로서 0.5%. 함량은 전성분표로 확인할 수 없어 한도 준수 여부는 판단하지 못한다. 비고: 영유아용 제품류 또는 만 13세 이하 어린이가 사용할 수 있음을 특정하여 표시하는 제품에는 사용금지(다만, 샴푸는 제외). 사용 제한 항목이며 함량은 전성분표로 확인할 수 없어 한도 준수 여부는 판단하지 못한다.",
+        "source_ref": "식품의약품안전처고시 제2026-19호 별표 2 보존제 #23",
+        "url": null,
+        "confidence": "confirmed"
+      },
+      {
+        "id": "K1",
+        "source_type": "knowledge",
+        "ingredient": "살리실릭애씨드",
+        "text": "살리실릭애씨드 — 주의사항\n별표 2 '살리실릭애씨드 및 그 염류' 항목의 비고: .영유아용 제품류 또는 만 13세 이하 어린이가 사용할 수 있음을 특정하여 표시하는 제품에는 사용금지(다만, 샴푸는 제외) .기능성화장품의 유효성분으로 사용하는 경우에 한하며 기타 제품에는 사용금지\n별표 2 '살리실릭애씨드 및 그 염류' 항목의 비고: 영유아용 제품류 또는 만 13세 이하 어린이가 사용할 수 있음을 특정하여 표시하는 제품에는 사용금지(다만, 샴푸는 제외)",
+        "source_ref": "ing_22e61d9580d4/caution",
+        "url": "https://www.law.go.kr/LSW/admRulLsInfoP.do?admRulSeq=2100000276068",
+        "confidence": null
+      },
+      {
+        "id": "K2",
+        "source_type": "knowledge",
+        "ingredient": "살리실릭애씨드",
+        "text": "살리실릭애씨드 — 사용기준\n「화장품 안전기준 등에 관한 규정」 별표 2(사용상의 제한이 필요한 원료) '살리실릭애씨드 및 그 염류' 항목은 사용한도를 '.인체세정용 제품류에 살리실릭애씨드로서 2% .사용 후 씻어내는 두발용 제품류에 살리실릭애씨드로서 3%'로 정한다.\n「화장품 안전기준 등에 관한 규정」 별표 2(사용상의 제한이 필요한 원료) '살리실릭애씨드 및 그 염류' 항목은 사용한도를 '살리실릭애씨드로서 0.5%'로 정한다.",
+        "source_ref": "ing_22e61d9580d4/regulation",
+        "url": "https://www.law.go.kr/LSW/admRulLsInfoP.do?admRulSeq=2100000276068",
+        "confidence": null
+      }
+    ],
+    "claims": [
+      {
+        "text": "성분표의 살리실릭애씨드는 별표 2 기타 항목의 제한 항목 '살리실릭애씨드 및 그 염류'에 해당한다. 성분표의 이름이 별표 항목 이름과 일치하여 확정된 결과이다.",
+        "polarity": "caution",
+        "source_ids": [
+          "R1"
+        ],
+        "origin": "llm"
+      },
+      {
+        "text": "기타 항목의 살리실릭애씨드 사용한도는 인체세정용 제품류에 살리실릭애씨드로서 2%, 사용 후 씻어내는 두발용 제품류에 살리실릭애씨드로서 3%로 정해져 있다. 이 한도는 해당 분류에 대한 것이다.",
+        "polarity": "caution",
+        "source_ids": [
+          "R1",
+          "K2"
+        ],
+        "origin": "llm"
+      },
+      {
+        "text": "성분표의 살리실릭애씨드는 별표 2 보존제 항목의 제한 항목 '살리실릭애씨드 및 그 염류'에도 해당한다. 성분표의 이름이 별표 항목 이름과 일치하여 확정된 결과이다.",
+        "polarity": "caution",
+        "source_ids": [
+          "R2"
+        ],
+        "origin": "llm"
+      },
+      {
+        "text": "보존제 항목의 살리실릭애씨드 사용한도는 살리실릭애씨드로서 0.5%로 정해져 있다. 함량이 전성분표로 확인되지 않아 한도 준수 여부는 판단할 수 없다.",
+        "polarity": "caution",
+        "source_ids": [
+          "R2",
+          "K2"
+        ],
+        "origin": "llm"
+      }
+    ],
+    "uncertainty_notes": [
+      "검증을 통과하지 못해 제외한 문장: '살리실릭애씨드는 해당 가능성이 있어 확인이 필요하다. 함량이 전성분표로 확인되지 않아 한도' (D10)",
+      "검증을 통과하지 못해 제외한 문장: '기타 항목의 살리실릭애씨드에는 영유아용 제품류 또는 만 13세 이하 어린이가 사용할 수 있' (D5)",
+      "검증을 통과하지 못해 제외한 문장: '기타 항목의 살리실릭애씨드는 기능성화장품의 유효성분으로 사용하는 경우에 한하며 기타 제품에' (L1)",
+      "검증을 통과하지 못해 제외한 문장: '보존제 항목의 살리실릭애씨드에는 영유아용 제품류 또는 만 13세 이하 어린이가 사용할 수 ' (D5, D10)",
+      "검증을 통과하지 못해 제외한 문장: '정제수, 스쿠알란, 리날룰, 시트로넬올, 세라마이드엔피, 시어버터, 토코페릴아세테이트, 글' (L1)"
+    ],
+    "guard": {
+      "medical": false,
+      "topics": [],
+      "matched": []
+    },
+    "medical_notice": null,
+    "profile_notes": [
+      "임신·수유 중 사용 가능 여부는 이 분석으로 판단할 수 없다. 의사·약사와 상의한다.",
+      "알레르기 표시는 성분표 표기와 글자가 같은 것만 찾는다. 별칭이나 영문명으로 적힌 같은 성분은 찾지 못한다.",
+      "내가 표시한 '리날룰'이(가) 성분표에 있다.",
+      "내가 표시한 'Citronellol'은(는) 성분표에서 같은 이름으로 찾지 못했다. 다른 이름으로 적혔거나 읽지 못한 성분일 수 있어 없다는 뜻은 아니다.",
+      "내가 표시한 '땅콩오일'은(는) 성분표에서 같은 이름으로 찾지 못했다. 다른 이름으로 적혔거나 읽지 못한 성분일 수 있어 없다는 뜻은 아니다."
+    ],
+    "disclaimer": "이 분석은 공식 자료(식품의약품안전처 고시, 원료성분정보)에 근거한 정보이며 의학적 진단이 아니다. 피부 질환이나 임신·수유와 관련된 판단은 의사·약사 등 전문가와 상의한다."
+  },
+  "generation": {
+    "model": "claude-haiku-5-5",
+    "judge_model": "claude-haiku-5-5",
+    "draft_prompt": "draft_report_v3",
+    "verify_prompt": "verify_claims_v1",
+    "commit_sha": "be1da0fd61bd802aea74ff40e27304fb61acd516",
+    "git_dirty": false,
+    "data_snapshot": "20261215",
+    "notice_no": "식품의약품안전처고시 제2026-19호",
+    "effective_date": "2026-03-18",
+    "generated_on": "2026-12-21",
+    "cost_usd": 0.004235,
+    "llm_calls": 4
+  }
+}
