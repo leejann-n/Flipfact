@@ -9,12 +9,15 @@ Streamlit은 위젯을 건드릴 때마다 이 스크립트를 처음부터 다�
 from __future__ import annotations
 
 import uuid
+from collections.abc import Iterator
 from pathlib import Path
+from typing import Protocol
 
 import streamlit as st
 
 from flipfact import config
-from flipfact.api.main import Runtime
+from flipfact.api.remote import build_remote_runtime
+from flipfact.clients.flipfact_api import ApiUnavailableError, FlipFactApiClient
 from flipfact.demo.examples import data_mismatch, load_examples
 from flipfact.demo.models import DemoExample
 from flipfact.service.analysis import ALLERGY_SCOPE_NOTE
@@ -42,15 +45,57 @@ LOADING_MESSAGE = (
     "데이터와 모델을 불러오는 중입니다 (최대 1분). 앱을 처음 열었거나 한동안 쓰지 않았을 때만 걸리고, "
     "이 안내가 사라지면 쓸 수 있습니다."
 )
+SERVER_DOWN_MESSAGE = (
+    "분석 서버에 연결하지 못했습니다. 서버가 켜져 있는지 확인한 뒤 화면을 새로고침해 주세요."
+)
+BAD_API_URL_MESSAGE = (
+    "FLIPFACT_API_URL 설정이 올바르지 않습니다. http:// 또는 https:// 주소여야 합니다."
+)
+USAGE_UNKNOWN_MESSAGE = "남은 횟수를 불러오지 못했습니다."
 RESULT_KEY = "live_result"
 
 
+class UiRuntime(Protocol):
+    """화면이 아는 것: 분석, 남은 횟수, 기능 여부, 데이터 기준일.
+
+    서비스를 직접 부르는 `Runtime`(같은 프로세스)과 HTTP로 부르는 `RemoteRuntime`이 모두 맞는다.
+    """
+
+    analysis: _Analyzer
+    limiter: _UsageReader
+    data_info: DataInfo | None
+    llm_enabled: bool
+    photo_enabled: bool
+
+
+class _Analyzer(Protocol):
+    def stream(
+        self, request: AnalysisRequest, session_id: str | None
+    ) -> Iterator[ProgressEvent | ResultEvent]: ...
+
+
+class _UsageReader(Protocol):
+    def usage(self, session_id: str | None): ...  # type: ignore[no-untyped-def]  # Usage·UsageOut
+
+
+def _api_url() -> str | None:
+    return config.get_settings().api_url
+
+
+def create_runtime() -> UiRuntime:
+    """`FLIPFACT_API_URL`이 있으면 HTTP로 API를 부르고, 없으면 같은 프로세스에서 서비스를 부른다."""
+    url = _api_url()
+    if url:
+        return build_remote_runtime(FlipFactApiClient(url))  # type: ignore[return-value]
+    from flipfact.api.runtime import build_runtime
+
+    return build_runtime()  # type: ignore[return-value]
+
+
 @st.cache_resource(show_spinner=False)  # 안내는 `_load_runtime`이 머리 아래에 직접 그린다
-def default_runtime() -> Runtime:
+def default_runtime() -> UiRuntime:
     import os
 
-    from flipfact import config
-    from flipfact.api.runtime import build_runtime
     from flipfact.ui.secrets import export_secrets_to_env
 
     try:
@@ -59,7 +104,7 @@ def default_runtime() -> Runtime:
         secrets = {}
     if export_secrets_to_env(secrets, os.environ):
         config.get_settings.cache_clear()  # 옮긴 값이 설정에 반영되게 한다
-    return build_runtime()
+    return create_runtime()
 
 
 @st.cache_data
@@ -67,7 +112,7 @@ def demo_examples() -> list[DemoExample]:
     return load_examples(DEMO_DIR)
 
 
-def run(runtime: Runtime | None = None) -> None:
+def run(runtime: UiRuntime | None = None) -> None:
     """페이지 전체. 테스트는 가짜 런타임을 넣고, 실행은 환경 설정으로 만든 런타임을 쓴다."""
     st.set_page_config(page_title="FlipFact")
     st.html(f"<style>{build_css()}</style>")
@@ -81,14 +126,23 @@ def run(runtime: Runtime | None = None) -> None:
     _footer(runtime.data_info)
 
 
-def _load_runtime() -> Runtime:
+def _load_runtime() -> UiRuntime:
     """머리를 먼저 그린 뒤 그 아래에 불러오는 중이라는 안내를 보이고, 끝나면 지운다.
 
     첫 실행(또는 앱이 잠들었다 깬 뒤)에는 데이터 번들 검증과 모델 로딩에 최대 1분 가까이 걸린다.
     """
     notice = st.empty()
     notice.info(LOADING_MESSAGE)
-    runtime = default_runtime()
+    try:
+        runtime = default_runtime()
+    except ApiUnavailableError:  # HTTP 모드에서 API가 꺼져 있다. 다시 시도하려면 새로고침
+        notice.empty()
+        st.error(SERVER_DOWN_MESSAGE)
+        st.stop()
+    except ValueError as error:  # 주소 형식 오류. 값은 화면에 싣지 않는다
+        notice.empty()
+        st.error(BAD_API_URL_MESSAGE if "FLIPFACT_API_URL" in str(error) else str(error))
+        st.stop()
     notice.empty()
     return runtime
 
@@ -162,7 +216,7 @@ def _demo_tab(info: DataInfo | None) -> None:
 # --- 직접 분석 ----------------------------------------------------------------------------------
 
 
-def _live_tab(runtime: Runtime) -> None:
+def _live_tab(runtime: UiRuntime) -> None:
     sid = st.session_state.setdefault("session_id", uuid.uuid4().hex)
     if not runtime.llm_enabled:
         st.info("이 환경은 AI 설명 없이 규정 판정과 근거만 보여 줍니다.")
@@ -204,15 +258,19 @@ def _live_tab(runtime: Runtime) -> None:
         _show_result(result)
 
 
-def _show_usage(box, runtime: Runtime, sid: str) -> None:  # type: ignore[no-untyped-def]
-    usage = runtime.limiter.usage(sid)
+def _show_usage(box, runtime: UiRuntime, sid: str) -> None:  # type: ignore[no-untyped-def]
+    try:
+        usage = runtime.limiter.usage(sid)
+    except ApiUnavailableError:  # HTTP 모드에서 서버가 사라졌다. 화면은 계속 그린다
+        box.caption(USAGE_UNKNOWN_MESSAGE)
+        return
     box.caption(
         f"오늘 남은 분석 {usage.daily_remaining}회 (사진 {usage.daily_photo_remaining}회) · "
         f"이 화면 {usage.session_remaining}회 (사진 {usage.session_photo_remaining}회)"
     )
 
 
-def _analyze(runtime: Runtime, request: AnalysisRequest, sid: str) -> ResultEvent | None:
+def _analyze(runtime: UiRuntime, request: AnalysisRequest, sid: str) -> ResultEvent | None:
     """진행 단계를 그리며 분석한다. 실패는 사용자에게 보일 문장으로 바꾼다(내부 정보는 싣지 않는다)."""
     try:
         with st.status("분석 중…", expanded=True) as status:
@@ -233,6 +291,8 @@ def _analyze(runtime: Runtime, request: AnalysisRequest, sid: str) -> ResultEven
         st.error(error.message)
     except LimitExceededError as error:
         st.warning(str(error))
+    except ApiUnavailableError:  # 주소·입력 내용은 예외에도 없다
+        st.error(SERVER_DOWN_MESSAGE)
     except Exception:  # 내부 정보나 입력 내용을 화면에 싣지 않는다
         st.error("분석 중 문제가 생겼습니다. 잠시 뒤 다시 시도해 주세요.")
     return None

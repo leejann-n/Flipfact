@@ -116,6 +116,9 @@ class Settings(BaseSettings):
     bundle_repo: str | None = Field(default=None, validation_alias="FLIPFACT_BUNDLE_REPO")
     bundle_token: SecretStr | None = Field(default=None, validation_alias="FLIPFACT_BUNDLE_TOKEN")
 
+    # 값이 있으면 UI가 서비스를 직접 부르는 대신 HTTP로 API를 부른다(로컬 end-to-end). 비우면 직접.
+    api_url: str | None = Field(default=None, validation_alias="FLIPFACT_API_URL")
+
     # 경로
     sqlite_path: Path = Path("data/processed/flipfact.db")
     chroma_dir: Path = Path("data/processed/chroma")
