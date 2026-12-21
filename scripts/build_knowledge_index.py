@@ -17,7 +17,7 @@ def main(argv: list[str]) -> None:
     strategy = argv[1] if len(argv) > 1 else "section"
     if strategy not in ("section", "claim"):
         raise SystemExit("전략은 section 또는 claim이다")
-    store = ChromaVectorStore()
+    store = ChromaVectorStore(writable=True)  # 색인을 만드는 일이라 원본에 직접 쓴다
     count = build_index(
         SentenceTransformerClient(EMBEDDING_MODEL),
         store,
@@ -25,6 +25,7 @@ def main(argv: list[str]) -> None:
         known_ingredient_ids=set(load_master_names(DB_PATH)),
     )
     print(f"{strategy} 전략으로 chunk {count}개를 인덱싱했다 (저장소 {store.count()}개)")
+    store.close()
 
 
 if __name__ == "__main__":

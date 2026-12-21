@@ -130,7 +130,7 @@ def test_without_filter_searches_the_whole_index(kb: Path) -> None:
 def test_real_chroma_store_matches_memory_store_ranking(kb: Path, tmp_path: Path) -> None:
     embedder = FakeEmbeddingClient()
     memory = InMemoryVectorStore()
-    chroma = ChromaVectorStore(tmp_path / "chroma", "test_knowledge")
+    chroma = ChromaVectorStore(tmp_path / "chroma", "test_knowledge", writable=True)
     build_index(embedder, memory, directory=kb)
     build_index(embedder, chroma, directory=kb)
 
