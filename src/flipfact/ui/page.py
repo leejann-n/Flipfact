@@ -46,8 +46,18 @@ RESULT_KEY = "live_result"
 
 @st.cache_resource(show_spinner="데이터와 모델을 불러오는 중입니다…")
 def default_runtime() -> Runtime:
-    from flipfact.api.runtime import build_runtime
+    import os
 
+    from flipfact import config
+    from flipfact.api.runtime import build_runtime
+    from flipfact.ui.secrets import export_secrets_to_env
+
+    try:
+        secrets = dict(st.secrets)
+    except Exception:  # secrets 파일이 없는 로컬 실행
+        secrets = {}
+    if export_secrets_to_env(secrets, os.environ):
+        config.get_settings.cache_clear()  # 옮긴 값이 설정에 반영되게 한다
     return build_runtime()
 
 
