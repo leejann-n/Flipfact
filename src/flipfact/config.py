@@ -417,6 +417,18 @@ DEMO_DIR = Path("data/demo")  # specs.json(입력)과 examples/(결과)를 커�
 DEMO_LABEL = "예시용 가상 목록"  # 화면에 항상 함께 표시한다 (ADR-036)
 DEMO_MAX_COST_USD = 0.02  # 예시 3개를 만드는 한 번의 실행 상한 (사용자 승인, 2026-12-21)
 
+# README 맨 위에 거는 UI 데모 GIF (src/flipfact/demo/ui_gif.py)
+DEMO_GIF_MIN_SECONDS = 15.0  # 사용자 요청: 전체 15~20초
+DEMO_GIF_MAX_SECONDS = 20.0
+DEMO_GIF_MAX_BYTES = 5 * 1024 * 1024
+DEMO_GIF_PALETTE_COLORS = 128  # 종이 질감과 작은 글자가 뭉개지지 않는 선에서 용량을 줄인다
+DEMO_GIF_CAPTION_HEIGHT = 44  # 스크린샷 위에 붙이는 설명 줄의 높이(px)
+DEMO_GIF_CAPTION_FONT_SIZE = 18
+DEMO_GIF_CAPTION_BACKGROUND = (28, 24, 20)  # 거의 검정. 미색 종이 화면과 구분된다
+DEMO_GIF_CAPTION_FOREGROUND = (244, 238, 226)
+DEMO_GIF_FADE_STEPS = 1  # 장면 사이에 끼우는 중간 프레임 수
+DEMO_GIF_FADE_MS = 70
+
 
 # 배포 번들 (src/flipfact/deploy/, ADR-035)
 DEPLOY_BUNDLE_MANIFEST = Path("data/manifests/deploy_bundle.json")  # 커밋. 번들의 해시·기준일

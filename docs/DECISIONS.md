@@ -910,6 +910,7 @@
   출처: Streamlit 문서 `status`, `manage-your-app` 페이지.
 - 결정: **1차 배포는 Streamlit Community Cloud.** 무료이고 Streamlit 앱을 그대로 올릴 수 있다. 메모리는 U6에서 **실제로 측정**하고, 2.7GB 안에 들어오지 않으면 Hugging Face Spaces로 옮긴다. Docker 배포는 Phase 13에서 한다.
 - 구조: Streamlit Cloud에는 FastAPI를 따로 올릴 수 없다. UI는 `FLIPFACT_API_URL`이 있으면 HTTP로 API를 부르고 없으면 같은 서비스 모듈을 직접 부른다. 로컬 end-to-end는 API 모드, 배포는 직접 호출 모드다. 두 모드가 같은 서비스 모듈을 쓰므로 테스트는 한 벌이다.
+  - 구현 결과 (U7, 2026-12-21): UI는 `UiRuntime` 프로토콜만 보고, 직접 호출(`Runtime`)과 HTTP(`RemoteRuntime`)가 둘 다 이를 만족한다. 같은 가상 성분표를 두 모드로 분석했을 때 화면 본문 sha256이 같았고, 테스트도 두 모드의 출력을 같은 FastAPI 앱에 대고 비교한다. 남은 횟수 표시를 위해 `GET /usage`(횟수를 쓰지 않음)를 추가했다. HTTP 모드는 로컬 루프백과 TestClient에서만 확인했다. API에는 인증이 없으므로 공개 주소로 열지 않는다(공개 API는 Phase 13 백로그).
 - 의존성 (U6c, 2026-12-21): `rapidocr`·`onnxruntime`·`openai`는 런타임에 쓰지 않아(rapidocr는 서비스·API·UI에서 도달하지 않고 openai는 OCR 정답 초안 전용) `ocr` 그룹으로 뺐다. `dev`가 그룹을 포함해 개발 환경은 그대로다.
   - **배포용 파일은 `app/requirements.txt`다.** 문서에 따르면 Community Cloud는 진입 파일(`app/main.py`) 폴더를 먼저 찾고 루트를 나중에 보며, 한 폴더 안에서는 `uv.lock` → Pipfile → environment.yml → `requirements.txt` → `pyproject.toml` 순이다. 그래서 루트의 `uv.lock`(개발 도구 포함)보다 `app/requirements.txt`가 먼저 쓰인다. `uv.lock`에서 생성하고(`scripts/export_runtime_requirements.py`) 테스트가 잠금과의 일치를 본다.
   - **torch는 CPU 전용 휠을 주소와 해시로 직접 지정한다.** 기본 PyPI의 Linux 휠은 CUDA 라이브러리(nvidia-*, triton)를 끌어온다. 잠금에서 이것들이 빠졌다. 인덱스 줄(`--extra-index-url`)을 넣는 방식은 쓰지 못했다: uv가 "패키지는 첫 인덱스에서만 찾는다"는 규칙으로 PyTorch 인덱스에 있는 옛 `charset-normalizer`를 골라 설치가 풀리지 않았다(시뮬레이션 오류로 확인).
