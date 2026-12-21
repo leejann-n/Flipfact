@@ -20,3 +20,5 @@ data/eval/results/
 
 .claude/settings.local.json
 data/eval/local/
+# 실행 전 원본 백업(영구 보관, 커밋하지 않는다)
+data/backup/
