@@ -368,3 +368,10 @@ OCR_FABRICATED_MIN_EXTRA = 3  # 틀림·추가가 이 이상이면 지어냄 의
 RELEASE_CHECK_BRAND_RUN_LENGTH = 6  # 브랜드 원문과 성분 이 개수만큼 이어서 겹치면 의심으로 본다
 RELEASE_CHECK_REVISION_CHUNK = 200  # git grep에 한 번에 넘기는 리비전 수 (윈도우 명령줄 길이 제한)
 RELEASE_CHECK_MAX_BLOB_BYTES = 8_000_000  # 이보다 큰 파일은 텍스트 점검에서 건너뛴다
+
+# 분석 서비스 (src/flipfact/service/)
+SERVICE_MAX_TEXT_CHARS = 5000  # 성분표 텍스트 최대 길이. 화장품 전성분은 보통 1,500자 안팎이다
+SERVICE_MAX_IMAGE_BYTES = 8 * 1024 * 1024  # 업로드 사진 최대 크기 (ADR-036)
+SERVICE_MAX_IMAGE_PIXELS = 40_000_000  # 압축 폭탄 방어: 헤더의 가로×세로가 이보다 크면 열지 않는다
+SERVICE_MAX_ALLERGIES = 10  # 프로필에 표시할 수 있는 알레르기 성분 수
+SERVICE_MAX_ALLERGY_CHARS = 40  # 알레르기 성분 이름 하나의 최대 길이

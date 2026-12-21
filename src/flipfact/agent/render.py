@@ -29,5 +29,8 @@ def render_report(report: AnalysisReport) -> str:
         lines += [f"- {n}" for n in report.uncertainty_notes]
     if report.medical_notice:
         lines += ["", "■ 안내", report.medical_notice]
+    if report.profile_notes:
+        lines += ["", "■ 내가 표시한 정보"]
+        lines += [f"- {n}" for n in report.profile_notes]
     lines += ["", report.disclaimer]
     return "\n".join(lines)

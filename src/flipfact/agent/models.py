@@ -70,4 +70,7 @@ class AnalysisReport(BaseModel):
     uncertainty_notes: list[str] = Field(default_factory=list)
     guard: GuardResult = Field(default_factory=GuardResult)
     medical_notice: str | None = None
+    profile_notes: list[str] = Field(
+        default_factory=list
+    )  # 사용자가 표시한 프로필(임신·수유, 알레르기)에 대한 안내. 판정이 아니다
     disclaimer: str = DISCLAIMER
