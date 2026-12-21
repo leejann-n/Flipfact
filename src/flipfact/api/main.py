@@ -4,6 +4,7 @@
 - POST /analyze/stream   같은 입력, 노드별 진행 상황을 SSE로 보내고 마지막에 결과
 - GET  /ingredients/{id} 성분 마스터와 해당 규정(근거 source_id 포함)
 - GET  /health           상태와 데이터 기준일
+- GET  /usage            남은 횟수(세션 헤더가 있으면 세션 몫도). 횟수를 쓰지 않는다
 
 세션은 `X-Session-Id` 헤더로 구분한다(없으면 세션 한도 없이 하루 한도만).
 서버가 세션을 발급하지 않는다.
@@ -71,6 +72,11 @@ def create_app(runtime: Runtime | None = None) -> FastAPI:
             photo_enabled=runtime.photo_enabled,
             data=runtime.data_info,
         )
+
+    @app.get("/usage", response_model=UsageOut)
+    async def usage(request: Request) -> UsageOut:
+        """화면이 분석 전에도 남은 횟수를 그릴 수 있게 한다. 조회는 횟수를 쓰지 않는다."""
+        return UsageOut.from_usage(rt(request).limiter.usage(session_id_from(request)))
 
     @app.post("/analyze", response_model=AnalyzeResponse)
     async def analyze(request: Request) -> AnalyzeResponse:

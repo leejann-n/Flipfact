@@ -32,9 +32,8 @@ def priced(llm: FakeLLM) -> FakeLLM:
     return llm
 
 
-@pytest.fixture
-def db_path(tmp_path: Path) -> Path:
-    path = tmp_path / "t.sqlite"
+def make_db(path: Path) -> Path:
+    """작은 성분 DB 한 벌. 다른 테스트 파일도 이 함수를 쓴다(픽스처를 임포트하지 않으려고)."""
     conn = sqlite3.connect(path)
     conn.executescript(SCHEMA)
     conn.execute(
@@ -48,6 +47,11 @@ def db_path(tmp_path: Path) -> Path:
     conn.commit()
     conn.close()
     return path
+
+
+@pytest.fixture
+def db_path(tmp_path: Path) -> Path:
+    return make_db(tmp_path / "t.sqlite")
 
 
 def make_client(
@@ -103,6 +107,45 @@ def test_health_reports_status_features_and_the_data_date(client: TestClient) ->
         "snapshot": "20261215", "notice_no": "고시 제2026-19호",
         "effective_date": "2026-03-18", "ingredients": 1,
     }  # fmt: skip
+
+
+# --- /usage ----
+
+
+def test_usage_without_a_session_header_has_no_session_limit(client: TestClient) -> None:
+    body = client.get("/usage").json()
+
+    assert body["daily_remaining"] == 100 and body["daily_photo_remaining"] == 20
+    assert body["session_remaining"] is None and body["session_photo_remaining"] is None
+    assert "spent_usd" not in body and "daily_cost_usd" not in body  # 지출액은 알리지 않는다
+
+
+def test_usage_with_a_session_header_shows_the_session_counts(client: TestClient) -> None:
+    body = client.get("/usage", headers=SESSION).json()
+
+    assert body["session_remaining"] == 5 and body["session_photo_remaining"] == 2
+
+
+def test_usage_follows_an_analysis_and_matches_the_analyze_response(client: TestClient) -> None:
+    analyzed = client.post("/analyze", json={"text": TEXT}, headers=SESSION).json()["usage"]
+
+    assert client.get("/usage", headers=SESSION).json() == analyzed
+    # 다른 세션은 하루 전체만 줄어 있다
+    other = client.get("/usage", headers={"X-Session-Id": "other-session-12"}).json()
+    assert other["daily_remaining"] == 99 and other["session_remaining"] == 5
+
+
+def test_usage_does_not_count_as_a_use(client: TestClient) -> None:
+    for _ in range(3):
+        client.get("/usage", headers=SESSION)
+
+    assert client.get("/usage", headers=SESSION).json()["daily_remaining"] == 100
+
+
+def test_usage_rejects_a_malformed_session_id(client: TestClient) -> None:
+    response = client.get("/usage", headers={"X-Session-Id": "short"})
+
+    assert response.status_code == 400 and error_code(response) == "bad_session_id"
 
 
 # --- /analyze (텍스트) ----
