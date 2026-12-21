@@ -61,6 +61,12 @@ def script(runtime):  # type: ignore[no-untyped-def]  # AppTest가 소스만 떼
     run(runtime)
 
 
+def script_without_runtime():  # type: ignore[no-untyped-def]
+    from flipfact.ui.page import run
+
+    run()
+
+
 def start(runtime: Runtime) -> AppTest:
     at = AppTest.from_function(script, kwargs={"runtime": runtime}, default_timeout=30)
     return at.run()
@@ -100,7 +106,7 @@ def test_footer_shows_disclaimer_and_the_data_date(runtime: Runtime) -> None:
     body = " ".join(texts(start(runtime).caption))
 
     assert "의학적 진단이 아닙니다" in body
-    assert "데이터 기준일 20261215" in body and "제2026-19호" in body
+    assert "데이터 기준일 `20261215`" in body and "제2026-19호" in body
 
 
 # --- 예시 보기 ---
@@ -120,7 +126,7 @@ def test_demo_report_shows_summary_then_cards_before_the_ai_explanation(runtime:
 
     summary = position(at, "성분 8개 · 확정 2건 · 조건부 1건")
     cards = position(at, "판정 카드")
-    first_card = position(at, "페녹시에탄올** :red-badge")
+    first_card = position(at, 'id="demo-card-0"')
     ai = position(at, "AI 설명 8문장")
     assert summary < cards < first_card < ai  # 판정 카드가 AI 설명보다 먼저다
 
@@ -175,7 +181,7 @@ def test_live_analysis_shows_cards_before_the_collapsed_explanation(runtime: Run
     assert not at.exception
     labels = [e.label for e in at.expander]
     assert "AI 설명 2문장 · 모두 근거 연결 · 검증 통과" in labels
-    assert position(at, "메탄올** :red-badge") < position(at, "AI 설명 2문장")
+    assert position(at, 'id="live-card-0"') < position(at, "AI 설명 2문장")
 
 
 def test_empty_cards_show_the_fixed_message(runtime: Runtime) -> None:
@@ -230,3 +236,61 @@ def test_remaining_usage_is_shown_and_decreases(runtime: Runtime) -> None:
 
     assert "오늘 남은 분석 100회" in before and "이 화면 5회" in before
     assert "오늘 남은 분석 99회" in after and "이 화면 4회" in after
+
+
+# --- 불러오는 중 안내, 라벨·카드 연결 ---
+
+
+def test_the_header_and_a_loading_notice_are_drawn_before_the_runtime_is_ready(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """콜드 스타트(최대 1분) 동안 빈 화면이 아니라 머리와 안내가 보여야 한다."""
+
+    def slow_and_broken() -> Runtime:
+        raise RuntimeError("로딩 중 실패를 흉내 낸다")
+
+    monkeypatch.setattr("flipfact.ui.page.default_runtime", slow_and_broken)
+    at = AppTest.from_function(script_without_runtime, default_timeout=30).run()
+
+    assert at.exception  # 로딩이 끝나지 않은 상태를 그대로 보여 준다
+    assert any("최대 1분" in i.value for i in at.info)
+    assert "판정은 식약처 고시 규칙이" in " ".join(texts(at.markdown))
+    assert at.title[0].value == "FlipFact"
+
+
+def test_the_loading_notice_disappears_once_the_runtime_is_ready(runtime: Runtime) -> None:
+    at = start(runtime)
+
+    assert not any("최대 1분" in i.value for i in at.info)
+
+
+def test_label_links_point_at_cards_that_exist_on_the_page(runtime: Runtime) -> None:
+    import re
+
+    body = " ".join(texts(start(runtime).markdown))
+
+    links = re.findall(r'class="ff-hl [^"]*" href="#([^"]+)"', body)
+    ids = re.findall(r'<section class="ff-card [^"]*" id="([^"]+)"', body)
+    assert links and set(links) <= set(ids)
+
+
+def test_card_ids_stay_unique_when_the_example_and_the_live_report_are_both_shown(
+    runtime: Runtime,
+) -> None:
+    import re
+
+    at = run_live(start(runtime), TEXT)
+
+    body = " ".join(texts(at.markdown))
+    ids = re.findall(r'id="((?:demo|live)-(?:card-\d+|label))"', body)
+    assert len(ids) == len(set(ids)) and any(i.startswith("live-") for i in ids)
+    assert any(i.startswith("demo-") for i in ids)
+
+
+def test_the_example_tab_shows_the_ingredient_label_at_the_top_of_the_report(
+    runtime: Runtime,
+) -> None:
+    at = start(runtime)
+
+    label = position(at, 'id="demo-label"')
+    assert label < position(at, "성분 8개 · 확정 2건") < position(at, "판정 카드")

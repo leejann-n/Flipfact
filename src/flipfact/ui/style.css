@@ -1,0 +1,175 @@
+/* "뒷면 라벨" 스타일. 색·글꼴 변수는 theme.build_css()가 앞에 붙인다.
+   쓰지 않는 것: 그라데이션, 그림자, 둥근 모서리, 이모지, 내려받는 글꼴. (tests/test_ui_theme.py가 점검) */
+
+/* --- 바탕과 본문 폭 ---------------------------------------------------------------------- */
+[data-testid="stMainBlockContainer"] {
+  max-width: 760px;
+  margin-left: auto;
+  margin-right: auto;
+  padding: 2.5rem 1.25rem 4rem;
+}
+[data-testid="stApp"] { color: var(--ff-ink); line-height: 1.65; }
+[data-testid="stMainBlockContainer"] a { color: var(--ff-red); text-underline-offset: 0.18em; }
+[data-testid="stMainBlockContainer"] code {
+  font-family: var(--ff-mono);
+  font-size: 0.9em;
+  background: transparent;
+  color: var(--ff-ink);
+  padding: 0;
+}
+[data-testid="stHeaderActionElements"] { display: none; }
+:focus-visible { outline: 2px solid var(--ff-ink); outline-offset: 2px; }
+
+/* --- 머리 ---------------------------------------------------------------------------------- */
+[data-testid="stMainBlockContainer"] h1 {
+  font-size: 2.1rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  padding: 0 0 0.2rem;
+}
+[data-testid="stCaptionContainer"] { color: var(--ff-muted); opacity: 1; }  /* 기본은 opacity 0.6이라 대비가 모자란다 */
+
+/* --- 구역 소제목: 라벨식 작은 글씨, 위에 가는 선 ---------------------------------------------- */
+[data-testid="stMainBlockContainer"] h3 {
+  font-family: var(--ff-mono);
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  color: var(--ff-ink);
+  border-top: 1px solid var(--ff-ink);
+  padding: 0.6rem 0 0.5rem;
+  margin-top: 2.2rem;
+}
+
+/* --- 안내 상자·펼침·탭: 둥근 모서리와 그림자 없이 가는 선 ------------------------------------ */
+[data-testid="stExpander"] details,
+[data-testid="stAlert"],
+[data-testid="stVerticalBlockBorderWrapper"] {
+  border: 1px solid var(--ff-rule);
+  border-radius: 0;
+  box-shadow: none;
+}
+[data-testid="stExpander"] summary { font-weight: 600; }
+button, input, textarea, [data-baseweb="select"] > div { border-radius: 0 !important; }
+/* 안내 상자: 기본의 파랑·노랑 바탕 대신 종이색 면. 종류는 왼쪽 굵은 선과 글자로 구분한다. */
+[data-testid="stAlert"] > div, [data-testid="stAlertContainer"] {
+  background-color: var(--ff-surface) !important;
+  color: var(--ff-ink) !important;
+  border-left: 6px solid var(--ff-rule);
+}
+[data-testid="stAlert"] * { color: var(--ff-ink) !important; }
+[data-testid="stAlertContainer"]:has([data-testid="stAlertContentWarning"]) { border-left-color: var(--ff-amber); }
+[data-testid="stAlertContainer"]:has([data-testid="stAlertContentError"]) { border-left: 6px double var(--ff-red); }
+
+/* --- 예시용 가상 목록 표시 --------------------------------------------------------------------- */
+.ff-tag { font-family: var(--ff-mono); font-size: 0.78rem; font-weight: 600; letter-spacing: 0.02em; border: 1px solid var(--ff-ink); padding: 0.1rem 0.45rem; margin-right: 0.4rem; white-space: nowrap; }
+
+/* --- 고정폭 숫자: 한도·별표 번호·날짜의 숫자만 감싼다. 한글은 본문 글꼴 그대로 --------------------- */
+.ff-mono, .ff-num { font-family: var(--ff-mono); font-variant-numeric: tabular-nums; }
+.ff-summary {
+  font-family: var(--ff-mono);
+  font-size: 0.88rem;
+  line-height: 1.7;
+  margin: 1.1rem 0 0.4rem;
+  color: var(--ff-ink);
+}
+
+/* --- 맨 위 전성분 라벨 ------------------------------------------------------------------------ */
+.ff-label { border: 1px solid var(--ff-ink); background: var(--ff-paper); padding: 0.8rem 1.1rem 1rem; margin: 0.6rem 0 0; }
+.ff-label-title {
+  font-family: var(--ff-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  border-bottom: 1px solid var(--ff-ink);
+  padding-bottom: 0.35rem;
+  margin-bottom: 0.7rem;
+}
+.ff-label-body { font-size: 1.02rem; line-height: 2.15; margin: 0; overflow-wrap: anywhere; }
+.ff-legend { font-size: 0.8rem; line-height: 1.6; color: var(--ff-muted); margin: 0.7rem 0 0; }
+
+/* 형광펜: 판정이 있는 성분. 색 + 아래 선 모양 + 작은 글자(확정·조건부·가능)를 함께 쓴다. */
+.ff-hl { color: var(--ff-ink); text-decoration: none; padding: 0.05em 0.25em; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.ff-hl sup { font-size: 0.72rem; font-weight: 700; margin-left: 0.2em; }
+.ff-hl-confirmed { background: var(--ff-tint-red); border-bottom: 4px double var(--ff-red); }
+.ff-hl-confirmed sup { color: var(--ff-red); }
+.ff-hl-conditional { background: var(--ff-tint-amber); border-bottom: 2px solid var(--ff-amber); }
+.ff-hl-conditional sup { color: var(--ff-amber); }
+.ff-hl-possible { background: var(--ff-tint-gray); border-bottom: 1px solid var(--ff-gray); }
+.ff-hl-possible sup { color: var(--ff-gray); }
+.ff-hl:hover { outline: 1px solid var(--ff-ink); }
+/* 검사하지 못한 토큰: 점선 테두리 */
+.ff-unchecked { border: 1px dotted var(--ff-gray); padding: 0.05em 0.3em; color: var(--ff-ink); }
+.ff-unchecked sup { font-size: 0.72rem; font-weight: 700; margin-left: 0.2em; color: var(--ff-gray); }
+
+/* --- 도장 ------------------------------------------------------------------------------------ */
+.ff-stamp {
+  display: inline-block;
+  font-size: 0.95rem;
+  line-height: 1;
+  letter-spacing: 0.12em;
+  padding: 0.3rem 0.55rem;
+  white-space: nowrap;
+  transform: rotate(-2deg);
+  background: transparent;
+}
+.ff-stamp-confirmed { color: var(--ff-red); border: 4px double var(--ff-red); font-weight: 800; }
+.ff-stamp-conditional { color: var(--ff-amber); border: 2px solid var(--ff-amber); font-weight: 700; }
+.ff-stamp-possible { color: var(--ff-gray); border: 1px solid var(--ff-gray); font-weight: 600; transform: none; }
+
+/* --- 판정 카드: 앞면(요약)과 뒷면(별표 번호·한도·출처). 눌러서 뒤집는다 -------------------------- */
+.ff-card { margin: 1rem 0; perspective: 1400px; scroll-margin-top: 1rem; }
+.ff-card-inner { position: relative; transform-style: preserve-3d; transition: transform 0.55s ease; }
+.ff-card:target .ff-card-inner { transform: rotateY(180deg); }
+.ff-face {
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+  border: 1px solid var(--ff-rule);
+  border-left-width: 6px;
+  background: var(--ff-surface);
+  padding: 0.9rem 1.1rem 1rem;
+  min-width: 0;
+}
+/* 앞면이 있을 때는 앞면이, 뒤집힌 뒤에는 뒷면이 카드 높이를 정한다(빈 공간을 남기지 않는다) */
+.ff-front { position: relative; }
+.ff-back { position: absolute; top: 0; left: 0; right: 0; transform: rotateY(180deg); }
+.ff-card:target .ff-front { position: absolute; top: 0; left: 0; right: 0; }
+.ff-card:target .ff-back { position: relative; }
+.ff-card-confirmed .ff-face { border-left-color: var(--ff-red); }
+.ff-card-conditional .ff-face { border-left-color: var(--ff-amber); }
+.ff-card-possible .ff-face { border-left-color: var(--ff-gray); }
+.ff-card-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 1rem; }
+.ff-name { font-size: 1.15rem; font-weight: 700; overflow-wrap: anywhere; }
+.ff-note { margin: 0.6rem 0 0; }
+.ff-lines { list-style: none; margin: 0.6rem 0 0; padding: 0; font-size: 0.92rem; line-height: 1.7; }
+.ff-lines li { margin: 0; padding: 0; font-size: inherit; line-height: inherit; }  /* Streamlit 기본 목록 여백을 지운다 */
+.ff-flip { display: inline-block; margin-top: 0.8rem; font-size: 0.82rem; }
+
+/* 뒷면: 항목 이름은 라벨 글씨, 값은 고정폭 */
+.ff-rule { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr); gap: 0.25rem 0.9rem; margin: 0.6rem 0 0; padding-top: 0.6rem; border-top: 1px dotted var(--ff-rule); }
+.ff-rule:first-of-type { border-top: 0; padding-top: 0; }
+.ff-rule dt { font-size: 0.78rem; color: var(--ff-muted); padding-top: 0.15rem; }
+.ff-rule dd { margin: 0; overflow-wrap: anywhere; }
+
+/* --- 휴대폰 폭 ------------------------------------------------------------------------------- */
+@media (max-width: 640px) {
+  [data-testid="stMainBlockContainer"] { padding: 1.6rem 0.9rem 3rem; }
+  [data-testid="stMainBlockContainer"] h1 { font-size: 1.7rem; }
+  .ff-label { padding: 0.7rem 0.8rem 0.9rem; }
+  .ff-face { padding: 0.8rem 0.8rem 0.9rem; }
+  .ff-rule { grid-template-columns: minmax(0, 1fr); gap: 0.1rem; }
+  .ff-rule dt { padding-top: 0.4rem; }
+}
+
+/* --- 움직임을 줄이는 설정 ---------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  .ff-card-inner { transition: none; }
+}
+
+/* --- 인쇄: 뒷면도 함께 펼쳐 보여 준다 ------------------------------------------------------------ */
+@media print {
+  .ff-card-inner { transform: none !important; }
+  .ff-face { -webkit-backface-visibility: visible; backface-visibility: visible; }
+  .ff-front, .ff-back, .ff-card:target .ff-front, .ff-card:target .ff-back { position: static; transform: none; margin-top: 0.4rem; }
+  .ff-flip { display: none; }
+}

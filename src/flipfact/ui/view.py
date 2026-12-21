@@ -50,6 +50,14 @@ class CardView(BaseModel):
     rules: list[RuleView]
 
 
+class LabelToken(BaseModel):
+    """맨 위 전성분 라벨의 성분 하나. 판정이 있으면 카드로, 검사하지 못했으면 점선으로 표시한다."""
+
+    text: str
+    kind: Literal["confirmed", "conditional", "possible", "unchecked", "plain"]
+    card_index: int | None  # kind가 판정이면 `ReportView.cards`의 위치
+
+
 class SummaryView(BaseModel):
     total: int
     confirmed: int
@@ -102,6 +110,7 @@ class FootnoteView(BaseModel):
 
 
 class ReportView(BaseModel):
+    label: list[LabelToken]
     summary: SummaryView
     medical_notice: str | None
     cards: list[CardView]
@@ -114,8 +123,10 @@ class ReportView(BaseModel):
 
 
 def build_report_view(report: AnalysisReport) -> ReportView:
-    cards = _cards(report)
+    flagged = _flagged(report)
+    cards = _cards(flagged)
     return ReportView(
+        label=_label(report, flagged),
         summary=_summary(report),
         medical_notice=report.medical_notice,
         cards=cards,
@@ -145,9 +156,13 @@ def _summary(report: AnalysisReport) -> SummaryView:
     )
 
 
-def _cards(report: AnalysisReport) -> list[CardView]:
+def _flagged(report: AnalysisReport) -> list[TokenAnalysis]:
+    """판정이 나온 토큰을 확정→조건부→가능 순으로. 안정 정렬이라 같은 판정끼리는 성분표 순서다."""
     flagged = [t for t in report.analysis.tokens if t.check.status in STATUS_ORDER]
-    flagged.sort(key=lambda t: STATUS_ORDER.index(t.check.status))  # 안정 정렬: 성분표 순서 유지
+    return sorted(flagged, key=lambda t: STATUS_ORDER.index(t.check.status))
+
+
+def _cards(flagged: list[TokenAnalysis]) -> list[CardView]:
     return [
         CardView(
             token=t.text,
@@ -158,6 +173,19 @@ def _cards(report: AnalysisReport) -> list[CardView]:
         )
         for t in flagged
     ]
+
+
+def _label(report: AnalysisReport, flagged: list[TokenAnalysis]) -> list[LabelToken]:
+    card_of = {id(t): i for i, t in enumerate(flagged)}  # 같은 글자가 두 번 있어도 카드는 따로다
+    out = []
+    for t in report.analysis.tokens:
+        status = t.check.status
+        if status in STATUS_ORDER:
+            out.append(LabelToken(text=t.text, kind=status, card_index=card_of[id(t)]))  # type: ignore[arg-type]
+        else:
+            kind = "unchecked" if status == "unchecked" else "plain"
+            out.append(LabelToken(text=t.text, kind=kind, card_index=None))
+    return out
 
 
 def _rule(v: Violation) -> RuleView:

@@ -27,7 +27,9 @@ from flipfact.service.models import (
     ProgressEvent,
     ResultEvent,
 )
-from flipfact.ui.view import ReportView, RuleView, build_report_view
+from flipfact.ui import html as ui_html
+from flipfact.ui.theme import build_css
+from flipfact.ui.view import ReportView, build_report_view
 
 DEMO_DIR = Path(__file__).resolve().parents[3] / config.DEMO_DIR / "examples"
 TAGLINE = "판정은 식약처 고시 규칙이, 설명은 AI가 합니다."
@@ -36,15 +38,14 @@ PHOTO_NOTICE = (
     "사진은 서버에 저장하지 않고 분석 뒤 버립니다. 다만 글자를 읽으려고 Anthropic API로 전송됩니다."
 )
 ALLERGY_HELP = "성분표 표기와 글자가 같은 것만 표시합니다. 쉼표로 구분해 적어 주세요."
-BADGE = {
-    "confirmed": ":red-badge[확정]",
-    "conditional": ":orange-badge[조건부]",
-    "possible": ":yellow-badge[가능]",
-}
+LOADING_MESSAGE = (
+    "데이터와 모델을 불러오는 중입니다 (최대 1분). 앱을 처음 열었거나 한동안 쓰지 않았을 때만 걸리고, "
+    "이 안내가 사라지면 쓸 수 있습니다."
+)
 RESULT_KEY = "live_result"
 
 
-@st.cache_resource(show_spinner="데이터와 모델을 불러오는 중입니다…")
+@st.cache_resource(show_spinner=False)  # 안내는 `_load_runtime`이 머리 아래에 직접 그린다
 def default_runtime() -> Runtime:
     import os
 
@@ -68,15 +69,28 @@ def demo_examples() -> list[DemoExample]:
 
 def run(runtime: Runtime | None = None) -> None:
     """페이지 전체. 테스트는 가짜 런타임을 넣고, 실행은 환경 설정으로 만든 런타임을 쓴다."""
-    st.set_page_config(page_title="FlipFact", page_icon="🧴")
-    runtime = runtime or default_runtime()
+    st.set_page_config(page_title="FlipFact")
+    st.html(f"<style>{build_css()}</style>")
     _header()
+    runtime = runtime or _load_runtime()
     demo_tab, live_tab = st.tabs(["예시 보기", "직접 분석"])
     with demo_tab:
         _demo_tab(runtime.data_info)
     with live_tab:
         _live_tab(runtime)
     _footer(runtime.data_info)
+
+
+def _load_runtime() -> Runtime:
+    """머리를 먼저 그린 뒤 그 아래에 불러오는 중이라는 안내를 보이고, 끝나면 지운다.
+
+    첫 실행(또는 앱이 잠들었다 깬 뒤)에는 데이터 번들 검증과 모델 로딩에 최대 1분 가까이 걸린다.
+    """
+    notice = st.empty()
+    notice.info(LOADING_MESSAGE)
+    runtime = default_runtime()
+    notice.empty()
+    return runtime
 
 
 # --- 머리·하단 --------------------------------------------------------------------------------
@@ -97,7 +111,7 @@ def _footer(info: DataInfo | None) -> None:
     )
     if info is not None:
         st.caption(
-            f"데이터 기준일 {info.snapshot} · {info.notice_no}(시행 {info.effective_date}) · "
+            f"데이터 기준일 `{info.snapshot}` · {info.notice_no}(시행 `{info.effective_date}`) · "
             "출처: 식품의약품안전처 화장품 원료성분정보(공공데이터포털), "
             "「화장품 안전기준 등에 관한 규정」 별표"
         )
@@ -119,19 +133,20 @@ def _demo_tab(info: DataInfo | None) -> None:
         key="demo_choice",
     )
     example = by_id[chosen]
-    st.markdown(f":gray-badge[{example.label}] 직접 구성한 가상 목록이며 실제 제품이 아닙니다.")
+    st.markdown(
+        f'<span class="ff-tag">{example.label}</span> 직접 구성한 가상 목록이며 실제 제품이 아닙니다.',
+        unsafe_allow_html=True,
+    )
     st.markdown("**이 예시가 보여 주는 것**\n" + "\n".join(f"- {f}" for f in example.focus))
     mismatch = data_mismatch(example, info)
     if mismatch:
         st.warning(mismatch)
-    st.markdown("**성분표**")
-    st.text(example.request.text)
     profile = example.request.profile
     if profile.pregnant_or_nursing or profile.allergies:
         shown = ["임신·수유 중" if profile.pregnant_or_nursing else ""]
         shown.append("알레르기 표시: " + ", ".join(profile.allergies) if profile.allergies else "")
         st.caption("프로필: " + " · ".join(s for s in shown if s))
-    render_report(build_report_view(example.report))
+    render_report(build_report_view(example.report), "demo")
     g = example.generation
     with st.expander("이 예시는 어떻게 만들었나"):
         st.markdown(
@@ -209,7 +224,7 @@ def _analyze(runtime: Runtime, request: AnalysisRequest, sid: str) -> ResultEven
                         if event.attempt and event.attempt > 1
                         else ""
                     )
-                    status.write(f"✓ {event.label}{retry}")
+                    status.write(f"{event.label} 완료{retry}")
                 elif isinstance(event, ResultEvent):
                     result = event
             status.update(label="분석 완료", state="complete", expanded=False)
@@ -230,47 +245,31 @@ def _show_result(result: ResultEvent) -> None:
                 result.degraded_reason, "AI 설명 없이 판정과 근거만 보여 드립니다."
             )
         )
-    render_report(build_report_view(result.report))
+    render_report(build_report_view(result.report), "live")
 
 
 # --- 리포트 그리기 -------------------------------------------------------------------------------
 
 
-def render_report(view: ReportView) -> None:
-    """요약 → 판정 카드 → 내가 표시한 정보 → 투명성 → AI 설명(접힘). 카드가 설명보다 먼저다."""
-    st.markdown(f"#### {view.summary.line}")
+def render_report(view: ReportView, scope: str = "report") -> None:
+    """라벨 → 요약 → 판정 카드 → 내가 표시한 정보 → 투명성 → AI 설명(접힘). 카드가 설명보다 먼저다.
+
+    `scope`는 같은 화면에 리포트가 둘(예시·직접 분석)일 때 카드 id가 겹치지 않게 하는 접두사다.
+    """
+    st.markdown(ui_html.label_html(view.label, scope), unsafe_allow_html=True)
+    st.markdown(ui_html.summary_html(view.summary.line), unsafe_allow_html=True)
     if view.medical_notice:
         st.warning(view.medical_notice)
     st.subheader("판정 카드")
     if view.empty_cards_message:
         st.info(view.empty_cards_message)
-    for card in view.cards:
-        with st.container(border=True):
-            st.markdown(f"**{card.token}** {BADGE[card.status]}")
-            if card.status_note:
-                st.caption(card.status_note)
-            for rule in card.rules:
-                _rule(rule)
+    for index, card in enumerate(view.cards):
+        st.markdown(ui_html.card_html(card, index, scope), unsafe_allow_html=True)
     if view.profile_notes:
         st.subheader("내가 표시한 정보")
         st.markdown("\n".join(f"- {n}" for n in view.profile_notes))
     _transparency(view)
     _explanation(view)
-
-
-def _rule(rule: RuleView) -> None:
-    lines = [f"**{rule.kind} · {rule.label}** — {rule.name}"]
-    if rule.limit:
-        lines.append(f"- 사용한도: {rule.limit}")
-    if rule.remark:
-        lines.append(f"- 비고: {rule.remark}")
-    if rule.condition_text:
-        lines.append(f"- 조건(별표 원문): {rule.condition_text}")
-    lines += [f"- 각주: {f}" for f in rule.footnotes]
-    if rule.limit_note:
-        lines.append(f"- ※ {rule.limit_note}")
-    lines.append(f"- 근거: [{rule.source_id}]({rule.url}) · {rule.notice} · {rule.matched_by}")
-    st.markdown("\n".join(lines))
 
 
 def _transparency(view: ReportView) -> None:

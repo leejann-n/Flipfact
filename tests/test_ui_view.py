@@ -171,3 +171,54 @@ def test_the_annex_remark_has_no_leading_dots_or_line_breaks() -> None:
 
     assert rule.remark and not rule.remark.startswith(".") and "\n" not in rule.remark
     assert "영유아용 제품류" in rule.remark
+
+
+# --- 맨 위 전성분 라벨 (입력 토큰 → 판정·카드 대응) ---
+
+
+def test_label_keeps_the_input_order_and_marks_each_token() -> None:
+    label = view("transparency").label
+
+    assert [t.text for t in label][:4] == ["정제수", "부틸렌글라이콜", "폴리소베이트", "판테놀액"]
+    kinds = {t.text: t.kind for t in label}
+    assert kinds["소르빅애씨드"] == "confirmed"
+    assert kinds["폴리소베이트"] == "unchecked"  # 검사하지 못한 토큰은 따로 표시한다
+    assert (
+        kinds["정제수"] == "plain" and kinds["적색102호"] == "plain"
+    )  # 판정이 없으면 표시하지 않는다
+
+
+def test_label_tokens_with_a_verdict_point_at_their_own_card() -> None:
+    v = view("basic")
+
+    for token in v.label:
+        if token.kind in ("confirmed", "conditional", "possible"):
+            assert token.card_index is not None
+            card = v.cards[token.card_index]
+            assert card.token == token.text and card.status == token.kind
+        else:
+            assert token.card_index is None
+
+
+def test_label_has_one_entry_per_ingredient() -> None:
+    v = view("basic")
+
+    assert len(v.label) == v.summary.total
+    assert sum(1 for t in v.label if t.card_index is not None) == len(v.cards)
+
+
+def test_duplicate_ingredients_point_at_different_cards() -> None:
+    report = EXAMPLES["basic"].report
+    first = report.analysis.tokens[3]  # 페녹시에탄올(확정)
+    duplicated = report.model_copy(
+        update={
+            "analysis": report.analysis.model_copy(
+                update={"tokens": [*report.analysis.tokens, first.model_copy()]}
+            )
+        }
+    )
+
+    v = build_report_view(duplicated)
+
+    indexes = [t.card_index for t in v.label if t.text == first.text]
+    assert len(indexes) == 2 and indexes[0] != indexes[1]
