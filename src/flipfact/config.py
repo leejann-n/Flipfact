@@ -413,7 +413,7 @@ DEPLOY_BUNDLE_TARGET = Path("data/processed")  # 번들을 풀어 놓는 곳 (DB
 DEPLOY_BUNDLE_OUT_DIR = Path("data/processed/deploy")  # 빌더가 번들을 만드는 곳 (gitignore)
 DEPLOY_BUNDLE_STAMP = ".flipfact_bundle.json"  # 검증을 통과해 설치했다는 표시(번들 sha256)
 DEPLOY_BUNDLE_REPO_PATTERN = (
-    r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$"  # owner/repo (주소 조립 전에 검사)
+    r"^(?!\.{1,2}/)[A-Za-z0-9_.-]+/(?!\.{1,2}$)[A-Za-z0-9_.-]+$"  # owner/repo, "."·".." 이름 금지
 )
 DEPLOY_BUNDLE_TIMEOUT_SECONDS = 120.0  # 내려받기 요청 제한 시간
 DEPLOY_BUNDLE_MAX_BYTES = 256 * 1024 * 1024  # 매니페스트가 이보다 큰 번들을 말하면 거부
@@ -432,3 +432,6 @@ BUNDLE_ALLOWED_TABLES = frozenset(
         "build_meta",
     }
 )
+DEPLOY_BUNDLE_MAX_UNPACKED_BYTES = (
+    1024 * 1024 * 1024
+)  # 매니페스트 파일 크기 합의 상한 (압축 폭탄 방지)

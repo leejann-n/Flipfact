@@ -11,6 +11,7 @@ from flipfact import config
 from flipfact.agent.factory import build_agent_deps
 from flipfact.api.main import Runtime
 from flipfact.clients.llm_factory import build_real_llm, build_real_vision
+from flipfact.deploy.startup import prepare_data
 from flipfact.service.factory import make_service_factory
 from flipfact.service.guarded import GuardedAnalysis
 from flipfact.service.ingredients import SqliteIngredientReader
@@ -19,6 +20,7 @@ from flipfact.service.limits import UsageLimiter
 
 def build_runtime() -> Runtime:
     settings = config.get_settings()
+    prepare_data(settings)  # 데이터 번들 검증. 어긋나면 예외로 시작하지 않는다 (ADR-035)
     models = {settings.llm_model, settings.llm_judge_model}
     unapproved = models - config.LLM_MODELS_WITHOUT_CONFIRMATION
     if unapproved:
