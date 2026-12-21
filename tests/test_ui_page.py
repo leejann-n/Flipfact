@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from datetime import datetime
 from pathlib import Path
 
@@ -80,7 +81,8 @@ def position(at: AppTest, needle: str) -> int:
     """화면에 그려진 순서(위→아래)에서 needle이 들어 있는 첫 요소의 위치."""
     flat = [str(getattr(e, "value", None) or getattr(e, "label", "")) for e in at.main]
     for index, text in enumerate(flat):
-        if needle in text:
+        # 태그를 뗀 글자로도 찾는다(숫자를 고정폭 span으로 감싸도 문장은 같다)
+        if needle in text or needle in re.sub(r"<[^>]+>", "", text):
             return index
     raise AssertionError(f"{needle!r}이 화면에 없다")
 
@@ -146,7 +148,10 @@ def test_switching_examples_shows_transparency_and_review_counts(runtime: Runtim
     body = " ".join(texts(at.markdown))
     assert "폴리소베이트" in body and "후보: 판테놀" in body
     assert "적색102호" in body and "소르빅애씨드" in body
-    assert "검사하지 못한 토큰 3개" in body
+    assert "검사하지 못한 성분 3개" in re.sub(r"<[^>]+>", "", body)
+    # 규정 해당 없음: 개수와 함께 성분 이름을 보여 준다
+    assert "규정 해당 없음 5개" in body
+    assert "정제수, 부틸렌글라이콜, 병풀추출물, 시트릭애씨드, 향료" in body
 
     at.radio(key="demo_choice").set_value("profile").run()
     labels = [e.label for e in at.expander]
@@ -255,7 +260,7 @@ def test_the_header_and_a_loading_notice_are_drawn_before_the_runtime_is_ready(
     assert at.exception  # 로딩이 끝나지 않은 상태를 그대로 보여 준다
     assert any("최대 1분" in i.value for i in at.info)
     assert "판정은 식약처 고시 규칙이" in " ".join(texts(at.markdown))
-    assert at.title[0].value == "FlipFact"
+    assert at.title[0].value == "Flip:primary[Fact]"  # "Fact"만 로즈
 
 
 def test_the_loading_notice_disappears_once_the_runtime_is_ready(runtime: Runtime) -> None:
@@ -269,7 +274,7 @@ def test_label_links_point_at_cards_that_exist_on_the_page(runtime: Runtime) -> 
 
     body = " ".join(texts(start(runtime).markdown))
 
-    links = re.findall(r'class="ff-hl [^"]*" href="#([^"]+)"', body)
+    links = re.findall(r'class="ff-hl" href="#([^"]+)"', body)
     ids = re.findall(r'<section class="ff-card [^"]*" id="([^"]+)"', body)
     assert links and set(links) <= set(ids)
 
@@ -294,3 +299,48 @@ def test_the_example_tab_shows_the_ingredient_label_at_the_top_of_the_report(
 
     label = position(at, 'id="demo-label"')
     assert label < position(at, "성분 8개 · 확정 2건") < position(at, "판정 카드")
+
+
+# --- U5c: 도장 의미·용어 ----------------------------------------------------------------------
+
+
+def screen_text(at: AppTest) -> str:
+    """화면의 모든 마크다운·안내를 태그를 뗀 글자로 합친다."""
+    parts = texts(at.markdown) + texts(at.caption) + texts(at.info) + texts(at.warning)
+    return re.sub(r"<[^>]+>", "", " ".join(parts))
+
+
+@pytest.mark.parametrize("example", ["basic", "transparency", "profile"])
+def test_the_word_token_is_not_shown_to_users(runtime: Runtime, example: str) -> None:
+    at = start(runtime)
+    at.radio(key="demo_choice").set_value(example).run()
+
+    assert "토큰" not in screen_text(at)
+    assert "토큰" not in " ".join(e.label for e in at.expander)
+
+
+def test_the_summary_and_the_no_rule_section_use_the_same_word_for_ingredients(
+    runtime: Runtime,
+) -> None:
+    at = start(runtime)
+    at.radio(key="demo_choice").set_value("transparency").run()
+
+    text = screen_text(at)
+    assert "검사하지 못한 성분 3개" in text  # 요약 줄
+    assert "규정 해당 없음 5개" in text  # 아래: "찾지 못한 토큰 5개"에서 바꿨다
+
+
+def test_cards_show_the_regulation_stamp_and_the_certainty_apart(runtime: Runtime) -> None:
+    body = " ".join(texts(start(runtime).markdown))
+
+    assert re.search(r'ff-stamp ff-stamp-limit">사용한도 <span class="ff-num">1.0%</span>', body)
+    assert 'class="ff-stamp ff-stamp-conditional">조건부 금지</span>' in body
+    assert "ff-stamp-confirmed" not in body
+    assert body.count('class="ff-chip">확정</span>') >= 2  # 확실성은 카드 안의 작은 글자
+
+
+def test_the_limonene_card_front_shows_the_item_name_and_condition_once(runtime: Runtime) -> None:
+    text = screen_text(start(runtime))
+
+    assert "별표 1 · 과산화물가가 20mmol/L을 초과하는 d-리모넨" in text
+    assert "금지 · 별표 1 · 금지 · 별표 1" not in text

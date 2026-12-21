@@ -166,7 +166,7 @@ def test_when_the_server_is_down_at_start_the_page_explains_and_does_not_crash(
     assert not at.exception
     assert any("분석 서버에 연결하지 못했습니다" in e.value for e in at.error)
     assert not any("최대 1분" in i.value for i in at.info)  # 불러오는 중 안내는 지운다
-    assert at.title[0].value == "FlipFact"
+    assert at.title[0].value == "Flip:primary[Fact]"
 
 
 def test_a_bad_api_url_is_explained_without_echoing_it(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -198,4 +198,4 @@ def test_the_server_going_away_later_gives_messages_not_a_traceback(server: Test
     assert any("분석 서버에 연결하지 못했습니다" in e.value for e in at.error)
     assert any("남은 횟수를 불러오지 못했습니다" in c.value for c in at.caption)
     assert SECRET_TEXT not in live_body(at) + " ".join(texts(at.error))
-    assert position(at, "FlipFact") >= 0  # 화면은 계속 그려진다
+    assert position(at, "Flip:primary[Fact]") >= 0  # 화면은 계속 그려진다

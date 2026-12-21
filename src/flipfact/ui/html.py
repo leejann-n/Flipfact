@@ -13,10 +13,11 @@ from __future__ import annotations
 import re
 from html import escape
 
-from flipfact.ui.view import CardView, LabelToken, RuleView
+from flipfact.ui.view import CardView, LabelToken, RuleView, front_line
 
-LEGEND = (
-    "형광펜 = 고시 별표에서 판정이 나온 성분(누르면 카드가 뒤집힙니다) · 점선 = 검사하지 못한 성분"
+LEGEND = "형광펜 = 고시 별표에 해당하는 성분(누르면 카드가 뒤집힙니다) · 점선 = 검사하지 못한 성분"
+CERTAINTY_TITLE = (
+    "매칭 확실성"  # 확정·조건부·가능: 성분 이름이 별표의 규칙에 맞는다고 얼마나 확실한가
 )
 FLIP_TO_BACK = "뒷면 보기 — 별표 번호·한도·출처"
 FLIP_TO_FRONT = "앞면으로"
@@ -32,6 +33,9 @@ def label_id(scope: str) -> str:
 
 
 _NUMBER = re.compile(r"\d+(?:[-.,]\d+)*%?")
+# 하이픈이 든 이름·번호(d-리모넨, 2,4-헥사디에노익애씨드, 2026-19호).
+# 브라우저는 하이픈 뒤에서 줄을 바꾼다.
+_HYPHEN_CHUNK = re.compile(r"[A-Za-z0-9][A-Za-z0-9,.]*(?:-[A-Za-z0-9가-힣][A-Za-z0-9가-힣,.]*)+")
 
 
 def _e(text: str) -> str:
@@ -39,7 +43,20 @@ def _e(text: str) -> str:
 
 
 def _num(text: str) -> str:
-    """이스케이프한 글자에서 숫자(한도·별표 번호·날짜)만 고정폭 span으로 감싼다."""
+    """이스케이프한 글자에서 숫자(한도·별표 번호·날짜)만 고정폭 span으로 감싼다.
+
+    하이픈이 든 이름·번호는 줄이 바뀌어도 끊기지 않게 `ff-nb` 한 덩어리로 묶는다.
+    """
+    out, last = [], 0
+    for match in _HYPHEN_CHUNK.finditer(text):
+        out.append(_numbers(text[last : match.start()]))
+        out.append(f'<span class="ff-nb">{_numbers(match.group())}</span>')
+        last = match.end()
+    out.append(_numbers(text[last:]))
+    return "".join(out)
+
+
+def _numbers(text: str) -> str:
     out, last = [], 0
     for match in _NUMBER.finditer(text):
         out.append(_e(text[last : match.start()]))
@@ -49,33 +66,49 @@ def _num(text: str) -> str:
     return "".join(out)
 
 
-def stamp_html(status: str, word: str) -> str:
-    return f'<span class="ff-stamp ff-stamp-{_e(status)}">{_e(word)}</span>'
+def stamp_html(kind: str, word: str) -> str:
+    """도장 = 규정 종류(금지 / 조건부 금지 / 사용한도 …). 매칭 확실성은 도장에 쓰지 않는다."""
+    return f'<span class="ff-stamp ff-stamp-{_e(kind)}">{_num(word)}</span>'
+
+
+def certainty_html(status_label: str) -> str:
+    return (
+        f'<p class="ff-cert">{CERTAINTY_TITLE} <span class="ff-chip">{_e(status_label)}</span></p>'
+    )
 
 
 def summary_html(line: str) -> str:
-    return f'<div class="ff-summary">{_e(line)}</div>'
+    """요약 줄. 한글은 본문 글꼴이고 숫자만 고정폭이다."""
+    return f'<div class="ff-summary">{_num(line)}</div>'
+
+
+def _label_part(token: LabelToken, scope: str) -> str:
+    text = _e(token.text)
+    if token.kind in ("confirmed", "conditional", "possible") and token.card_index is not None:
+        href = f"#{card_id(scope, token.card_index)}"
+        sup = ""
+        if token.stamp and token.stamp_word:
+            sup = f'<sup class="ff-sup-{_e(token.stamp)}">{_num(token.stamp_word)}</sup>'
+        return f'<a class="ff-hl" href="{href}">{text}{sup}</a>'
+    if token.kind == "unchecked":
+        return f'<span class="ff-unchecked">{text}<sup>{UNCHECKED_MARK}</sup></span>'
+    return text
 
 
 def label_html(tokens: list[LabelToken], scope: str) -> str:
-    """입력한 전성분을 라벨 글씨처럼. 판정이 있는 성분만 형광펜, 검사하지 못한 성분은 점선."""
-    parts = []
-    for token in tokens:
-        text = _e(token.text)
-        if token.kind in ("confirmed", "conditional", "possible") and token.card_index is not None:
-            word = {"confirmed": "확정", "conditional": "조건부", "possible": "가능"}[token.kind]
-            href = f"#{card_id(scope, token.card_index)}"
-            parts.append(
-                f'<a class="ff-hl ff-hl-{token.kind}" href="{href}">{text}<sup>{word}</sup></a>'
-            )
-        elif token.kind == "unchecked":
-            parts.append(f'<span class="ff-unchecked">{text}<sup>{UNCHECKED_MARK}</sup></span>')
-        else:
-            parts.append(text)
+    """입력한 전성분을 라벨 글씨처럼. 판정이 있는 성분만 형광펜(한 색), 검사하지 못한 성분은 점선.
+
+    성분 하나는 쉼표까지 `ff-ing` 한 덩어리라서 줄이 바뀔 때 성분 이름 중간이 끊기지 않는다.
+    """
+    last = len(tokens) - 1
+    parts = [
+        f'<span class="ff-ing">{_label_part(token, scope)}{"," if i < last else ""}</span>'
+        for i, token in enumerate(tokens)
+    ]
     return (
         f'<div class="ff-label" id="{label_id(scope)}">'
         '<div class="ff-label-title">전성분 · 입력한 성분표</div>'
-        f'<p class="ff-label-body">{", ".join(parts)}</p>'
+        f'<p class="ff-label-body">{" ".join(parts)}</p>'
         f'<p class="ff-legend">{_e(LEGEND)}</p>'
         "</div>"
     )
@@ -84,12 +117,13 @@ def label_html(tokens: list[LabelToken], scope: str) -> str:
 def card_html(card: CardView, index: int, scope: str) -> str:
     cid = card_id(scope, index)
     note = f'<p class="ff-note">{_e(card.status_note)}</p>' if card.status_note else ""
-    lines = "".join(f"<li>{_num(_front_line(r))}</li>" for r in card.rules)
+    lines = "".join(f"<li>{_num(front_line(r))}</li>" for r in card.rules)
+    cert = certainty_html(card.status_label)
     front = (
         '<div class="ff-face ff-front">'
         f'<div class="ff-card-head"><span class="ff-name">{_e(card.token)}</span>'
-        f"{stamp_html(card.status, card.status_label)}</div>"
-        f"{note}"
+        f"{stamp_html(card.stamp, card.stamp_word)}</div>"
+        f"{cert}{note}"
         f'<ul class="ff-lines">{lines}</ul>'
         f'<a class="ff-flip" href="#{cid}">{_e(FLIP_TO_BACK)}</a>'
         "</div>"
@@ -97,20 +131,18 @@ def card_html(card: CardView, index: int, scope: str) -> str:
     back = (
         '<div class="ff-face ff-back">'
         f'<div class="ff-card-head"><span class="ff-name">{_e(card.token)}</span>'
-        f"{stamp_html(card.status, card.status_label)}</div>"
+        f"{stamp_html(card.stamp, card.stamp_word)}</div>"
+        f"{cert}"
         f"{''.join(_rule_html(r) for r in card.rules)}"
         f'<a class="ff-flip" href="#{label_id(scope)}">{_e(FLIP_TO_FRONT)}</a>'
         "</div>"
     )
     return (
-        f'<section class="ff-card ff-card-{_e(card.status)}" id="{cid}" '
-        f'aria-label="{_e(card.token)} {_e(card.status_label)}">'
+        f'<section class="ff-card ff-card-{_e(card.stamp)}" id="{cid}" '
+        f'aria-label="{_e(card.token)} {_e(card.stamp_word)}, '
+        f'{CERTAINTY_TITLE} {_e(card.status_label)}">'
         f'<div class="ff-card-inner">{front}{back}</div></section>'
     )
-
-
-def _front_line(rule: RuleView) -> str:
-    return " · ".join(p for p in (rule.kind, rule.label, rule.limit) if p)
 
 
 def _row(name: str, value: str) -> str:
@@ -120,7 +152,7 @@ def _row(name: str, value: str) -> str:
 def _rule_html(rule: RuleView) -> str:
     rows = [
         _row("구분", _num(f"{rule.kind} · {rule.label}")),
-        _row("항목", _e(rule.name)),
+        _row("항목", _num(rule.name)),
     ]
     if rule.limit:
         rows.append(_row("사용한도", _num(rule.limit)))

@@ -151,7 +151,7 @@ def _load_runtime() -> UiRuntime:
 
 
 def _header() -> None:
-    st.title("FlipFact")
+    st.title("Flip:primary[Fact]")  # "Flip"은 본문색, "Fact"만 로즈(테마의 primaryColor)
     st.caption("Flip it. Get the facts. 화장품 성분표를 공식 자료를 근거로 설명합니다.")
     st.markdown(f"**{TAGLINE}**")
     st.caption(" → ".join(STEPS))
@@ -337,7 +337,7 @@ def _transparency(view: ReportView) -> None:
     st.subheader("검사하지 못한 것과 근거 없음")
     if t.unchecked:
         st.markdown(
-            "**검사하지 못한 토큰** — 정규화가 불확실해 판정에 쓰지 않았습니다. 후보는 참고용입니다."
+            "**검사하지 못한 성분** — 정규화가 불확실해 판정에 쓰지 않았습니다. 후보는 참고용입니다."
         )
         for u in t.unchecked:
             candidates = f" (후보: {', '.join(u.candidates)})" if u.candidates else ""
@@ -353,9 +353,12 @@ def _transparency(view: ReportView) -> None:
     if t.not_identified:
         st.markdown("**성분을 확실히 식별하지 못해 지식을 찾지 않음**")
         st.markdown("\n".join(f"- {n}" for n in t.not_identified))
-    st.caption(
-        f"별표에서 찾지 못한 토큰 {t.not_found_count}개. 찾지 못했다는 것이 안전하다는 뜻은 아닙니다."
-    )
+    if t.no_hit:
+        st.markdown(
+            f"**규정 해당 없음 {len(t.no_hit)}개** — 고시 별표 1·2에서 찾지 못한 성분입니다. "
+            "찾지 못했다는 것이 안전하다는 뜻은 아닙니다."
+        )
+        st.markdown(", ".join(t.no_hit))
 
 
 def _explanation(view: ReportView) -> None:

@@ -11,7 +11,7 @@ from flipfact.agent.models import AnalysisReport
 from flipfact.demo.examples import load_examples
 from flipfact.service.analysis import AnalysisService
 from flipfact.service.models import AnalysisRequest, ResultEvent
-from flipfact.ui.view import EMPTY_CARDS_MESSAGE, build_report_view
+from flipfact.ui.view import EMPTY_CARDS_MESSAGE, build_report_view, front_line, stamp_for
 
 ROOT = Path(__file__).resolve().parents[1]
 EXAMPLES = {e.id: e for e in load_examples(ROOT / config.DEMO_DIR / "examples")}
@@ -32,19 +32,19 @@ def deterministic_report(tmp_path: Path, text: str) -> AnalysisReport:
 # --- 요약 한 줄 ---
 
 
-def test_summary_line_counts_ingredients_verdicts_and_unchecked_tokens() -> None:
+def test_summary_line_counts_ingredients_verdicts_and_unchecked_ingredients() -> None:
     summary = view("basic").summary
 
     assert (summary.total, summary.confirmed, summary.conditional, summary.possible) == (8, 2, 1, 0)
     assert summary.unchecked == 0
-    assert summary.line == "성분 8개 · 확정 2건 · 조건부 1건 · 가능 0건 · 검사하지 못한 토큰 0개"
+    assert summary.line == "성분 8개 · 확정 2건 · 조건부 1건 · 가능 0건 · 검사하지 못한 성분 0개"
 
 
-def test_summary_counts_unchecked_tokens() -> None:
+def test_summary_counts_unchecked_ingredients() -> None:
     summary = view("transparency").summary
 
     assert summary.total == 10 and summary.unchecked == 3
-    assert summary.line.endswith("검사하지 못한 토큰 3개")
+    assert summary.line.endswith("검사하지 못한 성분 3개")
 
 
 # --- 판정 카드 ---
@@ -99,7 +99,8 @@ def test_transparency_lists_unchecked_with_candidates_out_of_scope_and_no_eviden
     assert t.unchecked[1].candidates == ["판테놀"]
     assert [o.token for o in t.out_of_scope] == ["적색102호"]
     assert t.no_knowledge == ["소르빅애씨드"]
-    assert t.not_found_count == 5  # 별표에서 찾지 못한 토큰 (안전하다는 뜻이 아니다)
+    # 규정 해당 없음: 별표에서 찾지 못한 성분. 이름을 보여 준다(안전하다는 뜻이 아니다)
+    assert t.no_hit == ["정제수", "부틸렌글라이콜", "병풀추출물", "시트릭애씨드", "향료"]
 
 
 # --- AI 설명 상태 ---
@@ -222,3 +223,143 @@ def test_duplicate_ingredients_point_at_different_cards() -> None:
 
     indexes = [t.card_index for t in v.label if t.text == first.text]
     assert len(indexes) == 2 and indexes[0] != indexes[1]
+
+
+# --- 도장은 규정 종류, 확정·조건부·가능은 매칭 확실성 (U5c) ---
+
+
+def test_the_stamp_is_the_regulation_kind_and_the_limit_is_in_the_stamp() -> None:
+    cards = {c.token: c for c in view("basic").cards}
+
+    assert (cards["페녹시에탄올"].stamp, cards["페녹시에탄올"].stamp_word) == (
+        "limit",
+        "사용한도 1.0%",
+    )
+    assert (cards["리모넨"].stamp, cards["리모넨"].stamp_word) == ("conditional", "조건부 금지")
+
+
+def test_a_plain_prohibited_card_gets_the_prohibited_stamp() -> None:
+    card = view("basic").cards[0].model_copy(deep=True)
+    rules = [
+        r.model_copy(update={"kind": "금지", "conditional": False, "limit": None})
+        for r in card.rules
+    ]
+
+    assert stamp_for(rules) == ("prohibited", "금지")
+
+
+def test_a_card_with_a_condition_only_prohibition_is_conditional_prohibited() -> None:
+    rules = [
+        r.model_copy(update={"kind": "금지", "conditional": True})
+        for r in view("basic").cards[0].rules
+    ]
+
+    assert stamp_for(rules) == ("conditional", "조건부 금지")
+
+
+def test_prohibited_wins_over_conditional_and_over_a_limit() -> None:
+    base = view("basic").cards[0].rules[0]
+    limit = base.model_copy(update={"kind": "제한", "conditional": False})
+    conditional = base.model_copy(update={"kind": "금지", "conditional": True, "limit": None})
+    prohibited = base.model_copy(update={"kind": "금지", "conditional": False, "limit": None})
+
+    assert stamp_for([limit, conditional])[0] == "conditional"
+    assert stamp_for([conditional, prohibited])[0] == "prohibited"
+    assert stamp_for([limit, prohibited])[0] == "prohibited"
+
+
+def test_a_limit_card_without_a_stated_limit_says_just_limit() -> None:
+    base = view("basic").cards[0].rules[0]
+    rule = base.model_copy(update={"kind": "제한", "conditional": False, "limit": None})
+
+    assert stamp_for([rule]) == ("limit", "사용한도")
+
+
+def test_several_distinct_limits_are_all_in_the_stamp_without_repeats() -> None:
+    base = view("basic").cards[0].rules[0]
+    rules = [
+        base.model_copy(update={"limit": "1.0%"}),
+        base.model_copy(update={"limit": "0.5%"}),
+        base.model_copy(update={"limit": "1.0%"}),
+    ]
+
+    assert stamp_for(rules) == ("limit", "사용한도 1.0% / 0.5%")
+
+
+def test_the_judgement_status_is_unchanged_by_the_new_stamp() -> None:
+    """내부 판정(확정·조건부·가능)과 그 한글 이름은 그대로다. 표시만 바뀌었다."""
+    cards = view("basic").cards
+
+    assert [(c.status, c.status_label) for c in cards] == [
+        ("confirmed", "확정"),
+        ("confirmed", "확정"),
+        ("conditional", "조건부"),
+    ]
+
+
+def test_a_rule_view_knows_whether_it_is_conditional() -> None:
+    limonene = next(c for c in view("basic").cards if c.token == "리모넨")
+    phenoxy = next(c for c in view("basic").cards if c.token == "페녹시에탄올")
+
+    assert all(r.conditional for r in limonene.rules)
+    assert not any(r.conditional for r in phenoxy.rules)
+
+
+def test_the_front_line_of_a_conditional_card_keeps_the_item_name_and_condition_from_the_data() -> (
+    None
+):
+    """리모넨 카드: 별표 항목 이름이 곧 조건 문구다. 문장을 새로 만들지 않고 원문 그대로 쓴다."""
+    limonene = next(c for c in view("basic").cards if c.token == "리모넨")
+
+    names = [r.name for r in limonene.rules]
+    assert names == [
+        "과산화물가가 20mmol/L을 초과하는 d-리모넨",
+        "과산화물가가 20mmol/L을 초과하는 dl-리모넨",
+    ]
+    assert [front_line(r) for r in limonene.rules] == [
+        "별표 1 · 과산화물가가 20mmol/L을 초과하는 d-리모넨",
+        "별표 1 · 과산화물가가 20mmol/L을 초과하는 dl-리모넨",
+    ]
+
+
+def test_the_front_line_of_a_limit_card_has_annex_name_and_limit() -> None:
+    phenoxy = next(c for c in view("basic").cards if c.token == "페녹시에탄올")
+
+    assert [front_line(r) for r in phenoxy.rules] == [
+        "별표 2(보존제) · 페녹시에탄올 · 사용한도 1.0%"
+    ]
+
+
+def test_a_separate_condition_text_is_added_only_when_it_differs_from_the_name() -> None:
+    base = next(c for c in view("basic").cards if c.token == "리모넨").rules[0]
+    other = base.model_copy(update={"condition_text": "별표 원문 조건이 따로 있는 경우"})
+
+    assert front_line(other) == (
+        "별표 1 · 과산화물가가 20mmol/L을 초과하는 d-리모넨 — 조건: 별표 원문 조건이 따로 있는 경우"
+    )
+    assert front_line(base) == "별표 1 · 과산화물가가 20mmol/L을 초과하는 d-리모넨"
+
+
+def test_label_tokens_carry_the_same_stamp_word_as_their_card() -> None:
+    v = view("basic")
+
+    for token in v.label:
+        if token.card_index is None:
+            assert token.stamp is None and token.stamp_word is None
+        else:
+            card = v.cards[token.card_index]
+            assert (token.stamp, token.stamp_word) == (card.stamp, card.stamp_word)
+
+
+def test_a_report_with_every_ingredient_in_the_annexes_has_no_no_rule_names(tmp_path: Path) -> None:
+    report = deterministic_report(tmp_path, "페녹시에탄올, 메탄올")
+
+    assert build_report_view(report).transparency.no_hit == []
+
+
+def test_a_prohibition_line_never_says_usage_limit_even_if_a_limit_value_exists() -> None:
+    """금지 항목에 사용한도라는 말이 붙으면 합법 한도 성분처럼 읽힌다."""
+    base = next(c for c in view("basic").cards if c.token == "리모넨").rules[0]
+    rule = base.model_copy(update={"limit": "1.0%"})
+
+    assert "사용한도" not in front_line(rule)

@@ -25,10 +25,16 @@ STATUS_NOTE = {
     "possible": "해당 가능성이 있어 확인이 필요합니다. 확정이 아닙니다.",
 }
 NO_AI_TITLE = "AI 설명 없음 · 판정과 근거만 제공"
+# 도장은 규정 종류를 쓴다. 확정·조건부·가능은 규칙에 맞는지의 확실성이라 카드 안의 작은 글자다.
+StampKind = Literal["prohibited", "conditional", "limit"]
+STAMP_PROHIBITED = "금지"
+STAMP_CONDITIONAL = "조건부 금지"
+STAMP_LIMIT = "사용한도"
 
 
 class RuleView(BaseModel):
     kind: Literal["금지", "제한"]
+    conditional: bool = False  # 조건부 금지 항목인가
     label: str  # 별표 1 / 별표 2(보존제)
     name: str  # 별표 항목 이름
     limit: str | None
@@ -47,6 +53,8 @@ class CardView(BaseModel):
     status: Literal["confirmed", "conditional", "possible"]
     status_label: str
     status_note: str
+    stamp: StampKind  # 도장 종류(규정 종류). 판정 확실성(status)과 별개다
+    stamp_word: str  # 도장에 쓰는 글자: 금지 / 조건부 금지 / 사용한도 1.0%
     rules: list[RuleView]
 
 
@@ -56,6 +64,8 @@ class LabelToken(BaseModel):
     text: str
     kind: Literal["confirmed", "conditional", "possible", "unchecked", "plain"]
     card_index: int | None  # kind가 판정이면 `ReportView.cards`의 위치
+    stamp: StampKind | None = None  # 판정이 있으면 그 카드의 도장 종류·글자 (라벨 옆 작은 글자)
+    stamp_word: str | None = None
 
 
 class SummaryView(BaseModel):
@@ -83,7 +93,7 @@ class TransparencyView(BaseModel):
     out_of_scope: list[OutOfScopeView]
     no_knowledge: list[str]  # 규정에는 걸렸지만 공식 지식 문서가 없는 성분
     not_identified: list[str]
-    not_found_count: int  # 별표에서 찾지 못한 토큰 수 (안전하다는 뜻이 아니다)
+    no_hit: list[str]  # 규정 해당 없음: 별표 1·2에서 찾지 못한 성분 (안전하다는 뜻이 아니다)
 
 
 class ClaimView(BaseModel):
@@ -126,7 +136,7 @@ def build_report_view(report: AnalysisReport) -> ReportView:
     flagged = _flagged(report)
     cards = _cards(flagged)
     return ReportView(
-        label=_label(report, flagged),
+        label=_label(report, flagged, cards),
         summary=_summary(report),
         medical_notice=report.medical_notice,
         cards=cards,
@@ -144,7 +154,7 @@ def _summary(report: AnalysisReport) -> SummaryView:
     count = {s: sum(1 for t in tokens if t.check.status == s) for s in (*STATUS_ORDER, "unchecked")}
     line = (
         f"성분 {len(tokens)}개 · 확정 {count['confirmed']}건 · 조건부 {count['conditional']}건 · "
-        f"가능 {count['possible']}건 · 검사하지 못한 토큰 {count['unchecked']}개"
+        f"가능 {count['possible']}건 · 검사하지 못한 성분 {count['unchecked']}개"
     )
     return SummaryView(
         total=len(tokens),
@@ -157,31 +167,72 @@ def _summary(report: AnalysisReport) -> SummaryView:
 
 
 def _flagged(report: AnalysisReport) -> list[TokenAnalysis]:
-    """판정이 나온 토큰을 확정→조건부→가능 순으로. 안정 정렬이라 같은 판정끼리는 성분표 순서다."""
+    """판정이 나온 성분을 확정→조건부→가능 순으로. 안정 정렬이라 같은 판정끼리는 성분표 순서다."""
     flagged = [t for t in report.analysis.tokens if t.check.status in STATUS_ORDER]
     return sorted(flagged, key=lambda t: STATUS_ORDER.index(t.check.status))
 
 
 def _cards(flagged: list[TokenAnalysis]) -> list[CardView]:
-    return [
-        CardView(
-            token=t.text,
-            status=t.check.status,  # type: ignore[arg-type]
-            status_label=STATUS_LABEL[t.check.status],
-            status_note=STATUS_NOTE.get(t.check.status, ""),
-            rules=[_rule(v) for v in t.check.violations],
+    cards = []
+    for t in flagged:
+        rules = [_rule(v) for v in t.check.violations]
+        stamp, word = stamp_for(rules)
+        cards.append(
+            CardView(
+                token=t.text,
+                status=t.check.status,  # type: ignore[arg-type]
+                status_label=STATUS_LABEL[t.check.status],
+                status_note=STATUS_NOTE.get(t.check.status, ""),
+                stamp=stamp,
+                stamp_word=word,
+                rules=rules,
+            )
         )
-        for t in flagged
-    ]
+    return cards
 
 
-def _label(report: AnalysisReport, flagged: list[TokenAnalysis]) -> list[LabelToken]:
+def stamp_for(rules: list[RuleView]) -> tuple[StampKind, str]:
+    """카드의 도장: 금지 > 조건부 금지 > 사용한도 순. 규정 종류만 보고 판정 확실성은 쓰지 않는다."""
+    prohibited = [r for r in rules if r.kind == "금지"]
+    if prohibited:
+        if all(r.conditional for r in prohibited):
+            return "conditional", STAMP_CONDITIONAL
+        return "prohibited", STAMP_PROHIBITED
+    limits = list(dict.fromkeys(r.limit for r in rules if r.limit))
+    if limits:
+        return "limit", f"{STAMP_LIMIT} {' / '.join(limits)}"
+    return "limit", STAMP_LIMIT
+
+
+def front_line(rule: RuleView) -> str:
+    """카드 앞면의 한 줄: 별표 · 항목 이름 · (사용한도). 별표 원문 문구를 그대로 쓴다."""
+    parts = [rule.label, rule.name]
+    if rule.kind == "제한" and rule.limit:
+        parts.append(f"{STAMP_LIMIT} {rule.limit}")
+    line = " · ".join(parts)
+    if rule.condition_text and rule.condition_text != rule.name:
+        line += f" — 조건: {rule.condition_text}"
+    return line
+
+
+def _label(
+    report: AnalysisReport, flagged: list[TokenAnalysis], cards: list[CardView]
+) -> list[LabelToken]:
     card_of = {id(t): i for i, t in enumerate(flagged)}  # 같은 글자가 두 번 있어도 카드는 따로다
     out = []
     for t in report.analysis.tokens:
         status = t.check.status
         if status in STATUS_ORDER:
-            out.append(LabelToken(text=t.text, kind=status, card_index=card_of[id(t)]))  # type: ignore[arg-type]
+            index = card_of[id(t)]
+            out.append(
+                LabelToken(
+                    text=t.text,
+                    kind=status,  # type: ignore[arg-type]
+                    card_index=index,
+                    stamp=cards[index].stamp,
+                    stamp_word=cards[index].stamp_word,
+                )
+            )
         else:
             kind = "unchecked" if status == "unchecked" else "plain"
             out.append(LabelToken(text=t.text, kind=kind, card_index=None))
@@ -191,6 +242,7 @@ def _label(report: AnalysisReport, flagged: list[TokenAnalysis]) -> list[LabelTo
 def _rule(v: Violation) -> RuleView:
     return RuleView(
         kind="금지" if v.type == "prohibited" else "제한",
+        conditional=v.conditional,
         label=annex_label(v.annex, v.category),
         name=v.rule_name,
         limit=display_limit(v.limit_raw) if v.limit_raw else None,
@@ -220,7 +272,7 @@ def _transparency(report: AnalysisReport) -> TransparencyView:
         ],
         no_knowledge=[t.text for t in report.analysis.flagged() if t.no_knowledge],
         not_identified=[t.text for t in report.analysis.flagged() if t.not_identified],
-        not_found_count=sum(1 for t in tokens if t.check.status == "no_hit"),
+        no_hit=[t.text for t in tokens if t.check.status == "no_hit"],
     )
 
 

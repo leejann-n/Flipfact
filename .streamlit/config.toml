@@ -3,13 +3,13 @@
 toolbarMode = "minimal"
 
 [theme]
-# "뒷면 라벨" 디자인: 미색 종이, 거의 검정 글자, 강조색은 확정 도장 빨강 하나.
+# "뒷면 라벨" 디자인: 흰 바탕, 거의 검정 글자, 포인트는 로즈 핑크(글자는 진한 로즈).
 # 값은 src/flipfact/ui/theme.py의 PALETTE와 같아야 한다(테스트가 비교한다). 글꼴은 시스템 글꼴만 쓴다.
 base = "light"
-primaryColor = "#9E1F19"
-backgroundColor = "#F5F0E4"
-secondaryBackgroundColor = "#EBE4D3"
-textColor = "#1C1B18"
+primaryColor = "#B02A6B"
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#F6F6F7"
+textColor = "#1A1A1A"
 font = '"Pretendard", "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif'
 codeFont = '"JetBrains Mono", "D2Coding", ui-monospace, "Cascadia Mono", Consolas, monospace'
 baseRadius = "none"
