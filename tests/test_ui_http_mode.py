@@ -171,13 +171,14 @@ def test_when_the_server_is_down_at_start_the_page_explains_and_does_not_crash(
 
 def test_a_bad_api_url_is_explained_without_echoing_it(monkeypatch: pytest.MonkeyPatch) -> None:
     def bad() -> RemoteRuntime:
-        raise ValueError("FLIPFACT_API_URL은 http:// 또는 https:// 로 시작하는 주소여야 한다.")
+        raise ValueError("FLIPFACT_API_URL 값 ftp://internal.example:9 는 쓸 수 없다.")
 
     monkeypatch.setattr("flipfact.ui.page.default_runtime", bad)
 
     at = AppTest.from_function(_no_runtime_script, default_timeout=30).run()
 
     assert not at.exception and any("FLIPFACT_API_URL" in e.value for e in at.error)
+    assert "internal.example" not in " ".join(texts(at.error))  # 설정 값은 화면에 싣지 않는다
 
 
 def _no_runtime_script():  # type: ignore[no-untyped-def]
