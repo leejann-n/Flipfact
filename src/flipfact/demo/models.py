@@ -36,6 +36,8 @@ class GenerationInfo(BaseModel):
     generated_on: str  # YYYY-MM-DD
     cost_usd: float  # 이 예시 하나를 만드는 데 든 추정 비용
     llm_calls: int
+    content_sha256: str  # 입력+리포트 본문의 해시 (`integrity.py`)
+    hash_basis: str  # "generated"(생성 직후 계산) 또는 "backfilled 날짜"(나중에 채움)
 
 
 class DemoRequest(BaseModel):

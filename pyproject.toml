@@ -21,6 +21,7 @@ dependencies = [
     "rapidfuzz>=3.14.7",
     "rapidocr>=3.10.1",
     "sentence-transformers>=6.3.0",
+    "streamlit>=1.68.0",
 ]
 
 [build-system]

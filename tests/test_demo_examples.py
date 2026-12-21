@@ -15,6 +15,7 @@ import pytest
 from flipfact import config
 from flipfact.agent.prompts import PROMPT_DIR
 from flipfact.demo.examples import load_examples, load_specs
+from flipfact.demo.integrity import content_matches
 from flipfact.demo.models import DemoExample
 from flipfact.release.public_check import PublicCheckError, _squash, brand_fingerprints
 from flipfact.service.analysis import ALLERGY_SCOPE_NOTE
@@ -130,3 +131,16 @@ def test_examples_do_not_overlap_with_brand_product_originals() -> None:
         tokens = [t for t in (_squash(x) for x in re.split(r"\s*,\s*", example.request.text)) if t]
         grams = ("".join(tokens[i : i + 3]) for i in range(len(tokens) - 2))
         assert not any(g in prints for g in grams), example.id
+
+
+@pytest.mark.parametrize("example", EXAMPLES, ids=lambda e: e.id)
+def test_the_committed_content_matches_its_stored_hash(example: DemoExample) -> None:
+    """리포트나 입력을 손으로 고치면 여기서 실패한다. 고쳤다면 다시 생성해야 한다."""
+    assert content_matches(example), "예시의 입력·리포트가 저장된 해시와 다르다(손으로 수정했나?)."
+
+
+@pytest.mark.parametrize("example", EXAMPLES, ids=lambda e: e.id)
+def test_the_hash_basis_is_stated(example: DemoExample) -> None:
+    basis = example.generation.hash_basis
+
+    assert basis == "generated" or re.fullmatch(r"backfilled \d{4}-\d{2}-\d{2}", basis)

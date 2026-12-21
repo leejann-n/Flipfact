@@ -16,6 +16,7 @@ from flipfact.agent.graph import AgentDeps
 from flipfact.agent.tools import check_tokens, extract_tokens, normalize_tokens, retrieve_knowledge
 from flipfact.agent.verify import VERIFY_PROMPT
 from flipfact.clients.llm import estimate_tokens
+from flipfact.demo.integrity import content_digest
 from flipfact.demo.models import DemoExample, DemoRequest, DemoSpec, GenerationInfo
 from flipfact.observability.cost import BudgetGuard, CostMeter, cost_usd
 from flipfact.service.guarded import ServiceFactory
@@ -66,12 +67,13 @@ def generate_example(
             f"'{spec.id}': AI 설명(LLM 문장)이 없는 리포트라 예시로 저장하지 않는다. ({reasons})"
         )
     mine = meter.records[start:]
+    demo_request = DemoRequest(text=spec.text, profile=spec.profile, question=spec.question)
     return DemoExample(
         id=spec.id,
         order=spec.order,
         title=spec.title,
         focus=spec.focus,
-        request=DemoRequest(text=spec.text, profile=spec.profile, question=spec.question),
+        request=demo_request,
         report=report,
         generation=GenerationInfo(
             model=env.model,
@@ -86,6 +88,8 @@ def generate_example(
             generated_on=today.isoformat(),
             cost_usd=round(sum(r.cost_usd for r in mine), 6),
             llm_calls=len(mine),
+            content_sha256=content_digest(demo_request, report),
+            hash_basis="generated",
         ),
     )
 

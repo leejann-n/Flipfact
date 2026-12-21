@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 from datetime import date
 from pathlib import Path
 
@@ -17,7 +18,8 @@ from flipfact.demo.build import (
     generate_example,
 )
 from flipfact.demo.examples import data_mismatch, load_examples, load_specs
-from flipfact.demo.models import DemoSpec
+from flipfact.demo.integrity import backfill_content_hash, content_digest, content_matches
+from flipfact.demo.models import DemoExample, DemoSpec
 from flipfact.observability.cost import BudgetGuard, CostMeter
 from flipfact.service.factory import make_service_factory
 from flipfact.service.ingredients import DataInfo
@@ -155,3 +157,58 @@ def test_specs_load_and_reject_duplicate_ids(tmp_path: Path) -> None:
 
     with pytest.raises(ValueError, match="id"):
         load_specs(path)
+
+
+# --- 내용 해시 (생성 시점 무결성) ---------------------------------------------------------
+
+
+def test_generated_example_stores_the_hash_of_its_content(factory) -> None:  # type: ignore[no-untyped-def]
+    example = generate(factory)
+
+    assert re.fullmatch(r"[0-9a-f]{64}", example.generation.content_sha256)
+    assert example.generation.hash_basis == "generated"
+    assert content_digest(example.request, example.report) == example.generation.content_sha256
+    assert content_matches(example)
+
+
+def test_changing_the_report_or_the_input_breaks_the_hash(factory) -> None:  # type: ignore[no-untyped-def]
+    example = generate(factory)
+    claims = example.report.claims
+    edited_report = example.report.model_copy(
+        update={"claims": [claims[0].model_copy(update={"text": "바꾼 문장"}), *claims[1:]]}
+    )
+    edited_request = example.request.model_copy(update={"text": TEXT + ", 알란토인"})
+
+    assert not content_matches(example.model_copy(update={"report": edited_report}))
+    assert not content_matches(example.model_copy(update={"request": edited_request}))
+
+
+def test_the_hash_does_not_depend_on_line_endings_or_key_order(factory, tmp_path: Path) -> None:  # type: ignore[no-untyped-def]
+    example = generate(factory)
+    text = example.model_dump_json(indent=2)
+    shuffled = json.dumps(json.loads(text), ensure_ascii=False, indent=4, sort_keys=True)
+    crlf = tmp_path / "crlf.json"
+    crlf.write_bytes(shuffled.replace("\n", "\r\n").encode("utf-8"))
+
+    reloaded = DemoExample.model_validate_json(crlf.read_text(encoding="utf-8"))
+
+    assert content_matches(reloaded)  # 줄바꿈·들여쓰기·키 순서가 달라도 같은 내용이면 같다
+
+
+def test_backfill_adds_a_hash_to_an_old_file_and_says_it_is_not_from_generation(factory) -> None:  # type: ignore[no-untyped-def]
+    example = generate(factory)
+    old = json.loads(example.model_dump_json())
+    del old["generation"]["content_sha256"], old["generation"]["hash_basis"]
+
+    updated = backfill_content_hash(old, today=date(2026, 12, 22))
+
+    assert updated["generation"]["content_sha256"] == example.generation.content_sha256
+    assert updated["generation"]["hash_basis"] == "backfilled 2026-12-22"
+    assert content_matches(DemoExample.model_validate(updated))
+
+
+def test_backfill_refuses_a_file_that_already_has_a_hash(factory) -> None:  # type: ignore[no-untyped-def]
+    already = json.loads(generate(factory).model_dump_json())
+
+    with pytest.raises(ValueError, match="이미"):
+        backfill_content_hash(already, today=date(2026, 12, 22))

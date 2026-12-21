@@ -653,6 +653,8 @@
     "effective_date": "2026-03-18",
     "generated_on": "2026-12-21",
     "cost_usd": 0.002334,
-    "llm_calls": 3
+    "llm_calls": 3,
+    "content_sha256": "2ce15306cae5451c56e1b8b75e6ac1f63093a2946de5eed38b14990b1a8f0fe3",
+    "hash_basis": "backfilled 2026-12-21"
   }
 }
