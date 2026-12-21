@@ -191,3 +191,9 @@
 - **변이 검사**: 읽기 모드 11건, 로컬 서버 명령 11건 중 10건이 잡혔다. 살아남은 1건은 기본 API 포트 숫자(8000→8001)로 안전 속성이 아니라 값의 선택이라 막지 않는다. 새 파일이라 git에 없어서 변이 전에 복사본·sha256을 남기고 끝난 뒤 `sha256sum -c`로 복원을 확인했다.
 - **한계**: 강제 종료하면 임시 복사본(약 0.8MB)이 남는다(서버를 `Stop-Process -Force`로 내렸을 때 실제로 1개 남았고 지웠다). 복사 시간은 재지 않았다.
 - **로컬 서버 주소 고정**: `scripts/serve_local.py api|ui`와 `src/flipfact/devserver.py`. 주소는 `config.LOCAL_SERVER_HOST`(127.0.0.1) 하나이고 `--host`·`--address` 옵션은 없다(테스트가 막는다). `--api-url`도 127.0.0.1·localhost만 받는다. 실제로 띄워 리스너가 두 포트 모두 `127.0.0.1`뿐이고 Streamlit 로그에 외부 URL 안내가 없음을 확인했다. `.streamlit/config.toml`에는 넣지 않았다: Streamlit 문서의 "Community Cloud가 덮어쓰는 옵션" 목록에 `server.address`·`server.port`는 없지만(검색 결과 요약 기준, 페이지를 직접 읽지는 않았다) 영향이 없다고 확인해 주는 문장도 찾지 못했고, 잘못 넣으면 배포 앱이 접속 불가가 될 수 있다. config에 주소가 들어가지 않는 것을 테스트로 고정했다. CLAUDE.md에 "로컬 서버는 항상 127.0.0.1로 띄운다" 규칙과 명령을 추가했다.
+
+### U7 — 요청별 비용 기록 (2026-12-21, ADR-039)
+- `observability/ledger.py`(`RequestLedger`, `LedgerEntry`, `ledger_from_setting`)를 `GuardedAnalysis`의 정산 자리에 붙였다. 서버 시작(`api/runtime.py`)에서만 켜고, 테스트나 `GuardedAnalysis`의 기본값은 기록하지 않는다. 설정은 `FLIPFACT_COST_LEDGER`(`.env.example`에 추가).
+- 같이 바뀐 것: `BudgetGuard.blocked_calls`(상한 때문에 멈춘 횟수), `UsageLimiter.settle`이 정산 뒤 오늘 합계를 돌려준다.
+- 검증: 테스트 26개, 변이 21/21 잡힘, 로컬 API 실행 확인(파일 2줄·표준 출력 2줄·입력 문자열 0건).
+- 제안과 달라진 점: 파일 기록을 끄는 값을 "비움"이 아니라 `off`로 했다(.env.example의 빈 줄과 구분하려고, 비우면 기본 경로).
