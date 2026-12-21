@@ -216,6 +216,15 @@ def test_limit_denials_keep_their_code_and_message() -> None:
     assert caught.value.code == "photo_daily_limit" and caught.value.message == "오늘 사진 한도"
 
 
+def test_a_very_long_server_message_is_cut_before_it_reaches_the_screen() -> None:
+    api = client_with(lambda r: error_response(429, "photo_daily_limit", "가" * 5000))
+
+    with pytest.raises(LimitExceededError) as caught:
+        api.stream(AnalysisRequest(image_bytes=jpeg_bytes()), "sess-12345678")
+
+    assert len(caught.value.message) == config.API_CLIENT_MAX_ERROR_CHARS
+
+
 @pytest.mark.parametrize(
     ("status", "code"),
     [
@@ -261,6 +270,8 @@ def test_connection_failures_do_not_leak_the_url_or_the_users_text(failure) -> N
 
     shown = f"{caught.value} {caught.value!r} {caught.value.__cause__!r}"
     assert SECRET_TEXT not in shown and "api.test" not in shown
+    # 원인 예외(주소·입력이 든 httpx 오류)를 이어 붙이지 않는다: 트레이스백에도 나오지 않게
+    assert caught.value.__cause__ is None and caught.value.__suppress_context__ is True
 
 
 @pytest.mark.parametrize(
