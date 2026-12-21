@@ -394,3 +394,8 @@ SERVICE_MAX_REQUEST_BYTES = (
 )  # 사진 + 멀티파트 머리글·프로필 필드
 SERVICE_MAX_JSON_BYTES = 64 * 1024  # 텍스트 요청 본문 상한 (성분표는 5,000자 이하)
 SERVICE_SESSION_ID_PATTERN = r"^[A-Za-z0-9_-]{8,64}$"  # X-Session-Id 헤더 형식 (UUID 등)
+
+# 데모 예시 리포트 (src/flipfact/demo/)
+DEMO_DIR = Path("data/demo")  # specs.json(입력)과 examples/(결과)를 커밋한다
+DEMO_LABEL = "예시용 가상 목록"  # 화면에 항상 함께 표시한다 (ADR-036)
+DEMO_MAX_COST_USD = 0.02  # 예시 3개를 만드는 한 번의 실행 상한 (사용자 승인, 2026-12-21)
