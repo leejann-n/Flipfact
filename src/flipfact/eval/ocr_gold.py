@@ -3,7 +3,6 @@
 사람에게 묻는 선택지 외에는 아무것도 고치지 않는다. 두 초안이 같으면 그대로 정답이 된다.
 """
 
-import re
 import unicodedata
 from collections import Counter
 from collections.abc import Callable, Mapping, Sequence
@@ -16,10 +15,9 @@ from rapidfuzz import fuzz
 from flipfact import config
 from flipfact.clients.llm import LLMRefusalError, LLMTruncatedError, estimate_tokens
 from flipfact.clients.vision_llm import VisionClient
-from flipfact.normalize.parser import parse_ingredients
 from flipfact.observability.cost import cost_usd
+from flipfact.ocr.ingredients import ingredient_names  # noqa: F401  (평가 코드가 이 이름으로 가져온다)
 from flipfact.ocr.preprocess import limit_long_edge, to_jpeg_bytes
-from flipfact.ocr.section import extract_ingredient_section
 
 Box = tuple[int, int, int, int]  # 왼쪽, 위, 오른쪽, 아래
 
@@ -47,26 +45,6 @@ class Segment(BaseModel):
     before: str | None = None
     after: str | None = None
     position: int = 0  # 첫 초안에서 몇 번째 성분인지(1부터)
-
-
-_COMMA = re.compile(r",(?!\d)")  # "1,2-헥산다이올"은 나누지 않는다
-_PERCENT_BREAK = re.compile(r"(\d[ \t]*%)[ \t]*\r?\n")  # 함량 뒤 줄바꿈은 성분의 끝이다
-
-
-def ingredient_names(text: str) -> list[str]:
-    """파서 결과. 잘린 라벨 때문에 괄호 짝이 안 맞아 뭉친 이름은 쉼표에서 다시 나눈다."""
-    names = []
-    section = _PERCENT_BREAK.sub(r"\1, ", extract_ingredient_section(text))
-    for token in parse_ingredients(section):
-        name = token.text.lstrip("* ").split("*")[0].strip()  # "*"부터는 각주다
-        if not name:
-            continue
-        parts = [p.strip() for p in _COMMA.split(name)]
-        cut = any(p.count("(") != p.count(")") for p in parts)
-        # 조각이 모두 길어야 나눈다. CI (77491, 77492)처럼 괄호 안의 짧은 나열은 한 이름이다
-        long = all(len(p) >= config.OCR_GLUED_NAME_MIN_CHARS for p in parts)
-        names += parts if len(parts) > 2 and cut and long else [name]
-    return names
 
 
 def _key(name: str) -> str:

@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 
 import pytest
+from PIL import Image
 
 from flipfact.agent.graph import AgentDeps, build_graph, run_analysis
 from flipfact.agent.models import DraftClaim, DraftOutput
@@ -11,10 +12,11 @@ from flipfact.agent.render import render_report
 from flipfact.agent.verify import JudgeOutput, Verdict
 from flipfact.analyze import analyze_text
 from flipfact.clients.embedding import FakeEmbeddingClient
-from flipfact.clients.llm import FakeLLM, LLMRefusalError
+from flipfact.clients.llm import FakeLLM, LLMRefusalError, LLMTruncatedError
 from flipfact.clients.vector_store import InMemoryVectorStore
 from flipfact.normalize.models import MatchResult
 from flipfact.observability.cost import BudgetExceededError
+from flipfact.ocr.base import OcrEngine, OcrOutput
 from flipfact.rag.build_index import build_index
 from flipfact.rag.retriever import Retriever
 from flipfact.regulation.checker import RuleChecker
@@ -543,3 +545,93 @@ def test_finalize_log_keeps_the_final_claims_with_origin(
     assert [c["text"] for c in final["final_claims"]] == [c.text for c in report.claims]
     assert [c["origin"] for c in final["final_claims"]] == [c.origin for c in report.claims]
     assert "fixed" in {c["origin"] for c in final["final_claims"]}
+
+
+# --- 이미지 입력 (Phase 06 U11) ------------------------------------------------
+
+
+class FakeOcr(OcrEngine):
+    """준비한 글을 돌려주거나, 주어진 오류를 낸다."""
+
+    name = "fake-ocr"
+
+    def __init__(self, text: str = "", error: Exception | None = None) -> None:
+        self._text, self._error = text, error
+        self.reads = 0
+
+    def read(self, image: Image.Image) -> OcrOutput:
+        self.reads += 1
+        if self._error:
+            raise self._error
+        return OcrOutput(text=self._text, latency_seconds=0.0)
+
+
+PHOTO = Image.new("RGB", (40, 30), "white")
+
+
+def test_image_input_is_read_by_ocr_and_goes_through_the_same_steps(retriever: Retriever) -> None:
+    ocr = FakeOcr("전성분: 정제수, 페녹시에탄올, 메탄올")
+    llm, judge = FakeLLM([GOOD]), FakeLLM([supported(0, 1)])
+
+    report = run_analysis(make_deps(retriever, llm, judge, ocr=ocr), None, image=PHOTO)
+
+    assert ocr.reads == 1
+    assert {e.id for e in report.evidence} == {"R1", "K1", "R2"}
+    assert report.uncertainty_notes == []
+
+
+def test_explanations_in_the_ocr_text_are_not_treated_as_ingredients(retriever: Retriever) -> None:
+    ocr = FakeOcr("전성분: 정제수, 페녹시에탄올, [판독 불가], 다시 찍어 주세요")
+    only_phenoxy = DraftOutput(
+        claims=[claim("페녹시에탄올은 별표 2 제한 항목이며 사용한도는 1.0%이다.", ["R1", "K1"])]
+    )
+    llm, judge = FakeLLM([only_phenoxy]), FakeLLM([supported(0)])
+
+    report = run_analysis(make_deps(retriever, llm, judge, ocr=ocr), None, image=PHOTO)
+
+    assert [t.text for t in report.analysis.tokens] == ["정제수", "페녹시에탄올"]
+    assert any("읽지 못한" in n and "2" in n for n in report.uncertainty_notes)
+
+
+def test_unreadable_photo_ends_without_ingredients_and_without_llm(retriever: Retriever) -> None:
+    ocr = FakeOcr("사진이 흐려서 옮길 수 없습니다. 다시 찍어 주세요.")
+    llm = FakeLLM([])
+
+    report = run_analysis(make_deps(retriever, llm, ocr=ocr), None, image=PHOTO)
+
+    assert report.analysis.tokens == []
+    assert llm.calls == []
+    assert any("성분표를 읽지 못했다" in n for n in report.uncertainty_notes)
+
+
+def test_ocr_that_hit_the_output_limit_is_reported_not_raised(retriever: Retriever) -> None:
+    ocr = FakeOcr(error=LLMTruncatedError("출력 상한"))
+    llm = FakeLLM([])
+
+    report = run_analysis(make_deps(retriever, llm, ocr=ocr), None, image=PHOTO)
+
+    assert report.analysis.tokens == []
+    assert llm.calls == []
+    assert any(
+        "사진을 읽는 중 실패" in n and "LLMTruncatedError" in n for n in report.uncertainty_notes
+    )
+
+
+def test_image_without_an_ocr_engine_is_refused_clearly(retriever: Retriever) -> None:
+    with pytest.raises(ValueError, match="OCR"):
+        run_analysis(make_deps(retriever, FakeLLM([])), None, image=PHOTO)
+
+
+def test_text_and_image_together_are_refused(retriever: Retriever) -> None:
+    deps = make_deps(retriever, FakeLLM([]), ocr=FakeOcr("정제수"))
+
+    with pytest.raises(ValueError, match="하나만"):
+        run_analysis(deps, TEXT, image=PHOTO)
+
+
+def test_text_input_never_calls_ocr(retriever: Retriever) -> None:
+    ocr = FakeOcr("정제수")
+
+    run_analysis(make_deps(retriever, FakeLLM([GOOD]), FakeLLM([supported(0, 1)]), ocr=ocr), TEXT)
+
+    assert ocr.reads == 0

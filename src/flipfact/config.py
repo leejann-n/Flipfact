@@ -68,6 +68,7 @@ INGREDIENT_ID_HEX_LENGTH = 12
 OCR_GOLD_ANTHROPIC_MODEL = "claude-sonnet-5-5"
 OCR_GOLD_OPENAI_MODEL = "gpt-5.4-mini"
 OCR_OPENAI_REASONING_EFFORT = "medium"  # 모델 기본값
+OCR_PHOTO_PROMPT = "ocr_transcribe_v1"  # 에이전트의 사진 입력이 쓰는 프롬프트 (채택 b, ADR-033)
 OCR_VISION_MAX_EDGE_PX = 2576  # Claude 고해상도 등급의 긴 변 상한
 # 원본 크기(4254px)로 보내면 선명한 사진에서도 목록을 지어냈다(ADR-031). 2576px에서는 정확히 읽었다
 OCR_OPENAI_MAX_EDGE_PX = 2576

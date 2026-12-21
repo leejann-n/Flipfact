@@ -16,6 +16,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from langgraph.graph import END, START, StateGraph
+from PIL import Image
 
 from flipfact import config
 from flipfact.agent.draft import draft_claims
@@ -29,6 +30,8 @@ from flipfact.agent.verify_log import log_draft_start, log_finalize, log_verify_
 from flipfact.analyze import Normalizer
 from flipfact.clients.llm import LLMClient, LLMRefusalError, LLMTruncatedError
 from flipfact.observability.cost import BudgetExceededError
+from flipfact.ocr.base import OcrEngine
+from flipfact.ocr.ingredients import read_ingredients
 from flipfact.rag.retriever import Retriever
 from flipfact.regulation.checker import RuleChecker
 
@@ -46,6 +49,7 @@ class AgentDeps:
     judge_llm: LLMClient | None = (
         None  # verify의 LLM 검사용 (보통 llm과 같은 계열 모델, ADR-019 한계)
     )
+    ocr: OcrEngine | None = None  # 사진 입력을 읽는 엔진. 채택은 b: Haiku 비전 2576px (ADR-033)
     max_retries: int = config.AGENT_MAX_RETRIES
     guard_log_path: Path | None = None
     verify_log_path: Path | None = None  # verify 문제 목록과 재시도 사유를 쌓는 JSONL
@@ -59,7 +63,9 @@ def build_graph(deps: AgentDeps):  # type: ignore[no-untyped-def]
         return {"guard": result}
 
     def extract(state: AgentState) -> dict:
-        return {"tokens": extract_tokens(state["text"])}
+        if state.get("image") is None:
+            return {"tokens": extract_tokens(state["text"])}
+        return _read_photo(state["image"], deps)
 
     def normalize(state: AgentState) -> dict:
         return {"matches": normalize_tokens(state["tokens"], deps.normalizer)}
@@ -168,12 +174,41 @@ def build_graph(deps: AgentDeps):  # type: ignore[no-untyped-def]
 
 
 def run_analysis(
-    deps: AgentDeps, text: str, question: str | None = None, run_id: str | None = None
+    deps: AgentDeps,
+    text: str | None,
+    question: str | None = None,
+    run_id: str | None = None,
+    *,
+    image: Image.Image | None = None,
 ) -> AnalysisReport:
-    """그래프를 한 번 실행해 리포트를 돌려준다. `run_id`로 호출 기록·verify 로그와 이어 볼 수 있다."""
-    state = {"text": text, "question": question, "run_id": run_id or uuid.uuid4().hex[:12]}
+    """그래프를 한 번 실행해 리포트를 돌려준다. `run_id`로 호출 기록·verify 로그와 이어 볼 수 있다.
+
+    입력은 성분표 텍스트나 사진 중 하나다. 사진은 `deps.ocr`이 읽는다.
+    """
+    if (text is None) == (image is None):
+        raise ValueError("성분표 텍스트와 사진 중 하나만 준다")
+    if image is not None and deps.ocr is None:
+        raise ValueError("사진 입력에는 OCR 엔진(deps.ocr)이 필요하다")
+    state: dict = {"question": question, "run_id": run_id or uuid.uuid4().hex[:12]}
+    state.update({"text": text} if image is None else {"image": image})
     final = build_graph(deps).invoke(state)
     return final["report"]
+
+
+def _read_photo(image: Image.Image, deps: AgentDeps) -> dict:
+    """사진을 OCR로 읽어 성분 이름만 남긴다. 못 읽은 것은 성분이 아니라 불확실 기록(notes)으로 남긴다."""
+    assert deps.ocr is not None
+    try:
+        read = read_ingredients(deps.ocr.read(image).text)
+    except LLM_FAILURES as error:
+        note = f"사진을 읽는 중 실패했다({type(error).__name__}): {error}"
+        return {"text": "", "tokens": [], "notes": [note]}
+    notes = []
+    if read.dropped:
+        notes.append(f"사진에서 읽지 못한 부분 {read.dropped}곳을 성분에서 뺐다.")
+    if not read.names:
+        notes.append("사진에서 성분표를 읽지 못했다. 성분표를 가까이서 다시 찍어 주세요.")
+    return {"text": read.text, "tokens": extract_tokens(read.text), "notes": notes}
 
 
 def _llm_issues(

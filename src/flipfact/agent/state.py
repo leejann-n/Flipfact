@@ -3,6 +3,8 @@
 
 from typing import TypedDict
 
+from PIL import Image
+
 from flipfact.agent.models import AnalysisReport, Claim, EvidenceItem, GuardResult
 from flipfact.agent.verify import Issue
 from flipfact.analyze import Analysis
@@ -12,7 +14,8 @@ from flipfact.normalize.parser import IngredientToken
 
 class AgentState(TypedDict, total=False):
     run_id: str  # 실행 하나를 구분한다(호출 기록·verify 로그와 이어 보려고)
-    text: str  # 입력 성분표
+    text: str  # 입력 성분표. 사진이면 extract가 OCR로 읽어 채운다
+    image: Image.Image  # 입력 사진(텍스트 대신). OCR 엔진이 읽는다
     question: str | None  # 사용자의 추가 질문(선택). 의료 가드가 본다
     guard: GuardResult
     tokens: list[IngredientToken]  # extract
