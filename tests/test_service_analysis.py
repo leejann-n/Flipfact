@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import io
 import tempfile
 from pathlib import Path
 
@@ -14,6 +13,7 @@ from fakes_agent import (
     INCOMPLETE,
     TEXT,
     FakeOcr,
+    jpeg_bytes,
     make_deps,
     make_retriever,
     supported,
@@ -38,16 +38,6 @@ def retriever(tmp_path: Path):  # type: ignore[no-untyped-def]
 
 def service(retriever, llm=None, judge=None, **kw) -> AnalysisService:  # type: ignore[no-untyped-def]
     return AnalysisService(make_deps(retriever, llm, judge, **kw))
-
-
-def jpeg_bytes(size: tuple[int, int] = (40, 30), orientation: int | None = None) -> bytes:
-    image = Image.new("RGB", size, "white")
-    buffer = io.BytesIO()
-    exif = Image.Exif()
-    if orientation:
-        exif[0x0112] = orientation
-    image.save(buffer, "JPEG", exif=exif)
-    return buffer.getvalue()
 
 
 def nodes(events) -> list[str]:  # type: ignore[no-untyped-def]
@@ -277,3 +267,21 @@ def test_rendered_report_shows_profile_notes(retriever) -> None:  # type: ignore
     )
 
     assert "임신·수유" in render_report(report)
+
+
+def test_allergy_notes_state_the_scope_of_the_match(retriever) -> None:  # type: ignore[no-untyped-def]
+    svc = service(retriever, None)
+
+    report = svc.analyze(AnalysisRequest(text=TEXT, profile=Profile(allergies=["페녹시에탄올"])))
+
+    scope = [n for n in report.profile_notes if "성분표 표기와 글자가 같은 것만" in n]
+    assert len(scope) == 1  # 알레르기가 여럿이어도 범위 안내는 한 번
+    assert "별칭" in scope[0] and "영문명" in scope[0]
+
+
+def test_no_scope_note_without_allergies(retriever) -> None:  # type: ignore[no-untyped-def]
+    report = service(retriever, None).analyze(
+        AnalysisRequest(text=TEXT, profile=Profile(pregnant_or_nursing=True))
+    )
+
+    assert not any("글자가 같은 것만" in n for n in report.profile_notes)

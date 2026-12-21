@@ -6,6 +6,7 @@
 
 from __future__ import annotations
 
+import io
 from pathlib import Path
 
 from PIL import Image
@@ -120,3 +121,13 @@ INCOMPLETE = DraftOutput(claims=[claim("페녹시에탄올은 별표 2 제한 �
 
 def supported(*indices: int) -> JudgeOutput:
     return JudgeOutput(verdicts=[Verdict(index=i, supported=True, reason="ok") for i in indices])
+
+
+def jpeg_bytes(size: tuple[int, int] = (40, 30), orientation: int | None = None) -> bytes:
+    """업로드 사진 대용 JPEG 바이트. `orientation`은 EXIF 회전 값(6 = 시계 방향 90도)."""
+    buffer = io.BytesIO()
+    exif = Image.Exif()
+    if orientation:
+        exif[0x0112] = orientation
+    Image.new("RGB", size, "white").save(buffer, "JPEG", exif=exif)
+    return buffer.getvalue()

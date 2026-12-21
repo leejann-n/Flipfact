@@ -42,6 +42,11 @@ LABELS = {
 }
 PHOTO_EXTRACT_LABEL = "사진에서 성분 읽기"
 ATTEMPT_NODES = ("draft_report", "verify")
+# 화면과 안내문에 그대로 보인다. 정규화 모듈로 별칭·영문명까지 찾는 확장은 Phase 08 백로그다.
+ALLERGY_SCOPE_NOTE = (
+    "알레르기 표시는 성분표 표기와 글자가 같은 것만 찾는다. "
+    "별칭이나 영문명으로 적힌 같은 성분은 찾지 못한다."
+)
 
 
 @dataclass
@@ -165,6 +170,8 @@ def profile_notes(profile: Profile, analysis: Analysis) -> list[str]:
     notes: list[str] = []
     if profile.pregnant_or_nursing:
         notes.append(NOTICES["임신·수유"])
+    if profile.allergies:
+        notes.append(ALLERGY_SCOPE_NOTE)
     on_label = {_squash(t.text) for t in analysis.tokens}
     for allergy in profile.allergies:
         if _squash(allergy) in on_label:

@@ -1,0 +1,76 @@
+"""한도 + 분석 서비스 + 비용 기록을 한 번에 묶는다. API와 UI가 이 클래스를 부른다.
+
+요청마다 새 `CostMeter`와 `BudgetGuard`(상한 = 허가가 준 요청 예산)를 만들어 서비스 조립 함수에
+넘긴다. 끝나면 실제로 쓴 (추정) 비용을 한도 계산기에 돌려준다. 스트림을 중간에 닫아도 돌려준다.
+"""
+
+from __future__ import annotations
+
+import uuid
+from collections.abc import Callable, Iterator
+from typing import Protocol
+
+from flipfact.agent.models import AnalysisReport
+from flipfact.observability.cost import BudgetGuard, CostMeter
+from flipfact.service.limits import DEGRADE_MESSAGES, UsageLimiter
+from flipfact.service.models import (
+    AnalysisRequest,
+    InvalidRequestError,
+    ProgressEvent,
+    ResultEvent,
+)
+
+
+class Streamer(Protocol):
+    def stream(self, request: AnalysisRequest) -> Iterator[ProgressEvent | ResultEvent]: ...
+
+
+ServiceFactory = Callable[[CostMeter, BudgetGuard], Streamer]
+
+
+class GuardedAnalysis:
+    def __init__(self, limiter: UsageLimiter, service_factory: ServiceFactory) -> None:
+        self._limiter = limiter
+        self._factory = service_factory
+
+    def analyze(self, request: AnalysisRequest, session_id: str) -> AnalysisReport:
+        result = None
+        for event in self.stream(request, session_id):
+            if isinstance(event, ResultEvent):
+                result = event
+        assert result is not None
+        return result.report
+
+    def stream(
+        self, request: AnalysisRequest, session_id: str
+    ) -> Iterator[ProgressEvent | ResultEvent]:
+        """허가를 받고(사진이 막히면 `LimitExceededError`), 입력 오류는 시작 시점에 낸다."""
+        kind = "photo" if request.image_bytes is not None else "text"
+        admission = self._limiter.admit(kind, session_id, request.mode)
+        meter = CostMeter(uuid.uuid4().hex[:12])
+        try:
+            service = self._factory(meter, BudgetGuard(admission.budget_usd))
+            inner = service.stream(request.model_copy(update={"mode": admission.mode}))
+        except InvalidRequestError:
+            self._limiter.release(admission)  # 일을 하기 전에 실패했으니 건수를 돌려준다
+            raise
+        return self._run(inner, admission, meter)
+
+    def _run(self, inner, admission, meter):  # type: ignore[no-untyped-def]
+        try:
+            for event in inner:
+                if isinstance(event, ResultEvent) and admission.degraded_reason:
+                    event = _with_degrade_notice(event, admission.degraded_reason)
+                yield event
+        finally:
+            self._limiter.settle(admission, meter.total_usd)
+
+
+def _with_degrade_notice(event: ResultEvent, reason: str) -> ResultEvent:
+    note = (
+        f"{DEGRADE_MESSAGES[reason]} AI 설명 없이, 코드가 공식 자료로 만든 판정과 근거만 보여 준다."
+    )
+    report = event.report.model_copy(
+        update={"uncertainty_notes": [note, *event.report.uncertainty_notes]}
+    )
+    return ResultEvent(report=report, degraded_reason=reason)
