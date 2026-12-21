@@ -1,0 +1,3 @@
+[client]
+# 배포 화면에서 Deploy 버튼 같은 개발용 메뉴를 숨긴다 (minimal: 설정·인쇄 등 최소 메뉴만)
+toolbarMode = "minimal"
