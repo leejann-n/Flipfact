@@ -1,0 +1,318 @@
+# ruff: noqa: E501  (한국어 화면 문구 줄 길이)
+"""Streamlit 화면. 그리기만 하고 판단은 하지 않는다(리포트 정리는 `view.py`, 분석은 서비스).
+
+Streamlit은 위젯을 건드릴 때마다 이 스크립트를 처음부터 다시 실행한다. 그래서
+- 무거운 객체(임베딩 모델·한도 카운터가 든 런타임)는 `st.cache_resource`로 프로세스당 한 번만 만들고,
+- 사용자별 상태(세션 id, 마지막 결과)는 `st.session_state`에 둔다. 새로고침하면 세션이 새로 생긴다.
+"""
+
+from __future__ import annotations
+
+import uuid
+from pathlib import Path
+
+import streamlit as st
+
+from flipfact import config
+from flipfact.api.main import Runtime
+from flipfact.demo.examples import data_mismatch, load_examples
+from flipfact.demo.models import DemoExample
+from flipfact.service.analysis import ALLERGY_SCOPE_NOTE
+from flipfact.service.ingredients import DataInfo
+from flipfact.service.limits import DEGRADE_MESSAGES, LimitExceededError
+from flipfact.service.models import (
+    AnalysisRequest,
+    InvalidRequestError,
+    Profile,
+    ProgressEvent,
+    ResultEvent,
+)
+from flipfact.ui.view import ReportView, RuleView, build_report_view
+
+DEMO_DIR = Path(__file__).resolve().parents[3] / config.DEMO_DIR / "examples"
+TAGLINE = "판정은 식약처 고시 규칙이, 설명은 AI가 합니다."
+STEPS = ("성분 읽기", "규정 대조", "근거 검색", "AI 설명", "검증")
+PHOTO_NOTICE = (
+    "사진은 서버에 저장하지 않고 분석 뒤 버립니다. 다만 글자를 읽으려고 Anthropic API로 전송됩니다."
+)
+ALLERGY_HELP = "성분표 표기와 글자가 같은 것만 표시합니다. 쉼표로 구분해 적어 주세요."
+BADGE = {
+    "confirmed": ":red-badge[확정]",
+    "conditional": ":orange-badge[조건부]",
+    "possible": ":yellow-badge[가능]",
+}
+RESULT_KEY = "live_result"
+
+
+@st.cache_resource(show_spinner="데이터와 모델을 불러오는 중입니다…")
+def default_runtime() -> Runtime:
+    from flipfact.api.runtime import build_runtime
+
+    return build_runtime()
+
+
+@st.cache_data
+def demo_examples() -> list[DemoExample]:
+    return load_examples(DEMO_DIR)
+
+
+def run(runtime: Runtime | None = None) -> None:
+    """페이지 전체. 테스트는 가짜 런타임을 넣고, 실행은 환경 설정으로 만든 런타임을 쓴다."""
+    st.set_page_config(page_title="FlipFact", page_icon="🧴")
+    runtime = runtime or default_runtime()
+    _header()
+    demo_tab, live_tab = st.tabs(["예시 보기", "직접 분석"])
+    with demo_tab:
+        _demo_tab(runtime.data_info)
+    with live_tab:
+        _live_tab(runtime)
+    _footer(runtime.data_info)
+
+
+# --- 머리·하단 --------------------------------------------------------------------------------
+
+
+def _header() -> None:
+    st.title("FlipFact")
+    st.caption("Flip it. Get the facts. 화장품 성분표를 공식 자료를 근거로 설명합니다.")
+    st.markdown(f"**{TAGLINE}**")
+    st.caption(" → ".join(STEPS))
+
+
+def _footer(info: DataInfo | None) -> None:
+    st.divider()
+    st.caption(
+        "이 분석은 공식 자료(식품의약품안전처 고시, 원료성분정보)에 근거한 정보이며 의학적 진단이 "
+        "아닙니다. 피부 질환이나 임신·수유와 관련된 판단은 의사·약사 등 전문가와 상의하세요."
+    )
+    if info is not None:
+        st.caption(
+            f"데이터 기준일 {info.snapshot} · {info.notice_no}(시행 {info.effective_date}) · "
+            "출처: 식품의약품안전처 화장품 원료성분정보(공공데이터포털), "
+            "「화장품 안전기준 등에 관한 규정」 별표"
+        )
+
+
+# --- 예시 보기 ----------------------------------------------------------------------------------
+
+
+def _demo_tab(info: DataInfo | None) -> None:
+    examples = demo_examples()
+    if not examples:
+        st.info("예시가 없습니다.")
+        return
+    by_id = {e.id: e for e in examples}
+    chosen = st.radio(
+        "예시 고르기",
+        [e.id for e in examples],
+        format_func=lambda i: by_id[i].title,
+        key="demo_choice",
+    )
+    example = by_id[chosen]
+    st.markdown(f":gray-badge[{example.label}] 직접 구성한 가상 목록이며 실제 제품이 아닙니다.")
+    st.markdown("**이 예시가 보여 주는 것**\n" + "\n".join(f"- {f}" for f in example.focus))
+    mismatch = data_mismatch(example, info)
+    if mismatch:
+        st.warning(mismatch)
+    st.markdown("**성분표**")
+    st.text(example.request.text)
+    profile = example.request.profile
+    if profile.pregnant_or_nursing or profile.allergies:
+        shown = ["임신·수유 중" if profile.pregnant_or_nursing else ""]
+        shown.append("알레르기 표시: " + ", ".join(profile.allergies) if profile.allergies else "")
+        st.caption("프로필: " + " · ".join(s for s in shown if s))
+    render_report(build_report_view(example.report))
+    g = example.generation
+    with st.expander("이 예시는 어떻게 만들었나"):
+        st.markdown(
+            f"- 모델: {g.model} (검증 {g.judge_model})\n"
+            f"- 프롬프트: {g.draft_prompt}, {g.verify_prompt}\n"
+            f"- 코드 커밋: `{g.commit_sha[:7]}`{' (커밋되지 않은 변경 있음)' if g.git_dirty else ''}\n"
+            f"- 데이터 기준일: {g.data_snapshot} · {g.notice_no}\n"
+            f"- 생성일: {g.generated_on} · 비용 ${g.cost_usd:.4f} · 호출 {g.llm_calls}회\n"
+            f"- 내용 해시: `{g.content_sha256[:12]}…` ({g.hash_basis})"
+        )
+
+
+# --- 직접 분석 ----------------------------------------------------------------------------------
+
+
+def _live_tab(runtime: Runtime) -> None:
+    sid = st.session_state.setdefault("session_id", uuid.uuid4().hex)
+    if not runtime.llm_enabled:
+        st.info("이 환경은 AI 설명 없이 규정 판정과 근거만 보여 줍니다.")
+    mode = st.radio("입력 방식", ["텍스트", "사진"], horizontal=True, key="input_mode")
+    text, photo = None, None
+    if mode == "텍스트":
+        text = st.text_area(
+            "전성분 (쉼표로 구분)", height=140, key="live_text", placeholder="정제수, 글리세린, …"
+        )
+    elif not runtime.photo_enabled:
+        st.warning("이 환경에서는 사진 분석을 쓸 수 없습니다. 성분표를 글자로 붙여 넣어 주세요.")
+    else:
+        upload = st.file_uploader(
+            "성분표 사진", type=["jpg", "jpeg", "png", "webp"], key="live_photo"
+        )
+        photo = upload.getvalue() if upload is not None else None
+        st.caption(PHOTO_NOTICE)
+    pregnant = st.checkbox("임신·수유 중입니다", key="live_pregnant")
+    allergies = st.text_input(
+        "알레르기가 있는 성분 (선택)", help=ALLERGY_HELP, key="live_allergies"
+    )
+    st.caption(ALLERGY_SCOPE_NOTE)
+    usage_box = st.empty()  # 남은 횟수는 분석을 끝낸 뒤에 채운다(그 전에 그리면 한 번 늦다)
+    if st.button("분석하기", type="primary", key="live_run"):
+        profile = Profile(
+            pregnant_or_nursing=pregnant,
+            allergies=[a.strip() for a in allergies.replace("\n", ",").split(",") if a.strip()],
+        )
+        request = AnalysisRequest(
+            text=text if mode == "텍스트" else None,
+            image_bytes=photo if mode == "사진" else None,
+            profile=profile,
+            mode="full" if runtime.llm_enabled else "deterministic",
+        )
+        st.session_state[RESULT_KEY] = _analyze(runtime, request, sid)
+    _show_usage(usage_box, runtime, sid)
+    result = st.session_state.get(RESULT_KEY)
+    if result is not None:
+        _show_result(result)
+
+
+def _show_usage(box, runtime: Runtime, sid: str) -> None:  # type: ignore[no-untyped-def]
+    usage = runtime.limiter.usage(sid)
+    box.caption(
+        f"오늘 남은 분석 {usage.daily_remaining}회 (사진 {usage.daily_photo_remaining}회) · "
+        f"이 화면 {usage.session_remaining}회 (사진 {usage.session_photo_remaining}회)"
+    )
+
+
+def _analyze(runtime: Runtime, request: AnalysisRequest, sid: str) -> ResultEvent | None:
+    """진행 단계를 그리며 분석한다. 실패는 사용자에게 보일 문장으로 바꾼다(내부 정보는 싣지 않는다)."""
+    try:
+        with st.status("분석 중…", expanded=True) as status:
+            result = None
+            for event in runtime.analysis.stream(request, sid):
+                if isinstance(event, ProgressEvent):
+                    retry = (
+                        f" ({event.attempt}번째 시도)"
+                        if event.attempt and event.attempt > 1
+                        else ""
+                    )
+                    status.write(f"✓ {event.label}{retry}")
+                elif isinstance(event, ResultEvent):
+                    result = event
+            status.update(label="분석 완료", state="complete", expanded=False)
+        return result
+    except InvalidRequestError as error:
+        st.error(error.message)
+    except LimitExceededError as error:
+        st.warning(str(error))
+    except Exception:  # 내부 정보나 입력 내용을 화면에 싣지 않는다
+        st.error("분석 중 문제가 생겼습니다. 잠시 뒤 다시 시도해 주세요.")
+    return None
+
+
+def _show_result(result: ResultEvent) -> None:
+    if result.degraded_reason:
+        st.info(
+            DEGRADE_MESSAGES.get(
+                result.degraded_reason, "AI 설명 없이 판정과 근거만 보여 드립니다."
+            )
+        )
+    render_report(build_report_view(result.report))
+
+
+# --- 리포트 그리기 -------------------------------------------------------------------------------
+
+
+def render_report(view: ReportView) -> None:
+    """요약 → 판정 카드 → 내가 표시한 정보 → 투명성 → AI 설명(접힘). 카드가 설명보다 먼저다."""
+    st.markdown(f"#### {view.summary.line}")
+    if view.medical_notice:
+        st.warning(view.medical_notice)
+    st.subheader("판정 카드")
+    if view.empty_cards_message:
+        st.info(view.empty_cards_message)
+    for card in view.cards:
+        with st.container(border=True):
+            st.markdown(f"**{card.token}** {BADGE[card.status]}")
+            if card.status_note:
+                st.caption(card.status_note)
+            for rule in card.rules:
+                _rule(rule)
+    if view.profile_notes:
+        st.subheader("내가 표시한 정보")
+        st.markdown("\n".join(f"- {n}" for n in view.profile_notes))
+    _transparency(view)
+    _explanation(view)
+
+
+def _rule(rule: RuleView) -> None:
+    lines = [f"**{rule.kind} · {rule.label}** — {rule.name}"]
+    if rule.limit:
+        lines.append(f"- 사용한도: {rule.limit}")
+    if rule.remark:
+        lines.append(f"- 비고: {rule.remark}")
+    if rule.condition_text:
+        lines.append(f"- 조건(별표 원문): {rule.condition_text}")
+    lines += [f"- 각주: {f}" for f in rule.footnotes]
+    if rule.limit_note:
+        lines.append(f"- ※ {rule.limit_note}")
+    lines.append(f"- 근거: [{rule.source_id}]({rule.url}) · {rule.notice} · {rule.matched_by}")
+    st.markdown("\n".join(lines))
+
+
+def _transparency(view: ReportView) -> None:
+    t = view.transparency
+    st.subheader("검사하지 못한 것과 근거 없음")
+    if t.unchecked:
+        st.markdown(
+            "**검사하지 못한 토큰** — 정규화가 불확실해 판정에 쓰지 않았습니다. 후보는 참고용입니다."
+        )
+        for u in t.unchecked:
+            candidates = f" (후보: {', '.join(u.candidates)})" if u.candidates else ""
+            st.markdown(f"- {u.token}{candidates}")
+    if t.out_of_scope:
+        st.markdown(
+            "**검사 범위 밖** — 색소는 별표 1·2가 아니라 다른 고시 소관이라 판단하지 않았습니다."
+        )
+        st.markdown("\n".join(f"- {o.token}" for o in t.out_of_scope))
+    if t.no_knowledge:
+        st.markdown("**공식 근거 없음** — 규정에는 있지만 설명에 쓸 공식 지식 문서가 없습니다.")
+        st.markdown("\n".join(f"- {n}" for n in t.no_knowledge))
+    if t.not_identified:
+        st.markdown("**성분을 확실히 식별하지 못해 지식을 찾지 않음**")
+        st.markdown("\n".join(f"- {n}" for n in t.not_identified))
+    st.caption(
+        f"별표에서 찾지 못한 토큰 {t.not_found_count}개. 찾지 못했다는 것이 안전하다는 뜻은 아닙니다."
+    )
+
+
+def _explanation(view: ReportView) -> None:
+    ex = view.explanation
+    footnotes = {f.id: f for f in view.footnotes}
+    with st.expander(ex.title, expanded=False):
+        if not ex.claims:
+            st.caption("표시할 설명 문장이 없습니다.")
+        for claim in ex.claims:
+            tag = "(고정 문장) " if claim.fixed else ""
+            marks = " ".join(f"[{i}]" for i in claim.source_ids)
+            st.markdown(f"- {tag}{claim.text} {marks}")
+            if claim.source_ids:
+                cols = st.columns(min(len(claim.source_ids), 6) + 1)
+                for col, source_id in zip(cols, claim.source_ids, strict=False):
+                    note = footnotes.get(source_id)
+                    if note is None:
+                        continue
+                    with col.popover(source_id):
+                        st.markdown(f"**{note.kind} 근거 · {note.ingredient}**")
+                        st.markdown(note.text)
+                        st.caption(f"출처: {note.source}")
+                        if note.url:
+                            st.markdown(f"[원문 보기]({note.url})")
+    if ex.excluded or ex.other_notes:
+        with st.expander(f"확인 필요·한계 {len(ex.excluded) + len(ex.other_notes)}건"):
+            if ex.excluded:
+                st.caption("검증을 통과하지 못해 리포트에서 뺀 문장입니다(앞부분만 기록됩니다).")
+            st.markdown("\n".join(f"- {n}" for n in [*ex.excluded, *ex.other_notes]))

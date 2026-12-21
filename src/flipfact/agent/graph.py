@@ -36,6 +36,7 @@ from flipfact.rag.retriever import Retriever
 from flipfact.regulation.checker import RuleChecker
 
 LLM_FAILURES = (LLMRefusalError, LLMTruncatedError, BudgetExceededError)
+EXCLUDED_NOTE_PREFIX = "검증을 통과하지 못해 제외한 문장"  # 화면이 이 접두사로 제외 문장 수를 센다
 
 
 @dataclass
@@ -256,7 +257,7 @@ def _finalize(state: AgentState, deps: AgentDeps) -> AnalysisReport:
     kept = [c for i, c in enumerate(claims) if i not in dropped]
     for index, codes in sorted(dropped.items()):
         text = claims[index].text[:50]
-        notes.append(f"검증을 통과하지 못해 제외한 문장: '{text}' ({', '.join(codes)})")
+        notes.append(f"{EXCLUDED_NOTE_PREFIX}: '{text}' ({', '.join(codes)})")
     drafted = state.get("attempts", 0) > 0
     if drafted:
         cited = {x for c in kept for x in c.source_ids}

@@ -1,0 +1,232 @@
+"""Streamlit 화면 테스트(AppTest, 브라우저 없음). 가짜 LLM·가짜 OCR만 쓰고 실제 호출은 없다."""
+
+from __future__ import annotations
+
+from datetime import datetime
+from pathlib import Path
+
+import pytest
+from streamlit.testing.v1 import AppTest
+
+from fakes_agent import GOOD, TEXT, make_deps, make_retriever, supported
+from flipfact.api.main import Runtime
+from flipfact.clients.llm import FakeLLM
+from flipfact.service.factory import make_service_factory
+from flipfact.service.guarded import GuardedAnalysis
+from flipfact.service.ingredients import DataInfo
+from flipfact.service.limits import KST, UsageLimiter, UsageLimits
+
+HAIKU = "claude-haiku-5-5"
+INFO = DataInfo(
+    snapshot="20261215",
+    notice_no="식품의약품안전처고시 제2026-19호",
+    effective_date="2026-03-18",
+    ingredients=21998,
+)
+EMPTY = "고시 별표 1·2에 해당하는 성분을 찾지 못했습니다. 안전하다는 뜻은 아닙니다."
+
+
+def priced(llm: FakeLLM) -> FakeLLM:
+    llm.model = HAIKU
+    return llm
+
+
+def make_runtime(
+    tmp_path: Path,
+    *,
+    info: DataInfo | None = INFO,
+    llm: bool = True,
+    limits: UsageLimits | None = None,
+) -> Runtime:
+    base = make_deps(make_retriever(tmp_path), None)
+    factory = make_service_factory(
+        base,
+        llm_builder=(lambda: priced(FakeLLM([GOOD] * 3))) if llm else None,
+        judge_builder=(lambda: priced(FakeLLM([supported(0, 1)] * 3))) if llm else None,
+    )
+    limiter = UsageLimiter(limits, now=lambda: datetime(2026, 12, 21, 12, tzinfo=KST))
+    return Runtime(
+        analysis=GuardedAnalysis(limiter, factory),
+        limiter=limiter,
+        ingredients=None,  # type: ignore[arg-type]
+        data_info=info,
+        llm_enabled=llm,
+        photo_enabled=False,
+    )
+
+
+def script(runtime):  # type: ignore[no-untyped-def]  # AppTest가 소스만 떼어 실행하므로 표기를 쓰지 않는다
+    from flipfact.ui.page import run
+
+    run(runtime)
+
+
+def start(runtime: Runtime) -> AppTest:
+    at = AppTest.from_function(script, kwargs={"runtime": runtime}, default_timeout=30)
+    return at.run()
+
+
+def texts(elements) -> list[str]:  # type: ignore[no-untyped-def]
+    return [e.value for e in elements]
+
+
+def position(at: AppTest, needle: str) -> int:
+    """화면에 그려진 순서(위→아래)에서 needle이 들어 있는 첫 요소의 위치."""
+    flat = [str(getattr(e, "value", None) or getattr(e, "label", "")) for e in at.main]
+    for index, text in enumerate(flat):
+        if needle in text:
+            return index
+    raise AssertionError(f"{needle!r}이 화면에 없다")
+
+
+@pytest.fixture
+def runtime(tmp_path: Path) -> Runtime:
+    return make_runtime(tmp_path)
+
+
+# --- 머리·소개 ---
+
+
+def test_header_has_the_one_line_intro_and_the_five_steps(runtime: Runtime) -> None:
+    at = start(runtime)
+
+    assert not at.exception
+    body = " ".join(texts(at.markdown) + texts(at.caption))
+    assert "판정은 식약처 고시 규칙이, 설명은 AI가 합니다." in body
+    assert "성분 읽기 → 규정 대조 → 근거 검색 → AI 설명 → 검증" in body
+
+
+def test_footer_shows_disclaimer_and_the_data_date(runtime: Runtime) -> None:
+    body = " ".join(texts(start(runtime).caption))
+
+    assert "의학적 진단이 아닙니다" in body
+    assert "데이터 기준일 20261215" in body and "제2026-19호" in body
+
+
+# --- 예시 보기 ---
+
+
+def test_demo_tab_is_the_default_and_marks_the_list_as_fictional(runtime: Runtime) -> None:
+    at = start(runtime)
+
+    assert [t.label for t in at.tabs] == ["예시 보기", "직접 분석"]
+    body = " ".join(texts(at.markdown))
+    assert "예시용 가상 목록" in body and "실제 제품이 아닙니다" in body
+    assert at.radio(key="demo_choice").options  # 예시 3개를 고를 수 있다
+
+
+def test_demo_report_shows_summary_then_cards_before_the_ai_explanation(runtime: Runtime) -> None:
+    at = start(runtime)
+
+    summary = position(at, "성분 8개 · 확정 2건 · 조건부 1건")
+    cards = position(at, "판정 카드")
+    first_card = position(at, "페녹시에탄올** :red-badge")
+    ai = position(at, "AI 설명 8문장")
+    assert summary < cards < first_card < ai  # 판정 카드가 AI 설명보다 먼저다
+
+
+def test_the_ai_explanation_is_collapsed_and_titled_with_its_status(runtime: Runtime) -> None:
+    at = start(runtime)
+
+    explanation = next(e for e in at.expander if e.label.startswith("AI 설명"))
+    assert explanation.label == "AI 설명 8문장 · 모두 근거 연결 · 검증 통과"
+    assert explanation.proto.expanded is False
+
+
+def test_switching_examples_shows_transparency_and_review_counts(runtime: Runtime) -> None:
+    at = start(runtime)
+
+    at.radio(key="demo_choice").set_value("transparency").run()
+    body = " ".join(texts(at.markdown))
+    assert "폴리소베이트" in body and "후보: 판테놀" in body
+    assert "적색102호" in body and "소르빅애씨드" in body
+    assert "검사하지 못한 토큰 3개" in body
+
+    at.radio(key="demo_choice").set_value("profile").run()
+    labels = [e.label for e in at.expander]
+    assert "AI 설명 4문장 · 모두 근거 연결 · 검증 통과 · 확인 필요 5건" in labels
+    assert any(label.startswith("확인 필요·한계") for label in labels)
+
+
+def test_a_stale_example_warns_when_the_data_date_differs(tmp_path: Path) -> None:
+    newer = INFO.model_copy(update={"snapshot": "20270101"})
+    at = start(make_runtime(tmp_path, info=newer))
+
+    warnings = texts(at.warning)
+    assert any("20261215" in w and "20270101" in w for w in warnings)
+    assert not texts(start(make_runtime(tmp_path)).warning)  # 같으면 경고가 없다
+
+
+# --- 직접 분석 ---
+
+
+def run_live(at: AppTest, text: str, **inputs) -> AppTest:  # type: ignore[no-untyped-def]
+    at.text_area(key="live_text").set_value(text)
+    if inputs.get("pregnant"):
+        at.checkbox(key="live_pregnant").check()
+    if inputs.get("allergies"):
+        at.text_input(key="live_allergies").set_value(inputs["allergies"])
+    return at.button(key="live_run").click().run()
+
+
+def test_live_analysis_shows_cards_before_the_collapsed_explanation(runtime: Runtime) -> None:
+    at = run_live(start(runtime), TEXT)
+
+    assert not at.exception
+    labels = [e.label for e in at.expander]
+    assert "AI 설명 2문장 · 모두 근거 연결 · 검증 통과" in labels
+    assert position(at, "메탄올** :red-badge") < position(at, "AI 설명 2문장")
+
+
+def test_empty_cards_show_the_fixed_message(runtime: Runtime) -> None:
+    at = run_live(start(runtime), "정제수, 글리세린")
+
+    assert EMPTY in texts(at.info)
+    assert not any(e.label.startswith("AI 설명 2문장") for e in at.expander)
+
+
+def test_profile_input_is_reflected_in_the_report(runtime: Runtime) -> None:
+    at = run_live(start(runtime), TEXT, pregnant=True, allergies="메탄올, 땅콩오일")
+
+    body = " ".join(texts(at.markdown))
+    assert "내가 표시한 정보" in " ".join(texts(at.subheader))
+    assert "임신·수유 중 사용 가능 여부는 이 분석으로 판단할 수 없다" in body
+    assert "'메탄올'이(가) 성분표에 있다" in body and "'땅콩오일'" in body
+
+
+def test_the_allergy_scope_sentence_is_on_the_screen(runtime: Runtime) -> None:
+    body = " ".join(texts(start(runtime).caption))
+
+    assert "성분표 표기와 글자가 같은 것만" in body
+
+
+def test_invalid_input_shows_a_message_not_an_exception(runtime: Runtime) -> None:
+    at = run_live(start(runtime), "   ")
+
+    assert not at.exception
+    assert texts(at.error)  # 입력이 비었다는 안내
+
+
+def test_without_an_llm_the_screen_says_it_shows_verdicts_only(tmp_path: Path) -> None:
+    at = run_live(start(make_runtime(tmp_path, llm=False)), TEXT)
+
+    assert any("AI 설명 없이" in i for i in texts(at.info))
+    assert any(e.label == "AI 설명 없음 · 판정과 근거만 제공" for e in at.expander)
+
+
+def test_photo_mode_explains_when_it_is_unavailable(runtime: Runtime) -> None:
+    at = start(runtime)
+
+    at.radio(key="input_mode").set_value("사진").run()
+
+    assert any("사진 분석을 쓸 수 없습니다" in w for w in texts(at.warning))
+
+
+def test_remaining_usage_is_shown_and_decreases(runtime: Runtime) -> None:
+    at = start(runtime)
+    before = " ".join(texts(at.caption))
+    at = run_live(at, TEXT)
+    after = " ".join(texts(at.caption))
+
+    assert "오늘 남은 분석 100회" in before and "이 화면 5회" in before
+    assert "오늘 남은 분석 99회" in after and "이 화면 4회" in after

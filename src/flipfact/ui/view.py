@@ -1,0 +1,238 @@
+"""리포트를 화면에 보여 줄 데이터로 바꾼다. 새 판단 없이 이미 있는 판정·근거를 정리만 한다.
+
+화면 순서(위에서 아래): 요약 한 줄 → 판정 카드 → 내가 표시한 정보 → 투명성 → AI 설명(접힘) → 하단.
+판정 카드는 코드가 만든 규정 판정이고, AI 설명은 그 뒤에 접어 둔다(설명이 먼저 읽히지 않게).
+"""
+
+from __future__ import annotations
+
+from typing import Literal
+
+from pydantic import BaseModel
+
+from flipfact import config
+from flipfact.agent.graph import EXCLUDED_NOTE_PREFIX
+from flipfact.agent.models import AnalysisReport, EvidenceItem
+from flipfact.analyze import TokenAnalysis
+from flipfact.regulation.display import MATCHED_BY_LABEL, annex_label, display_limit
+from flipfact.regulation.models import Violation
+
+EMPTY_CARDS_MESSAGE = "고시 별표 1·2에 해당하는 성분을 찾지 못했습니다. 안전하다는 뜻은 아닙니다."
+STATUS_ORDER = ("confirmed", "conditional", "possible")
+STATUS_LABEL = {"confirmed": "확정", "conditional": "조건부", "possible": "가능"}
+STATUS_NOTE = {
+    "conditional": "조건부 금지입니다. 조건은 전성분표로 판단할 수 없어 '확정'이라 하지 않습니다.",
+    "possible": "해당 가능성이 있어 확인이 필요합니다. 확정이 아닙니다.",
+}
+NO_AI_TITLE = "AI 설명 없음 · 판정과 근거만 제공"
+
+
+class RuleView(BaseModel):
+    kind: Literal["금지", "제한"]
+    label: str  # 별표 1 / 별표 2(보존제)
+    name: str  # 별표 항목 이름
+    limit: str | None
+    limit_note: str  # 함량을 알 수 없다는 등 한계 안내
+    condition_text: str | None  # 조건부 금지의 별표 원문 조건
+    remark: str | None  # 별표 비고
+    footnotes: list[str]
+    matched_by: str
+    source_id: str
+    notice: str
+    url: str
+
+
+class CardView(BaseModel):
+    token: str
+    status: Literal["confirmed", "conditional", "possible"]
+    status_label: str
+    status_note: str
+    rules: list[RuleView]
+
+
+class SummaryView(BaseModel):
+    total: int
+    confirmed: int
+    conditional: int
+    possible: int
+    unchecked: int
+    line: str
+
+
+class UncheckedView(BaseModel):
+    token: str
+    candidates: list[str]
+    reason: str | None
+
+
+class OutOfScopeView(BaseModel):
+    token: str
+    reason: str | None
+
+
+class TransparencyView(BaseModel):
+    unchecked: list[UncheckedView]
+    out_of_scope: list[OutOfScopeView]
+    no_knowledge: list[str]  # 규정에는 걸렸지만 공식 지식 문서가 없는 성분
+    not_identified: list[str]
+    not_found_count: int  # 별표에서 찾지 못한 토큰 수 (안전하다는 뜻이 아니다)
+
+
+class ClaimView(BaseModel):
+    text: str
+    source_ids: list[str]
+    fixed: bool  # 코드가 만든 고정 문장
+
+
+class ExplanationView(BaseModel):
+    title: str
+    llm_count: int
+    claims: list[ClaimView]
+    excluded: list[str]  # 검증에서 제외된 문장(확인 필요)
+    other_notes: list[str]
+
+
+class FootnoteView(BaseModel):
+    id: str
+    kind: Literal["규정", "지식"]
+    ingredient: str
+    text: str
+    source: str
+    url: str | None
+
+
+class ReportView(BaseModel):
+    summary: SummaryView
+    medical_notice: str | None
+    cards: list[CardView]
+    empty_cards_message: str | None
+    profile_notes: list[str]
+    transparency: TransparencyView
+    explanation: ExplanationView
+    footnotes: list[FootnoteView]
+    disclaimer: str
+
+
+def build_report_view(report: AnalysisReport) -> ReportView:
+    cards = _cards(report)
+    return ReportView(
+        summary=_summary(report),
+        medical_notice=report.medical_notice,
+        cards=cards,
+        empty_cards_message=None if cards else EMPTY_CARDS_MESSAGE,
+        profile_notes=report.profile_notes,
+        transparency=_transparency(report),
+        explanation=_explanation(report),
+        footnotes=[_footnote(e) for e in report.evidence],
+        disclaimer=report.disclaimer,
+    )
+
+
+def _summary(report: AnalysisReport) -> SummaryView:
+    tokens = report.analysis.tokens
+    count = {s: sum(1 for t in tokens if t.check.status == s) for s in (*STATUS_ORDER, "unchecked")}
+    line = (
+        f"성분 {len(tokens)}개 · 확정 {count['confirmed']}건 · 조건부 {count['conditional']}건 · "
+        f"가능 {count['possible']}건 · 검사하지 못한 토큰 {count['unchecked']}개"
+    )
+    return SummaryView(
+        total=len(tokens),
+        confirmed=count["confirmed"],
+        conditional=count["conditional"],
+        possible=count["possible"],
+        unchecked=count["unchecked"],
+        line=line,
+    )
+
+
+def _cards(report: AnalysisReport) -> list[CardView]:
+    flagged = [t for t in report.analysis.tokens if t.check.status in STATUS_ORDER]
+    flagged.sort(key=lambda t: STATUS_ORDER.index(t.check.status))  # 안정 정렬: 성분표 순서 유지
+    return [
+        CardView(
+            token=t.text,
+            status=t.check.status,  # type: ignore[arg-type]
+            status_label=STATUS_LABEL[t.check.status],
+            status_note=STATUS_NOTE.get(t.check.status, ""),
+            rules=[_rule(v) for v in t.check.violations],
+        )
+        for t in flagged
+    ]
+
+
+def _rule(v: Violation) -> RuleView:
+    return RuleView(
+        kind="금지" if v.type == "prohibited" else "제한",
+        label=annex_label(v.annex, v.category),
+        name=v.rule_name,
+        limit=display_limit(v.limit_raw) if v.limit_raw else None,
+        limit_note=v.uncertainty or "",
+        condition_text=v.condition_text,
+        remark=display_limit(v.condition) if v.condition else None,
+        footnotes=list(v.footnotes),
+        matched_by=MATCHED_BY_LABEL.get(v.matched_by, v.matched_by),
+        source_id=v.source_id,
+        notice=f"{v.notice_no} (시행 {v.effective_date})",
+        url=config.KNOWLEDGE_NOTICE_URL,
+    )
+
+
+def _transparency(report: AnalysisReport) -> TransparencyView:
+    tokens: list[TokenAnalysis] = report.analysis.tokens
+    return TransparencyView(
+        unchecked=[
+            UncheckedView(token=t.text, candidates=t.check.candidates, reason=t.check.reason)
+            for t in tokens
+            if t.check.status == "unchecked"
+        ],
+        out_of_scope=[
+            OutOfScopeView(token=t.text, reason=t.check.reason)
+            for t in tokens
+            if t.check.status == "out_of_scope"
+        ],
+        no_knowledge=[t.text for t in report.analysis.flagged() if t.no_knowledge],
+        not_identified=[t.text for t in report.analysis.flagged() if t.not_identified],
+        not_found_count=sum(1 for t in tokens if t.check.status == "no_hit"),
+    )
+
+
+def _explanation(report: AnalysisReport) -> ExplanationView:
+    evidence_ids = {e.id for e in report.evidence}
+    llm = [c for c in report.claims if c.origin == "llm"]
+    uncited = [c for c in llm if not c.source_ids or not set(c.source_ids) <= evidence_ids]
+    excluded = [n for n in report.uncertainty_notes if n.startswith(EXCLUDED_NOTE_PREFIX)]
+    other = [n for n in report.uncertainty_notes if not n.startswith(EXCLUDED_NOTE_PREFIX)]
+    return ExplanationView(
+        title=_explanation_title(len(llm), len(uncited), len(excluded)),
+        llm_count=len(llm),
+        claims=[
+            ClaimView(text=c.text, source_ids=c.source_ids, fixed=c.origin != "llm")
+            for c in report.claims
+        ],
+        excluded=excluded,
+        other_notes=other,
+    )
+
+
+def _explanation_title(llm_count: int, uncited: int, excluded: int) -> str:
+    """문장 수 · 근거 연결 · 검증 결과. 최종 리포트에 남은 AI 문장은 검증을 통과한 것이다."""
+    if llm_count == 0:
+        return NO_AI_TITLE
+    parts = [f"AI 설명 {llm_count}문장"]
+    parts.append("모두 근거 연결" if uncited == 0 else f"근거 연결 안 됨 {uncited}문장")
+    parts.append("검증 통과")
+    if excluded:
+        parts.append(f"확인 필요 {excluded}건")
+    return " · ".join(parts)
+
+
+def _footnote(e: EvidenceItem) -> FootnoteView:
+    regulation = e.source_type == "regulation"
+    return FootnoteView(
+        id=e.id,
+        kind="규정" if regulation else "지식",
+        ingredient=e.ingredient,
+        text=e.text,
+        source=e.source_ref,
+        url=e.url or (config.KNOWLEDGE_NOTICE_URL if regulation else None),
+    )

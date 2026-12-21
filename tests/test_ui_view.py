@@ -1,0 +1,173 @@
+"""화면에 보여 줄 데이터(요약·판정 카드·AI 설명 상태·각주) 테스트. Streamlit 없이 검사한다."""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+from fakes_agent import make_deps, make_retriever
+from flipfact import config
+from flipfact.agent.graph import EXCLUDED_NOTE_PREFIX
+from flipfact.agent.models import AnalysisReport
+from flipfact.demo.examples import load_examples
+from flipfact.service.analysis import AnalysisService
+from flipfact.service.models import AnalysisRequest, ResultEvent
+from flipfact.ui.view import EMPTY_CARDS_MESSAGE, build_report_view
+
+ROOT = Path(__file__).resolve().parents[1]
+EXAMPLES = {e.id: e for e in load_examples(ROOT / config.DEMO_DIR / "examples")}
+
+
+def view(example_id: str):  # type: ignore[no-untyped-def]
+    return build_report_view(EXAMPLES[example_id].report)
+
+
+def deterministic_report(tmp_path: Path, text: str) -> AnalysisReport:
+    service = AnalysisService(make_deps(make_retriever(tmp_path), None))
+    events = list(service.stream(AnalysisRequest(text=text, mode="deterministic")))
+    result = events[-1]
+    assert isinstance(result, ResultEvent)
+    return result.report
+
+
+# --- 요약 한 줄 ---
+
+
+def test_summary_line_counts_ingredients_verdicts_and_unchecked_tokens() -> None:
+    summary = view("basic").summary
+
+    assert (summary.total, summary.confirmed, summary.conditional, summary.possible) == (8, 2, 1, 0)
+    assert summary.unchecked == 0
+    assert summary.line == "성분 8개 · 확정 2건 · 조건부 1건 · 가능 0건 · 검사하지 못한 토큰 0개"
+
+
+def test_summary_counts_unchecked_tokens() -> None:
+    summary = view("transparency").summary
+
+    assert summary.total == 10 and summary.unchecked == 3
+    assert summary.line.endswith("검사하지 못한 토큰 3개")
+
+
+# --- 판정 카드 ---
+
+
+def test_cards_are_ordered_confirmed_then_conditional_then_possible() -> None:
+    cards = view("basic").cards
+
+    assert [c.status for c in cards] == ["confirmed", "confirmed", "conditional"]
+    assert [c.token for c in cards] == ["페녹시에탄올", "토코페롤", "리모넨"]
+
+
+def test_a_restricted_card_shows_annex_limit_and_the_notice_source() -> None:
+    card = view("basic").cards[0]
+    rule = card.rules[0]
+
+    assert rule.kind == "제한" and rule.label == "별표 2(보존제)"
+    assert rule.limit == "1.0%" and "함량" in rule.limit_note  # 함량은 전성분표로 알 수 없다는 안내
+    assert rule.source_id.endswith("별표 2 보존제 #50")
+    assert "제2026-19호" in rule.notice and rule.url == config.KNOWLEDGE_NOTICE_URL
+
+
+def test_a_conditional_card_states_the_condition_and_that_it_cannot_be_judged() -> None:
+    card = next(c for c in view("basic").cards if c.status == "conditional")
+    rule = card.rules[0]
+
+    assert rule.kind == "금지" and "과산화물가" in (rule.condition_text or "")
+    assert "판단할 수 없" in card.status_note  # 조건은 전성분표로 판단할 수 없다
+
+
+def test_cards_are_empty_with_the_fixed_message_when_nothing_is_flagged(tmp_path: Path) -> None:
+    report = deterministic_report(tmp_path, "정제수, 글리세린")
+
+    built = build_report_view(report)
+
+    assert built.cards == []
+    assert built.empty_cards_message == EMPTY_CARDS_MESSAGE
+    assert (
+        EMPTY_CARDS_MESSAGE
+        == "고시 별표 1·2에 해당하는 성분을 찾지 못했습니다. 안전하다는 뜻은 아닙니다."
+    )
+    assert build_report_view(EXAMPLES["basic"].report).empty_cards_message is None
+
+
+# --- 투명성 영역 ---
+
+
+def test_transparency_lists_unchecked_with_candidates_out_of_scope_and_no_evidence() -> None:
+    t = view("transparency").transparency
+
+    assert [u.token for u in t.unchecked] == ["폴리소베이트", "판테놀액", "디메티콘크로스폴리머"]
+    assert t.unchecked[1].candidates == ["판테놀"]
+    assert [o.token for o in t.out_of_scope] == ["적색102호"]
+    assert t.no_knowledge == ["소르빅애씨드"]
+    assert t.not_found_count == 5  # 별표에서 찾지 못한 토큰 (안전하다는 뜻이 아니다)
+
+
+# --- AI 설명 상태 ---
+
+
+def test_explanation_title_shows_count_citations_and_verification() -> None:
+    explanation = view("basic").explanation
+
+    assert explanation.title == "AI 설명 8문장 · 모두 근거 연결 · 검증 통과"
+    assert explanation.excluded == [] and explanation.llm_count == 8
+
+
+def test_explanation_title_adds_the_count_of_sentences_needing_review() -> None:
+    explanation = view("profile").explanation
+
+    assert explanation.title == "AI 설명 4문장 · 모두 근거 연결 · 검증 통과 · 확인 필요 5건"
+    assert len(explanation.excluded) == 5
+    assert all(n.startswith(EXCLUDED_NOTE_PREFIX) for n in explanation.excluded)
+    assert explanation.other_notes == []  # 제외 문장이 아닌 한계 문구는 따로 모은다
+
+
+def test_explanation_says_so_when_there_is_no_ai_text(tmp_path: Path) -> None:
+    explanation = build_report_view(deterministic_report(tmp_path, "정제수, 메탄올")).explanation
+
+    assert explanation.llm_count == 0
+    assert explanation.title == "AI 설명 없음 · 판정과 근거만 제공"
+
+
+def test_the_title_does_not_claim_citations_that_are_missing() -> None:
+    report = EXAMPLES["basic"].report
+    broken = report.model_copy(
+        update={
+            "claims": [
+                report.claims[0].model_copy(update={"source_ids": ["R99"]}),
+                *report.claims[1:],
+            ]
+        }
+    )
+
+    title = build_report_view(broken).explanation.title
+
+    assert "모두 근거 연결" not in title and "근거 연결 안 됨 1문장" in title
+
+
+# --- 각주 ---
+
+
+def test_footnotes_carry_evidence_text_source_and_link() -> None:
+    footnotes = {f.id: f for f in view("basic").footnotes}
+
+    assert footnotes["R1"].kind == "규정" and footnotes["R1"].url == config.KNOWLEDGE_NOTICE_URL
+    assert "페녹시에탄올" in footnotes["R1"].text and "별표 2 보존제 #50" in footnotes["R1"].source
+    assert footnotes["K1"].kind == "지식" and footnotes["K1"].url
+    assert set(footnotes) == {e.id for e in EXAMPLES["basic"].report.evidence}
+
+
+# --- 프로필·안내·하단 ---
+
+
+def test_profile_notes_and_medical_notice_pass_through() -> None:
+    built = view("profile")
+
+    assert any("임신·수유" in n for n in built.profile_notes)
+    assert built.disclaimer == EXAMPLES["profile"].report.disclaimer
+
+
+def test_the_annex_remark_has_no_leading_dots_or_line_breaks() -> None:
+    rule = view("profile").cards[0].rules[0]
+
+    assert rule.remark and not rule.remark.startswith(".") and "\n" not in rule.remark
+    assert "영유아용 제품류" in rule.remark
