@@ -31,6 +31,11 @@ def _master_hash(keys: list[str]) -> str:
     return hashlib.sha256("\n".join(keys).encode("utf-8")).hexdigest()[:12]
 
 
+def cache_file_name(model_name: str, keys: list[str]) -> str:
+    """색인 행렬 캐시 파일 이름. 빌더(배포 번들)와 런타임이 같은 규칙을 쓴다."""
+    return f"{model_name}_{_master_hash(keys)}.npy"
+
+
 def build_index(
     master: MasterTable, client: EmbeddingClient, cache_dir: Path | None = EMBEDDING_CACHE_DIR
 ) -> tuple[list[str], np.ndarray]:
@@ -38,7 +43,7 @@ def build_index(
     keys = list(master.by_key)
     cache = None
     if cache_dir is not None:
-        cache = cache_dir / f"{client.model_name}_{_master_hash(keys)}.npy"
+        cache = cache_dir / cache_file_name(client.model_name, keys)
         if cache.exists():
             return keys, np.load(cache)
     texts = [master.key_text[k] for k in keys]

@@ -9,7 +9,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Literal
 
-from pydantic import SecretStr
+from pydantic import Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 LLMProviderName = Literal["anthropic", "openai"]
@@ -109,6 +109,12 @@ class Settings(BaseSettings):
     langfuse_public_key: SecretStr | None = None
     langfuse_secret_key: SecretStr | None = None
     langfuse_host: str = "https://cloud.langfuse.com"
+
+    # 배포 번들 (ADR-035). 저장소를 가리키면 시작할 때 Release에서 받아 검증한다.
+    # 비우면 로컬 데이터를 쓴다.
+    # 공개 저장소는 토큰이 필요 없다. 비공개 저장소만 읽기 전용 토큰을 배포 secrets에 둔다.
+    bundle_repo: str | None = Field(default=None, validation_alias="FLIPFACT_BUNDLE_REPO")
+    bundle_token: SecretStr | None = Field(default=None, validation_alias="FLIPFACT_BUNDLE_TOKEN")
 
     # 경로
     sqlite_path: Path = Path("data/processed/flipfact.db")
@@ -399,3 +405,30 @@ SERVICE_SESSION_ID_PATTERN = r"^[A-Za-z0-9_-]{8,64}$"  # X-Session-Id 헤더 형
 DEMO_DIR = Path("data/demo")  # specs.json(입력)과 examples/(결과)를 커밋한다
 DEMO_LABEL = "예시용 가상 목록"  # 화면에 항상 함께 표시한다 (ADR-036)
 DEMO_MAX_COST_USD = 0.02  # 예시 3개를 만드는 한 번의 실행 상한 (사용자 승인, 2026-12-21)
+
+
+# 배포 번들 (src/flipfact/deploy/, ADR-035)
+DEPLOY_BUNDLE_MANIFEST = Path("data/manifests/deploy_bundle.json")  # 커밋. 번들의 해시·기준일
+DEPLOY_BUNDLE_TARGET = Path("data/processed")  # 번들을 풀어 놓는 곳 (DB_PATH 등이 여기를 본다)
+DEPLOY_BUNDLE_OUT_DIR = Path("data/processed/deploy")  # 빌더가 번들을 만드는 곳 (gitignore)
+DEPLOY_BUNDLE_STAMP = ".flipfact_bundle.json"  # 검증을 통과해 설치했다는 표시(번들 sha256)
+DEPLOY_BUNDLE_REPO_PATTERN = (
+    r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$"  # owner/repo (주소 조립 전에 검사)
+)
+DEPLOY_BUNDLE_TIMEOUT_SECONDS = 120.0  # 내려받기 요청 제한 시간
+DEPLOY_BUNDLE_MAX_BYTES = 256 * 1024 * 1024  # 매니페스트가 이보다 큰 번들을 말하면 거부
+# 번들 sqlite에 있어도 되는 테이블 전부. 목록 밖(브랜드·평가셋 파생물 등)이 있으면
+# 번들을 만들지 않는다.
+BUNDLE_ALLOWED_TABLES = frozenset(
+    {
+        "ingredients",
+        "ingredient_cas",
+        "ingredient_aliases",
+        "annex_tables",
+        "regulation_rules",
+        "regulation_rule_cas",
+        "regulation_rule_names",
+        "regulation_api_entries",
+        "build_meta",
+    }
+)
