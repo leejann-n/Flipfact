@@ -363,3 +363,8 @@ OCR_HALLUCINATION_MIN_SIMILARITY = (
 OCR_HALLUCINATION_MIN_CONTAINED = 6  # 뭉친 이름 판정: 이 길이 이상의 정답 이름이 그대로 들어 있다
 OCR_FABRICATED_PRECISION = 0.5  # 정밀도가 이보다 낮고
 OCR_FABRICATED_MIN_EXTRA = 3  # 틀림·추가가 이 이상이면 지어냄 의심 (ADR-032)
+
+# 공개 전 점검 (src/flipfact/release/public_check.py)
+RELEASE_CHECK_BRAND_RUN_LENGTH = 6  # 브랜드 원문과 성분 이 개수만큼 이어서 겹치면 의심으로 본다
+RELEASE_CHECK_REVISION_CHUNK = 200  # git grep에 한 번에 넘기는 리비전 수 (윈도우 명령줄 길이 제한)
+RELEASE_CHECK_MAX_BLOB_BYTES = 8_000_000  # 이보다 큰 파일은 텍스트 점검에서 건너뛴다
