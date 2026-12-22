@@ -7,13 +7,15 @@ from pathlib import Path
 
 import pytest
 
-from deploy_fixtures import MODEL, SNAPSHOT, make_source
+from deploy_fixtures import MODEL, NOTICE_TEXT, SNAPSHOT, make_notice, make_source
+from flipfact import config
 from flipfact.deploy.build import BundleBuildError, build_bundle
 from flipfact.deploy.manifest import BundleManifest
 
 
-def _build(source: Path, out: Path) -> BundleManifest:
-    return build_bundle(source, out, model_name=MODEL, commit="abc1234", dirty=False)
+def _build(source: Path, out: Path, *, notice: Path | None = None) -> BundleManifest:
+    notice = notice or make_notice(out.parent / "notice")
+    return build_bundle(source, out, model_name=MODEL, commit="abc1234", dirty=False, notice=notice)
 
 
 def _members(archive: Path) -> list[str]:
@@ -100,3 +102,101 @@ def test_manifest_round_trips_and_rejects_unknown_fields(tmp_path: Path) -> None
     )
     with pytest.raises(ValueError):
         BundleManifest.load(path)
+
+
+def test_the_bundle_carries_the_attribution_file_unchanged(tmp_path: Path) -> None:
+    """데이터는 MIT가 아니라 출처의 조건을 따른다. 번들만 받은 사람도 출처를 볼 수 있어야 한다."""
+    manifest = _build(make_source(tmp_path / "src"), tmp_path / "out")
+    archive = tmp_path / "out" / manifest.asset
+
+    assert "ATTRIBUTION.md" in _members(archive)
+    with tarfile.open(archive, "r:gz") as tar:
+        assert tar.extractfile("ATTRIBUTION.md").read() == NOTICE_TEXT.encode("utf-8")  # type: ignore[union-attr]
+    entry = next(f for f in manifest.files if f.path == "ATTRIBUTION.md")
+    assert entry.sha256 == hashlib.sha256(NOTICE_TEXT.encode("utf-8")).hexdigest()
+
+
+def test_line_endings_of_the_attribution_file_do_not_change_the_bundle_hash(tmp_path: Path) -> None:
+    """Windows 작업 폴더는 CRLF일 수 있다. 어느 PC에서 만들어도 번들 해시가 같아야 한다."""
+    source = make_source(tmp_path / "src")
+    crlf = tmp_path / "crlf.md"
+    crlf.write_bytes(NOTICE_TEXT.replace("\n", "\r\n").encode("utf-8"))
+
+    lf_manifest = _build(source, tmp_path / "out1")
+    crlf_manifest = _build(source, tmp_path / "out2", notice=crlf)
+
+    assert lf_manifest.sha256 == crlf_manifest.sha256
+
+
+def test_a_missing_attribution_file_stops_the_build(tmp_path: Path) -> None:
+    source = make_source(tmp_path / "src")
+
+    with pytest.raises(BundleBuildError, match="ATTRIBUTION"):
+        _build(source, tmp_path / "out", notice=tmp_path / "nowhere" / "ATTRIBUTION.md")
+
+    assert not (tmp_path / "out").exists() or not any((tmp_path / "out").iterdir())
+
+
+def test_an_empty_attribution_file_stops_the_build(tmp_path: Path) -> None:
+    empty = tmp_path / "empty.md"
+    empty.write_text("  \n", encoding="utf-8")
+
+    with pytest.raises(BundleBuildError, match="ATTRIBUTION"):
+        _build(make_source(tmp_path / "src"), tmp_path / "out", notice=empty)
+
+
+def test_changing_the_attribution_text_changes_the_bundle_hash(tmp_path: Path) -> None:
+    source = make_source(tmp_path / "src")
+    other = tmp_path / "other.md"
+    other.write_text("# 다른 출처 문구\n", encoding="utf-8")
+
+    first = _build(source, tmp_path / "out1")
+    second = _build(source, tmp_path / "out2", notice=other)
+
+    assert first.sha256 != second.sha256
+    runtime = lambda m: [f for f in m.files if f.path != "ATTRIBUTION.md"]  # noqa: E731
+    assert runtime(first) == runtime(second)  # 런타임 데이터 파일은 그대로다
+
+
+def test_the_committed_attribution_names_every_source_in_the_bundle() -> None:
+    """번들에 들어가는 데이터의 출처가 빠지면 안 된다. 데이터는 MIT가 아니다."""
+    root = Path(__file__).resolve().parents[1]
+    text = (root / config.DEPLOY_BUNDLE_NOTICE_SOURCE).read_text(encoding="utf-8")
+
+    for required in (
+        "MIT가 아닙니다",  # 코드와 데이터의 라이선스가 다르다는 말
+        "원료성분정보",
+        "15111774",
+        "규제정보",
+        "15111773",
+        "제2026-19호",
+        "2026-03-18",
+        "law.go.kr",
+        "저작권법 제7조",
+        "법률 자문이 아닙니다",
+        "multilingual-e5-small",
+        "arXiv:2402.05672",
+        "20261215",
+    ):
+        assert required in text, required
+    assert "Open Beauty Facts" in text.split("들어 있지 않은 것")[1]  # OBF는 번들 밖이다
+
+
+def test_the_attribution_data_date_matches_the_bundle_manifest() -> None:
+    root = Path(__file__).resolve().parents[1]
+    text = (root / config.DEPLOY_BUNDLE_NOTICE_SOURCE).read_text(encoding="utf-8")
+    manifest = BundleManifest.load(root / config.DEPLOY_BUNDLE_MANIFEST)
+
+    assert f"데이터 기준일: {manifest.data.snapshot}" in text
+    assert manifest.data.notice_no.replace("식품의약품안전처고시 ", "") in text
+    assert manifest.data.effective_date in text
+
+
+def test_archive_and_manifest_list_files_in_sorted_order(tmp_path: Path) -> None:
+    """파일 순서가 정해져 있어야 같은 입력이 같은 해시를 낸다."""
+    manifest = _build(make_source(tmp_path / "src"), tmp_path / "out")
+    with tarfile.open(tmp_path / "out" / manifest.asset, "r:gz") as tar:
+        in_archive = [m.name for m in tar.getmembers()]
+
+    assert in_archive == sorted(in_archive)
+    assert [f.path for f in manifest.files] == in_archive

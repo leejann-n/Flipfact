@@ -11,6 +11,15 @@ from flipfact.normalize.master import MasterTable
 
 MODEL = "multilingual-e5-small"
 SNAPSHOT = "20261215"
+NOTICE_TEXT = "# 출처와 라이선스\n테스트용 출처 파일이다.\n"
+
+
+def make_notice(root: Path) -> Path:
+    """번들에 넣을 출처·라이선스 파일(테스트용)."""
+    root.mkdir(parents=True, exist_ok=True)
+    path = root / "ATTRIBUTION.md"
+    path.write_bytes(NOTICE_TEXT.encode("utf-8"))  # write_text는 Windows에서 줄바꿈을 바꾼다
+    return path
 
 
 def make_source(

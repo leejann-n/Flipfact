@@ -9,7 +9,7 @@ from pathlib import Path
 
 import pytest
 
-from deploy_fixtures import MODEL, make_source
+from deploy_fixtures import MODEL, NOTICE_TEXT, make_notice, make_source
 from flipfact import config
 from flipfact.deploy.build import build_bundle
 from flipfact.deploy.install import (
@@ -25,7 +25,12 @@ from flipfact.deploy.manifest import BundleFile, BundleManifest
 def _built(tmp_path: Path) -> tuple[Path, BundleManifest, Path]:
     source = make_source(tmp_path / "src")
     manifest = build_bundle(
-        source, tmp_path / "out", model_name=MODEL, commit="c0ffee", dirty=False
+        source,
+        tmp_path / "out",
+        model_name=MODEL,
+        commit="c0ffee",
+        dirty=False,
+        notice=make_notice(tmp_path / "notice"),
     )
     return tmp_path / "out" / manifest.asset, manifest, source
 
@@ -68,7 +73,10 @@ def test_install_puts_verified_files_in_place_and_marks_the_bundle(tmp_path: Pat
     install_bundle(archive, manifest, target)
 
     for entry in manifest.files:
-        assert (target / entry.path).read_bytes() == (source / entry.path).read_bytes()
+        if entry.path == "ATTRIBUTION.md":
+            assert (target / entry.path).read_text(encoding="utf-8") == NOTICE_TEXT
+        else:
+            assert (target / entry.path).read_bytes() == (source / entry.path).read_bytes()
     assert is_installed(manifest, target)
     assert not [p for p in target.iterdir() if p.name.startswith(".bundle_staging")]
 
@@ -260,3 +268,63 @@ def test_the_stamp_is_valid_json_with_the_bundle_hash(tmp_path: Path) -> None:
 
     stamp = json.loads((target / config.DEPLOY_BUNDLE_STAMP).read_text(encoding="utf-8"))
     assert stamp["sha256"] == manifest.sha256 and stamp["complete"] is True
+
+
+def test_the_attribution_file_is_installed_next_to_the_data(tmp_path: Path) -> None:
+    archive, manifest, _ = _built(tmp_path)
+    target = tmp_path / "target"
+
+    install_bundle(archive, manifest, target)
+
+    assert (target / "ATTRIBUTION.md").read_text(encoding="utf-8") == NOTICE_TEXT
+    assert is_installed(manifest, target)
+
+
+def test_local_data_without_the_attribution_file_still_starts(tmp_path: Path) -> None:
+    """로컬 개발 폴더(data/processed)에는 출처 파일이 없다. 문서라서 시작을 막지 않는다."""
+    _, manifest, source = _built(tmp_path)
+
+    assert not (source / "ATTRIBUTION.md").exists()
+    assert ensure_bundle(manifest, source, None) == "local"
+
+
+@pytest.mark.parametrize("name", ["NOTICE.txt", "NOTICE.md", "attribution.md", "x/ATTRIBUTION.md"])
+def test_only_the_exact_attribution_name_is_allowed_at_the_root(tmp_path: Path, name: str) -> None:
+    archive, manifest, _ = _built(tmp_path)
+    entry = next(f for f in manifest.files if f.path == "ATTRIBUTION.md")
+    renamed = manifest.model_copy(
+        update={
+            "files": [f for f in manifest.files if f is not entry]
+            + [BundleFile(path=name, sha256=entry.sha256, size=entry.size)]
+        }
+    )
+
+    with pytest.raises(BundleError, match="허용하지 않는 경로"):
+        install_bundle(archive, renamed, tmp_path / "target")
+
+
+def test_a_tampered_attribution_file_is_refused(tmp_path: Path) -> None:
+    archive, manifest, _ = _built(tmp_path)
+    target = tmp_path / "target"
+    tampered = _tar_gz(
+        [("ATTRIBUTION.md", b"# no license here\n")]
+        + [
+            (f.path, (_source_bytes(tmp_path, f.path)))
+            for f in manifest.files
+            if f.path != "ATTRIBUTION.md"
+        ]
+    )
+    bad = tmp_path / "bad.tar.gz"
+    bad.write_bytes(tampered)
+    fixed = manifest.model_copy(
+        update={"sha256": hashlib.sha256(tampered).hexdigest(), "size": len(tampered)}
+    )
+
+    with pytest.raises(BundleVerificationError, match="ATTRIBUTION.md"):
+        install_bundle(bad, fixed, target)
+
+    assert not target.exists() or not any(target.iterdir())
+
+
+def _source_bytes(tmp_path: Path, name: str) -> bytes:
+    return (tmp_path / "src" / name).read_bytes()

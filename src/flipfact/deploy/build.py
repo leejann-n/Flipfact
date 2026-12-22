@@ -1,6 +1,7 @@
 """배포 번들을 만든다 (ADR-035).
 
-- 허용한 파일만 담는다: `flipfact.sqlite`, 마스터와 맞는 e5 행렬 1개, Chroma 폴더.
+- 허용한 파일만 담는다: `flipfact.sqlite`, 마스터와 맞는 e5 행렬 1개, Chroma 폴더, 출처 파일.
+- 출처·라이선스 파일(`ATTRIBUTION.md`)이 없거나 비어 있으면 만들지 않는다. 데이터는 MIT가 아니다.
 - sqlite에 허용 목록(`config.BUNDLE_ALLOWED_TABLES`) 밖의 테이블이 있으면 만들지 않는다.
 - 같은 입력이면 같은 해시가 나오게 한다(파일 순서 정렬, 시각·소유자 고정, gzip 시각 0).
 """
@@ -35,9 +36,19 @@ class BundleBuildError(Exception):
 
 
 def build_bundle(
-    source_dir: Path, out_dir: Path, *, model_name: str, commit: str, dirty: bool
+    source_dir: Path,
+    out_dir: Path,
+    *,
+    model_name: str,
+    commit: str,
+    dirty: bool,
+    notice: Path,
 ) -> BundleManifest:
-    """`source_dir`(= data/processed)에서 번들을 만들어 `out_dir`에 쓰고 매니페스트를 돌려준다."""
+    """`source_dir`(= data/processed)에서 번들을 만들어 `out_dir`에 쓰고 매니페스트를 돌려준다.
+
+    `notice`는 번들 루트에 `ATTRIBUTION.md`로 들어가는 출처·라이선스 파일이다.
+    """
+    notice_bytes = _read_notice(notice)
     db_path = source_dir / SQLITE_NAME
     if not db_path.is_file():
         raise BundleBuildError(f"{db_path}가 없다")
@@ -48,7 +59,7 @@ def build_bundle(
     out_dir.mkdir(parents=True, exist_ok=True)
     asset = f"flipfact-data-{data.snapshot}.tar.gz"
     archive = out_dir / asset
-    entries = _write_archive(archive, source_dir, files)
+    entries = _write_archive(archive, source_dir, files, notice_bytes)
     return BundleManifest(
         tag=f"data-{data.snapshot}",
         asset=asset,
@@ -60,6 +71,16 @@ def build_bundle(
         built_from_dirty=dirty,
         files=entries,
     )
+
+
+def _read_notice(notice: Path) -> bytes:
+    name = config.DEPLOY_BUNDLE_NOTICE_NAME
+    if not notice.is_file():
+        raise BundleBuildError(f"출처·라이선스 파일({name})이 없다: {notice}")
+    data = notice.read_bytes().replace(b"\r\n", b"\n")  # 만든 PC의 줄바꿈이 해시에 들어가지 않게
+    if not data.strip():
+        raise BundleBuildError(f"출처·라이선스 파일({name})이 비어 있다: {notice}")
+    return data
 
 
 def _check_tables(db_path: Path) -> None:
@@ -115,14 +136,18 @@ def _collect(source_dir: Path, db_path: Path, model_name: str) -> list[str]:
     return sorted([SQLITE_NAME, matrix, *chroma_files])
 
 
-def _write_archive(archive: Path, source_dir: Path, names: list[str]) -> list[BundleFile]:
+def _write_archive(
+    archive: Path, source_dir: Path, names: list[str], notice: bytes
+) -> list[BundleFile]:
+    members = {name: (source_dir / name).read_bytes() for name in names}
+    members[config.DEPLOY_BUNDLE_NOTICE_NAME] = notice
     entries: list[BundleFile] = []
     with archive.open("wb") as raw:
         # filename=""·mtime=0: gzip 머리글에 이름과 시각이 들어가지 않게 한다
         with gzip.GzipFile(filename="", mode="wb", fileobj=raw, mtime=0, compresslevel=9) as gz:
             with tarfile.open(fileobj=gz, mode="w", format=tarfile.PAX_FORMAT) as tar:
-                for name in names:
-                    data = (source_dir / name).read_bytes()
+                for name in sorted(members):
+                    data = members[name]
                     info = tarfile.TarInfo(name)
                     info.size = len(data)
                     info.mtime = 0

@@ -448,6 +448,10 @@ DEMO_GIF_FADE_MS = 70
 
 # 배포 번들 (src/flipfact/deploy/, ADR-035)
 DEPLOY_BUNDLE_MANIFEST = Path("data/manifests/deploy_bundle.json")  # 커밋. 번들의 해시·기준일
+# 번들에 같이 넣는 출처·라이선스 파일. 데이터는 MIT가 아니라 출처의 조건을 따른다(ADR-041).
+# 원본은 커밋하는 이 파일이고, 번들 안에서는 루트의 `DEPLOY_BUNDLE_NOTICE_NAME`으로 들어간다.
+DEPLOY_BUNDLE_NOTICE_SOURCE = Path("data/manifests/deploy_bundle_ATTRIBUTION.md")
+DEPLOY_BUNDLE_NOTICE_NAME = "ATTRIBUTION.md"
 DEPLOY_BUNDLE_TARGET = Path("data/processed")  # 번들을 풀어 놓는 곳 (DB_PATH 등이 여기를 본다)
 DEPLOY_BUNDLE_OUT_DIR = Path("data/processed/deploy")  # 빌더가 번들을 만드는 곳 (gitignore)
 DEPLOY_BUNDLE_STAMP = ".flipfact_bundle.json"  # 검증을 통과해 설치했다는 표시(번들 sha256)

@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from deploy_fixtures import MODEL, make_source
+from deploy_fixtures import MODEL, make_notice, make_source
 from flipfact import config
 from flipfact.deploy.build import build_bundle
 from flipfact.deploy.install import BundleError
@@ -17,7 +17,14 @@ def _settings(**env: str) -> config.Settings:
 
 def _bundle(tmp_path: Path):  # type: ignore[no-untyped-def]
     source = make_source(tmp_path / "src")
-    manifest = build_bundle(source, tmp_path / "out", model_name=MODEL, commit="c", dirty=False)
+    manifest = build_bundle(
+        source,
+        tmp_path / "out",
+        model_name=MODEL,
+        commit="c",
+        dirty=False,
+        notice=make_notice(tmp_path / "notice"),
+    )
     manifest_path = tmp_path / "deploy_bundle.json"
     manifest.save(manifest_path)
     return source, manifest, manifest_path, tmp_path / "out" / manifest.asset

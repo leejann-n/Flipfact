@@ -23,6 +23,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", default=str(config.DEPLOY_BUNDLE_OUT_DIR))
     parser.add_argument("--manifest", default=str(config.DEPLOY_BUNDLE_MANIFEST))
+    parser.add_argument("--notice", default=str(config.DEPLOY_BUNDLE_NOTICE_SOURCE))
     args = parser.parse_args()
     commit = _git("rev-parse", "HEAD")
     dirty = bool(_git("status", "--porcelain", "--untracked-files=no"))
@@ -33,6 +34,7 @@ def main() -> int:
             model_name=config.EMBEDDING_MODEL,
             commit=commit,
             dirty=dirty,
+            notice=Path(args.notice),
         )
     except BundleBuildError as error:
         print(f"번들을 만들지 못했다: {error}", file=sys.stderr)

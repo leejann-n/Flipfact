@@ -125,6 +125,7 @@ def _check_path(name: str) -> None:
     )
     allowed = (
         name == "flipfact.sqlite"
+        or name == config.DEPLOY_BUNDLE_NOTICE_NAME
         or (len(parts) == 2 and parts[0] == "embeddings" and name.endswith(".npy"))
         or (len(parts) >= 2 and parts[0] == "chroma")
     )
@@ -186,7 +187,12 @@ def _swap_in(staging: Path, target: Path, names: list[str]) -> None:
 
 
 def _missing_files(manifest: BundleManifest, target: Path) -> list[str]:
-    return [e.path for e in manifest.files if not (target / e.path).is_file()]
+    """런타임이 읽는 파일 중 없는 것. 출처 파일은 문서라 로컬 개발 폴더에 없어도 막지 않는다."""
+    return [
+        e.path
+        for e in manifest.files
+        if e.path != config.DEPLOY_BUNDLE_NOTICE_NAME and not (target / e.path).is_file()
+    ]
 
 
 def _has_runtime_files(target: Path) -> bool:
