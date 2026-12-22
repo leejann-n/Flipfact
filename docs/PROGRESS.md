@@ -27,7 +27,7 @@
   - **눈으로 확인** (선정에 반영하지 않음, 축소본 기준 근삿값): 한국어 신호가 있는 사진 25장 중 약 14장에 한국어 전성분 목록이 보인다(같은 브랜드 4장 포함). 880 후보 표본 24장에서는 3장. 대부분 OBF에 한글 텍스트가 입력돼 있지 않아 ADR-028 2항에서 걸러진다. 웹 화면을 캡처하거나 모니터를 찍은 사진도 있었다(제외 규칙에 추가 필요).
 - 아래는 Phase 05 완료 시점의 기록이다.
 - **Phase 05 평가 하네스 — 완료 (judge는 "참고용"으로 한계 명시) (2026-12-17)**. 테스트 781개·ruff·게이트 통과. Phase 06 전에 고치기로 한 파서 문제(머리말·끝 마침표)도 고쳤다(`71646d1`). 다음은 새 세션에서 `/phase 06`(OCR). 게이트: `uv run python -X utf8 -m flipfact.eval.gate`(push 전 훅·`/wrap`·CI), 통합 러너: `-m flipfact.eval.run --suite all`.
-  - **완료 기준**: ① `run --suite all --split test` 동작 ✔(2026-12-17 `--allow-rerun`으로 실행, 값은 기준선과 같음) ② 게이트가 저하를 잡음 ✔: 로컬 pre-push, 새 클론, **GitHub Actions([PR #1](https://github.com/leejann-n/Flipfact/pull/1), 게이트 단계 실패)** ③ judge-사람 kappa와 95% 구간 기록 ✔: kappa -0.13(-0.25~0.00), n=17 → "참고용".
+  - **완료 기준**: ① `run --suite all --split test` 동작 ✔(2026-12-17 `--allow-rerun`으로 실행, 값은 기준선과 같음) ② 게이트가 저하를 잡음 ✔: 로컬 pre-push, 새 클론, **GitHub Actions([PR #1](https://github.com/leejann-n/Flipfact-old/pull/1)(옛 저장소 `Flipfact-old`로 옮김, 비공개), 게이트 단계 실패)** ③ judge-사람 kappa와 95% 구간 기록 ✔: kappa -0.13(-0.25~0.00), n=17 → "참고용".
   - **Phase 05 프롬프트와 다르게 간 곳**: 사람 채점 50건 + dev 10건 → 30건/50건 단계 규칙(ADR-023), 실제 17건, dev 라벨 없이 오류 주입으로 조정. judge는 의미 일치만 맡고 가드레일 준수는 결정적 채점(ADR-025).
   - **알아둘 것**: ① judge 점수는 지표로 쓰지 않는다. ② test 리포트 12건과 judge 표본은 이미 썼으므로 judge·초안 프롬프트를 바꾸면 새 평가 문장이 필요하다. ③ 첫 초안의 '해당 가능성' 번짐은 D10이 막을 뿐 줄지 않았다(백로그). ④ GitHub의 `main` CI 결과는 확인한 기록이 없다(`gh` 없음).
   - **남은 일**: Actions 탭에서 `main`의 CI가 통과하는지 확인(사용자).
@@ -90,7 +90,7 @@
 - **평가 라벨 지문 갱신**: 라벨은 토큰 글자의 해시로 대조해서, 끝 마침표를 뗀 7행(normalize dev 2·test 2, rules 제품 dev 2·test 1)의 `token_sha8`만 새 값으로 바꿨다. 원인이 마침표뿐임을 행마다 확인한 뒤 바꿨고, 정답 내용은 그대로다. 매칭 키는 원래 마침표를 버려서 결과가 같으리라 봤고, push 게이트의 test 집계도 기준선과 같았다.
 
 ### 2026-12-17 / Phase 05 — 완료
-- 사용자가 [PR #1](https://github.com/leejann-n/Flipfact/pull/1)을 열어 CI의 "Eval regression gate" 단계가 실행돼 실패하는 것을 확인하고 캡처했다(`docs/assets/05_ci_gate_fail.png`, retrieval abstain 1.0 → 0.0, hit@1 1.0 → 0.925, mrr 1.0 → 0.9625). 원격 `demo/gate-regression`은 삭제했고(PR은 병합하지 않음) 로컬 브랜치는 남겼다.
+- 사용자가 [PR #1](https://github.com/leejann-n/Flipfact-old/pull/1)(옛 저장소 `Flipfact-old`로 옮김, 비공개)을 열어 CI의 "Eval regression gate" 단계가 실행돼 실패하는 것을 확인하고 캡처했다(`docs/assets/05_ci_gate_fail.png`, retrieval abstain 1.0 → 0.0, hit@1 1.0 → 0.925, mrr 1.0 → 0.9625). 원격 `demo/gate-regression`은 삭제했고(PR은 병합하지 않음) 로컬 브랜치는 남겼다.
 - Phase 05 완료 기준 3개 충족. 다음: 파서 `[전성분]` 머리말 → Phase 06.
 
 ### 2026-12-17 / Phase 05 — 마무리 뒤 후속 (사용자 승인)
