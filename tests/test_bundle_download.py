@@ -9,7 +9,7 @@ from flipfact.clients.bundle_download import GitHubReleaseDownloader
 from flipfact.deploy.install import BundleError
 from flipfact.deploy.manifest import BundleData, BundleManifest
 
-SECRET = "ghp_SECRET_TOKEN_VALUE_123"
+SECRET = "fake-token-for-test"
 PAYLOAD = b"bundle-bytes" * 10
 
 
