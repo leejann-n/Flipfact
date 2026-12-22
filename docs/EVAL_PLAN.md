@@ -132,6 +132,21 @@
 - 이 50건은 보고용(test)이다. judge 프롬프트를 고치는 데에는 **별도의 dev 10건**만 쓴다.
 - 신뢰구간이 넓거나 kappa가 낮으면 judge 점수를 지표로 쓰지 않고 "참고용"으로만 표기한다.
 
+## 리포트 test 실행 기록과 `report_test_prerun.json` (2026-12-17)
+
+리포트(`report` suite)의 test 측정은 **실제 LLM 호출 1회**뿐이다.
+
+| 시각(KST) | 무엇 | LLM 호출 | 커밋 |
+|---|---|---|---|
+| 09:52:38 | `report_run --split test --llm real --dry-run --confirm-test`: 호출 없이 비용만 추정 | 없음 | `9dfa64b` |
+| 09:53:53 | 설정 스냅샷 `data/eval/results/report_test_prerun.json` 기록 | 없음 | `9dfa64b` (작업 트리 깨끗) |
+| 09:54:06~09:55:45 | **정식 test 측정** `report/test/20261217-095406-claude-haiku-5-5/` (12건, LLM 9건, 상한 $0.15) | 있음 (27행) | `9dfa64b` |
+
+- **`report_test_prerun.json`의 정체**: 측정 결과가 아니라, 정식 측정을 시작하기 14초 전에 같은 셸 명령 안에서 남긴 **설정 스냅샷**이다. 담긴 것은 실행 시각, 커밋 SHA(`9dfa64b`)·dirty(false), 모델과 judge 모델, 프롬프트 3개의 해시(draft_report_v3 `7d5c6e5a9a01`, verify_claims_v1 `c0a558128ea5`, judge_support_v2 `a603be220db6`), 재시도·토큰·비용 상한, 성분 DB와 test 케이스 파일의 해시뿐이다. 점수·리포트·LLM 응답은 없다(539바이트). 스냅샷을 만든 스크립트는 저장소에 없고(그 세션의 임시 스크립트), `data/eval/results/`는 gitignore라 이 파일은 git 기록에 없다.
+- **정식 측정과의 관계**: 둘의 커밋 SHA가 같아서(`9dfa64b`) 사이에 바뀐 코드가 없다. 프롬프트 파일의 해시도 지금 저장소의 값과 같다. 따라서 이 파일은 **test를 먼저 한 번 돌려 본 흔적이 아니고, test 누수와 관계가 없다.**
+- 정식 측정 한 번의 기록은 커밋하는 `data/eval/report_test_runs.csv`에 1행(`2026-12-17T09:55:45`, `9dfa64b`)으로 남아 있다.
+- 한계: 위 시각표의 dry-run·스냅샷 단계는 그 세션의 대화 기록과 파일 시각으로 확인했다. 커밋 기록에는 남지 않는다. 앞으로는 정식 test 측정 전 스냅샷도 `data/eval/`에 커밋하는 위치에 둔다.
+
 ## 원칙
 
 - 평가셋을 만들 때 쉬운 케이스만 넣지 않는다. 오타, 구명칭, 괄호 안 성분, 줄바꿈이 깨진 OCR 결과를 일부러 포함한다.
