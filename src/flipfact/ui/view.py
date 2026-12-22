@@ -6,6 +6,8 @@
 
 from __future__ import annotations
 
+import re
+from collections.abc import Iterable
 from typing import Literal, get_args
 
 from pydantic import BaseModel
@@ -68,8 +70,16 @@ class LabelToken(BaseModel):
     stamp_word: str | None = None
 
 
+class SummaryItem(BaseModel):
+    """요약의 칸 하나(숫자 칩). 라벨 글자와 성분 수."""
+
+    key: str
+    label: str
+    count: int
+
+
 class SummaryView(BaseModel):
-    """요약 한 줄. 규정 종류별 성분 수다(도장과 같은 기준, 내부 판정 확정·조건부·가능이 아니다)."""
+    """요약. 규정 종류별 성분 수다(도장과 같은 기준, 내부 판정 확정·조건부·가능이 아니다)."""
 
     total: int
     limit: int  # 사용한도(별표 2 제한)
@@ -79,7 +89,8 @@ class SummaryView(BaseModel):
     unchecked: int  # 검사 못함
     out_of_scope: int  # 범위 밖(있을 때만 줄에 나온다)
     needs_check: int  # 불확실한 매칭(가능). 위 종류별 칸에도 이미 들어 있다
-    line: str
+    items: list[SummaryItem]  # 화면의 숫자 칩. 범위 밖·확인 필요는 있을 때만 들어 있다
+    line: str  # 같은 칸을 글자 한 줄로 이은 것(스크린리더 설명·텍스트 대체)
 
 
 class UncheckedView(BaseModel):
@@ -170,10 +181,11 @@ def _summary(
         "out_of_scope": sum(1 for t in tokens if t.check.status == "out_of_scope"),
         "needs_check": sum(1 for t in flagged if t.check.status == "possible"),
     }
-    return SummaryView(**values, line=summary_line(**values))
+    items = summary_items(**values)
+    return SummaryView(**values, items=items, line=_join_items(items))
 
 
-def summary_line(
+def summary_items(
     *,
     total: int,
     limit: int,
@@ -183,21 +195,30 @@ def summary_line(
     unchecked: int,
     out_of_scope: int,
     needs_check: int,
-) -> str:
-    """종류별 성분 수 한 줄. 범위 밖과 확인 필요는 있을 때만 붙인다."""
-    parts = [
-        f"성분 {total}개",
-        f"{STAMP_LIMIT} {limit}개",
-        f"{STAMP_CONDITIONAL} {conditional}개",
-        f"{STAMP_PROHIBITED} {prohibited}개",
-        f"규정 해당 없음 {no_hit}개",
-        f"검사 못함 {unchecked}개",
+) -> list[SummaryItem]:
+    """종류별 성분 수 칸. 범위 밖과 확인 필요는 있을 때만 붙인다."""
+    items = [
+        SummaryItem(key="total", label="성분", count=total),
+        SummaryItem(key="limit", label=STAMP_LIMIT, count=limit),
+        SummaryItem(key="conditional", label=STAMP_CONDITIONAL, count=conditional),
+        SummaryItem(key="prohibited", label=STAMP_PROHIBITED, count=prohibited),
+        SummaryItem(key="no_hit", label="규정 해당 없음", count=no_hit),
+        SummaryItem(key="unchecked", label="검사 못함", count=unchecked),
     ]
     if out_of_scope:
-        parts.append(f"범위 밖 {out_of_scope}개")
+        items.append(SummaryItem(key="out_of_scope", label="범위 밖", count=out_of_scope))
     if needs_check:
-        parts.append(f"확인 필요 {needs_check}개")
-    return " · ".join(parts)
+        items.append(SummaryItem(key="needs_check", label="확인 필요", count=needs_check))
+    return items
+
+
+def _join_items(items: list[SummaryItem]) -> str:
+    return " · ".join(f"{i.label} {i.count}개" for i in items)
+
+
+def summary_line(**counts: int) -> str:
+    """종류별 성분 수 한 줄(칩과 같은 칸)."""
+    return _join_items(summary_items(**counts))
 
 
 def _flagged(report: AnalysisReport) -> list[TokenAnalysis]:
@@ -225,6 +246,18 @@ def _cards(flagged: list[TokenAnalysis]) -> list[CardView]:
     return cards
 
 
+_PERCENT = re.compile(r"\d+(?:\.\d+)?\s*%")
+
+
+def short_limit_values(limits: Iterable[str]) -> list[str]:
+    """한도 원문들에서 퍼센트 값만 뽑아 서로 다른 값을 순서대로 돌려준다(`1.0 %` → `1.0%`).
+
+    "소르빅애씨드로서 0.6%"의 조건 문장은 버린다. 긴 조건은 카드 안(앞면 줄·뒷면)에만 보인다.
+    """
+    found = (re.sub(r"\s+", "", m) for limit in limits for m in _PERCENT.findall(limit))
+    return list(dict.fromkeys(found))
+
+
 def stamp_for(rules: list[RuleView]) -> tuple[StampKind, str]:
     """카드의 도장: 금지 > 조건부 금지 > 사용한도 순. 규정 종류만 보고 판정 확실성은 쓰지 않는다."""
     prohibited = [r for r in rules if r.kind == "금지"]
@@ -232,9 +265,11 @@ def stamp_for(rules: list[RuleView]) -> tuple[StampKind, str]:
         if all(r.conditional for r in prohibited):
             return "conditional", STAMP_CONDITIONAL
         return "prohibited", STAMP_PROHIBITED
-    limits = list(dict.fromkeys(r.limit for r in rules if r.limit))
-    if len(limits) == 1:  # 한도가 여럿이면 도장이 한 줄을 차지하므로 값은 카드 본문에 맡긴다
-        return "limit", f"{STAMP_LIMIT} {limits[0]}"
+    limits = [r.limit for r in rules if r.limit]
+    values = short_limit_values(limits)
+    # 값이 여럿이거나 없거나, 값이 없는 한도가 섞여 있으면 도장은 종류만 쓴다(값은 카드 본문에 있다)
+    if len(values) == 1 and all(short_limit_values([limit]) for limit in limits):
+        return "limit", f"{STAMP_LIMIT} {values[0]}"
     return "limit", STAMP_LIMIT
 
 

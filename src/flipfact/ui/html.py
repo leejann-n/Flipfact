@@ -13,7 +13,7 @@ from __future__ import annotations
 import re
 from html import escape
 
-from flipfact.ui.view import CardView, LabelToken, RuleView, front_line
+from flipfact.ui.view import CardView, LabelToken, RuleView, SummaryView, front_line
 
 LEGEND = "형광펜 = 고시 별표에 해당하는 성분(누르면 카드가 뒤집힙니다) · 점선 = 검사하지 못한 성분"
 CERTAINTY_TITLE = (
@@ -77,9 +77,30 @@ def certainty_html(status_label: str) -> str:
     )
 
 
-def summary_html(line: str) -> str:
-    """요약 줄. 한글은 본문 글꼴이고 숫자만 고정폭이다."""
-    return f'<div class="ff-summary">{_num(line)}</div>'
+def summary_html(summary: SummaryView) -> str:
+    """요약: 종류별 성분 수를 작은 상자(칩) 여러 개로. 0인 칸은 `ff-count-zero`로 연하게 한다.
+
+    칩 묶음의 글자 설명(`aria-label`)은 예전 한 줄 문장과 같다. 숫자만 고정폭이다.
+    """
+    chips = "".join(
+        f'<span class="ff-count ff-count-{_e(item.key)}'
+        f'{" ff-count-zero" if item.count == 0 else ""}">'
+        f'<span class="ff-count-label">{_e(item.label)}</span>'
+        f'<span class="ff-count-num ff-num">{item.count}</span></span>'
+        for item in summary.items
+    )
+    return f'<div class="ff-summary" role="group" aria-label="{_e(summary.line)}">{chips}</div>'
+
+
+def focus_html(items: list[str]) -> str:
+    """ "이 예시가 보여 주는 것" 목록. 작고 촘촘하게 그린다(마크다운 기본 목록은 너무 크다)."""
+    if not items:
+        return ""
+    lis = "".join(f"<li>{_e(item)}</li>" for item in items)
+    return (
+        '<div class="ff-focus"><p class="ff-focus-title">이 예시가 보여 주는 것</p>'
+        f'<ul class="ff-focus-list">{lis}</ul></div>'
+    )
 
 
 def _label_part(token: LabelToken, scope: str) -> str:

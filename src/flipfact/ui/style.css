@@ -6,7 +6,7 @@
   max-width: 760px;
   margin-left: auto;
   margin-right: auto;
-  padding: 2.5rem 1.25rem 4rem;
+  padding: 5.25rem 1.25rem 4rem;  /* 위쪽: Streamlit 상단 메뉴 줄(3.75rem)에 제목이 가려지지 않게 여유를 더한다 */
   word-break: keep-all;  /* 한글 낱말은 중간에서 끊지 않고 띄어쓰기에서만 줄을 바꾼다 */
   overflow-wrap: break-word;  /* 한 줄보다 긴 낱말만 마지막 수단으로 끊는다 */
 }
@@ -42,8 +42,15 @@
   color: var(--ff-ink);
   border-top: 1px solid var(--ff-ink);
   padding: 0.6rem 0 0.5rem;
-  margin-top: 2.2rem;
+  margin-top: 2.4rem;
 }
+
+/* --- 구역 바탕: 소개 띠(핑크), 입력 패널(회색), 투명성 패널(청회색 + 점선). 판정 카드는 .ff-face ---- */
+.st-key-ff-intro { background: var(--ff-band); padding: 1.5rem 1.4rem 1.3rem; margin-bottom: 1.4rem; }
+[class*="st-key-ff-panel"] { background: var(--ff-panel); padding: 1.2rem 1.4rem 1.3rem; margin-bottom: 2.4rem; }
+[class*="st-key-ff-transparency"] { background: var(--ff-inset); border: 1px dotted var(--ff-gray); padding: 1.1rem 1.4rem 1.3rem; margin: 2.6rem 0 1.4rem; }
+[class*="st-key-ff-transparency"] h3, .st-key-ff-intro h1 { margin-top: 0; }
+[class*="st-key-ff-transparency"] h3 { border-top: 0; padding-top: 0; }
 
 /* --- 안내 상자·펼침·탭: 둥근 모서리와 그림자 없이 가는 선 ------------------------------------ */
 [data-testid="stExpander"] details,
@@ -76,12 +83,22 @@ button, input, textarea, [data-baseweb="select"] > div { border-radius: 0 !impor
 .ff-mono, .ff-num { font-family: var(--ff-mono); font-variant-numeric: tabular-nums; }
 /* 숫자(2026-03-18)와 하이픈 이름(d-리모넨)은 하이픈 뒤에서 줄이 바뀌지 않게 한 덩어리로 둔다 */
 .ff-nb, .ff-num { white-space: nowrap; }
-.ff-summary {
-  font-size: 0.95rem;
-  line-height: 1.7;
-  margin: 1.1rem 0 0.4rem;
-  color: var(--ff-ink);
-}
+/* --- 요약: 종류별 성분 수를 작은 상자(칩)로. 0인 칸은 선과 글자색으로 흐리게(opacity는 대비를 깎는다) -- */
+.ff-summary { display: flex; flex-wrap: wrap; gap: 0.45rem 0.5rem; margin: 1.2rem 0 0.6rem; }
+.ff-count { display: inline-flex; align-items: baseline; gap: 0.45rem; border: 1px solid var(--ff-ink); background: var(--ff-bg); color: var(--ff-ink); padding: 0.2rem 0.65rem; line-height: 1.5; }
+.ff-count-label { font-size: 0.8rem; }
+.ff-count-num { font-size: 1.05rem; font-weight: 700; }
+.ff-count-prohibited:not(.ff-count-zero) .ff-count-num { color: var(--ff-crimson); }
+.ff-count-conditional:not(.ff-count-zero) .ff-count-num { color: var(--ff-amber); }
+.ff-count-limit:not(.ff-count-zero) .ff-count-num { color: var(--ff-limit); }
+.ff-count-zero { border-color: var(--ff-rule); background: transparent; color: var(--ff-muted); }
+.ff-count-zero .ff-count-num { font-weight: 400; }
+
+/* --- "이 예시가 보여 주는 것": 작고 촘촘한 목록(Streamlit 마크다운 글자 크기를 이기려고 본문 컨테이너를 앞에 붙인다) ------------------------------------------------- */
+.ff-focus { margin: 0.6rem 0 0.2rem; }
+[data-testid="stMainBlockContainer"] .ff-focus-title { font-size: 0.78rem; font-weight: 700; letter-spacing: 0.02em; margin: 0 0 0.15rem; }
+[data-testid="stMainBlockContainer"] .ff-focus-list { font-size: 0.82rem; line-height: 1.45; margin: 0; padding-left: 1.1rem; }
+[data-testid="stMainBlockContainer"] .ff-focus-list li { margin: 0.05rem 0; padding: 0; font-size: inherit; line-height: inherit; }
 
 /* --- 맨 위 전성분 라벨 ------------------------------------------------------------------------ */
 .ff-label { border: 1px solid var(--ff-ink); border-top: 4px solid var(--ff-rose-bright); background: var(--ff-bg); padding: 0.8rem 1.1rem 1rem; margin: 0.6rem 0 0; }
@@ -126,7 +143,7 @@ button, input, textarea, [data-baseweb="select"] > div { border-radius: 0 !impor
 .ff-stamp-limit { color: var(--ff-limit); border: 2px solid var(--ff-limit); font-weight: 700; transform: none; }
 
 /* --- 판정 카드: 앞면(요약)과 뒷면(별표 번호·한도·출처). 눌러서 뒤집는다 -------------------------- */
-.ff-card { margin: 1rem 0; perspective: 1400px; scroll-margin-top: 1rem; }
+.ff-card { margin: 1.2rem 0; perspective: 1400px; scroll-margin-top: 1rem; }
 .ff-card-inner { position: relative; transform-style: preserve-3d; transition: transform 0.55s ease; }
 .ff-card:target .ff-card-inner { transform: rotateY(180deg); }
 .ff-face {
@@ -148,7 +165,7 @@ button, input, textarea, [data-baseweb="select"] > div { border-radius: 0 !impor
 .ff-card-limit .ff-face { border-left: 6px solid var(--ff-limit); }
 /* 매칭 확실성(확정·조건부·가능): 도장이 아니라 카드 안의 작은 글자 */
 .ff-cert { margin: 0.5rem 0 0; font-size: 0.78rem; color: var(--ff-muted); }
-.ff-chip { display: inline-block; font-size: 0.74rem; font-weight: 700; color: var(--ff-gray); background: var(--ff-tint-gray); padding: 0.05rem 0.4rem; margin-left: 0.25rem; }
+.ff-chip { display: inline-block; font-size: 0.74rem; font-weight: 700; color: var(--ff-gray); background: var(--ff-bg); border: 1px solid var(--ff-rule); padding: 0.05rem 0.4rem; margin-left: 0.25rem; }
 .ff-card-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 1rem; }
 .ff-name { font-size: 1.15rem; font-weight: 700; }
 .ff-note { margin: 0.6rem 0 0; }
@@ -164,7 +181,8 @@ button, input, textarea, [data-baseweb="select"] > div { border-radius: 0 !impor
 
 /* --- 휴대폰 폭 ------------------------------------------------------------------------------- */
 @media (max-width: 640px) {
-  [data-testid="stMainBlockContainer"] { padding: 1.6rem 0.9rem 3rem; }
+  [data-testid="stMainBlockContainer"] { padding: 5rem 0.9rem 3rem; }
+  .st-key-ff-intro, [class*="st-key-ff-panel"], [class*="st-key-ff-transparency"] { padding-left: 0.9rem; padding-right: 0.9rem; }
   [data-testid="stMainBlockContainer"] h1 { font-size: 1.7rem; }
   .ff-label { padding: 0.7rem 0.8rem 0.9rem; }
   .ff-face { padding: 0.8rem 0.8rem 0.9rem; }

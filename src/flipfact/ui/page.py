@@ -151,10 +151,11 @@ def _load_runtime() -> UiRuntime:
 
 
 def _header() -> None:
-    st.title("Flip:primary[Fact]")  # "Flip"은 본문색, "Fact"만 로즈(테마의 primaryColor)
-    st.caption("Flip it. Get the facts. 화장품 성분표를 공식 자료를 근거로 설명합니다.")
-    st.markdown(f"**{TAGLINE}**")
-    st.caption(" → ".join(STEPS))
+    with st.container(key="ff-intro"):  # 옅은 핑크 띠(style.css의 .st-key-ff-intro)
+        st.title("Flip:primary[Fact]")  # "Flip"은 본문색, "Fact"만 로즈(테마의 primaryColor)
+        st.caption("Flip it. Get the facts. 화장품 성분표를 공식 자료를 근거로 설명합니다.")
+        st.markdown(f"**{TAGLINE}**")
+        st.caption(" → ".join(STEPS))
 
 
 def _footer(info: DataInfo | None) -> None:
@@ -180,26 +181,29 @@ def _demo_tab(info: DataInfo | None) -> None:
         st.info("예시가 없습니다.")
         return
     by_id = {e.id: e for e in examples}
-    chosen = st.radio(
-        "예시 고르기",
-        [e.id for e in examples],
-        format_func=lambda i: by_id[i].title,
-        key="demo_choice",
-    )
-    example = by_id[chosen]
-    st.markdown(
-        f'<span class="ff-tag">{example.label}</span> 직접 구성한 가상 목록이며 실제 제품이 아닙니다.',
-        unsafe_allow_html=True,
-    )
-    st.markdown("**이 예시가 보여 주는 것**\n" + "\n".join(f"- {f}" for f in example.focus))
-    mismatch = data_mismatch(example, info)
-    if mismatch:
-        st.warning(mismatch)
-    profile = example.request.profile
-    if profile.pregnant_or_nursing or profile.allergies:
-        shown = ["임신·수유 중" if profile.pregnant_or_nursing else ""]
-        shown.append("알레르기 표시: " + ", ".join(profile.allergies) if profile.allergies else "")
-        st.caption("프로필: " + " · ".join(s for s in shown if s))
+    with st.container(key="ff-panel-demo"):  # 회색 패널: 예시 고르기와 그 안내
+        chosen = st.radio(
+            "예시 고르기",
+            [e.id for e in examples],
+            format_func=lambda i: by_id[i].title,
+            key="demo_choice",
+        )
+        example = by_id[chosen]
+        st.markdown(
+            f'<span class="ff-tag">{example.label}</span> 직접 구성한 가상 목록이며 실제 제품이 아닙니다.',
+            unsafe_allow_html=True,
+        )
+        st.markdown(ui_html.focus_html(example.focus), unsafe_allow_html=True)
+        mismatch = data_mismatch(example, info)
+        if mismatch:
+            st.warning(mismatch)
+        profile = example.request.profile
+        if profile.pregnant_or_nursing or profile.allergies:
+            shown = ["임신·수유 중" if profile.pregnant_or_nursing else ""]
+            shown.append(
+                "알레르기 표시: " + ", ".join(profile.allergies) if profile.allergies else ""
+            )
+            st.caption("프로필: " + " · ".join(s for s in shown if s))
     render_report(build_report_view(example.report), "demo")
     g = example.generation
     with st.expander("이 예시는 어떻게 만들었나"):
@@ -218,6 +222,14 @@ def _demo_tab(info: DataInfo | None) -> None:
 
 def _live_tab(runtime: UiRuntime) -> None:
     sid = st.session_state.setdefault("session_id", uuid.uuid4().hex)
+    with st.container(key="ff-panel-live"):  # 회색 패널: 입력 칸과 분석 버튼
+        _live_inputs(runtime, sid)
+    result = st.session_state.get(RESULT_KEY)
+    if result is not None:
+        _show_result(result)
+
+
+def _live_inputs(runtime: UiRuntime, sid: str) -> None:
     if not runtime.llm_enabled:
         st.info("이 환경은 AI 설명 없이 규정 판정과 근거만 보여 줍니다.")
     mode = st.radio("입력 방식", ["텍스트", "사진"], horizontal=True, key="input_mode")
@@ -253,9 +265,6 @@ def _live_tab(runtime: UiRuntime) -> None:
         )
         st.session_state[RESULT_KEY] = _analyze(runtime, request, sid)
     _show_usage(usage_box, runtime, sid)
-    result = st.session_state.get(RESULT_KEY)
-    if result is not None:
-        _show_result(result)
 
 
 def _show_usage(box, runtime: UiRuntime, sid: str) -> None:  # type: ignore[no-untyped-def]
@@ -317,7 +326,7 @@ def render_report(view: ReportView, scope: str = "report") -> None:
     `scope`는 같은 화면에 리포트가 둘(예시·직접 분석)일 때 카드 id가 겹치지 않게 하는 접두사다.
     """
     st.markdown(ui_html.label_html(view.label, scope), unsafe_allow_html=True)
-    st.markdown(ui_html.summary_html(view.summary.line), unsafe_allow_html=True)
+    st.markdown(ui_html.summary_html(view.summary), unsafe_allow_html=True)
     if view.medical_notice:
         st.warning(view.medical_notice)
     st.subheader("판정 카드")
@@ -328,37 +337,38 @@ def render_report(view: ReportView, scope: str = "report") -> None:
     if view.profile_notes:
         st.subheader("내가 표시한 정보")
         st.markdown("\n".join(f"- {n}" for n in view.profile_notes))
-    _transparency(view)
+    _transparency(view, scope)
     _explanation(view)
 
 
-def _transparency(view: ReportView) -> None:
+def _transparency(view: ReportView, scope: str) -> None:
     t = view.transparency
-    st.subheader("검사하지 못한 것과 근거 없음")
-    if t.unchecked:
-        st.markdown(
-            "**검사하지 못한 성분** — 정규화가 불확실해 판정에 쓰지 않았습니다. 후보는 참고용입니다."
-        )
-        for u in t.unchecked:
-            candidates = f" (후보: {', '.join(u.candidates)})" if u.candidates else ""
-            st.markdown(f"- {u.token}{candidates}")
-    if t.out_of_scope:
-        st.markdown(
-            "**검사 범위 밖** — 색소는 별표 1·2가 아니라 다른 고시 소관이라 판단하지 않았습니다."
-        )
-        st.markdown("\n".join(f"- {o.token}" for o in t.out_of_scope))
-    if t.no_knowledge:
-        st.markdown("**공식 근거 없음** — 규정에는 있지만 설명에 쓸 공식 지식 문서가 없습니다.")
-        st.markdown("\n".join(f"- {n}" for n in t.no_knowledge))
-    if t.not_identified:
-        st.markdown("**성분을 확실히 식별하지 못해 지식을 찾지 않음**")
-        st.markdown("\n".join(f"- {n}" for n in t.not_identified))
-    if t.no_hit:
-        st.markdown(
-            f"**규정 해당 없음 {len(t.no_hit)}개** — 고시 별표 1·2에서 찾지 못한 성분입니다. "
-            "찾지 못했다는 것이 안전하다는 뜻은 아닙니다."
-        )
-        st.markdown(", ".join(t.no_hit))
+    with st.container(key=f"ff-transparency-{scope}"):  # 청회색 패널(판정 카드와 다른 구역)
+        st.subheader("검사하지 못한 것과 근거 없음")
+        if t.unchecked:
+            st.markdown(
+                "**검사하지 못한 성분** — 정규화가 불확실해 판정에 쓰지 않았습니다. 후보는 참고용입니다."
+            )
+            for u in t.unchecked:
+                candidates = f" (후보: {', '.join(u.candidates)})" if u.candidates else ""
+                st.markdown(f"- {u.token}{candidates}")
+        if t.out_of_scope:
+            st.markdown(
+                "**검사 범위 밖** — 색소는 별표 1·2가 아니라 다른 고시 소관이라 판단하지 않았습니다."
+            )
+            st.markdown("\n".join(f"- {o.token}" for o in t.out_of_scope))
+        if t.no_knowledge:
+            st.markdown("**공식 근거 없음** — 규정에는 있지만 설명에 쓸 공식 지식 문서가 없습니다.")
+            st.markdown("\n".join(f"- {n}" for n in t.no_knowledge))
+        if t.not_identified:
+            st.markdown("**성분을 확실히 식별하지 못해 지식을 찾지 않음**")
+            st.markdown("\n".join(f"- {n}" for n in t.not_identified))
+        if t.no_hit:
+            st.markdown(
+                f"**규정 해당 없음 {len(t.no_hit)}개** — 고시 별표 1·2에서 찾지 못한 성분입니다. "
+                "찾지 못했다는 것이 안전하다는 뜻은 아닙니다."
+            )
+            st.markdown(", ".join(t.no_hit))
 
 
 def _explanation(view: ReportView) -> None:

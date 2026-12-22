@@ -438,3 +438,95 @@ def test_a_prohibition_line_never_says_usage_limit_even_if_a_limit_value_exists(
     rule = base.model_copy(update={"limit": "1.0%"})
 
     assert "사용한도" not in front_line(rule)
+
+
+# --- U5d: 도장·라벨 위첨자는 짧게, 긴 조건은 카드 안에만 ---
+
+
+def _limit_stamp(*limits: str | None) -> str:
+    base = view("basic").cards[0].rules[0]
+    rules = [
+        base.model_copy(update={"kind": "제한", "conditional": False, "limit": limit})
+        for limit in limits
+    ]
+    return stamp_for(rules)[1]
+
+
+def test_a_condition_sentence_in_the_limit_is_cut_down_to_the_value_in_the_stamp() -> None:
+    assert _limit_stamp("소르빅애씨드로서 0.6%") == "사용한도 0.6%"
+
+
+def test_a_limit_with_a_trailing_parenthetical_condition_keeps_only_the_value() -> None:
+    assert _limit_stamp("0.05% / (다만, 제품의 pH는 6을 넘어야 함)") == "사용한도 0.05%"
+
+
+def test_a_space_before_the_percent_sign_is_removed() -> None:
+    assert _limit_stamp("산으로서 1.0 %") == "사용한도 1.0%"
+
+
+def test_two_values_in_one_limit_are_not_squeezed_into_the_stamp() -> None:
+    limit = "1.0% / (다만, 두발 염색용 제품류에 용제로 사용할 경우에는 10%)"
+
+    assert _limit_stamp(limit) == "사용한도"
+
+
+def test_a_limit_without_a_percent_value_says_just_limit() -> None:
+    assert _limit_stamp("사용 후 씻어내는 제품에 허용") == "사용한도"
+
+
+def test_one_limit_without_a_value_next_to_one_with_a_value_says_just_limit() -> None:
+    """한쪽은 값이 없는데 다른 쪽 값만 도장에 올리면 전체가 그 값인 것처럼 읽힌다."""
+    assert _limit_stamp("사용 후 씻어내는 제품에 허용", "0.6%") == "사용한도"
+
+
+def test_different_wordings_of_the_same_value_are_one_value() -> None:
+    assert _limit_stamp("소르빅애씨드로서 0.6%", "0.6%") == "사용한도 0.6%"
+
+
+def test_different_values_across_rules_are_not_squeezed_into_the_stamp() -> None:
+    assert _limit_stamp("소르빅애씨드로서 0.6%", "0.5%") == "사용한도"
+
+
+def test_the_front_line_still_shows_the_whole_limit_sentence() -> None:
+    """긴 조건은 카드 안에 남는다. 도장만 짧아진다."""
+    base = view("basic").cards[0].rules[0]
+    rule = base.model_copy(update={"kind": "제한", "limit": "소르빅애씨드로서 0.6%"})
+
+    assert "소르빅애씨드로서 0.6%" in front_line(rule)
+
+
+def test_label_tokens_get_the_short_limit_word_too() -> None:
+    for token in view("basic").label:
+        if token.stamp == "limit":
+            assert len(token.stamp_word or "") <= len("사용한도 0.000%")
+
+
+# --- U5d: 숫자 칩 ---
+
+
+def test_summary_items_are_the_chips_in_the_same_order_as_the_line() -> None:
+    summary = view("basic").summary
+
+    assert [(i.key, i.label, i.count) for i in summary.items] == [
+        ("total", "성분", 8),
+        ("limit", "사용한도", 2),
+        ("conditional", "조건부 금지", 1),
+        ("prohibited", "금지", 0),
+        ("no_hit", "규정 해당 없음", 5),
+        ("unchecked", "검사 못함", 0),
+    ]
+
+
+def test_summary_items_add_out_of_scope_only_when_there_is_one() -> None:
+    assert "out_of_scope" not in [i.key for i in view("basic").summary.items]
+    transparency = view("transparency").summary
+
+    assert ("out_of_scope", transparency.out_of_scope) in [
+        (i.key, i.count) for i in transparency.items
+    ]
+
+
+def test_the_line_is_made_from_the_same_items() -> None:
+    for example_id in ("basic", "transparency", "profile"):
+        summary = view(example_id).summary
+        assert summary.line == " · ".join(f"{i.label} {i.count}개" for i in summary.items)

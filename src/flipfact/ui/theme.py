@@ -1,5 +1,8 @@
 """화면 디자인의 값: "뒷면 라벨" 컨셉(흰 바탕, 거의 검정 글자, 로즈 핑크 포인트).
 
+구역마다 바탕이 다르다(U5d): 소개 띠 `band`(옅은 핑크), 입력 패널 `panel`(회색), 판정 카드 `surface`
+(옅은 회색 + 굵은 왼쪽 선), 투명성 패널 `inset`(청회색 + 점선). 전성분 라벨은 흰색이다.
+
 색과 글꼴은 여기서 한 번만 정하고, `.streamlit/config.toml`의 `[theme]`과 CSS가 같은 값을 쓴다.
 (config.toml은 파이썬 코드를 읽을 수 없어 값을 따로 적고, 테스트가 이 상수와 같은지 비교한다.)
 
@@ -18,7 +21,10 @@ from pathlib import Path
 
 PALETTE = {
     "bg": "#FFFFFF",  # 배경(흰색)
-    "surface": "#F6F6F7",  # 카드 면, 보조 배경(아주 옅은 회색)
+    "surface": "#F1F1F4",  # 판정 카드 면, 보조 배경(옅은 회색)
+    "band": "#FCEEF4",  # 맨 위 소개 띠(아주 옅은 핑크)
+    "panel": "#E8E8ED",  # 예시 고르기·입력 영역 패널(옅은 회색, 카드보다 한 단계 진하다)
+    "inset": "#E7EEF4",  # 투명성 패널(옅은 청회색. 카드와 다른 구역이라는 표시)
     "ink": "#1A1A1A",  # 본문 글자(거의 검정)
     "muted": "#5C5C63",  # 보조 글자
     "rule": "#DCDCE1",  # 장식 선(정보를 담지 않는다. 글자에는 쓰지 않는다)
@@ -29,13 +35,15 @@ PALETTE = {
     "limit": "#262626",  # 사용한도 도장(먹색, 실선)
     "amber": "#8A5300",  # 조건부 금지 도장 (점선)
     "gray": "#5F5F66",  # 검사하지 못한 성분, 매칭 확실성 글자
-    "tint_gray": "#ECECEF",  # 매칭 확실성 작은 글자의 바탕
 }
 SANS_STACK = (
     '"Pretendard", "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif'
 )
 MONO_STACK = '"JetBrains Mono", "D2Coding", ui-monospace, "Cascadia Mono", Consolas, monospace'
 CONTENT_WIDTH_PX = 760
+STREAMLIT_HEADER_REM = (
+    3.75  # Streamlit(Cloud 포함) 상단 메뉴 줄 높이. 본문 위 여백은 이보다 커야 제목이 안 가려진다
+)
 WCAG_TEXT_MIN = 4.5  # 본문 글자 대비 기준 (WCAG AA)
 
 # 글자가 실제로 놓이는 (글자색, 배경색) 조합. 테스트가 모두 4.5:1을 넘는지 본다.
@@ -43,7 +51,17 @@ TEXT_PAIRS = [
     ("ink", "bg"),
     ("ink", "surface"),
     ("ink", "rose_tint"),
-    ("ink", "tint_gray"),
+    ("ink", "band"),
+    ("ink", "panel"),
+    ("ink", "inset"),
+    ("muted", "band"),
+    ("muted", "panel"),
+    ("muted", "inset"),
+    ("rose", "band"),
+    ("rose", "panel"),
+    ("amber", "panel"),
+    ("gray", "panel"),
+    ("gray", "inset"),
     ("muted", "bg"),
     ("muted", "surface"),
     ("rose", "bg"),
@@ -60,7 +78,6 @@ TEXT_PAIRS = [
     ("amber", "rose_tint"),
     ("gray", "bg"),
     ("gray", "surface"),
-    ("gray", "tint_gray"),
 ]
 # 글자가 아닌 장식(밑줄·윗선)과 그 배경. 테스트가 3:1(WCAG 비텍스트 대비)을 넘는지 본다.
 NON_TEXT_PAIRS = [

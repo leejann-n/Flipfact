@@ -8,7 +8,15 @@ import pytest
 from flipfact import config
 from flipfact.demo.examples import load_examples
 from flipfact.ui import html as ui
-from flipfact.ui.view import CardView, LabelToken, RuleView, build_report_view
+from flipfact.ui.view import (
+    CardView,
+    LabelToken,
+    RuleView,
+    SummaryView,
+    build_report_view,
+    summary_items,
+    summary_line,
+)
 
 ROOT = Path(__file__).resolve().parents[1]
 EXAMPLES = {e.id: e for e in load_examples(ROOT / config.DEMO_DIR / "examples")}
@@ -46,7 +54,7 @@ def card(token: str = "소르빅애씨드", status: str = "confirmed", **over) -
         status_label={"confirmed": "확정", "conditional": "조건부", "possible": "가능"}[status],
         status_note=over.get("status_note", ""),
         stamp=over.get("stamp", "limit"),
-        stamp_word=over.get("stamp_word", "사용한도 소르빅애씨드로서 0.6%"),
+        stamp_word=over.get("stamp_word", "사용한도 0.6%"),
         rules=over.get("rules", [rule()]),
     )
 
@@ -202,7 +210,7 @@ def test_label_keeps_the_comma_separated_reading_order() -> None:
 def test_generated_html_is_safe_inside_markdown(example: str) -> None:
     """빈 줄은 마크다운 HTML 블록을 끊고, 네 칸 들여쓰기는 코드 블록이 된다."""
     view = build_report_view(EXAMPLES[example].report)
-    parts = [ui.label_html(view.label, "demo"), ui.summary_html(view.summary.line)]
+    parts = [ui.label_html(view.label, "demo"), ui.summary_html(view.summary)]
     parts += [ui.card_html(c, i, "demo") for i, c in enumerate(view.cards)]
 
     for html in parts:
@@ -288,11 +296,64 @@ def test_highlighted_and_unchecked_ingredients_are_chunks_too() -> None:
     assert re.search(r'<span class="ff-ing"><span class="ff-unchecked">.*?</span></span>', html)
 
 
-def test_the_summary_wraps_only_its_numbers_in_monospace() -> None:
-    html = ui.summary_html("성분 8개 · 사용한도 2개 · 검사 못함 0개")
+def _summary(**over: int):  # type: ignore[no-untyped-def]
+    counts = dict(
+        total=8, limit=2, conditional=1, prohibited=0, no_hit=5, unchecked=0, out_of_scope=0,
+        needs_check=0,
+    )  # fmt: skip
+    counts.update(over)
+    return SummaryView(**counts, items=summary_items(**counts), line=summary_line(**counts))
 
-    assert re.findall(r'<span class="ff-num">([^<]+)</span>', html) == ["8", "2", "0"]
-    assert plain(html) == "성분 8개 · 사용한도 2개 · 검사 못함 0개"
+
+_CHIP = re.compile(
+    r'<span class="ff-count ([^"]*)"><span class="ff-count-label">([^<]*)</span>'
+    r'<span class="ff-count-num ff-num">(\d+)</span></span>'
+)
+
+
+def test_each_count_is_a_small_box_with_its_label_and_a_monospace_number() -> None:
+    html = ui.summary_html(_summary())
+
+    assert [(label, int(n)) for _, label, n in _CHIP.findall(html)] == [
+        ("성분", 8),
+        ("사용한도", 2),
+        ("조건부 금지", 1),
+        ("금지", 0),
+        ("규정 해당 없음", 5),
+        ("검사 못함", 0),
+    ]
+
+
+def test_zero_counts_are_marked_so_they_can_be_faded() -> None:
+    chips = {label: cls.split() for cls, label, _ in _CHIP.findall(ui.summary_html(_summary()))}
+
+    assert "ff-count-zero" in chips["금지"] and "ff-count-zero" in chips["검사 못함"]
+    assert "ff-count-zero" not in chips["사용한도"] and "ff-count-zero" not in chips["성분"]
+
+
+def test_each_chip_carries_its_kind_so_the_number_can_use_the_stamp_color() -> None:
+    chips = {label: cls.split() for cls, label, _ in _CHIP.findall(ui.summary_html(_summary()))}
+
+    assert "ff-count-limit" in chips["사용한도"]
+    assert "ff-count-conditional" in chips["조건부 금지"]
+    assert "ff-count-prohibited" in chips["금지"]
+
+
+def test_out_of_scope_and_needs_check_chips_appear_only_when_there_are_some() -> None:
+    assert "범위 밖" not in ui.summary_html(_summary()) and "확인 필요" not in ui.summary_html(
+        _summary()
+    )
+    html = ui.summary_html(_summary(out_of_scope=2, needs_check=1))
+
+    labels = [label for _, label, _ in _CHIP.findall(html)]
+    assert labels[-2:] == ["범위 밖", "확인 필요"]
+
+
+def test_the_chip_group_reads_as_the_old_sentence_for_screen_readers() -> None:
+    summary = _summary()
+    html = ui.summary_html(summary)
+
+    assert 'role="group"' in html and f'aria-label="{summary.line}"' in html
 
 
 def test_a_limit_card_never_uses_the_prohibited_or_conditional_classes() -> None:
@@ -350,3 +411,35 @@ def test_dates_and_notice_numbers_keep_their_monospace_spans_inside_a_chunk() ->
 
     assert re.search(r'<span class="ff-nb">[^<]*<span class="ff-num">2026-19</span>호', html)
     assert '<span class="ff-num">2026-03-18</span>' in html
+
+
+# --- U5d: 짧은 도장, 작은 설명 목록 ---
+
+
+def test_the_label_superscript_and_the_stamp_never_carry_the_condition_sentence() -> None:
+    from flipfact.ui.view import stamp_for
+
+    kind, word = stamp_for([rule()])
+    html = ui.card_html(card(stamp=kind, stamp_word=word), 0, "demo")
+    label = ui.label_html(
+        [LabelToken(text="가", kind="confirmed", card_index=0, stamp=kind, stamp_word=word)],
+        "demo",
+    )
+
+    assert "가사용한도 0.6%" in plain(label) and "소르빅애씨드로서" not in label
+    head = html.split('class="ff-face ff-back"')[0]
+    assert "소르빅애씨드로서 0.6%" in plain(head)  # 앞면의 줄에는 조건이 그대로 있다
+    stamps = re.findall(r'<span class="ff-stamp ff-stamp-limit">(.*?)</span>(?=</div>)', html)
+    assert [plain(s) for s in stamps] == ["사용한도 0.6%", "사용한도 0.6%"]  # 앞면·뒷면 도장
+
+
+def test_the_focus_list_is_one_compact_block_and_escapes_its_text() -> None:
+    html = ui.focus_html(["별표 2 <사용한도>", "조건부 금지"])
+
+    assert "\n" not in html and html.startswith('<div class="ff-focus">')
+    assert "이 예시가 보여 주는 것" in plain(html)
+    assert re.findall(r"<li>(.*?)</li>", html) == ["별표 2 &lt;사용한도&gt;", "조건부 금지"]
+
+
+def test_the_focus_list_has_no_items_no_block() -> None:
+    assert ui.focus_html([]) == ""

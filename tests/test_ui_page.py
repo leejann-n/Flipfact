@@ -77,6 +77,14 @@ def texts(elements) -> list[str]:  # type: ignore[no-untyped-def]
     return [e.value for e in elements]
 
 
+def chips(body: str) -> dict[str, int]:
+    """요약 숫자 칩(라벨 → 성분 수). 화면의 요약은 한 줄 문장이 아니라 작은 상자들이다."""
+    found = re.findall(
+        r'class="ff-count-label">([^<]*)</span><span class="ff-count-num ff-num">(\d+)</span>', body
+    )
+    return {label: int(n) for label, n in found}
+
+
 def position(at: AppTest, needle: str) -> int:
     """화면에 그려진 순서(위→아래)에서 needle이 들어 있는 첫 요소의 위치."""
     flat = [str(getattr(e, "value", None) or getattr(e, "label", "")) for e in at.main]
@@ -148,7 +156,7 @@ def test_switching_examples_shows_transparency_and_review_counts(runtime: Runtim
     body = " ".join(texts(at.markdown))
     assert "폴리소베이트" in body and "후보: 판테놀" in body
     assert "적색102호" in body and "소르빅애씨드" in body
-    assert "규정 해당 없음 5개 · 검사 못함 3개" in re.sub(r"<[^>]+>", "", body)  # 요약 줄
+    assert chips(body)["규정 해당 없음"] == 5 and chips(body)["검사 못함"] == 3  # 요약 칩
     # 규정 해당 없음: 개수와 함께 성분 이름을 보여 준다
     assert "규정 해당 없음 5개" in body
     assert "정제수, 부틸렌글라이콜, 병풀추출물, 시트릭애씨드, 향료" in body
@@ -326,7 +334,8 @@ def test_the_summary_and_the_no_rule_section_use_the_same_word_for_ingredients(
     at.radio(key="demo_choice").set_value("transparency").run()
 
     text = screen_text(at)
-    assert "규정 해당 없음 5개 · 검사 못함 3개" in text  # 요약 줄
+    summary = chips(" ".join(texts(at.markdown)))
+    assert summary["규정 해당 없음"] == 5 and summary["검사 못함"] == 3  # 요약 칩
     assert "규정 해당 없음 5개** —" in text  # 아래 구역(성분 이름 목록이 붙는다)
     assert "토큰" not in text
 
@@ -345,3 +354,10 @@ def test_the_limonene_card_front_shows_the_item_name_and_condition_once(runtime:
 
     assert "별표 1 · 과산화물가가 20mmol/L을 초과하는 d-리모넨" in text
     assert "금지 · 별표 1 · 금지 · 별표 1" not in text
+
+
+def test_the_focus_list_is_the_compact_block_not_a_big_markdown_list(runtime: Runtime) -> None:
+    body = " ".join(texts(start(runtime).markdown))
+
+    assert 'class="ff-focus"' in body and 'class="ff-focus-list"' in body
+    assert "**이 예시가 보여 주는 것**" not in body

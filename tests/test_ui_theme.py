@@ -42,9 +42,51 @@ def test_the_background_is_white_and_the_card_face_a_very_light_gray() -> None:
     p = theme.PALETTE
 
     assert p["bg"] == "#FFFFFF"
-    assert theme.contrast_ratio(p["surface"], p["bg"]) < 1.1  # 아주 옅다
+    assert 1.05 < theme.contrast_ratio(p["surface"], p["bg"]) < 1.2  # 흰색과 구분되지만 아주 옅다
     r, g, b = (int(p["surface"][i : i + 2], 16) for i in (1, 3, 5))
     assert abs(r - g) <= 4 and abs(g - b) <= 6  # 누런 기가 없다(색 치우침이 작다)
+
+
+ZONES = ("band", "panel", "surface", "inset")  # 소개 띠, 입력 패널, 판정 카드, 투명성 패널
+
+
+def test_the_four_zones_have_four_different_backgrounds_that_are_not_white() -> None:
+    p = theme.PALETTE
+
+    assert len({p[z] for z in ZONES}) == 4
+    for zone in ZONES:
+        assert theme.contrast_ratio(p[zone], p["bg"]) > 1.05, zone  # 흰색과 구분된다
+
+
+def test_the_intro_band_is_a_very_pale_pink_the_input_panel_a_gray_and_the_inset_not_pink() -> None:
+    p = theme.PALETTE
+
+    assert 320 <= _hue(p["band"]) <= 350 and _saturation(p["band"]) > 0.5  # 옅은 핑크
+    assert _saturation(p["panel"]) < 0.2 or abs(_hue(p["panel"]) - 240) < 30  # 회색(치우침 작음)
+    r, g, b = (int(p["panel"][i : i + 2], 16) for i in (1, 3, 5))
+    assert max(r, g, b) - min(r, g, b) <= 8
+    r, g, b = (int(p["inset"][i : i + 2], 16) for i in (1, 3, 5))
+    assert b > r + 8  # 투명성 패널은 카드(회색)와 다르게 청회색 기가 있다
+
+
+@pytest.mark.parametrize("zone", ["band", "panel", "inset"])
+@pytest.mark.parametrize("text", ["ink", "muted"])
+def test_body_and_secondary_text_on_every_zone_is_in_the_contrast_list(
+    zone: str, text: str
+) -> None:
+    assert (text, zone) in theme.TEXT_PAIRS
+
+
+@pytest.mark.parametrize(
+    "pair",
+    [("rose", "band"), ("rose", "panel"), ("gray", "panel"), ("gray", "inset"), ("amber", "panel")],
+)
+def test_other_text_colors_that_land_on_a_zone_are_in_the_contrast_list(pair: tuple) -> None:  # type: ignore[type-arg]
+    assert pair in theme.TEXT_PAIRS
+
+
+def test_the_chip_color_replaces_the_old_tint_gray() -> None:
+    assert "tint_gray" not in theme.PALETTE
 
 
 def test_the_two_pinks_are_the_approved_values() -> None:
@@ -272,3 +314,82 @@ def test_numbers_use_the_monospace_stack() -> None:
 @pytest.mark.parametrize("path", UI_SOURCES + [ROOT / "src" / "flipfact" / "ui" / "style.css"])
 def test_no_emoji_or_pictograph_in_the_ui_files(path: Path) -> None:
     assert not SYMBOLS.search(path.read_text(encoding="utf-8")), path.name
+
+
+# --- U5d: Cloud 상단 줄, 구역 바탕, 칩, 작은 목록 ---
+
+
+def _rule_block(css: str, selector: str) -> str:
+    match = re.search(re.escape(selector) + r"\s*\{([^}]*)\}", css)
+    assert match, f"{selector} 규칙이 없다"
+    return match.group(1)
+
+
+def test_the_body_top_padding_clears_the_streamlit_header_on_desktop_and_phone() -> None:
+    css = theme.build_css()
+    desktop = _rule_block(css, '[data-testid="stMainBlockContainer"]')
+    top = float(re.search(r"padding:\s*([\d.]+)rem", desktop).group(1))  # type: ignore[union-attr]
+    phone = css[css.index("@media (max-width: 640px)") :]
+    phone_top = float(
+        re.search(r'stMainBlockContainer"\]\s*\{\s*padding:\s*([\d.]+)rem', phone).group(1)  # type: ignore[union-attr]
+    )
+
+    assert top >= theme.STREAMLIT_HEADER_REM + 1  # 상단 줄 높이 + 여유
+    assert phone_top >= theme.STREAMLIT_HEADER_REM + 1
+
+
+def test_each_zone_container_paints_its_own_background_from_the_palette() -> None:
+    css = theme.build_css()
+
+    assert "background: var(--ff-band)" in _rule_block(css, ".st-key-ff-intro")
+    assert "background: var(--ff-panel)" in _rule_block(css, '[class*="st-key-ff-panel"]')
+    assert "background: var(--ff-inset)" in _rule_block(css, '[class*="st-key-ff-transparency"]')
+    assert "background: var(--ff-surface)" in _rule_block(css, ".ff-face")
+
+
+def test_the_transparency_panel_differs_from_a_verdict_card_in_more_than_color() -> None:
+    css = theme.build_css()
+
+    inset = _rule_block(css, '[class*="st-key-ff-transparency"]')
+    assert "dotted" in inset  # 색만으로 구분하지 않는다(카드는 실선·굵은 왼쪽 선)
+
+
+def test_the_page_uses_exactly_the_container_keys_the_css_styles() -> None:
+    page = (ROOT / "src" / "flipfact" / "ui" / "page.py").read_text(encoding="utf-8")
+
+    for key in ('key="ff-intro"', 'key="ff-panel-demo"', 'key="ff-panel-live"'):
+        assert key in page, key
+    assert 'key=f"ff-transparency-{scope}"' in page
+
+
+def test_a_zero_chip_is_faded_by_color_and_line_not_by_opacity() -> None:
+    """opacity로 흐리게 하면 글자 대비가 4.5:1 밑으로 내려간다."""
+    css = theme.build_css()
+    block = _rule_block(css, ".ff-count-zero")
+
+    assert "opacity" not in block
+    assert "color: var(--ff-muted)" in block and "var(--ff-rule)" in block
+
+
+def test_chips_are_small_flat_boxes_with_the_number_in_the_stamp_color() -> None:
+    css = theme.build_css()
+
+    assert "border: 1px solid" in _rule_block(css, ".ff-count")
+    assert "var(--ff-crimson)" in _rule_block(
+        css, ".ff-count-prohibited:not(.ff-count-zero) .ff-count-num"
+    )
+    assert "var(--ff-amber)" in _rule_block(
+        css, ".ff-count-conditional:not(.ff-count-zero) .ff-count-num"
+    )
+    assert "var(--ff-limit)" in _rule_block(
+        css, ".ff-count-limit:not(.ff-count-zero) .ff-count-num"
+    )
+
+
+def test_the_focus_list_is_smaller_and_tighter_than_the_body_text() -> None:
+    css = theme.build_css()
+    block = _rule_block(css, ".ff-focus-list")
+
+    size = float(re.search(r"font-size:\s*([\d.]+)rem", block).group(1))  # type: ignore[union-attr]
+    line = float(re.search(r"line-height:\s*([\d.]+)", block).group(1))  # type: ignore[union-attr]
+    assert size <= 0.85 and line <= 1.5
