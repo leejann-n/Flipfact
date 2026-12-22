@@ -6,7 +6,7 @@
 
 from __future__ import annotations
 
-from typing import Literal
+from typing import Literal, get_args
 
 from pydantic import BaseModel
 
@@ -69,11 +69,16 @@ class LabelToken(BaseModel):
 
 
 class SummaryView(BaseModel):
+    """요약 한 줄. 규정 종류별 성분 수다(도장과 같은 기준, 내부 판정 확정·조건부·가능이 아니다)."""
+
     total: int
-    confirmed: int
-    conditional: int
-    possible: int
-    unchecked: int
+    limit: int  # 사용한도(별표 2 제한)
+    conditional: int  # 조건부 금지
+    prohibited: int  # 금지
+    no_hit: int  # 규정 해당 없음
+    unchecked: int  # 검사 못함
+    out_of_scope: int  # 범위 밖(있을 때만 줄에 나온다)
+    needs_check: int  # 불확실한 매칭(가능). 위 종류별 칸에도 이미 들어 있다
     line: str
 
 
@@ -137,7 +142,7 @@ def build_report_view(report: AnalysisReport) -> ReportView:
     cards = _cards(flagged)
     return ReportView(
         label=_label(report, flagged, cards),
-        summary=_summary(report),
+        summary=_summary(report, flagged, cards),
         medical_notice=report.medical_notice,
         cards=cards,
         empty_cards_message=None if cards else EMPTY_CARDS_MESSAGE,
@@ -149,21 +154,50 @@ def build_report_view(report: AnalysisReport) -> ReportView:
     )
 
 
-def _summary(report: AnalysisReport) -> SummaryView:
+def _summary(
+    report: AnalysisReport, flagged: list[TokenAnalysis], cards: list[CardView]
+) -> SummaryView:
     tokens = report.analysis.tokens
-    count = {s: sum(1 for t in tokens if t.check.status == s) for s in (*STATUS_ORDER, "unchecked")}
-    line = (
-        f"성분 {len(tokens)}개 · 확정 {count['confirmed']}건 · 조건부 {count['conditional']}건 · "
-        f"가능 {count['possible']}건 · 검사하지 못한 성분 {count['unchecked']}개"
-    )
-    return SummaryView(
-        total=len(tokens),
-        confirmed=count["confirmed"],
-        conditional=count["conditional"],
-        possible=count["possible"],
-        unchecked=count["unchecked"],
-        line=line,
-    )
+    by_stamp = {kind: sum(1 for c in cards if c.stamp == kind) for kind in get_args(StampKind)}
+    count = {s: sum(1 for t in tokens if t.check.status == s) for s in ("no_hit", "unchecked")}
+    values = {
+        "total": len(tokens),
+        "limit": by_stamp["limit"],
+        "conditional": by_stamp["conditional"],
+        "prohibited": by_stamp["prohibited"],
+        "no_hit": count["no_hit"],
+        "unchecked": count["unchecked"],
+        "out_of_scope": sum(1 for t in tokens if t.check.status == "out_of_scope"),
+        "needs_check": sum(1 for t in flagged if t.check.status == "possible"),
+    }
+    return SummaryView(**values, line=summary_line(**values))
+
+
+def summary_line(
+    *,
+    total: int,
+    limit: int,
+    conditional: int,
+    prohibited: int,
+    no_hit: int,
+    unchecked: int,
+    out_of_scope: int,
+    needs_check: int,
+) -> str:
+    """종류별 성분 수 한 줄. 범위 밖과 확인 필요는 있을 때만 붙인다."""
+    parts = [
+        f"성분 {total}개",
+        f"{STAMP_LIMIT} {limit}개",
+        f"{STAMP_CONDITIONAL} {conditional}개",
+        f"{STAMP_PROHIBITED} {prohibited}개",
+        f"규정 해당 없음 {no_hit}개",
+        f"검사 못함 {unchecked}개",
+    ]
+    if out_of_scope:
+        parts.append(f"범위 밖 {out_of_scope}개")
+    if needs_check:
+        parts.append(f"확인 필요 {needs_check}개")
+    return " · ".join(parts)
 
 
 def _flagged(report: AnalysisReport) -> list[TokenAnalysis]:
@@ -199,8 +233,8 @@ def stamp_for(rules: list[RuleView]) -> tuple[StampKind, str]:
             return "conditional", STAMP_CONDITIONAL
         return "prohibited", STAMP_PROHIBITED
     limits = list(dict.fromkeys(r.limit for r in rules if r.limit))
-    if limits:
-        return "limit", f"{STAMP_LIMIT} {' / '.join(limits)}"
+    if len(limits) == 1:  # 한도가 여럿이면 도장이 한 줄을 차지하므로 값은 카드 본문에 맡긴다
+        return "limit", f"{STAMP_LIMIT} {limits[0]}"
     return "limit", STAMP_LIMIT
 
 

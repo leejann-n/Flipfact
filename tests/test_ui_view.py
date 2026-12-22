@@ -11,7 +11,13 @@ from flipfact.agent.models import AnalysisReport
 from flipfact.demo.examples import load_examples
 from flipfact.service.analysis import AnalysisService
 from flipfact.service.models import AnalysisRequest, ResultEvent
-from flipfact.ui.view import EMPTY_CARDS_MESSAGE, build_report_view, front_line, stamp_for
+from flipfact.ui.view import (
+    EMPTY_CARDS_MESSAGE,
+    build_report_view,
+    front_line,
+    stamp_for,
+    summary_line,
+)
 
 ROOT = Path(__file__).resolve().parents[1]
 EXAMPLES = {e.id: e for e in load_examples(ROOT / config.DEMO_DIR / "examples")}
@@ -32,19 +38,80 @@ def deterministic_report(tmp_path: Path, text: str) -> AnalysisReport:
 # --- 요약 한 줄 ---
 
 
-def test_summary_line_counts_ingredients_verdicts_and_unchecked_ingredients() -> None:
+def _with_possible(report: AnalysisReport) -> AnalysisReport:
+    """확정 성분 하나를 '가능'(불확실한 매칭)으로 바꾼 사본. 규정 종류는 그대로다."""
+    tokens = list(report.analysis.tokens)
+    i = next(i for i, t in enumerate(tokens) if t.check.status == "confirmed")
+    check = tokens[i].check.model_copy(update={"status": "possible"})
+    tokens[i] = tokens[i].model_copy(update={"check": check})
+    analysis = report.analysis.model_copy(update={"tokens": tokens})
+    return report.model_copy(update={"analysis": analysis})
+
+
+def test_summary_line_counts_ingredients_by_regulation_kind() -> None:
     summary = view("basic").summary
 
-    assert (summary.total, summary.confirmed, summary.conditional, summary.possible) == (8, 2, 1, 0)
-    assert summary.unchecked == 0
-    assert summary.line == "성분 8개 · 확정 2건 · 조건부 1건 · 가능 0건 · 검사하지 못한 성분 0개"
+    assert (summary.total, summary.limit, summary.conditional, summary.prohibited) == (8, 2, 1, 0)
+    assert (summary.no_hit, summary.unchecked, summary.needs_check) == (5, 0, 0)
+    assert summary.line == (
+        "성분 8개 · 사용한도 2개 · 조건부 금지 1개 · 금지 0개 · 규정 해당 없음 5개 · 검사 못함 0개"
+    )
+
+
+def test_summary_counts_a_prohibited_ingredient_in_the_prohibited_slot(tmp_path: Path) -> None:
+    summary = build_report_view(deterministic_report(tmp_path, "정제수, 메탄올")).summary
+
+    assert (summary.prohibited, summary.conditional, summary.limit) == (1, 0, 0)
+    assert "금지 1개" in summary.line and "조건부 금지 0개" in summary.line
 
 
 def test_summary_counts_unchecked_ingredients() -> None:
     summary = view("transparency").summary
 
     assert summary.total == 10 and summary.unchecked == 3
-    assert summary.line.endswith("검사하지 못한 성분 3개")
+    assert "검사 못함 3개" in summary.line
+
+
+def test_summary_parts_add_up_to_the_ingredient_total_in_every_example() -> None:
+    """종류별 건수를 더하면 성분 수가 된다. 범위 밖 성분이 있으면 그 수도 줄에 나온다."""
+    for example_id in ("basic", "transparency", "profile"):
+        s = view(example_id).summary
+        parts = s.limit + s.conditional + s.prohibited + s.no_hit + s.unchecked + s.out_of_scope
+        assert parts == s.total, example_id
+
+
+def test_summary_mentions_out_of_scope_only_when_there_is_one() -> None:
+    assert "범위 밖" not in view("basic").summary.line
+    transparency = view("transparency").summary
+    assert transparency.out_of_scope == 1 and "범위 밖 1개" in transparency.line
+
+
+def test_summary_adds_needs_check_only_when_there_are_possible_matches() -> None:
+    assert "확인 필요" not in view("basic").summary.line
+
+    line = summary_line(
+        total=6,
+        limit=1,
+        conditional=0,
+        prohibited=1,
+        no_hit=3,
+        unchecked=0,
+        out_of_scope=0,
+        needs_check=2,
+    )
+    assert line == (
+        "성분 6개 · 사용한도 1개 · 조건부 금지 0개 · 금지 1개 · 규정 해당 없음 3개 · 검사 못함 0개"
+        " · 확인 필요 2개"
+    )
+
+
+def test_possible_matches_are_counted_in_their_regulation_kind_and_in_needs_check() -> None:
+    report = _with_possible(EXAMPLES["basic"].report)
+
+    summary = build_report_view(report).summary
+    assert summary.needs_check == 1
+    assert summary.limit + summary.conditional + summary.prohibited == 3  # 종류별 칸은 그대로
+    assert summary.line.endswith(" · 확인 필요 1개")
 
 
 # --- 판정 카드 ---
@@ -275,7 +342,8 @@ def test_a_limit_card_without_a_stated_limit_says_just_limit() -> None:
     assert stamp_for([rule]) == ("limit", "사용한도")
 
 
-def test_several_distinct_limits_are_all_in_the_stamp_without_repeats() -> None:
+def test_several_distinct_limits_are_not_squeezed_into_the_stamp() -> None:
+    """한도가 여럿이면 도장이 한 줄을 차지한다(프로필 예시). 값은 카드 본문에 있다."""
     base = view("basic").cards[0].rules[0]
     rules = [
         base.model_copy(update={"limit": "1.0%"}),
@@ -283,7 +351,14 @@ def test_several_distinct_limits_are_all_in_the_stamp_without_repeats() -> None:
         base.model_copy(update={"limit": "1.0%"}),
     ]
 
-    assert stamp_for(rules) == ("limit", "사용한도 1.0% / 0.5%")
+    assert stamp_for(rules) == ("limit", "사용한도")
+
+
+def test_the_same_limit_repeated_is_shown_once_in_the_stamp() -> None:
+    base = view("basic").cards[0].rules[0]
+    rules = [base.model_copy(update={"limit": "1.0%"}), base.model_copy(update={"limit": "1.0%"})]
+
+    assert stamp_for(rules) == ("limit", "사용한도 1.0%")
 
 
 def test_the_judgement_status_is_unchanged_by_the_new_stamp() -> None:

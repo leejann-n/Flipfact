@@ -289,10 +289,10 @@ def test_highlighted_and_unchecked_ingredients_are_chunks_too() -> None:
 
 
 def test_the_summary_wraps_only_its_numbers_in_monospace() -> None:
-    html = ui.summary_html("성분 8개 · 확정 2건 · 검사하지 못한 성분 0개")
+    html = ui.summary_html("성분 8개 · 사용한도 2개 · 검사 못함 0개")
 
     assert re.findall(r'<span class="ff-num">([^<]+)</span>', html) == ["8", "2", "0"]
-    assert plain(html) == "성분 8개 · 확정 2건 · 검사하지 못한 성분 0개"
+    assert plain(html) == "성분 8개 · 사용한도 2개 · 검사 못함 0개"
 
 
 def test_a_limit_card_never_uses_the_prohibited_or_conditional_classes() -> None:

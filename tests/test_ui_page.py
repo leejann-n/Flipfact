@@ -126,7 +126,7 @@ def test_demo_tab_is_the_default_and_marks_the_list_as_fictional(runtime: Runtim
 def test_demo_report_shows_summary_then_cards_before_the_ai_explanation(runtime: Runtime) -> None:
     at = start(runtime)
 
-    summary = position(at, "성분 8개 · 확정 2건 · 조건부 1건")
+    summary = position(at, "성분 8개 · 사용한도 2개 · 조건부 금지 1개")
     cards = position(at, "판정 카드")
     first_card = position(at, 'id="demo-card-0"')
     ai = position(at, "AI 설명 8문장")
@@ -148,7 +148,7 @@ def test_switching_examples_shows_transparency_and_review_counts(runtime: Runtim
     body = " ".join(texts(at.markdown))
     assert "폴리소베이트" in body and "후보: 판테놀" in body
     assert "적색102호" in body and "소르빅애씨드" in body
-    assert "검사하지 못한 성분 3개" in re.sub(r"<[^>]+>", "", body)
+    assert "규정 해당 없음 5개 · 검사 못함 3개" in re.sub(r"<[^>]+>", "", body)  # 요약 줄
     # 규정 해당 없음: 개수와 함께 성분 이름을 보여 준다
     assert "규정 해당 없음 5개" in body
     assert "정제수, 부틸렌글라이콜, 병풀추출물, 시트릭애씨드, 향료" in body
@@ -298,7 +298,7 @@ def test_the_example_tab_shows_the_ingredient_label_at_the_top_of_the_report(
     at = start(runtime)
 
     label = position(at, 'id="demo-label"')
-    assert label < position(at, "성분 8개 · 확정 2건") < position(at, "판정 카드")
+    assert label < position(at, "성분 8개 · 사용한도 2개") < position(at, "판정 카드")
 
 
 # --- U5c: 도장 의미·용어 ----------------------------------------------------------------------
@@ -326,8 +326,9 @@ def test_the_summary_and_the_no_rule_section_use_the_same_word_for_ingredients(
     at.radio(key="demo_choice").set_value("transparency").run()
 
     text = screen_text(at)
-    assert "검사하지 못한 성분 3개" in text  # 요약 줄
-    assert "규정 해당 없음 5개" in text  # 아래: "찾지 못한 토큰 5개"에서 바꿨다
+    assert "규정 해당 없음 5개 · 검사 못함 3개" in text  # 요약 줄
+    assert "규정 해당 없음 5개** —" in text  # 아래 구역(성분 이름 목록이 붙는다)
+    assert "토큰" not in text
 
 
 def test_cards_show_the_regulation_stamp_and_the_certainty_apart(runtime: Runtime) -> None:
