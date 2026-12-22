@@ -2,20 +2,25 @@
   "schema_version": 1,
   "tag": "data-20261215",
   "asset": "flipfact-data-20261215.tar.gz",
-  "sha256": "5af10d1c4d3ad6efb16d80b6d2224331992268bd0ef5110fea822eff9fb59801",
-  "size": 68825818,
+  "sha256": "022191fb08efe201eb2caa815332ff54b0e8c2ae6c92a0fa03903650844f37de",
+  "size": 68827436,
   "data": {
     "snapshot": "20261215",
     "effective_date": "2026-03-18",
     "notice_no": "식품의약품안전처고시 제2026-19호"
   },
   "embedding_model": "multilingual-e5-small",
-  "built_from_commit": "799e5ab929acd78be9d2b6f62de0b782e0e87ddd",
+  "built_from_commit": "b286c265997d3d74c07a9ae4dbb85130751ae03f",
   "built_from_dirty": false,
   "files": [
     {
+      "path": "ATTRIBUTION.md",
+      "sha256": "91730828cac2c474a311cc44c6ce60e5ae96fe6bc06037334c00cc5fef27a9a8",
+      "size": 3120
+    },
+    {
       "path": "chroma/5f4f58cb-37ee-463e-b89c-23d8aade0435/data_level0.bin",
-      "sha256": "de34bee43fb4a5acda6f52f06dbceb78731e281a27d16c64687e5764a24d6107",
+      "sha256": "98e5b40285fa133198762293fbf2e8410605c015e6db59872a941e9905ba4c87",
       "size": 167600
     },
     {
@@ -25,7 +30,7 @@
     },
     {
       "path": "chroma/5f4f58cb-37ee-463e-b89c-23d8aade0435/length.bin",
-      "sha256": "91078dc1c8d876795173914c956e3cbe6ce9dbf1c36e7ec0412372525ba97697",
+      "sha256": "79711334d43b40eb3bea22f4253c295333d178487344c0dceda5a62ae98f85f1",
       "size": 400
     },
     {
@@ -35,7 +40,7 @@
     },
     {
       "path": "chroma/chroma.sqlite3",
-      "sha256": "60c67c82d665c2c19da809a5cf274893e5cc9d795c6e3a3eaae6da41479844e9",
+      "sha256": "efb0ee9866a2e28e84f9fb803eb4b1ad4989ab80051f32ee363782349df9fea8",
       "size": 622592
     },
     {
