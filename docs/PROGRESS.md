@@ -3,6 +3,7 @@
 > Claude Code는 세션 시작 시 이 파일을 먼저 읽고, 끝날 때 `/wrap`으로 업데이트한다.
 
 ## 현재 위치
+- **Phase 07 — U8 1차 배포 성공 (2026-12-22)**: https://flipfact.streamlit.app (Streamlit Community Cloud, Python 3.12, **API 키 없는 모드**: 규정 판정과 근거만). 배포 실패 2번(Python 3.14로 생성, 프로젝트 미설치 `ModuleNotFoundError`)과 해결은 ADR-037 "배포 실패 기록". 저장소는 새 저장소로 옮겨 공개했고(`972fb91` 404 확인), Release `data-20261215`를 올려 공개 주소 다운로드·설치 검증을 통과했다. **다음**: 배포본을 보고 찾은 UI 수정(U5d), API 키 등록(2단계)은 별도 승인. 세션 마무리(`/wrap`) 전이라 아래 Phase 06 기록은 그대로다.
 - **Phase 06 OCR — 완료 (2026-12-21)**. 테스트 940개·ruff·회귀 게이트 통과. **채택: b (Claude Haiku 5.5 비전, 긴 변 2576px)**, 규칙(ADR-028)의 예외로 속도를 우선했다(ADR-033). 누적 유료 호출 약 $1.27. 다음은 Phase 07(`/phase 07`).
   - **test 결과 (1회, 기준 `6fa60d4`, 설정 불변)**: 실사진 F1 a 0.599 / **b 0.977** / c 0.858 (한국어 0.653/0.987/0.820, 라틴 0.546/0.967/0.891). 합성 F1 0.835/0.908/0.668. **출력 상한(8192)에서 잘린 호출 3건**(b 2·c 1, 모두 합성, dev에서는 0건)은 실패로 세었고 설정은 바꾸지 않았다. 비교 표·실패 사례 3개·한계는 `docs/assets/06_ocr_comparison.md`, 실행 기록은 ADR-033.
   - **완료 기준 점검**: ① 비교 표(정확도·비용·속도)와 채택 ADR ✔ (`assets/06_ocr_comparison.md`, ADR-033) ② 실패 사례 3개와 원인 분석 ✔ (`r-latin-06`·`r-ko-09`·합성 잘림. 사진은 저장소에 두지 않아 CC BY-SA 원본 링크로 대신함, ADR-028) ③ `ocr/` 안에 외부 라이브러리·HTTP 호출 없음 ✔ (grep: requests·httpx·urllib·anthropic·openai·rapidocr 등 0건. `preprocess.py`의 numpy는 로컬 계산) ④ 채택 방식을 extract 노드에 연결 ✔ (U11, `8ea3697`).
