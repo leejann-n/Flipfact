@@ -42,6 +42,20 @@ SECRET_PATTERNS: dict[str, str] = {
 }
 
 
+# 알려진 가짜 값 예외: (파일 경로, 패턴이 잡은 전체 문자열) 한 쌍.
+# 이유: 번들 다운로더 테스트(c3cb975)가 "토큰이 오류 메시지에 노출되지 않는다"를 확인하려고
+# 넣은 가짜 토큰이 `이름=값` 패턴에 걸린다. 실제 키가 아니다. 이 값은 이미 이력에 있고,
+# 이력을 다시 쓰면 뒤의 커밋 SHA 31개가 바뀌어 매니페스트·평가 기록의 SHA 인용이
+# 어긋나므로 이력은 그대로 둔다(사용자 결정, 2026-12-22).
+# 경로와 값이 **둘 다** 같을 때만 건너뛴다.
+# 다른 파일의 같은 값, 같은 파일의 다른 값, 더 긴 값은 그대로 보고한다.
+# 늘리려면 이유를 적고 테스트(`test_public_release_check.py`)의 "한 쌍뿐" 단언도 함께 본다.
+# 값 전체를 한 줄에 쓰면 점검기가 이 파일을 비밀 값으로 읽으므로 나눠서 적는다.
+KNOWN_FAKE_SECRETS: frozenset[tuple[str, str]] = frozenset(
+    {("tests/test_bundle_download.py", 'SECRET = "' + "ghp_" + "SECRET_TOKEN_VALUE_123")}
+)
+
+
 class PublicCheckError(RuntimeError):
     """점검 자체를 할 수 없을 때. 통과로 취급하면 안 된다."""
 
@@ -93,6 +107,8 @@ def scan_secrets(repo: Path) -> list[SecretHit]:
                 _lineno, _, text = rest.partition(":")
                 match = re.search(pattern, text)
                 value = match.group(0) if match else ""
+                if (path, value) in KNOWN_FAKE_SECRETS:
+                    continue
                 masked = f"{value[:4]}…({len(value)}자)"
                 found.setdefault((name, path, masked), SecretHit(name, path, masked))
     return sorted(found.values(), key=lambda h: (h.pattern, h.path, h.masked))

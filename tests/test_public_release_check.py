@@ -13,6 +13,7 @@ from pathlib import Path
 import pytest
 
 from flipfact.release.public_check import (
+    KNOWN_FAKE_SECRETS,
     PublicCheckError,
     brand_fingerprints,
     commit_identity_domains,
@@ -93,6 +94,65 @@ def test_secret_on_another_branch_is_found(repo: Path) -> None:
     _git(repo, "checkout", "-q", "-")
 
     assert any(h.path == "b.txt" for h in scan_secrets(repo))
+
+
+# ---------- 알려진 가짜 값 예외 (경로와 값이 모두 같을 때만) ----------
+
+
+def _known_fake() -> tuple[str, str]:
+    assert (
+        len(KNOWN_FAKE_SECRETS) == 1
+    )  # 예외는 한 쌍뿐이다. 늘리려면 이 테스트를 보고 이유를 적는다
+    return next(iter(KNOWN_FAKE_SECRETS))
+
+
+def _write(repo: Path, path: str, text: str) -> None:
+    target = repo / path
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(text, encoding="utf-8")
+
+
+def test_the_known_fake_token_in_its_own_test_file_is_not_reported(repo: Path) -> None:
+    path, value = _known_fake()
+    _write(repo, path, f'{value}"\n')
+    _commit(repo, "fake token in a test")
+
+    assert scan_secrets(repo) == []
+
+
+def test_the_same_value_in_another_file_is_still_reported(repo: Path) -> None:
+    _, value = _known_fake()
+    _write(repo, "src/settings.py", f'{value}"\n')
+    _commit(repo, "same text, other file")
+
+    assert [h.path for h in scan_secrets(repo)] == ["src/settings.py"]
+
+
+def test_another_value_in_the_exempt_file_is_still_reported(repo: Path) -> None:
+    path, _ = _known_fake()
+    _write(repo, path, f'TOKEN = "{FAKE_ANTHROPIC}"\n')
+    _commit(repo, "real-looking token in the test file")
+
+    assert {h.path for h in scan_secrets(repo)} == {path}
+
+
+def test_a_real_looking_secret_next_to_the_known_fake_is_still_reported(repo: Path) -> None:
+    path, value = _known_fake()
+    _write(repo, path, f'{value}"\nANTHROPIC_API_KEY={FAKE_ANTHROPIC}\n')
+    _commit(repo, "fake and real-looking on one file")
+
+    hits = scan_secrets(repo)
+
+    assert hits and all(h.path == path for h in hits)
+    assert "anthropic" in {h.pattern for h in hits}
+
+
+def test_a_longer_value_that_only_starts_like_the_known_fake_is_reported(repo: Path) -> None:
+    path, value = _known_fake()
+    _write(repo, path, f'{value}_EXTRA_CHARACTERS"\n')
+    _commit(repo, "longer value")
+
+    assert {h.path for h in scan_secrets(repo)} == {path}
 
 
 # ---------- 브랜드 원문 ----------
