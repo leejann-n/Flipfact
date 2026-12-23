@@ -28,4 +28,5 @@ class AgentState(TypedDict, total=False):
     attempts: int  # draft를 몇 번 불렀나
     notes: list[str]  # 리포트의 uncertainty_notes가 될 기록
     llm_failed: bool  # draft에서 LLM이 거부·잘림·예산 초과로 실패했다
+    llm_unavailable: bool  # 그중 API가 호출을 받아 주지 않은 경우(한도·크레딧·키·네트워크)
     report: AnalysisReport

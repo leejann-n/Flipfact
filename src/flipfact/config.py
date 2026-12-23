@@ -388,12 +388,19 @@ SERVICE_MAX_IMAGE_PIXELS = 40_000_000  # 압축 폭탄 방어: 헤더의 가로�
 SERVICE_MAX_ALLERGIES = 10  # 프로필에 표시할 수 있는 알레르기 성분 수
 SERVICE_MAX_ALLERGY_CHARS = 40  # 알레르기 성분 이름 하나의 최대 길이
 
-# 사용 한도 (ADR-036, 사용자 승인 2026-12-21). 사진은 합계 안에서 더 엄격하게 센다
+# 사용 한도 (ADR-036, 사진·비용은 2026-12-23에 낮춤). 사진은 합계 안에서 더 엄격하게 센다
 SERVICE_LIMIT_DAILY_TOTAL = 100  # 하루 전체 분석 건수 (사진 포함)
-SERVICE_LIMIT_DAILY_PHOTO = 20  # 하루 사진 분석 건수
+SERVICE_LIMIT_DAILY_PHOTO = 5  # 하루 사진 분석 건수
 SERVICE_LIMIT_SESSION_TOTAL = 5  # 세션당 건수. 새로고침(새 세션)으로 우회된다 (ADR-036 한계)
-SERVICE_LIMIT_SESSION_PHOTO = 2  # 세션당 사진 건수
-SERVICE_LIMIT_DAILY_COST_USD = 1.00  # 하루 비용 상한 (합산, 추정 비용)
+SERVICE_LIMIT_SESSION_PHOTO = 1  # 세션당 사진 건수
+SERVICE_LIMIT_DAILY_COST_USD = 0.15  # 하루 비용 상한 (합산, 추정 비용). 하루 × 31일 < 콘솔 월 한도
+SERVICE_CONSOLE_MONTHLY_LIMIT_USD = (
+    5.00  # 데모 워크스페이스의 콘솔 월 한도. 사용자가 콘솔에서 정했고 코드는 강제하지 못한다
+)
+SERVICE_DAYS_IN_LONG_MONTH = 31  # 하루 상한이 월 한도 아래인지 따질 때 쓰는 가장 긴 달
+DEGRADED_LLM_UNAVAILABLE = (
+    "llm_unavailable"  # API 장애(월 한도·크레딧·429·연결)로 AI 설명 없이 낸 이유 코드
+)
 SERVICE_LIMIT_REQUEST_COST_USD = 0.05  # 요청 하나의 비용 상한
 SERVICE_MAX_TRACKED_SESSIONS = (
     10_000  # 한도 카운터가 기억하는 세션 수. 넘으면 가장 오래된 것부터 잊는다

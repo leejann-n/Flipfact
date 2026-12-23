@@ -101,7 +101,7 @@ def test_remote_mode_shows_the_same_page_features_as_the_server_reports(
 
     assert not at.exception
     body = live_body(at)
-    assert "오늘 남은 분석 100회 (사진 20회) · 이 화면 5회 (사진 2회)" in body  # /usage에서 온다
+    assert "오늘 남은 분석 100회 (사진 5회) · 이 화면 5회 (사진 1회)" in body  # /usage에서 온다
     assert "데이터 기준일 `20261215`" in body  # /health에서 온다
 
 
@@ -112,7 +112,7 @@ def test_remote_mode_analysis_shows_progress_the_report_and_the_new_usage(
 
     assert not at.exception and not at.error
     body = live_body(at)
-    assert "오늘 남은 분석 99회 (사진 20회) · 이 화면 4회 (사진 2회)" in body
+    assert "오늘 남은 분석 99회 (사진 5회) · 이 화면 4회 (사진 1회)" in body
     assert 'id="live-card-0"' in body and "AI 설명" in body
 
 

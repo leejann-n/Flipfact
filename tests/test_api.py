@@ -115,7 +115,7 @@ def test_health_reports_status_features_and_the_data_date(client: TestClient) ->
 def test_usage_without_a_session_header_has_no_session_limit(client: TestClient) -> None:
     body = client.get("/usage").json()
 
-    assert body["daily_remaining"] == 100 and body["daily_photo_remaining"] == 20
+    assert body["daily_remaining"] == 100 and body["daily_photo_remaining"] == 5
     assert body["session_remaining"] is None and body["session_photo_remaining"] is None
     assert "spent_usd" not in body and "daily_cost_usd" not in body  # 지출액은 알리지 않는다
 
@@ -123,7 +123,7 @@ def test_usage_without_a_session_header_has_no_session_limit(client: TestClient)
 def test_usage_with_a_session_header_shows_the_session_counts(client: TestClient) -> None:
     body = client.get("/usage", headers=SESSION).json()
 
-    assert body["session_remaining"] == 5 and body["session_photo_remaining"] == 2
+    assert body["session_remaining"] == 5 and body["session_photo_remaining"] == 1
 
 
 def test_usage_follows_an_analysis_and_matches_the_analyze_response(client: TestClient) -> None:
@@ -229,7 +229,7 @@ def test_analyze_photo_multipart_with_profile(client: TestClient) -> None:
     assert response.status_code == 200
     report = response.json()["report"]
     assert report["analysis"]["tokens"] and any("임신·수유" in n for n in report["profile_notes"])
-    assert response.json()["usage"]["session_photo_remaining"] == 1
+    assert response.json()["usage"]["session_photo_remaining"] == 0
 
 
 def test_a_large_photo_never_touches_the_disk(client: TestClient, monkeypatch) -> None:  # type: ignore[no-untyped-def]

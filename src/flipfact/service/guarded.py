@@ -74,12 +74,15 @@ class GuardedAnalysis:
     def _run(self, inner, admission, meter, guard):  # type: ignore[no-untyped-def]
         outcome: Outcome = "error"  # 예외로 빠져나가면 이 값이 남는다
         got_result = False
+        result_reason = admission.degraded_reason
         try:
             for event in inner:
                 if isinstance(event, ResultEvent):
                     got_result = True
-                    if admission.degraded_reason:
-                        event = _with_degrade_notice(event, admission.degraded_reason)
+                    reason = admission.degraded_reason or event.degraded_reason
+                    if reason:
+                        event = _with_degrade_notice(event, reason)
+                    result_reason = reason
                 yield event
             outcome = "ok"
         except GeneratorExit:  # 받는 쪽이 스트림을 닫았다. 결과를 이미 냈다면 정상이다
@@ -87,7 +90,7 @@ class GuardedAnalysis:
             raise
         finally:
             day_spent = self._limiter.settle(admission, meter.total_usd)
-            self._record(admission, meter, guard, outcome, day_spent)
+            self._record(admission, meter, guard, outcome, day_spent, result_reason)
 
     def _record(
         self,
@@ -96,6 +99,7 @@ class GuardedAnalysis:
         guard: BudgetGuard,
         outcome: Outcome,
         day_spent: float,
+        degraded_reason: str | None,
     ) -> None:
         if self._ledger is None:
             return
@@ -106,7 +110,7 @@ class GuardedAnalysis:
                 request_id=meter.run_id,
                 kind=admission.kind,
                 granted_mode=admission.mode,
-                degraded_reason=admission.degraded_reason,
+                degraded_reason=degraded_reason,
                 outcome=outcome,
                 calls=dict(Counter(r.node for r in meter.records)),
                 input_tokens=tokens_in,

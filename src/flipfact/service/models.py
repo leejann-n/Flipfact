@@ -39,7 +39,7 @@ class ProgressEvent(BaseModel):
 class ResultEvent(BaseModel):
     kind: Literal["result"] = "result"
     report: AnalysisReport
-    degraded_reason: str | None = None  # 사용 한도 때문에 LLM 설명 없이 낸 경우의 이유 코드
+    degraded_reason: str | None = None  # 한도나 API 장애 때문에 LLM 설명 없이 낸 경우의 이유 코드
 
 
 class InvalidRequestError(Exception):

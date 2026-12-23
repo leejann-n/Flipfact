@@ -87,6 +87,7 @@ DEGRADE_MESSAGES = {
     "session_limit": "이 화면의 AI 설명 사용 한도를 모두 썼다.",
     "daily_limit": "오늘 서비스 전체의 AI 설명 사용 한도를 모두 썼다.",
     "daily_cost_cap": "오늘 서비스의 AI 비용 한도에 닿았다.",
+    config.DEGRADED_LLM_UNAVAILABLE: "AI 설명을 만드는 서비스에 지금 연결하지 못했다.",
 }
 
 

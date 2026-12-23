@@ -309,11 +309,8 @@ def _analyze(runtime: UiRuntime, request: AnalysisRequest, sid: str) -> ResultEv
 
 def _show_result(result: ResultEvent) -> None:
     if result.degraded_reason:
-        st.info(
-            DEGRADE_MESSAGES.get(
-                result.degraded_reason, "AI 설명 없이 판정과 근거만 보여 드립니다."
-            )
-        )
+        reason = DEGRADE_MESSAGES.get(result.degraded_reason, "")
+        st.info(f"{reason} AI 설명 없이 판정과 근거만 보여 드립니다.".strip())
     render_report(build_report_view(result.report), "live")
 
 

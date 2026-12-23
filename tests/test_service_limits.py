@@ -53,10 +53,20 @@ def make_limiter(clock: Clock, **overrides: float) -> UsageLimiter:
 def test_default_limits_are_the_approved_numbers() -> None:
     limits = UsageLimits()
 
-    assert (limits.daily_total, limits.daily_photo) == (100, 20)
-    assert (limits.session_total, limits.session_photo) == (5, 2)
-    assert (limits.daily_cost_usd, limits.request_cost_usd) == (1.00, 0.05)
+    assert (limits.daily_total, limits.daily_photo) == (100, 5)
+    assert (limits.session_total, limits.session_photo) == (5, 1)
+    assert (limits.daily_cost_usd, limits.request_cost_usd) == (0.15, 0.05)
     assert config.SERVICE_MAX_IMAGE_BYTES == 8 * 1024 * 1024
+
+
+def test_daily_cost_cap_times_a_long_month_stays_under_the_console_limit() -> None:
+    """하루 상한 × 31일 < 콘솔 월 한도. 월 한도보다 앱이 먼저 결정적 모드로 내려가야 한다."""
+    limits = UsageLimits()
+
+    assert limits.daily_cost_usd * config.SERVICE_DAYS_IN_LONG_MONTH < (
+        config.SERVICE_CONSOLE_MONTHLY_LIMIT_USD
+    )
+    assert limits.request_cost_usd <= limits.daily_cost_usd  # 요청 하나가 하루 상한을 넘지 않는다
 
 
 # --- 텍스트: 한도가 차면 거부하지 않고 결정적 리포트로 내린다 ----------------------------------
@@ -93,9 +103,8 @@ def test_deterministic_requests_are_free_and_not_counted(clock: Clock) -> None:
 # --- 사진: 더 엄격하고, 차면 막는다 ---------------------------------------------------------
 
 
-def test_photo_is_denied_after_two_per_session(clock: Clock) -> None:
+def test_photo_is_denied_after_one_per_session(clock: Clock) -> None:
     limiter = make_limiter(clock)
-    limiter.admit("photo", "s")
     limiter.admit("photo", "s")
 
     with pytest.raises(LimitExceededError) as error:
@@ -136,7 +145,7 @@ def test_request_budget_is_the_per_request_cap_until_the_day_runs_low(clock: Clo
     first = limiter.admit("text", "s")
     assert first.budget_usd == pytest.approx(0.05)
 
-    limiter.settle(first, 0.99)  # 오늘 $0.99를 썼다
+    limiter.settle(first, 0.14)  # 오늘 $0.14를 썼다 (하루 상한 $0.15)
     second = limiter.admit("text", "s2")
 
     assert second.mode == "full" and second.budget_usd == pytest.approx(0.01)  # 남은 만큼만
@@ -236,8 +245,8 @@ def test_usage_snapshot_reports_what_is_left(clock: Clock) -> None:
 
     usage = limiter.usage("s")
 
-    assert usage.session_remaining == 4 and usage.session_photo_remaining == 1
-    assert usage.daily_remaining == 99 and usage.daily_photo_remaining == 19
+    assert usage.session_remaining == 4 and usage.session_photo_remaining == 0
+    assert usage.daily_remaining == 99 and usage.daily_photo_remaining == 4
     assert usage.spent_usd == pytest.approx(0.002)
     assert usage.day == "2026-12-21"
 
@@ -388,12 +397,12 @@ def test_requests_without_a_session_id_are_not_remembered_per_session(clock: Clo
 def test_release_and_usage_work_without_a_session_id(clock: Clock) -> None:
     limiter = make_limiter(clock)
     admission = limiter.admit("photo", None)
-    assert limiter.usage(None).daily_photo_remaining == 19
+    assert limiter.usage(None).daily_photo_remaining == 4
     assert limiter.usage(None).session_remaining is None  # 세션 한도가 없다는 뜻
 
     limiter.release(admission)
 
-    assert limiter.usage(None).daily_photo_remaining == 20
+    assert limiter.usage(None).daily_photo_remaining == 5
 
 
 def test_guarded_accepts_a_missing_session_id(retriever, clock: Clock) -> None:  # type: ignore[no-untyped-def]

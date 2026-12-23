@@ -122,8 +122,10 @@ class AnalysisService:
         graph = self._graph(prepared.mode)
         report: AnalysisReport | None = None
         attempt = 0
+        unavailable = False
         for update in graph.stream(prepared.state, stream_mode="updates"):
             for node, delta in update.items():
+                unavailable = unavailable or bool(delta.get("llm_unavailable"))
                 if node == "draft_report":
                     attempt = delta.get("attempts", attempt + 1)
                 label = (
@@ -136,7 +138,10 @@ class AnalysisService:
                     report = delta["report"]
         assert report is not None
         notes = profile_notes(prepared.profile, report.analysis)
-        yield ResultEvent(report=report.model_copy(update={"profile_notes": notes}))
+        yield ResultEvent(
+            report=report.model_copy(update={"profile_notes": notes}),
+            degraded_reason=config.DEGRADED_LLM_UNAVAILABLE if unavailable else None,
+        )
 
 
 def decode_image(data: bytes) -> Image.Image:

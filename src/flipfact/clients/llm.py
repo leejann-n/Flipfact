@@ -11,7 +11,8 @@
 import os
 from abc import ABC, abstractmethod
 from collections import deque
-from collections.abc import Iterable, Sequence
+from collections.abc import Iterable, Iterator, Sequence
+from contextlib import contextmanager
 from typing import Any, Literal, TypeVar
 
 from pydantic import BaseModel, SecretStr
@@ -60,6 +61,26 @@ class LLMRefusalError(RuntimeError):
 
 class LLMTruncatedError(RuntimeError):
     """`max_tokens`에서 잘려 구조화 출력이 완성되지 않았다."""
+
+
+class LLMUnavailableError(RuntimeError):
+    """API가 호출을 받아 주지 않았다(콘솔 월 한도·크레딧 부족·키 거절·429·서버 오류·연결 실패).
+
+    메시지에는 오류 종류와 상태 코드만 싣는다. 응답 본문과 키는 화면·로그로 갈 수 있어 싣지 않는다.
+    """
+
+
+@contextmanager
+def translate_api_errors() -> Iterator[None]:
+    """SDK의 API 오류(`anthropic.APIError`)만 `LLMUnavailableError`로 바꾼다. 우리 코드의 버그는 그대로 낸다."""
+    import anthropic
+
+    try:
+        yield
+    except anthropic.APIError as error:
+        status = getattr(error, "status_code", None)
+        detail = f"상태 {status}" if status else type(error).__name__
+        raise LLMUnavailableError(f"Anthropic API가 요청을 받지 않았다({detail})") from error
 
 
 class LLMClient(ABC):
@@ -189,22 +210,24 @@ class AnthropicLLM(LLMClient):
 
     def complete(self, messages: Sequence[LLMMessage]) -> str:
         system, turns = _split_system(messages)
-        response = self._client.messages.create(
-            model=self.model, max_tokens=self.max_output_tokens, messages=turns, **system
-        )
+        with translate_api_errors():
+            response = self._client.messages.create(
+                model=self.model, max_tokens=self.max_output_tokens, messages=turns, **system
+            )
         self._record(response)
         _check_stop(response)
         return "".join(b.text for b in response.content if b.type == "text")
 
     def complete_structured(self, messages: Sequence[LLMMessage], schema: type[T]) -> T:
         system, turns = _split_system(messages)
-        response = self._client.messages.parse(
-            model=self.model,
-            max_tokens=self.max_output_tokens,
-            messages=turns,
-            output_format=schema,
-            **system,
-        )
+        with translate_api_errors():
+            response = self._client.messages.parse(
+                model=self.model,
+                max_tokens=self.max_output_tokens,
+                messages=turns,
+                output_format=schema,
+                **system,
+            )
         self._record(response)
         _check_stop(response)
         parsed = response.parsed_output

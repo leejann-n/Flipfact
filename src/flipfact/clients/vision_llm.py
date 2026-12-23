@@ -26,6 +26,7 @@ from flipfact.clients.llm import (
     RealLLMBlockedError,
     _check_stop,
     estimate_tokens,
+    translate_api_errors,
 )
 from flipfact.observability.cost import BudgetGuard, CostMeter, cost_usd
 
@@ -145,11 +146,12 @@ class AnthropicVision(VisionClient):
             "data": base64.b64encode(image_jpeg).decode(),
         }
         content = [{"type": "image", "source": source}, {"type": "text", "text": prompt}]
-        response = self._client.messages.create(
-            model=self.model,
-            max_tokens=self.max_output_tokens,
-            messages=[{"role": "user", "content": content}],
-        )
+        with translate_api_errors():
+            response = self._client.messages.create(
+                model=self.model,
+                max_tokens=self.max_output_tokens,
+                messages=[{"role": "user", "content": content}],
+            )
         usage = response.usage
         self.last_usage = LLMUsage(
             model=self.model, input_tokens=usage.input_tokens, output_tokens=usage.output_tokens

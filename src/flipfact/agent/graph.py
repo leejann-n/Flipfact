@@ -28,14 +28,19 @@ from flipfact.agent.tools import check_tokens, extract_tokens, normalize_tokens,
 from flipfact.agent.verify import Issue, Verdict, deterministic_checks, llm_check_with_verdicts
 from flipfact.agent.verify_log import log_draft_start, log_finalize, log_verify_round
 from flipfact.analyze import Normalizer
-from flipfact.clients.llm import LLMClient, LLMRefusalError, LLMTruncatedError
+from flipfact.clients.llm import (
+    LLMClient,
+    LLMRefusalError,
+    LLMTruncatedError,
+    LLMUnavailableError,
+)
 from flipfact.observability.cost import BudgetExceededError
 from flipfact.ocr.base import OcrEngine
 from flipfact.ocr.ingredients import read_ingredients
 from flipfact.rag.retriever import Retriever
 from flipfact.regulation.checker import RuleChecker
 
-LLM_FAILURES = (LLMRefusalError, LLMTruncatedError, BudgetExceededError)
+LLM_FAILURES = (LLMRefusalError, LLMTruncatedError, LLMUnavailableError, BudgetExceededError)
 EXCLUDED_NOTE_PREFIX = "검증을 통과하지 못해 제외한 문장"  # 화면이 이 접두사로 제외 문장 수를 센다
 
 
@@ -98,6 +103,7 @@ def build_graph(deps: AgentDeps):  # type: ignore[no-untyped-def]
                 "claims": [],
                 "issues": [],
                 "llm_failed": True,
+                "llm_unavailable": isinstance(error, LLMUnavailableError),
                 "notes": [*state.get("notes", []), note],
             }
         return {"attempts": attempts, "claims": [Claim(**c.model_dump()) for c in out.claims]}
@@ -111,8 +117,9 @@ def build_graph(deps: AgentDeps):  # type: ignore[no-untyped-def]
         llm_check_ran = not issues or final_attempt
         judged: list[int] = []
         verdicts: dict[int, Verdict] = {}
+        unavailable = False
         if llm_check_ran:
-            llm_found, judged, verdicts = _llm_issues(deps, claims, evidence, issues)
+            llm_found, judged, verdicts, unavailable = _llm_issues(deps, claims, evidence, issues)
             issues += llm_found
         if deps.verify_log_path is not None:
             log_verify_round(
@@ -126,7 +133,10 @@ def build_graph(deps: AgentDeps):  # type: ignore[no-untyped-def]
                 judged=judged,
                 verdicts=verdicts,
             )
-        return {"issues": issues, "feedback": [_feedback(i, claims) for i in issues]}
+        update: dict = {"issues": issues, "feedback": [_feedback(i, claims) for i in issues]}
+        if unavailable:  # 검증 호출만 막힌 경우도 화면이 "AI 설명 없이" 안내를 내게 한다
+            update["llm_unavailable"] = True
+        return update
 
     def after_verify(state: AgentState) -> str:
         retry = state["issues"] and state["attempts"] <= deps.max_retries
@@ -214,28 +224,31 @@ def _read_photo(image: Image.Image, deps: AgentDeps) -> dict:
 
 def _llm_issues(
     deps: AgentDeps, claims: list[Claim], evidence: list[EvidenceItem], det: list[Issue]
-) -> tuple[list[Issue], list[int], dict[int, Verdict]]:
+) -> tuple[list[Issue], list[int], dict[int, Verdict], bool]:
     """결정적 검사를 통과한 LLM 문장만 LLM 검사로 보낸다. 검사를 못 하면 그 문장은 통과시키지 않는다.
 
-    문제 목록과 함께 judge에게 보낸 문장 번호와 판정 전부를 돌려준다(로그용).
+    문제 목록과 함께 judge에게 보낸 문장 번호와 판정 전부(로그용), 그리고 API가 호출을 받아 주지
+    않아 검사를 못 했는지(`LLMUnavailableError`)를 돌려준다.
     """
     failed = {i.claim_index for i in det if i.claim_index is not None}
     pending = [i for i, c in enumerate(claims) if i not in failed and c.origin == "llm"]
     judge = deps.judge_llm or deps.llm
     if not pending:
-        return [], [], {}
+        return [], [], {}, False
     if judge is None:
         return (
             [Issue(code="L2", claim_index=i, message="LLM 검사를 할 수 없다") for i in pending],
             pending,
             {},
+            False,
         )
     try:
         issues, verdicts = llm_check_with_verdicts(judge, claims, pending, evidence)
-        return issues, pending, verdicts
+        return issues, pending, verdicts, False
     except LLM_FAILURES as error:
         message = f"LLM 검사에 실패했다({type(error).__name__})"
-        return [Issue(code="L2", claim_index=i, message=message) for i in pending], pending, {}
+        issues = [Issue(code="L2", claim_index=i, message=message) for i in pending]
+        return issues, pending, {}, isinstance(error, LLMUnavailableError)
 
 
 def _feedback(issue: Issue, claims: list[Claim]) -> str:
