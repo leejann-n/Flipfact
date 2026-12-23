@@ -66,6 +66,9 @@ class AllergyMaster:
     def __contains__(self, ingredient_id: str) -> bool:
         return ingredient_id in self._strings
 
+    def all_ids(self) -> list[str]:
+        return sorted(self._strings)
+
     def strings(self, ingredient_id: str) -> list[str]:
         """레코드의 이름 문자열(한글명, INCI 이름들, 이명). 중복은 한 번만."""
         return list(dict.fromkeys(self._strings.get(ingredient_id, [])))

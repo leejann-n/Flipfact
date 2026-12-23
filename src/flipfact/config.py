@@ -147,6 +147,7 @@ NORMALIZE_TEST_FRACTION = 0.4  # dev:test = 6:4
 ALLERGY_SPLIT_SEED = 20261224
 ALLERGY_TEST_FRACTION = 0.4  # dev:test = 6:4
 ALLERGY_GROUP_NAMES = ("향료",)  # 성분 하나가 아니라 군을 가리키는 이름은 평가 범위 밖이다
+ALLERGY_CASE_SEED = 20261225  # 사례 생성 시드. 정규화 스트레스(ADR-008)와 다르다
 NORMALIZE_EVAL_DIR = Path("data/eval")
 PRODUCT_REVIEW_PATH = Path("data/manual/product_review.csv")
 
