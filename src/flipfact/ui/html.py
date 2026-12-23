@@ -16,6 +16,10 @@ from html import escape
 from flipfact.ui.view import CardView, LabelToken, RuleView, SummaryView, front_line
 
 LEGEND = "형광펜 = 고시 별표에 해당하는 성분(누르면 카드가 뒤집힙니다) · 점선 = 검사하지 못한 성분"
+LEGEND_CONDITION = (
+    "* 조건이 있는 한도, 카드에서 확인"  # 라벨에 * 가 하나라도 있을 때만 범례에 붙인다
+)
+CONDITION_MARK = "*"
 CERTAINTY_TITLE = (
     "매칭 확실성"  # 확정·조건부·가능: 성분 이름이 별표의 규칙에 맞는다고 얼마나 확실한가
 )
@@ -109,7 +113,8 @@ def _label_part(token: LabelToken, scope: str) -> str:
         href = f"#{card_id(scope, token.card_index)}"
         sup = ""
         if token.stamp and token.stamp_word:
-            sup = f'<sup class="ff-sup-{_e(token.stamp)}">{_num(token.stamp_word)}</sup>'
+            mark = CONDITION_MARK if token.stamp_condition else ""
+            sup = f'<sup class="ff-sup-{_e(token.stamp)}">{_num(token.stamp_word)}{mark}</sup>'
         return f'<a class="ff-hl" href="{href}">{text}{sup}</a>'
     if token.kind == "unchecked":
         return f'<span class="ff-unchecked">{text}<sup>{UNCHECKED_MARK}</sup></span>'
@@ -122,6 +127,7 @@ def label_html(tokens: list[LabelToken], scope: str) -> str:
     성분 하나는 쉼표까지 `ff-ing` 한 덩어리라서 줄이 바뀔 때 성분 이름 중간이 끊기지 않는다.
     """
     last = len(tokens) - 1
+    legend = LEGEND + (f" · {LEGEND_CONDITION}" if any(t.stamp_condition for t in tokens) else "")
     parts = [
         f'<span class="ff-ing">{_label_part(token, scope)}{"," if i < last else ""}</span>'
         for i, token in enumerate(tokens)
@@ -130,7 +136,7 @@ def label_html(tokens: list[LabelToken], scope: str) -> str:
         f'<div class="ff-label" id="{label_id(scope)}">'
         '<div class="ff-label-title">전성분 · 입력한 성분표</div>'
         f'<p class="ff-label-body">{" ".join(parts)}</p>'
-        f'<p class="ff-legend">{_e(LEGEND)}</p>'
+        f'<p class="ff-legend">{_e(legend)}</p>'
         "</div>"
     )
 

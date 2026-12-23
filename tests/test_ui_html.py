@@ -443,3 +443,42 @@ def test_the_focus_list_is_one_compact_block_and_escapes_its_text() -> None:
 
 def test_the_focus_list_has_no_items_no_block() -> None:
     assert ui.focus_html([]) == ""
+
+
+def _limit_token(text: str, *, condition: bool) -> LabelToken:
+    return LabelToken(
+        text=text,
+        kind="confirmed",
+        card_index=0,
+        stamp="limit",
+        stamp_word="사용한도 0.6%",
+        stamp_condition=condition,
+    )
+
+
+def test_a_limit_with_a_condition_gets_an_asterisk_after_the_short_value() -> None:
+    html = ui.label_html([_limit_token("소르빅애씨드", condition=True)], "demo")
+
+    assert 'class="ff-sup-limit">사용한도 <span class="ff-num">0.6%</span>*</sup>' in html
+
+
+def test_a_limit_without_a_condition_has_no_asterisk() -> None:
+    html = ui.label_html([_limit_token("토코페롤", condition=False)], "demo")
+
+    assert "*" not in html
+
+
+def test_the_legend_explains_the_asterisk_only_when_the_label_shows_one() -> None:
+    with_star = ui.label_html([_limit_token("소르빅애씨드", condition=True)], "demo")
+    without = ui.label_html([_limit_token("토코페롤", condition=False)], "demo")
+
+    assert "* 조건이 있는 한도, 카드에서 확인" in plain(with_star)
+    assert "조건이 있는 한도" not in plain(without)
+    assert "형광펜 = " in plain(with_star)  # 기존 범례는 그대로
+
+
+def test_the_asterisk_is_not_added_to_the_card_stamp_or_the_prohibition_labels() -> None:
+    """별표는 라벨 위첨자에만. 카드 안에는 조건 문장이 그대로 있다."""
+    html = ui.card_html(card(stamp_word="사용한도 0.6%"), 0, "demo")
+
+    assert "*" not in html

@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import pytest
+
 from fakes_agent import make_deps, make_retriever
 from flipfact import config
 from flipfact.agent.graph import EXCLUDED_NOTE_PREFIX
@@ -15,6 +17,8 @@ from flipfact.ui.view import (
     EMPTY_CARDS_MESSAGE,
     build_report_view,
     front_line,
+    has_limit_condition,
+    limit_has_condition,
     stamp_for,
     summary_line,
 )
@@ -530,3 +534,57 @@ def test_the_line_is_made_from_the_same_items() -> None:
     for example_id in ("basic", "transparency", "profile"):
         summary = view(example_id).summary
         assert summary.line == " · ".join(f"{i.label} {i.count}개" for i in summary.items)
+
+
+@pytest.mark.parametrize(
+    ("limit", "has_condition"),
+    [
+        ("1.0%", False),
+        ("20%", False),
+        ("1.0 %", False),
+        ("1.0% / 2.0%", False),  # 값만 둘이면 조건이 아니다
+        ("소르빅애씨드로서 0.6%", True),
+        ("0.05% / (다만, 제품의 pH는 6을 넘어야 함)", True),
+        (
+            "인체세정용 제품류에 살리실릭애씨드로서 2% / 사용 후 씻어내는 제품류에 3%",
+            True,
+        ),
+        ("사용 후 씻어내는 제품에 허용", True),
+    ],
+)
+def test_a_limit_has_a_condition_when_it_says_more_than_a_bare_value(
+    limit: str, has_condition: bool
+) -> None:
+    assert limit_has_condition(limit) is has_condition
+
+
+def test_only_limit_cards_with_a_condition_are_marked_for_the_asterisk() -> None:
+    marked = {
+        c.token: c.stamp_condition
+        for name in ("basic", "transparency", "profile")
+        for c in view(name).cards
+    }
+
+    assert marked["페녹시에탄올"] is False  # 값만 있는 한도
+    assert marked["토코페롤"] is False
+    assert marked["리모넨"] is False  # 조건부 금지는 도장 글자가 조건을 말한다
+    assert marked["소르빅애씨드"] is True  # "소르빅애씨드로서 0.6%"
+    assert marked["살리실릭애씨드"] is True
+
+
+def test_a_prohibited_card_is_never_marked_even_if_a_limit_rule_has_a_condition() -> None:
+    base = view("basic").cards[0].rules[0]
+    prohibited = base.model_copy(update={"kind": "금지", "conditional": False, "limit": None})
+    limited = base.model_copy(update={"kind": "제한", "limit": "소르빅애씨드로서 0.6%"})
+
+    assert has_limit_condition([prohibited, limited]) is False
+
+
+def test_label_tokens_carry_the_cards_asterisk_flag() -> None:
+    for name in ("basic", "transparency", "profile"):
+        report = view(name)
+        for token in report.label:
+            if token.card_index is not None:
+                assert token.stamp_condition is report.cards[token.card_index].stamp_condition
+            else:
+                assert token.stamp_condition is False

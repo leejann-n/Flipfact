@@ -57,6 +57,7 @@ class CardView(BaseModel):
     status_note: str
     stamp: StampKind  # 도장 종류(규정 종류). 판정 확실성(status)과 별개다
     stamp_word: str  # 도장에 쓰는 글자: 금지 / 조건부 금지 / 사용한도 1.0%
+    stamp_condition: bool = False  # 사용한도에 값 말고 조건이 붙어 있다(라벨 위첨자에 * 를 붙인다)
     rules: list[RuleView]
 
 
@@ -68,6 +69,7 @@ class LabelToken(BaseModel):
     card_index: int | None  # kind가 판정이면 `ReportView.cards`의 위치
     stamp: StampKind | None = None  # 판정이 있으면 그 카드의 도장 종류·글자 (라벨 옆 작은 글자)
     stamp_word: str | None = None
+    stamp_condition: bool = False  # 카드의 stamp_condition과 같다
 
 
 class SummaryItem(BaseModel):
@@ -240,6 +242,7 @@ def _cards(flagged: list[TokenAnalysis]) -> list[CardView]:
                 status_note=STATUS_NOTE.get(t.check.status, ""),
                 stamp=stamp,
                 stamp_word=word,
+                stamp_condition=stamp == "limit" and has_limit_condition(rules),
                 rules=rules,
             )
         )
@@ -256,6 +259,22 @@ def short_limit_values(limits: Iterable[str]) -> list[str]:
     """
     found = (re.sub(r"\s+", "", m) for limit in limits for m in _PERCENT.findall(limit))
     return list(dict.fromkeys(found))
+
+
+_LIMIT_SEPARATORS = re.compile(r"[\s/·,()]+")
+
+
+def limit_has_condition(limit: str) -> bool:
+    """한도 원문이 퍼센트 값 말고 다른 말(조건·기준 성분·적용 제품)을 담았는가. `1.0%`는 아니다."""
+    rest = _LIMIT_SEPARATORS.sub("", _PERCENT.sub("", limit))
+    return bool(rest)
+
+
+def has_limit_condition(rules: list[RuleView]) -> bool:
+    """사용한도 도장인 카드에서, 한도 원문에 조건이 붙은 규정이 하나라도 있는가."""
+    if any(r.kind == "금지" for r in rules):
+        return False  # 금지·조건부 금지 도장은 한도를 보여 주지 않는다
+    return any(limit_has_condition(r.limit) for r in rules if r.limit)
 
 
 def stamp_for(rules: list[RuleView]) -> tuple[StampKind, str]:
@@ -300,6 +319,7 @@ def _label(
                     card_index=index,
                     stamp=cards[index].stamp,
                     stamp_word=cards[index].stamp_word,
+                    stamp_condition=cards[index].stamp_condition,
                 )
             )
         else:
