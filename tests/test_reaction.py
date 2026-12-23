@@ -80,7 +80,8 @@ def test_uncertain_tokens_counted_not_used() -> None:
 
 def test_possibly_in_ok_product_is_not_suspected() -> None:
     """괜찮았던 제품에 불확실하게라도 있을 수 있으면 "거기엔 없었다"고 말하지 않는다."""
-    maybe = item("ok3", "ok", token("Z", uncertain=True, alternatives=("ing_A",)))
+    z = token("Z", uncertain=True, alternatives=("ing_A",))
+    maybe = item("ok3", "ok", token("water"), z)
     assert find_suspects([T1, T2, maybe], same).status == "none_found"
 
 
