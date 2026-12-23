@@ -45,8 +45,20 @@ START
 - `Evidence`: source_id, source_type(regulation|dictionary|knowledge), text, url
 - `Claim`: text, polarity(positive|caution|info), source_ids[]
 - `AnalysisReport`: product_name, matched[], unmatched[], violations[], claims[], uncertainty_notes[]
-- `SkinProfile`: skin_type, concerns[], known_irritants[], notes
-- `RoutineConflict`: rule_id, products[], ingredients[], time_slot, severity, source_id
+- `Profile`: pregnant_or_nursing, allergies[] (피부 타입·고민은 그 값을 쓰는 출처 있는 규칙이 없어 저장하지 않는다)
+- `Wardrobe`: schema_version, profile, products[] (이름·유형·아침/저녁·성분 이름·반응). 서버에 저장하지 않고 JSON으로 내보내고 불러온다
+- `RoutineNotice`: rule_id, strength(prohibit|caution), certainty(applies|may_apply), product_ids[], message, source_url, source_title (심각도 없음, ADR-045)
+
+## 화장대 검사 (LLM 미사용)
+
+```
+Streamlit "내 화장대" 또는 POST /wardrobe/check
+  → service/wardrobe.py : 성분 이름 정규화
+  → personalize/ : 루틴 안내(rules_loader + routine_checker), 통념 체크, 반응 기록(reaction), 알레르기
+  → WardrobeReport (저장·로그 없음)
+```
+
+에이전트 그래프를 거치지 않는다. 판정이 모두 규칙 조회라 LLM이 할 일이 없기 때문이다.
 
 ## 설계 원칙
 
