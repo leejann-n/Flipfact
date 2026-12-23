@@ -141,7 +141,7 @@ def test_all_excludes_report_and_writes_one_json_per_suite(
     assert {s for _, s in called} == {"dev"}
     assert len(list(tmp_path.glob("*/dev/*.json"))) == 4
     out = capsys.readouterr().out
-    assert "split" in out and "dev" in out and "report" in out and "미구현 (Phase 08)" in out
+    assert "split" in out and "dev" in out and "report" in out and "미구현 (Phase 09)" in out
 
 
 def test_test_split_needs_explicit_confirmation() -> None:
