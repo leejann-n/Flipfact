@@ -32,6 +32,7 @@ GATE_RUNNERS: dict[str, suites.Runner] = {
     "rules": suites.rules,
     "retrieval": suites.retrieval,
     "report_fixture": suites.report_fixture,
+    "allergy": suites.allergy,
 }
 EPSILON = 1e-9
 

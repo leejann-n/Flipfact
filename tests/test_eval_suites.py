@@ -181,3 +181,44 @@ def test_test_split_runs_every_guard_before_computing(
     run.main(["--suite", "all", "--split", "test", "--confirm-test", "--allow-rerun"])
 
     assert events == ["guard:rules", "clean", "record:rules"]
+
+
+# ---- 알레르기 suite (ADR-044 결정 11) ----
+
+
+def test_allergy_is_a_gate_suite_and_needs_the_master_db(monkeypatch: pytest.MonkeyPatch) -> None:
+    assert "allergy" in gate.GATE_RUNNERS
+    monkeypatch.setattr(suites.config, "DB_PATH", Path("없는/경로.sqlite"))
+    assert "DB 없음" in (suites.missing_data("allergy") or "")
+
+
+def test_allergy_gate_metrics_are_the_found_rate_and_the_no_false_alarm_rate() -> None:
+    from flipfact.eval.allergy_cases import AllergyCase, CaseToken
+
+    def case(i: str, present: bool) -> AllergyCase:
+        return AllergyCase(
+            id=i, split="test", input="x", input_id="a", variant_type="typo",
+            variant_source="script", expected_present=present,
+            tokens=[CaseToken(text="y", ingredient_id="b")],
+        )  # fmt: skip
+
+    cases = [
+        case("p1", True),
+        case("p2", True),
+        case("p3", True),
+        case("n1", False),
+        case("n2", False),
+    ]
+    verdicts = {"p1": "found", "p2": "uncertain", "p3": "none", "n1": "found", "n2": "unrecognized"}
+
+    result = suites.allergy_metrics(cases, lambda c: verdicts[c.id])
+
+    assert result.suite == "allergy" and result.split == "test"
+    assert result.metrics == {"found_rate": 1 / 3, "no_false_alarm_rate": 1 / 2}
+    assert result.counts == {"found_rate": "1/3", "no_false_alarm_rate": "1/2"}
+    # 사례별 정오는 담지 않는다(게이트가 test를 반복해 읽어도 단서가 안 나오게, ADR-024)
+    assert set(result.model_dump()) == {"suite", "split", "metrics", "counts"}
+
+
+def test_the_allergy_gate_allows_no_drop() -> None:
+    assert gate.config.GATE_MAX_DROP["allergy"] == 0.0

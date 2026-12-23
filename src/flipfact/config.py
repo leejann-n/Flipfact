@@ -335,7 +335,13 @@ JUDGE_LABELS_PATH = Path("data/eval/test/judge_labels.csv")  # 사람 라벨 (�
 # 회귀 게이트 (ADR-024). 기준선보다 이 폭을 넘게 떨어지면 실패한다.
 BASELINE_PATH = Path("data/eval/baseline.json")
 GATE_RUNS_PATH = EVAL_RESULTS_DIR / "gate_runs.csv"  # gitignore: 게이트 실행 로그
-GATE_MAX_DROP = {"normalize": 0.01, "rules": 0.0, "retrieval": 0.03, "report_fixture": 0.0}
+GATE_MAX_DROP = {
+    "normalize": 0.01,
+    "rules": 0.0,
+    "retrieval": 0.03,
+    "report_fixture": 0.0,
+    "allergy": 0.0,  # 하락 허용 없음(ADR-044 결정 11)
+}
 
 
 # --- Phase 06: OCR (ADR-028) ---

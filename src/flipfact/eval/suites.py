@@ -42,7 +42,7 @@ def missing_data(suite: str) -> str | None:
             return f"DB 없음({config.DB_PATH.as_posix()})"
         if not any(Path(config.NORMALIZE_EVAL_DIR).glob("*/ocr_runs/*.jsonl")):
             return "OCR 실행 결과 없음(scripts/ocr_run.py)"
-    if suite in ("normalize", "rules", "report_fixture") and not config.DB_PATH.exists():
+    if suite in ("normalize", "rules", "report_fixture", "allergy") and not config.DB_PATH.exists():
         return f"DB 없음({config.DB_PATH.as_posix()})"
     if suite in ("normalize", "rules") and not (
         config.PRODUCTS_RAW_DIR.exists() and any(config.PRODUCTS_RAW_DIR.iterdir())
@@ -196,6 +196,48 @@ def ocr(context: Context, split: str) -> SuiteResult:
         real = sum(s.source == "real" for s in scores)
         counts[f"{name}/real_f1"] = f"실제 {real}장, 합성 {len(scores) - real}장"
     return SuiteResult(suite="ocr", split=split, metrics=metrics, counts=counts)
+
+
+def allergy_metrics(cases: list, predictor: Callable, split: str = "test") -> SuiteResult:  # type: ignore[type-arg]
+    """알레르기 test의 게이트 지표: 찾은 비율(1 − 엄격 미탐)과 오탐 없음 비율. 사례별 정오는 담지 않는다."""
+    from flipfact.eval.allergy_run import score
+
+    result = score(cases, predictor)
+    found = result.n_pos - result.misses
+    clean = result.n_neg - result.false_alarms
+    return SuiteResult(
+        suite="allergy",
+        split=split,
+        metrics={"found_rate": found / result.n_pos, "no_false_alarm_rate": clean / result.n_neg},
+        counts={
+            "found_rate": _ratio(found, result.n_pos),
+            "no_false_alarm_rate": _ratio(clean, result.n_neg),
+        },
+    )
+
+
+def allergy(context: Context, split: str) -> SuiteResult:
+    """운영과 같은 정규화기로 알레르기 판정을 잰다(ADR-044). 정책은 동점 처리로 정한 기본값이다."""
+    from flipfact.eval.allergy_run import NormalizerPredictor, load_cases
+    from flipfact.normalize.master import MasterTable
+    from flipfact.normalize.pipeline import NormalizationPipeline
+    from flipfact.personalize.allergy import AllergyPolicy, SameIngredient
+
+    master = MasterTable()
+    matchers = build_matchers_with(context.embedder, master)
+    predictor = NormalizerPredictor(
+        NormalizationPipeline(matchers), AllergyPolicy(), SameIngredient.from_db(config.DB_PATH)
+    )
+    return allergy_metrics(load_cases(split), predictor, split)
+
+
+def build_matchers_with(embedder: Any, master: Any) -> list:  # type: ignore[type-arg]
+    """운영(`agent/factory.py`)과 같은 순서의 매처: exact → fuzzy → embedding."""
+    from flipfact.normalize.embedding import EmbeddingMatcher
+    from flipfact.normalize.exact import ExactMatcher
+    from flipfact.normalize.fuzzy import FuzzyMatcher
+
+    return [ExactMatcher(master), FuzzyMatcher(master), EmbeddingMatcher(master, embedder)]
 
 
 Runner = Callable[[Context, str], SuiteResult]
