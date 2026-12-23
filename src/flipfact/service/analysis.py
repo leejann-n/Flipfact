@@ -10,17 +10,16 @@ from __future__ import annotations
 
 import io
 import uuid
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from dataclasses import dataclass, replace
 
 from PIL import Image, ImageOps, UnidentifiedImageError
 
 from flipfact import config
 from flipfact.agent.graph import AgentDeps, build_graph
-from flipfact.agent.guardrails import NOTICES
 from flipfact.agent.models import AnalysisReport
-from flipfact.analyze import Analysis
-from flipfact.personalize.allergy import allergy_on_label
+from flipfact.analyze import Analysis, Normalizer
+from flipfact.personalize.allergy import allergy_message, check_allergy
 from flipfact.service.models import (
     AnalysisRequest,
     InvalidRequestError,
@@ -42,10 +41,14 @@ LABELS = {
 }
 PHOTO_EXTRACT_LABEL = "사진에서 성분 읽기"
 ATTEMPT_NODES = ("draft_report", "verify")
-# 화면과 안내문에 그대로 보인다. 정규화 모듈로 별칭·영문명까지 찾는 확장은 Phase 08 백로그다.
+# 화면과 안내문에 그대로 보인다(존댓말, ADR-044 결정 17). 범위는 A4 평가로 정한 사실만 적는다.
 ALLERGY_SCOPE_NOTE = (
-    "알레르기 표시는 성분표 표기와 글자가 같은 것만 찾는다. "
-    "별칭이나 영문명으로 적힌 같은 성분은 찾지 못한다."
+    "알레르기 표시는 글자가 같은 이름뿐 아니라, 식약처 성분 사전에 있는 같은 성분의 "
+    "별칭·영문명도 비교합니다. 사전에 없는 이름(예: 오래된 이름)은 확인하지 못할 수 있고, "
+    "그럴 때는 그렇다고 알려 드립니다. 향료·파라벤류처럼 여러 성분을 묶은 이름은 판정하지 않습니다."
+)
+PREGNANCY_NOTE = (
+    "임신·수유 중 사용 가능 여부는 이 분석으로 판단할 수 없습니다. 의사·약사와 상의하세요."
 )
 
 
@@ -137,7 +140,9 @@ class AnalysisService:
                 if node == "finalize":
                     report = delta["report"]
         assert report is not None
-        notes = profile_notes(prepared.profile, report.analysis)
+        notes = profile_notes(
+            prepared.profile, report.analysis, self._deps.normalizer, self._deps.same_ingredient
+        )
         yield ResultEvent(
             report=report.model_copy(update={"profile_notes": notes}),
             degraded_reason=config.DEGRADED_LLM_UNAVAILABLE if unavailable else None,
@@ -169,20 +174,20 @@ def _check_profile(profile: Profile) -> None:
         )
 
 
-def profile_notes(profile: Profile, analysis: Analysis) -> list[str]:
-    """프로필 안내 문장. 코드가 만들며 의학적 판단이 아니다. 알레르기는 이름이 같은 것만 찾는다."""
+def profile_notes(
+    profile: Profile,
+    analysis: Analysis,
+    normalizer: Normalizer,
+    same: Callable[[str, str], bool] | None = None,
+) -> list[str]:
+    """프로필 안내 문장. 코드가 만들며 의학적 판단이 아니다. 알레르기는 ADR-044 결정 15를 따른다."""
     notes: list[str] = []
     if profile.pregnant_or_nursing:
-        notes.append(NOTICES["임신·수유"])
+        notes.append(PREGNANCY_NOTE)
     if profile.allergies:
         notes.append(ALLERGY_SCOPE_NOTE)
-    texts = [t.text for t in analysis.tokens]
     for allergy in profile.allergies:
-        if allergy_on_label(allergy, texts):
-            notes.append(f"내가 표시한 '{allergy}'이(가) 성분표에 있다.")
-        else:
-            notes.append(
-                f"내가 표시한 '{allergy}'은(는) 성분표에서 같은 이름으로 찾지 못했다. "
-                "다른 이름으로 적혔거나 읽지 못한 성분일 수 있어 없다는 뜻은 아니다."
-            )
+        kwargs = {"same": same} if same is not None else {}
+        result = check_allergy(allergy, analysis.tokens, normalizer, **kwargs)
+        notes.append(allergy_message(result))
     return notes

@@ -209,14 +209,15 @@ def test_profile_input_is_reflected_in_the_report(runtime: Runtime) -> None:
 
     body = " ".join(texts(at.markdown))
     assert "내가 표시한 정보" in " ".join(texts(at.subheader))
-    assert "임신·수유 중 사용 가능 여부는 이 분석으로 판단할 수 없다" in body
-    assert "'메탄올'이(가) 성분표에 있다" in body and "'땅콩오일'" in body
+    assert "임신·수유 중 사용 가능 여부는 이 분석으로 판단할 수 없습니다" in body
+    assert "'메탄올'이(가) 성분표에 있습니다" in body and "'땅콩오일'" in body
 
 
 def test_the_allergy_scope_sentence_is_on_the_screen(runtime: Runtime) -> None:
     body = " ".join(texts(start(runtime).caption))
 
-    assert "성분표 표기와 글자가 같은 것만" in body
+    assert "별칭·영문명" in body and "향료" in body
+    assert "글자가 같은 것만" not in body
 
 
 def test_invalid_input_shows_a_message_not_an_exception(runtime: Runtime) -> None:

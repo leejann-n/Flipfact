@@ -12,6 +12,7 @@ from fakes_agent import (
     GOOD,
     INCOMPLETE,
     TEXT,
+    FakeNormalizer,
     FakeOcr,
     jpeg_bytes,
     make_deps,
@@ -21,7 +22,8 @@ from fakes_agent import (
 from flipfact.agent.graph import run_analysis
 from flipfact.agent.render import render_report
 from flipfact.clients.llm import FakeLLM
-from flipfact.service.analysis import AnalysisService
+from flipfact.normalize.models import MatchResult
+from flipfact.service.analysis import ALLERGY_SCOPE_NOTE, PREGNANCY_NOTE, AnalysisService
 from flipfact.service.models import (
     AnalysisRequest,
     InvalidRequestError,
@@ -233,28 +235,70 @@ def test_pregnancy_flag_adds_a_notice_without_skipping_the_explanation(retriever
     assert len(llm.calls) == 1 and report.claims
 
 
-def test_allergy_is_matched_only_by_the_exact_name_on_the_label(retriever) -> None:  # type: ignore[no-untyped-def]
-    svc = service(retriever, None)
-    text = "정제수, 세틸알코올, 페녹시에탄올"
+class AliasNormalizer(FakeNormalizer):
+    """영문 별칭과 성분표에 없는 성분을 아는 가짜 정규화기."""
 
-    hit = svc.analyze(AnalysisRequest(text=text, profile=Profile(allergies=["페녹시에탄올"])))
-    partial = svc.analyze(AnalysisRequest(text=text, profile=Profile(allergies=["알코올"])))
+    EXTRA = {"Phenoxyethanol": "i1", "Glycerin": "i7"}
 
-    assert any("페녹시에탄올" in n for n in hit.profile_notes)
-    assert not any("알코올" in n and "세틸" in n for n in partial.profile_notes)
-    assert any("찾지 못" in n for n in partial.profile_notes)  # 못 찾았다는 사실도 알린다
+    def match(self, raw: str, alternatives: tuple[str, ...] = ()) -> MatchResult:
+        if raw in self.EXTRA:
+            return MatchResult(raw=raw, ingredient_id=self.EXTRA[raw], stage="exact", score=1.0)
+        return super().match(raw, alternatives)
 
 
-def test_allergy_match_ignores_spaces_and_letter_case(retriever) -> None:  # type: ignore[no-untyped-def]
-    svc = service(retriever, None)
+def alias_service(retriever, **kw) -> AnalysisService:  # type: ignore[no-untyped-def]
+    deps = make_deps(retriever, None, **kw)
+    deps.normalizer = AliasNormalizer()
+    return AnalysisService(deps)
 
-    report = svc.analyze(
-        AnalysisRequest(
-            text="Water, Phenoxy Ethanol", profile=Profile(allergies=["phenoxyethanol"])
-        )
+
+def allergy_notes(svc: AnalysisService, text: str, *names: str) -> list[str]:
+    report = svc.analyze(AnalysisRequest(text=text, profile=Profile(allergies=list(names))))
+    return report.profile_notes
+
+
+def test_allergy_with_the_same_letters_is_found_without_the_normalizer(retriever) -> None:  # type: ignore[no-untyped-def]
+    notes = allergy_notes(
+        service(retriever, None), "정제수, 세틸알코올, 페녹시에탄올", "페녹시에탄올"
     )
 
-    assert any("phenoxyethanol" in n.lower() for n in report.profile_notes)
+    assert "내가 표시한 '페녹시에탄올'이(가) 성분표에 있습니다." in notes
+
+
+def test_allergy_written_as_an_english_name_is_found_as_the_same_ingredient(retriever) -> None:  # type: ignore[no-untyped-def]
+    notes = allergy_notes(alias_service(retriever), TEXT, "Phenoxyethanol")
+
+    assert (
+        "내가 표시한 'Phenoxyethanol'은(는) 성분표의 '페녹시에탄올'와(과) 같은 성분입니다." in notes
+    )
+
+
+def test_a_name_that_is_not_an_ingredient_is_never_reported_as_absent(retriever) -> None:  # type: ignore[no-untyped-def]
+    notes = allergy_notes(service(retriever, None), "정제수, 세틸알코올, 페녹시에탄올", "알코올")
+
+    note = next(n for n in notes if "'알코올'" in n)
+    assert "성분으로 확인하지 못했습니다" in note and "직접 확인하세요" in note
+    assert "확인되지 않았습니다" not in note and "세틸" not in note  # 부분 일치로 걸지 않는다
+
+
+def test_a_known_ingredient_missing_from_the_label_says_none_with_the_unidentified_count(
+    retriever,
+) -> None:  # type: ignore[no-untyped-def]
+    notes = allergy_notes(alias_service(retriever), TEXT, "Glycerin")
+
+    note = next(n for n in notes if "'Glycerin'" in n)
+    assert "같은 성분으로 확인되지 않았습니다" in note
+    assert "성분으로 확인하지 못한 항목이 1개" in note  # 정제수는 가짜 정규화기가 모른다
+
+
+def test_the_same_ingredient_check_comes_from_the_deps(retriever) -> None:  # type: ignore[no-untyped-def]
+    """같은 CAS 같은 성분 판정은 의존성으로 받는다(운영은 DB의 CAS, 테스트는 id 비교만)."""
+    deps = make_deps(retriever, None, same_ingredient=lambda a, b: {a, b} == {"i1", "i7"})
+    deps.normalizer = AliasNormalizer()
+
+    notes = allergy_notes(AnalysisService(deps), TEXT, "Glycerin")
+
+    assert any("'Glycerin'은(는) 성분표의 '페녹시에탄올'와(과) 같은 성분입니다" in n for n in notes)
 
 
 def test_empty_profile_adds_nothing(retriever) -> None:  # type: ignore[no-untyped-def]
@@ -274,9 +318,20 @@ def test_allergy_notes_state_the_scope_of_the_match(retriever) -> None:  # type:
 
     report = svc.analyze(AnalysisRequest(text=TEXT, profile=Profile(allergies=["페녹시에탄올"])))
 
-    scope = [n for n in report.profile_notes if "성분표 표기와 글자가 같은 것만" in n]
+    scope = [n for n in report.profile_notes if n == ALLERGY_SCOPE_NOTE]
     assert len(scope) == 1  # 알레르기가 여럿이어도 범위 안내는 한 번
-    assert "별칭" in scope[0] and "영문명" in scope[0]
+    assert "별칭" in scope[0] and "영문명" in scope[0] and "향료" in scope[0]
+    assert "글자가 같은 것만" not in scope[0]  # 예전 범위(글자 비교만)를 더는 말하지 않는다
+
+
+def test_the_pregnancy_note_is_polite(retriever) -> None:  # type: ignore[no-untyped-def]
+    notes = (
+        service(retriever, None)
+        .analyze(AnalysisRequest(text=TEXT, profile=Profile(pregnant_or_nursing=True)))
+        .profile_notes
+    )
+
+    assert notes == [PREGNANCY_NOTE] and PREGNANCY_NOTE.endswith("상의하세요.")
 
 
 def test_no_scope_note_without_allergies(retriever) -> None:  # type: ignore[no-untyped-def]
@@ -284,4 +339,4 @@ def test_no_scope_note_without_allergies(retriever) -> None:  # type: ignore[no-
         AnalysisRequest(text=TEXT, profile=Profile(pregnant_or_nursing=True))
     )
 
-    assert not any("글자가 같은 것만" in n for n in report.profile_notes)
+    assert ALLERGY_SCOPE_NOTE not in report.profile_notes

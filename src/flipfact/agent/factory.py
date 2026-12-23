@@ -16,6 +16,7 @@ from flipfact.normalize.fuzzy import FuzzyMatcher
 from flipfact.normalize.master import MasterTable
 from flipfact.normalize.pipeline import NormalizationPipeline
 from flipfact.ocr.base import OcrEngine
+from flipfact.personalize.allergy import SameIngredient
 from flipfact.rag.factory import build_retriever
 from flipfact.regulation.factory import build_checker
 
@@ -48,4 +49,5 @@ def build_agent_deps(
         ocr=ocr,
         guard_log_path=guard_log_path,
         verify_log_path=verify_log_path,
+        same_ingredient=SameIngredient.from_db(config.DB_PATH),
     )

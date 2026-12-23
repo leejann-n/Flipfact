@@ -12,6 +12,7 @@ guard → extract → normalize → check_rules → retrieve ─┬→ draft_rep
 """
 
 import uuid
+from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -59,6 +60,8 @@ class AgentDeps:
     max_retries: int = config.AGENT_MAX_RETRIES
     guard_log_path: Path | None = None
     verify_log_path: Path | None = None  # verify 문제 목록과 재시도 사유를 쌓는 JSONL
+    # 알레르기 판정에서 두 성분 id가 같은 성분인지(같은 id 또는 같은 CAS). None이면 id 비교만 한다
+    same_ingredient: Callable[[str, str], bool] | None = None
 
 
 def build_graph(deps: AgentDeps):  # type: ignore[no-untyped-def]
