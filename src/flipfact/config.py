@@ -514,3 +514,5 @@ WARDROBE_MAX_NAME_CHARS = 60
 WARDROBE_MAX_INGREDIENTS = 150
 WARDROBE_MAX_INGREDIENT_CHARS = 100
 REACTION_MIN_TROUBLE = 2  # 의심 성분 후보를 내는 데 필요한 "트러블" 제품 수
+ROUTINE_RULES_PATH = RAW_DATA_DIR / "rules" / "routine_rules.yaml"  # 커밋 대상 (ADR-045)
+MYTH_CHECKS_PATH = RAW_DATA_DIR / "rules" / "myth_checks.yaml"
