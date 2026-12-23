@@ -109,15 +109,16 @@ def test_transparency_example_shows_unchecked_out_of_scope_and_no_evidence() -> 
     assert any(t.no_knowledge for t in tokens)  # 공식 근거 없음
 
 
-def test_profile_example_shows_pregnancy_notice_and_exact_allergy_matches() -> None:
+def test_profile_example_shows_pregnancy_notice_and_allergy_matches_by_name() -> None:
     notes = BY_ID["profile"].report.profile_notes
 
-    assert any("임신·수유" in n for n in notes)
+    assert any("임신·수유" in n and n.endswith("상의하세요.") for n in notes)
     assert ALLERGY_SCOPE_NOTE in notes
-    assert any("'리날룰'" in n and "성분표에 있다" in n for n in notes)
-    assert any(
-        "'Citronellol'" in n and "없다는 뜻은 아니다" in n for n in notes
-    )  # 영문 표기는 못 찾는다
+    assert "내가 표시한 '리날룰'이(가) 성분표에 있습니다." in notes  # 글자가 같다
+    assert (
+        "내가 표시한 'Citronellol'은(는) 성분표의 '시트로넬올'와(과) 같은 성분입니다." in notes
+    )  # 영문명으로 적어도 같은 성분을 찾는다
+    assert any("'땅콩오일'" in n and "확인되지 않았습니다" in n for n in notes)  # 없다고 말한다
 
 
 def test_examples_do_not_overlap_with_brand_product_originals() -> None:

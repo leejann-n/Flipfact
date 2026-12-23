@@ -163,7 +163,7 @@ def test_switching_examples_shows_transparency_and_review_counts(runtime: Runtim
 
     at.radio(key="demo_choice").set_value("profile").run()
     labels = [e.label for e in at.expander]
-    assert "AI 설명 4문장 · 모두 근거 연결 · 검증 통과 · 확인 필요 5건" in labels
+    assert "AI 설명 5문장 · 모두 근거 연결 · 검증 통과 · 확인 필요 2건" in labels
     assert any(label.startswith("확인 필요·한계") for label in labels)
 
 

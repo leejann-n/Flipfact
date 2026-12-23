@@ -187,8 +187,8 @@ def test_explanation_title_shows_count_citations_and_verification() -> None:
 def test_explanation_title_adds_the_count_of_sentences_needing_review() -> None:
     explanation = view("profile").explanation
 
-    assert explanation.title == "AI 설명 4문장 · 모두 근거 연결 · 검증 통과 · 확인 필요 5건"
-    assert len(explanation.excluded) == 5
+    assert explanation.title == "AI 설명 5문장 · 모두 근거 연결 · 검증 통과 · 확인 필요 2건"
+    assert len(explanation.excluded) == 2
     assert all(n.startswith(EXCLUDED_NOTE_PREFIX) for n in explanation.excluded)
     assert explanation.other_notes == []  # 제외 문장이 아닌 한계 문구는 따로 모은다
 
