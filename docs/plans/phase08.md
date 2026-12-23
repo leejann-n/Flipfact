@@ -79,14 +79,20 @@
 def test_round_trip(sample):
     assert import_wardrobe(export_wardrobe(sample).encode()) == sample
 
-@pytest.mark.parametrize("data", [b"", b"{", b"[]", b'{"schema_version": 2}', b"\xff\xfe",
-                                  b"x" * 200_001, b"[" * 100_000])
+
+@pytest.mark.parametrize(
+    "data",
+    [b"", b"{", b"[]", b'{"schema_version": 2}', b"\xff\xfe", b"x" * 200_001, b"[" * 100_000],
+)
 def test_rejects_broken_file(data):
     with pytest.raises(WardrobeError):
         import_wardrobe(data)
 
-def test_rejects_unknown_field_and_over_limit(sample): ...  # extra 키, 제품 31개, 이름 61자 → WardrobeError
-def test_duplicate_id_rejected(sample): ...                 # 같은 id 두 개 → WardrobeError
+
+def test_rejects_unknown_field_and_over_limit(
+    sample,
+): ...  # extra 키, 제품 31개, 이름 61자 → WardrobeError
+def test_duplicate_id_rejected(sample): ...  # 같은 id 두 개 → WardrobeError
 ```
 - [ ] 실패 확인 → 구현(크기 검사를 파싱보다 먼저, 오류 메시지에 파일 내용을 싣지 않음) → 통과
 - [ ] 커밋 `feat: 화장대 모델과 JSON 내보내기·불러오기`
@@ -112,17 +118,23 @@ def test_duplicate_id_rejected(sample): ...                 # 같은 id 두 개 
 
 - [ ] 테스트
 ```python
-def test_valid_file_loads(): assert len(load_rules(FIX / "ok.yaml").rules) == 2
+def test_valid_file_loads():
+    assert len(load_rules(FIX / "ok.yaml").rules) == 2
 
-@pytest.mark.parametrize("name", ["needs_check", "no_url", "bad_url", "severity_key",
-                                  "unknown_group", "duplicate_id"])
+
+@pytest.mark.parametrize(
+    "name", ["needs_check", "no_url", "bad_url", "severity_key", "unknown_group", "duplicate_id"]
+)
 def test_whole_file_rejected(name):
     with pytest.raises(RuleLoadError):
         load_rules(FIX / f"{name}.yaml")
 
-def test_myth_without_searched_rejected(): ...   # searched: [] → RuleLoadError
+
+def test_myth_without_searched_rejected(): ...  # searched: [] → RuleLoadError
 def test_repo_rules():
-    assert {r.id for r in load_rules(RULES).rules} == EXPECTED_IDS      # 7개 id를 적어 둔다
+    assert {r.id for r in load_rules(RULES).rules} == EXPECTED_IDS  # 7개 id를 적어 둔다
+
+
 def test_group_members_resolve(normalizer_fixture): ...  # 모든 member가 확정 매칭
 ```
 `ok.yaml` 외의 fixture는 정상 규칙 1개 + 잘못된 규칙 1개로 만들어 "일부만 건너뛰지 않음"을 확인한다.
@@ -149,12 +161,30 @@ def test_group_members_resolve(normalizer_fixture): ...  # 모든 member가 확�
 
 - [ ] 테스트: 규칙 7개마다 `test_<rule>_fires`, `test_<rule>_silent`(조건 하나를 뺀 경우)를 파라미터화한 표로 작성. 추가:
 ```python
-def test_aha_rinse_off_silent(): assert check(aha("RINSE_OFF_SKIN")) == []
-def test_aha_always_may_apply(): assert all(check(aha(t))[0].certainty == "may_apply" for t in ("LEAVE_ON_SKIN", "OTHER"))
-def test_citric_acid_alone_silent(): assert check(citric_only_leave_on) == []
-def test_aha_other_type_may_apply(): assert check(aha("OTHER"))[0].certainty == "may_apply"
-def test_aha_with_sunscreen_still_shown(): assert len(check(aha_leave_on, sunscreen_am)) == 1
-def test_every_notice_has_source(): assert all(n.source_url for n in check(*all_products))
+def test_aha_rinse_off_silent():
+    assert check(aha("RINSE_OFF_SKIN")) == []
+
+
+def test_aha_always_may_apply():
+    assert all(check(aha(t))[0].certainty == "may_apply" for t in ("LEAVE_ON_SKIN", "OTHER"))
+
+
+def test_citric_acid_alone_silent():
+    assert check(citric_only_leave_on) == []
+
+
+def test_aha_other_type_may_apply():
+    assert check(aha("OTHER"))[0].certainty == "may_apply"
+
+
+def test_aha_with_sunscreen_still_shown():
+    assert len(check(aha_leave_on, sunscreen_am)) == 1
+
+
+def test_every_notice_has_source():
+    assert all(n.source_url for n in check(*all_products))
+
+
 def test_no_reassuring_words():
     assert not any(w in n.message for n in check(*all_products) for w in ("안전", "괜찮", "문제없"))
 ```
@@ -178,9 +208,12 @@ def test_message_is_exact():
     assert check(vit_c_am, retinol_am)[0].message == (
         '"비타민C와 레티놀은 함께 쓰지 말아야 한다"는 이야기를 뒷받침하는 공식 근거를 찾지 못했습니다. '
         "근거가 없다는 뜻은 아닙니다. 함께 쓰거나 언제 써야 하는지는 이 서비스가 판단하지 않습니다. "
-        "(조사일 2026-12-23)")
-def test_different_slots_silent(): ...   # 비타민C am, 레티놀 pm → 조합 통념 없음 ("아침" 통념만)
-def test_not_reassuring(): ...           # "안전", "괜찮", "문제없", "상관없", "써도 됩니다" 없음
+        "(조사일 2026-12-23)"
+    )
+
+
+def test_different_slots_silent(): ...  # 비타민C am, 레티놀 pm → 조합 통념 없음 ("아침" 통념만)
+def test_not_reassuring(): ...  # "안전", "괜찮", "문제없", "상관없", "써도 됩니다" 없음
 ```
 - [ ] 실패 확인 → 구현 → 통과 → 커밋 `feat: 통념 체크`
 
@@ -194,12 +227,28 @@ def test_not_reassuring(): ...           # "안전", "괜찮", "문제없", "상
 
 - [ ] 테스트
 ```python
-def test_common_in_trouble_absent_in_ok(): assert names(find(t1, t2, ok1)) == ["A"]
-def test_present_in_ok_excluded(): assert "정제수" not in names(find(t1, t2, ok1))
-def test_one_trouble(): assert find(t1, ok1).status == "need_more_trouble"
-def test_no_ok_product(): assert find(t1, t2).status == "need_ok" and not find(t1, t2).candidates
-def test_same_product_twice_counts_once(): assert find(t1, t1_copy, ok1).status == "need_more_trouble"
-def test_uncertain_tokens_counted_not_used(): assert find(t1u, t2u, ok1).unidentified_count == 2
+def test_common_in_trouble_absent_in_ok():
+    assert names(find(t1, t2, ok1)) == ["A"]
+
+
+def test_present_in_ok_excluded():
+    assert "정제수" not in names(find(t1, t2, ok1))
+
+
+def test_one_trouble():
+    assert find(t1, ok1).status == "need_more_trouble"
+
+
+def test_no_ok_product():
+    assert find(t1, t2).status == "need_ok" and not find(t1, t2).candidates
+
+
+def test_same_product_twice_counts_once():
+    assert find(t1, t1_copy, ok1).status == "need_more_trouble"
+
+
+def test_uncertain_tokens_counted_not_used():
+    assert find(t1u, t2u, ok1).unidentified_count == 2
 ```
 - [ ] 실패 확인 → 구현 → 통과
 - [ ] 문서: 방법, 한계(표본, 농도 모름, 다른 원인, 진단 아님), 화면 문구
@@ -220,13 +269,13 @@ def test_uncertain_tokens_counted_not_used(): assert find(t1u, t2u, ok1).unident
 
 - [ ] 테스트
 ```python
-def test_service_reports_unidentified_per_product(): ...   # 못 읽은 성분 수가 제품 id별로
-def test_endpoint_writes_nothing(tmp_path, caplog): ...    # 새 파일 없음, 로그에 성분명·알레르기 없음
-def test_endpoint_rejects_over_limit(): ...                # 31개 → 422, 통일된 에러 형식
-def test_import_applies_once_on_button(app): ...           # 불러온 뒤 삭제 → rerun해도 되살아나지 않음
+def test_service_reports_unidentified_per_product(): ...  # 못 읽은 성분 수가 제품 id별로
+def test_endpoint_writes_nothing(tmp_path, caplog): ...  # 새 파일 없음, 로그에 성분명·알레르기 없음
+def test_endpoint_rejects_over_limit(): ...  # 31개 → 422, 통일된 에러 형식
+def test_import_applies_once_on_button(app): ...  # 불러온 뒤 삭제 → rerun해도 되살아나지 않음
 def test_broken_import_keeps_wardrobe(app): ...
-def test_product_name_is_escaped(app): ...                 # "<img onerror=...>"가 태그로 그려지지 않음
-def test_empty_routine_message(app): ...                   # 위 고정 문구
+def test_product_name_is_escaped(app): ...  # "<img onerror=...>"가 태그로 그려지지 않음
+def test_empty_routine_message(app): ...  # 위 고정 문구
 ```
 - [ ] 실패 확인 → 구현 → 통과
 - [ ] `uv run python scripts/serve_local.py ui`로 띄워 확인(127.0.0.1): 등록 → 안내 → 내보내기 → 새로고침 → 불러오기
