@@ -30,6 +30,8 @@ STATE_KEY = "wardrobe"
 MESSAGE_KEY = "wd_message"
 REPORT_KEY = "wd_report"
 UPLOAD_KEY = "wd_upload"
+# 불러올 때마다 올린다. 반응 위젯 키에 넣어 브라우저에 남은 옛 값이 불러온 값을 덮어쓰지 않게 한다
+GENERATION_KEY = "wd_generation"
 STORAGE_NOTICE = "화장대는 서버에 저장하지 않습니다. 새로고침하면 사라지니 파일로 내보내 두세요."
 TYPE_LABELS = {
     ProductType.LEAVE_ON_SKIN: "바르고 두는 피부 제품(토너·세럼·크림)",
@@ -97,8 +99,7 @@ def apply_import(state: MutableMapping, data: bytes | None) -> None:
     except WardrobeError as error:
         state[MESSAGE_KEY] = ("error", str(error))
         return
-    for key in [k for k in state.keys() if str(k).startswith("wd_reaction_")]:
-        del state[key]
+    state[GENERATION_KEY] = state[GENERATION_KEY] + 1 if GENERATION_KEY in state else 1
     state[STATE_KEY] = loaded
     state["live_pregnant"] = loaded.profile.pregnant_or_nursing
     state["live_allergies"] = ", ".join(loaded.profile.allergies)
@@ -192,8 +193,12 @@ def _files(wardrobe: Wardrobe) -> None:
         (st.error if message[0] == "error" else st.success)(message[1])
 
 
+def _reaction_key(product_id: str) -> str:
+    return f"wd_reaction_{st.session_state.get(GENERATION_KEY, 0)}_{product_id}"
+
+
 def _on_reaction(product_id: str) -> None:
-    value = st.session_state[f"wd_reaction_{product_id}"]
+    value = st.session_state[_reaction_key(product_id)]
     _set_products(
         [
             p.model_copy(update={"reaction": value}) if p.id == product_id else p
@@ -220,7 +225,7 @@ def _product_list(wardrobe: Wardrobe) -> None:
                 index=list(REACTION_LABELS).index(product.reaction),
                 format_func=REACTION_LABELS.__getitem__,
                 horizontal=True,
-                key=f"wd_reaction_{product.id}",
+                key=_reaction_key(product.id),
                 on_change=_on_reaction,
                 args=(product.id,),
             )
@@ -254,7 +259,8 @@ def _names(ids: list[str], names: dict[str, str]) -> str:
 def _show(report: WardrobeReport, names: dict[str, str]) -> None:
     for product_id, count in report.unidentified.items():
         st.text(
-            f"{names[product_id]}: 성분으로 확인하지 못한 항목 {count}개 (아래 판단에서 빠집니다)"
+            f"{names[product_id]}: 성분으로 확실히 확인하지 못한 항목 {count}개 "
+            "(이 때문에 안내가 빠졌을 수 있습니다)"
         )
     st.subheader("루틴 주의 안내")
     if not report.routine:

@@ -38,7 +38,7 @@ class WardrobeReport(BaseModel):
     myths: list[MythNotice]
     reaction: ReactionResult
     rule_count: int
-    unidentified: dict[str, int]  # 제품 id → 성분으로 확인하지 못한 항목 수 (0은 뺀다)
+    unidentified: dict[str, int]  # 제품 id → 확실히 확인하지 못한 항목 수 (0은 뺀다)
     profile_notes: list[str]
 
 
@@ -76,7 +76,7 @@ class WardrobeService:
         unidentified = {
             p.product.id: count
             for p in products
-            if (count := sum(1 for t in p.tokens if t.match.ingredient_id is None))
+            if (count := sum(1 for t in p.tokens if _unconfirmed(t.match)))
         }
         return WardrobeReport(
             routine=check_routine(products, self._rules, matcher, self._same),
@@ -107,6 +107,11 @@ class WardrobeService:
             ]
             notes.append(f"{message} (제품: {', '.join(hits)})" if hits else message)
         return notes
+
+
+def _unconfirmed(match: MatchResult) -> bool:
+    """못 찾았거나 불확실한 매칭. 반응 기록이 식별하지 못한 것으로 세는 기준과 같다."""
+    return match.ingredient_id is None or match.is_uncertain
 
 
 def _token(name: str, matcher: _Memo) -> Token:

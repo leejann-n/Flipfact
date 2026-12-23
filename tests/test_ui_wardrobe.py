@@ -73,7 +73,7 @@ def test_product_name_is_not_rendered_as_html(runtime) -> None:  # type: ignore[
 
 def test_delete_and_reaction(runtime) -> None:  # type: ignore[no-untyped-def]
     at = start(runtime, AHA)
-    at.radio(key="wd_reaction_a").set_value("trouble").run()
+    at.radio(key="wd_reaction_0_a").set_value("trouble").run()
     assert at.session_state[wardrobe_tab.STATE_KEY].products[0].reaction == "trouble"
     at.button(key="wd_delete_a").click().run()
     assert at.session_state[wardrobe_tab.STATE_KEY].products == []
@@ -95,12 +95,12 @@ def test_apply_import_replaces_and_restores_profile() -> None:
         profile=Profile(pregnant_or_nursing=True, allergies=["리모넨", "리날룰"]),
         products=AHA.products,
     )
-    state = {wardrobe_tab.STATE_KEY: Wardrobe(), "wd_reaction_a": "ok"}
+    state = {wardrobe_tab.STATE_KEY: Wardrobe()}
     wardrobe_tab.apply_import(state, export_wardrobe(incoming).encode())
 
     assert state[wardrobe_tab.STATE_KEY].products == AHA.products
     assert state["live_pregnant"] is True and state["live_allergies"] == "리모넨, 리날룰"
-    assert "wd_reaction_a" not in state  # 옛 위젯 값이 불러온 값을 덮어쓰지 않는다
+    assert state[wardrobe_tab.GENERATION_KEY] == 1
 
 
 @pytest.mark.parametrize("data", [b"{", None])
@@ -141,3 +141,42 @@ def test_http_mode_follows_the_server(runtime, supported: bool) -> None:  # type
         runtime.wardrobe = None
     client = FlipFactApiClient("http://api.test", http=TestClient(create_app(runtime)))
     assert (build_remote_runtime(client).wardrobe is not None) is supported
+
+
+def reimport_script(runtime, data):  # type: ignore[no-untyped-def]
+    import streamlit as st
+
+    from flipfact.ui import wardrobe_tab
+    from flipfact.ui.page import run
+
+    st.button(
+        "다시 불러오기",
+        key="reimport",
+        on_click=lambda: wardrobe_tab.apply_import(st.session_state, data),
+    )
+    run(runtime)
+
+
+def test_reimport_makes_new_reaction_widgets(runtime) -> None:  # type: ignore[no-untyped-def]
+    """같은 키의 위젯은 브라우저에 옛 값이 남아 불러온 값을 덮어쓴다. 새 위젯이어야 한다."""
+    saved = Wardrobe(products=[product("a", "leave_on_skin", "정제수", reaction="ok")])
+    at = AppTest.from_function(
+        reimport_script,
+        kwargs={"runtime": runtime, "data": export_wardrobe(saved).encode()},
+        default_timeout=30,
+    )
+    at.session_state[wardrobe_tab.STATE_KEY] = saved
+    at.run()
+    reaction = next(r for r in at.radio if r.label == "반응")
+    old_id = reaction.id
+    reaction.set_value("trouble").run()
+    at.button(key="reimport").click().run()
+
+    reaction = next(r for r in at.radio if r.label == "반응")
+    assert reaction.id != old_id and reaction.value == "ok"
+    assert at.session_state[wardrobe_tab.STATE_KEY].products[0].reaction == "ok"
+
+
+def test_uncertain_ingredient_is_shown_as_unconfirmed(runtime) -> None:  # type: ignore[no-untyped-def]
+    one = Wardrobe(products=[product("a", "leave_on_skin", "레티놀", "살리실릭애씨드?")])
+    assert "제품a: 성분으로 확실히 확인하지 못한 항목 1개" in body(start(runtime, one))
