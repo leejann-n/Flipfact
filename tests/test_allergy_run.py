@@ -329,3 +329,37 @@ def test_the_twelve_baseline_found_dev_cases_stay_found_whatever_the_normalizer_
     assert len(found_before) == 12
     predictor = NormalizerPredictor(Blind(), AllergyPolicy(), same=lambda a, b: a == b)
     assert all(predictor(c).verdict == "found" for c in found_before)
+
+
+# ---- A4-4: 사람이 판정한 "같은 성분" 쌍 (지표에 합산하지 않는다) ----
+
+
+def test_human_same_pairs_are_read_and_only_the_same_decisions_are_kept(tmp_path: Path) -> None:
+    from flipfact.eval.allergy_run import read_human_same_pairs
+
+    path = tmp_path / "d.csv"
+    path.write_text(
+        "group,label,ingredient_ids,decision,decided_by,date,basis\n"
+        "1,x,a|b,same,human,2026-12-23,근거\n"
+        "2,y,c|d|e,exclude,human,2026-12-23,근거\n",
+        encoding="utf-8",
+    )
+    assert read_human_same_pairs(path) == [frozenset({"a", "b"})]
+
+
+def test_human_pairs_are_none_by_ids_and_found_only_with_the_equivalence() -> None:
+    from flipfact.eval.allergy_run import check_human_pairs
+    from flipfact.normalize.models import MatchResult
+
+    names = {"a": "캐모마일꽃오일", "b": "마트리카리아꽃오일"}
+
+    class Exact:
+        def match(self, raw: str, alternatives: tuple[str, ...] = ()) -> MatchResult:
+            ids = {v: k for k, v in names.items()}
+            return MatchResult(raw=raw, ingredient_id=ids.get(raw), stage="exact", score=1.0)
+
+    pair = frozenset({"a", "b"})
+    rows = check_human_pairs(Exact(), names.get, [pair])  # type: ignore[arg-type]
+    assert len(rows) == 2  # 두 방향
+    assert {r.without_equivalence for r in rows} == {"none"}
+    assert {r.with_equivalence for r in rows} == {"found"}

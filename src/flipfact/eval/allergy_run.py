@@ -11,6 +11,7 @@
 """
 
 import argparse
+import csv
 import hashlib
 import json
 import math
@@ -22,7 +23,7 @@ from pathlib import Path
 from typing import Literal, Protocol
 
 from flipfact import config
-from flipfact.eval.allergy_cases import AllergyCase, read_cases
+from flipfact.eval.allergy_cases import DECISIONS_PATH, AllergyCase, read_cases
 from flipfact.eval.metrics import wilson_interval
 from flipfact.eval.normalize import configure_utf8_output, current_commit
 from flipfact.normalize.models import MatchResult
@@ -174,6 +175,49 @@ def select_config(rows: list[GridRow]) -> GridRow:
             ir[0],
         ),
     )[1]
+
+
+@dataclass(frozen=True)
+class HumanPairRow:
+    """사람이 "같은 성분"이라고 판정한 쌍을 한 방향으로 본 결과."""
+
+    input: str
+    label_name: str
+    without_equivalence: Verdict
+    with_equivalence: Verdict
+
+
+def read_human_same_pairs(path: Path) -> list[frozenset[str]]:
+    """`allergy_human_decisions.csv`에서 `same`으로 판정된 레코드 쌍만 읽는다."""
+    pairs: list[frozenset[str]] = []
+    with path.open(encoding="utf-8", newline="") as f:
+        for row in csv.DictReader(f):
+            if row["decision"] == "same":
+                pairs.append(frozenset(row["ingredient_ids"].split("|")))
+    return pairs
+
+
+def check_human_pairs(
+    matcher: Matcher,
+    name_of: Callable[[str], str | None],
+    pairs: list[frozenset[str]],
+    same: Callable[[str, str], bool] | None = None,
+) -> list[HumanPairRow]:
+    """한쪽 이름을 입력, 다른 쪽 이름을 성분표로 놓고 양방향으로 판정한다. 지표에는 넣지 않는다."""
+    base = same or SameIngredient()
+    equivalent = SameIngredient(equivalences=pairs)
+    cached = _CachedMatcher(matcher)
+    rows: list[HumanPairRow] = []
+    for pair in pairs:
+        for a, b in (sorted(pair), sorted(pair, reverse=True)):
+            name_a, name_b = name_of(a), name_of(b)
+            if not name_a or not name_b:
+                continue
+            tokens = [_Tok(name_b, cached.match(name_b))]
+            plain = check_allergy(name_a, tokens, cached, same=base).status
+            human = check_allergy(name_a, tokens, cached, same=equivalent).status
+            rows.append(HumanPairRow(name_a, name_b, plain, human))
+    return rows
 
 
 def build_real_normalizer() -> Matcher:
@@ -375,6 +419,27 @@ def format_report(split: str, name: str, result: AllergyScore) -> str:
     return "\n".join(lines)
 
 
+def _print_human_pairs() -> None:
+    from flipfact.eval.allergy_master import AllergyMaster
+
+    master = AllergyMaster()
+    path = DECISIONS_PATH
+    pairs = read_human_same_pairs(path)
+    rows = check_human_pairs(
+        build_real_normalizer(),
+        master.name_ko,
+        pairs,
+        SameIngredient.from_db(config.DB_PATH),
+    )
+    print(
+        f"사람 판정 같은 성분 {len(pairs)}쌍, {len(rows)}방향 (지표에 합산하지 않음, 비율을 말하지 않음)"
+    )
+    for r in rows:
+        print(
+            f"  입력 {r.input} / 성분표 {r.label_name}: 현재 {r.without_equivalence}, 판정 파일 적용 {r.with_equivalence}"
+        )
+
+
 def main(argv: list[str] | None = None) -> None:
     configure_utf8_output()
     parser = argparse.ArgumentParser(description="알레르기 평가 (ADR-044)")
@@ -383,6 +448,7 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument(
         "--grid", action="store_true", help="dev에서 정책 8개를 비교한다(ADR-044 결정 16)"
     )
+    parser.add_argument("--human-pairs", action="store_true", help="사람 판정 같은 성분 쌍 확인")
     parser.add_argument("--confirm-test", action="store_true", help="test는 보고용 1회만(A6)")
     parser.add_argument("--out", default=str(config.EVAL_RESULTS_DIR / "allergy"))
     args = parser.parse_args(argv)
@@ -392,6 +458,9 @@ def main(argv: list[str] | None = None) -> None:
         raise SystemExit(
             "test는 --confirm-test가 있어야 한다. 튜닝에는 쓰지 않는다(ADR-044 결정 9)."
         )
+    if args.human_pairs:
+        _print_human_pairs()
+        return
     cases = load_cases(args.split)
     stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
     case_hash = hashlib.sha256(
