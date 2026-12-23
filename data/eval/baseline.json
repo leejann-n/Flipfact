@@ -1,5 +1,10 @@
 {
   "recorded": {
+    "allergy": {
+      "commit": "32087e6",
+      "split": "test",
+      "time": "2026-12-23T15:25:56"
+    },
     "normalize": {
       "commit": "6013b21",
       "split": "test",
@@ -22,6 +27,16 @@
     }
   },
   "suites": {
+    "allergy": {
+      "counts": {
+        "found_rate": "46/80",
+        "no_false_alarm_rate": "80/80"
+      },
+      "metrics": {
+        "found_rate": 0.575,
+        "no_false_alarm_rate": 1.0
+      }
+    },
     "normalize": {
       "counts": {
         "accuracy": "631/632",
