@@ -98,6 +98,7 @@ class AllergyResult:
     via: Via | None = None  # found일 때: 글자가 같아서(letters) / 성분 id가 같아서(id)
     token_text: str | None = None  # found·uncertain일 때 성분표의 해당 토큰
     unidentified_count: int = 0  # 성분표에서 성분으로 확인하지 못한 토큰 수
+    input_match: MatchResult | None = None  # 입력 이름의 정규화 결과(평가·진단용)
 
 
 def _candidates(match: MatchResult, policy: AllergyPolicy) -> list[str]:
@@ -122,8 +123,16 @@ def check_allergy(
         raise ValueError("알레르기 이름이 비어 있다")
     unidentified = sum(1 for t in tokens if t.match.ingredient_id is None)
 
+    seen: list[MatchResult] = []
+
     def result(status: AllergyStatus, **extra: object) -> AllergyResult:
-        return AllergyResult(name, status, unidentified_count=unidentified, **extra)  # type: ignore[arg-type]
+        return AllergyResult(
+            name,
+            status,
+            unidentified_count=unidentified,
+            input_match=seen[0] if seen else None,
+            **extra,  # type: ignore[arg-type]
+        )
 
     key = squash(name)
     for token in tokens:  # ① 글자 비교(기존 방식)는 무조건 found
@@ -131,6 +140,7 @@ def check_allergy(
             return result("found", via="letters", token_text=token.text)
 
     match = matcher.match(name)
+    seen.append(match)
     if match.ingredient_id is None:  # ② 입력을 성분으로 확인하지 못함
         return result("unrecognized")
 

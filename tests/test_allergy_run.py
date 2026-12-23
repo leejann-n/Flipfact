@@ -120,3 +120,212 @@ def test_main_writes_a_result_file_for_dev(tmp_path: Path, monkeypatch: pytest.M
     data = json.loads(files[0].read_text(encoding="utf-8"))
     assert data["split"] == "dev" and data["predictor"] == "baseline"
     assert data["n_pos"] == 4 and "miss_rate" in data and "outcomes" in data
+
+
+# ---- A4-2: 네 가지 상태 집계, 정책 격자, 선택 규칙 ----
+
+
+def test_four_state_counts_and_silent_misses() -> None:
+    verdicts = {
+        "p1": "found",
+        "p2": "none",
+        "p3": "uncertain",
+        "p4": "unrecognized",
+        "n1": "uncertain",
+        "n2": "unrecognized",
+    }
+    result = score(CASES, lambda c: verdicts[c.id])
+    assert result.misses == 3  # 엄격 미탐: found가 아닌 양성
+    assert result.silent_misses == 1  # 안내 없이 놓친 것(none)
+    assert (result.uncertain_pos, result.unrecognized_pos) == (1, 1)
+    assert (result.uncertain_neg, result.unrecognized_neg) == (1, 1)
+    assert result.false_alarms == 0
+    assert result.neg_warnings == 2  # 음성의 불필요한 경고
+
+
+def test_prediction_detail_is_kept_in_the_outcomes() -> None:
+    from flipfact.eval.allergy_run import Prediction
+
+    result = score(
+        CASES[:1],
+        lambda c: Prediction(
+            "found", token_text="페녹시에탄올", via="id", note="입력→페녹시에탄올"
+        ),
+    )
+    outcome = result.outcomes[0]
+    assert (
+        outcome["token_text"] == "페녹시에탄올"
+        and outcome["via"] == "id"
+        and outcome["note"] == "입력→페녹시에탄올"
+    )
+
+
+def test_grid_has_eight_settings_with_the_default_first() -> None:
+    from flipfact.eval.allergy_run import policy_grid
+
+    grid = policy_grid()
+    assert len(grid) == 8 and len({g.name for g in grid}) == 8
+    assert (
+        grid[0].policy.input_uncertain == "candidates"
+        and grid[0].policy.use_alternatives
+        and grid[0].use_cas
+    )
+
+
+def row(
+    name: str, *, miss: int, silent: int, fa: int, warn: int, deviations: int, allowed_fa: int = 6
+):
+    from flipfact.eval.allergy_run import GridRow
+
+    return GridRow(
+        name=name,
+        strict_misses=miss,
+        silent_misses=silent,
+        false_alarms=fa,
+        allowed_false_alarms=allowed_fa,
+        neg_warnings=warn,
+        deviations=deviations,
+    )
+
+
+def test_selection_rule_follows_the_adr_order() -> None:
+    from flipfact.eval.allergy_run import select_config
+
+    # ① 오탐이 허용 건수를 넘는 설정은 후보가 아니다 (엄격 미탐이 가장 적어도)
+    assert (
+        select_config(
+            [
+                row("a", miss=1, silent=0, fa=7, warn=0, deviations=0),
+                row("b", miss=5, silent=0, fa=0, warn=0, deviations=0),
+            ]
+        ).name
+        == "b"
+    )
+    # ② 엄격 미탐이 적은 쪽
+    assert (
+        select_config(
+            [
+                row("a", miss=4, silent=0, fa=0, warn=0, deviations=0),
+                row("b", miss=3, silent=9, fa=3, warn=9, deviations=3),
+            ]
+        ).name
+        == "b"
+    )
+    # ③ 같으면 조용한 미탐이 적은 쪽
+    assert (
+        select_config(
+            [
+                row("a", miss=3, silent=2, fa=0, warn=0, deviations=0),
+                row("b", miss=3, silent=1, fa=5, warn=9, deviations=3),
+            ]
+        ).name
+        == "b"
+    )
+    # ④ 같으면 불필요한 경고가 적은 쪽
+    assert (
+        select_config(
+            [
+                row("a", miss=3, silent=1, fa=0, warn=5, deviations=0),
+                row("b", miss=3, silent=1, fa=0, warn=4, deviations=3),
+            ]
+        ).name
+        == "b"
+    )
+    # ⑤ 같으면 기본값과 다른 정책이 적은 쪽, 그다음 오탐이 적은 쪽, 그다음 격자 순서
+    assert (
+        select_config(
+            [
+                row("a", miss=3, silent=1, fa=0, warn=4, deviations=2),
+                row("b", miss=3, silent=1, fa=0, warn=4, deviations=1),
+            ]
+        ).name
+        == "b"
+    )
+    assert (
+        select_config(
+            [
+                row("a", miss=3, silent=1, fa=2, warn=4, deviations=1),
+                row("b", miss=3, silent=1, fa=1, warn=4, deviations=1),
+            ]
+        ).name
+        == "b"
+    )
+    assert (
+        select_config(
+            [
+                row("a", miss=3, silent=1, fa=1, warn=4, deviations=1),
+                row("b", miss=3, silent=1, fa=1, warn=4, deviations=1),
+            ]
+        ).name
+        == "a"
+    )
+
+
+def test_selection_fails_loudly_when_no_setting_meets_the_false_alarm_limit() -> None:
+    from flipfact.eval.allergy_run import select_config
+
+    with pytest.raises(ValueError):
+        select_config([row("a", miss=1, silent=0, fa=7, warn=0, deviations=0)])
+
+
+def test_normalizer_predictor_normalizes_each_text_once_and_uses_the_policy() -> None:
+    from flipfact.eval.allergy_run import NormalizerPredictor
+    from flipfact.normalize.models import MatchResult
+    from flipfact.personalize.allergy import AllergyPolicy
+
+    class Counting:
+        def __init__(self) -> None:
+            self.calls: list[str] = []
+
+        def match(self, raw: str, alternatives: tuple[str, ...] = ()) -> MatchResult:
+            self.calls.append(raw)
+            ids = {"Phenoxyethanol": "pe", "페녹시에탄올": "pe", "Water": "w"}
+            return MatchResult(
+                raw=raw,
+                ingredient_id=ids.get(raw),
+                stage="exact" if raw in ids else "none",
+                score=1.0,
+            )
+
+    counting = Counting()
+    case = AllergyCase(
+        id="c",
+        split="dev",
+        input="Phenoxyethanol",
+        input_id="pe",
+        variant_type="master_literal",
+        variant_source="script",
+        expected_present=True,
+        tokens=[
+            CaseToken(text="페녹시에탄올", ingredient_id="pe"),
+            CaseToken(text="Water", ingredient_id="w"),
+        ],
+    )
+    predictor = NormalizerPredictor(counting, AllergyPolicy(), same=lambda a, b: a == b)
+    first = predictor(case)
+    assert first.verdict == "found" and first.via == "id" and first.token_text == "페녹시에탄올"
+    n = len(counting.calls)
+    predictor(case)
+    assert len(counting.calls) == n  # 같은 성분표·같은 입력은 다시 정규화하지 않는다
+
+
+def test_grid_is_refused_for_the_test_split(tmp_path: Path) -> None:
+    with pytest.raises(SystemExit):
+        allergy_run.main(["--split", "test", "--confirm-test", "--grid", "--out", str(tmp_path)])
+
+
+def test_the_twelve_baseline_found_dev_cases_stay_found_whatever_the_normalizer_says() -> None:
+    """ADR-044 결정 15: 글자가 같으면 무조건 found. 정규화기가 못 찾아도 12건은 그대로다."""
+    from flipfact.eval.allergy_run import NormalizerPredictor, baseline_predictor, load_cases
+    from flipfact.normalize.models import MatchResult
+    from flipfact.personalize.allergy import AllergyPolicy
+
+    class Blind:
+        def match(self, raw: str, alternatives: tuple[str, ...] = ()) -> MatchResult:
+            return MatchResult(raw=raw, ingredient_id=None, stage="none", score=0.0)
+
+    cases = load_cases("dev")
+    found_before = [c for c in cases if c.expected_present and baseline_predictor(c) == "found"]
+    assert len(found_before) == 12
+    predictor = NormalizerPredictor(Blind(), AllergyPolicy(), same=lambda a, b: a == b)
+    assert all(predictor(c).verdict == "found" for c in found_before)

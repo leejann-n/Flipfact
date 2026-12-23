@@ -19,17 +19,39 @@ from collections.abc import Callable
 from dataclasses import asdict, dataclass, field
 from datetime import datetime
 from pathlib import Path
-from typing import Literal
+from typing import Literal, Protocol
 
 from flipfact import config
 from flipfact.eval.allergy_cases import AllergyCase, read_cases
 from flipfact.eval.metrics import wilson_interval
 from flipfact.eval.normalize import configure_utf8_output, current_commit
+from flipfact.normalize.models import MatchResult
 from flipfact.normalize.parser import parse_ingredients
-from flipfact.personalize.allergy import allergy_on_label
+from flipfact.personalize.allergy import (
+    AllergyPolicy,
+    SameIngredient,
+    allergy_on_label,
+    check_allergy,
+)
 
-Verdict = Literal["found", "uncertain", "none"]
-Predictor = Callable[[AllergyCase], Verdict]
+Verdict = Literal["found", "uncertain", "unrecognized", "none"]
+
+
+@dataclass(frozen=True)
+class Prediction:
+    """예측기가 돌려주는 판정과 진단 정보. 문자열만 돌려줘도 된다."""
+
+    verdict: Verdict
+    token_text: str | None = None
+    via: str | None = None
+    note: str = ""
+
+
+class Matcher(Protocol):
+    def match(self, raw: str, alternatives: tuple[str, ...] = ()) -> MatchResult: ...
+
+
+Predictor = Callable[[AllergyCase], "Verdict | Prediction"]
 TARGET_RATE = 0.05  # ADR-044 결정 3: test 미탐률·오탐률 ≤ 5%
 
 
@@ -39,7 +61,172 @@ def baseline_predictor(case: AllergyCase) -> Verdict:
     return "found" if allergy_on_label(case.input, texts) else "none"
 
 
+class _Tok:
+    """성분표 토큰: 글자와 정규화 결과."""
+
+    def __init__(self, text: str, match: MatchResult) -> None:
+        self.text = text
+        self.match = match
+
+
+class _CachedMatcher:
+    """같은 글자는 다시 정규화하지 않는다(8개 설정이 같은 입력·성분표를 반복해서 본다)."""
+
+    def __init__(self, matcher: Matcher) -> None:
+        self._matcher = matcher
+        self._cache: dict[tuple[str, tuple[str, ...]], MatchResult] = {}
+
+    def match(self, raw: str, alternatives: tuple[str, ...] = ()) -> MatchResult:
+        key = (raw, alternatives)
+        if key not in self._cache:
+            self._cache[key] = self._matcher.match(raw, alternatives)
+        return self._cache[key]
+
+
+class NormalizerPredictor:
+    """정규화기로 입력을 마스터 성분에 연결해 판정한다(ADR-044 결정 15). 정규화기는 바꾸지 않는다."""
+
+    def __init__(
+        self,
+        matcher: Matcher,
+        policy: AllergyPolicy,
+        same: Callable[[str, str], bool],
+    ) -> None:
+        self._matcher = matcher if isinstance(matcher, _CachedMatcher) else _CachedMatcher(matcher)
+        self._policy = policy
+        self._same = same
+        self._labels: dict[str, list[_Tok]] = {}
+
+    def _tokens(self, text: str) -> list[_Tok]:
+        if text not in self._labels:
+            self._labels[text] = [
+                _Tok(t.text, self._matcher.match(t.text, t.alternatives))
+                for t in parse_ingredients(text)
+            ]
+        return self._labels[text]
+
+    def __call__(self, case: AllergyCase) -> Prediction:
+        result = check_allergy(
+            case.input,
+            self._tokens(case.ingredient_text),
+            self._matcher,
+            policy=self._policy,
+            same=self._same,
+        )
+        m = result.input_match
+        note = (
+            f"입력→{m.ingredient_id} ({m.stage}, {m.score:.2f}{', 불확실' if m.is_uncertain else ''})"
+            if m is not None and m.ingredient_id
+            else "입력→못 찾음"
+        )
+        return Prediction(result.status, result.token_text, result.via, note)
+
+
 PREDICTORS: dict[str, Predictor] = {"baseline": baseline_predictor}
+
+
+@dataclass(frozen=True)
+class GridConfig:
+    name: str
+    policy: AllergyPolicy
+    use_cas: bool
+    deviations: int  # 기본값(candidates·씀·봄)과 다른 정책의 개수
+
+
+def policy_grid() -> list[GridConfig]:
+    """ADR-044 결정 16의 2×2×2 격자. 기본값 설정이 맨 앞이다."""
+    grid = []
+    for mode in ("candidates", "unrecognized"):
+        for alternatives in (True, False):
+            for cas in (True, False):
+                name = f"{mode}|{'alt' if alternatives else 'noalt'}|{'cas' if cas else 'nocas'}"
+                deviations = (mode != "candidates") + (not alternatives) + (not cas)
+                grid.append(
+                    GridConfig(name, AllergyPolicy(mode, alternatives), cas, deviations)  # type: ignore[arg-type]
+                )
+    return grid
+
+
+@dataclass(frozen=True)
+class GridRow:
+    name: str
+    strict_misses: int
+    silent_misses: int
+    false_alarms: int
+    allowed_false_alarms: int
+    neg_warnings: int
+    deviations: int
+
+
+def select_config(rows: list[GridRow]) -> GridRow:
+    """ADR-044 결정 16의 선택 규칙. 오탐이 허용 건수 이내인 설정만 후보이고, 후보가 없으면 오류다."""
+    candidates = [(i, r) for i, r in enumerate(rows) if r.false_alarms <= r.allowed_false_alarms]
+    if not candidates:
+        raise ValueError("오탐 허용 건수 이내인 설정이 없다")
+    return min(
+        candidates,
+        key=lambda ir: (
+            ir[1].strict_misses,
+            ir[1].silent_misses,
+            ir[1].neg_warnings,
+            ir[1].deviations,
+            ir[1].false_alarms,
+            ir[0],
+        ),
+    )[1]
+
+
+def build_real_normalizer() -> Matcher:
+    """운영과 같은 구성(exact → fuzzy → embedding)이다. 정규화기를 따로 만들지 않는다."""
+    from flipfact.clients.embedding import SentenceTransformerClient
+    from flipfact.normalize.embedding import EmbeddingMatcher
+    from flipfact.normalize.exact import ExactMatcher
+    from flipfact.normalize.fuzzy import FuzzyMatcher
+    from flipfact.normalize.master import MasterTable
+    from flipfact.normalize.pipeline import NormalizationPipeline
+
+    master = MasterTable()
+    embedder = SentenceTransformerClient(config.EMBEDDING_MODEL)
+    return NormalizationPipeline(
+        [ExactMatcher(master), FuzzyMatcher(master), EmbeddingMatcher(master, embedder)]
+    )
+
+
+def run_grid(
+    cases: list[AllergyCase], matcher: Matcher
+) -> "tuple[list[GridRow], dict[str, AllergyScore], GridRow]":
+    cached = _CachedMatcher(matcher)
+    sames = {use: SameIngredient.from_db(config.DB_PATH, use_cas=use) for use in (True, False)}
+    rows: list[GridRow] = []
+    scores: dict[str, AllergyScore] = {}
+    for cfg in policy_grid():
+        result = score(cases, NormalizerPredictor(cached, cfg.policy, sames[cfg.use_cas]))
+        scores[cfg.name] = result
+        rows.append(
+            GridRow(
+                cfg.name,
+                result.misses,
+                result.silent_misses,
+                result.false_alarms,
+                result.allowed_false_alarms,
+                result.neg_warnings,
+                cfg.deviations,
+            )
+        )
+    return rows, scores, select_config(rows)
+
+
+def format_grid(rows: list[GridRow], chosen: GridRow, n_pos: int, n_neg: int) -> str:
+    lines = [
+        f"{'설정':<28}{'엄격 미탐':>12}{'조용한 미탐':>12}{'오탐':>10}{'음성의 경고':>12}",
+    ]
+    for r in rows:
+        mark = "  ← 선택" if r.name == chosen.name else ""
+        lines.append(
+            f"{r.name:<28}{f'{r.strict_misses}/{n_pos}':>12}{f'{r.silent_misses}/{n_pos}':>12}"
+            f"{f'{r.false_alarms}/{n_neg}':>10}{f'{r.neg_warnings}/{n_neg}':>12}{mark}"
+        )
+    return "\n".join(lines)
 
 
 @dataclass
@@ -50,6 +237,9 @@ class AllergyScore:
     false_alarms: int
     uncertain_pos: int
     uncertain_neg: int
+    unrecognized_pos: int
+    unrecognized_neg: int
+    silent_misses: int  # 양성 중 none: 안내 없이 놓침
     miss_rate: float
     false_alarm_rate: float
     miss_ci: tuple[float, float]
@@ -65,6 +255,11 @@ class AllergyScore:
     neighbor_false_alarms: int = 0
     outcomes: list[dict[str, object]] = field(default_factory=list)
 
+    @property
+    def neg_warnings(self) -> int:
+        """음성에 뜬 uncertain·unrecognized 안내(불필요한 경고)."""
+        return self.uncertain_neg + self.unrecognized_neg
+
 
 def _row(counter: Counter) -> dict[str, int]:
     return {k: counter[k] for k in ("pos", "missed", "neg", "false_alarm")}
@@ -75,18 +270,24 @@ def score(cases: list[AllergyCase], predictor: Predictor) -> AllergyScore:
     by_type: dict[str, Counter] = {}
     by_source: dict[str, Counter] = {}
     misses = false_alarms = uncertain_pos = uncertain_neg = 0
+    unrecognized_pos = unrecognized_neg = silent_misses = 0
     neighbor_negatives = neighbor_false_alarms = 0
     n_pos = sum(c.expected_present for c in cases)
     n_neg = len(cases) - n_pos
     for case in cases:
-        verdict = predictor(case)
+        prediction = predictor(case)
+        detail = prediction if isinstance(prediction, Prediction) else Prediction(prediction)
+        verdict = detail.verdict
         wrong = (verdict != "found") if case.expected_present else (verdict == "found")
         if case.expected_present:
             misses += wrong
             uncertain_pos += verdict == "uncertain"
+            unrecognized_pos += verdict == "unrecognized"
+            silent_misses += verdict == "none"
         else:
             false_alarms += wrong
             uncertain_neg += verdict == "uncertain"
+            unrecognized_neg += verdict == "unrecognized"
             if case.neighbor_id:
                 neighbor_negatives += 1
                 neighbor_false_alarms += wrong
@@ -102,6 +303,9 @@ def score(cases: list[AllergyCase], predictor: Predictor) -> AllergyScore:
                 "variant_source": case.variant_source,
                 "expected_present": case.expected_present,
                 "verdict": verdict,
+                "token_text": detail.token_text,
+                "via": detail.via,
+                "note": detail.note,
                 "wrong": bool(wrong),
                 "neighbor_id": case.neighbor_id,
             }
@@ -113,6 +317,9 @@ def score(cases: list[AllergyCase], predictor: Predictor) -> AllergyScore:
         false_alarms=false_alarms,
         uncertain_pos=uncertain_pos,
         uncertain_neg=uncertain_neg,
+        unrecognized_pos=unrecognized_pos,
+        unrecognized_neg=unrecognized_neg,
+        silent_misses=silent_misses,
         miss_rate=misses / n_pos if n_pos else 0.0,
         false_alarm_rate=false_alarms / n_neg if n_neg else 0.0,
         miss_ci=wilson_interval(misses, n_pos) if n_pos else (0.0, 0.0),
@@ -156,7 +363,8 @@ def format_report(split: str, name: str, result: AllergyScore) -> str:
         f"(Wilson 95% {_pct(result.miss_ci[0])}~{_pct(result.miss_ci[1])}, 목표 ≤5% = 허용 {result.allowed_misses}건)",
         f"  오탐 {result.false_alarms}/{result.n_neg} = {_pct(result.false_alarm_rate)} "
         f"(Wilson 95% {_pct(result.false_alarm_ci[0])}~{_pct(result.false_alarm_ci[1])}, 허용 {result.allowed_false_alarms}건)",
-        f"  불확실 안내: 양성 {result.uncertain_pos}건, 음성 {result.uncertain_neg}건 (미탐·오탐에 넣지 않음)",
+        f"  조용한 미탐(none) {result.silent_misses}건 / 안내된 미탐: uncertain {result.uncertain_pos}, unrecognized {result.unrecognized_pos}",
+        f"  음성의 안내(오탐 아님): uncertain {result.uncertain_neg}, unrecognized {result.unrecognized_neg}",
         f"  이웃 성분이 든 음성의 오탐: {result.neighbor_false_alarms}/{result.neighbor_negatives}",
         f"  표기가 글자 비교로 같은 양성(글자 비교도 찾는 것): {result.same_notation_pos}/{result.n_pos}",
         "  유형별 (미탐 = 놓친 양성/양성, 오탐 = 틀린 음성/음성):",
@@ -171,29 +379,48 @@ def main(argv: list[str] | None = None) -> None:
     configure_utf8_output()
     parser = argparse.ArgumentParser(description="알레르기 평가 (ADR-044)")
     parser.add_argument("--split", choices=("dev", "test"), default="dev")
-    parser.add_argument("--predictor", choices=sorted(PREDICTORS), default="baseline")
+    parser.add_argument("--predictor", choices=("baseline", "normalizer"), default="baseline")
+    parser.add_argument(
+        "--grid", action="store_true", help="dev에서 정책 8개를 비교한다(ADR-044 결정 16)"
+    )
     parser.add_argument("--confirm-test", action="store_true", help="test는 보고용 1회만(A6)")
     parser.add_argument("--out", default=str(config.EVAL_RESULTS_DIR / "allergy"))
     args = parser.parse_args(argv)
+    if args.grid and args.split != "dev":
+        raise SystemExit("정책 격자 비교는 dev에서만 한다(튜닝은 dev, ADR-044 결정 9·16).")
     if args.split == "test" and not args.confirm_test:
         raise SystemExit(
             "test는 --confirm-test가 있어야 한다. 튜닝에는 쓰지 않는다(ADR-044 결정 9)."
         )
     cases = load_cases(args.split)
-    result = score(cases, PREDICTORS[args.predictor])
-    print(format_report(args.split, args.predictor, result))
     stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
-    path = Path(args.out) / args.split / f"{stamp}-{args.predictor}.json"
-    path.parent.mkdir(parents=True, exist_ok=True)
-    payload = {
-        "split": args.split,
-        "predictor": args.predictor,
-        "commit": current_commit(),
-        "cases_sha256": hashlib.sha256(
-            "".join(c.model_dump_json() for c in cases).encode("utf-8")
-        ).hexdigest(),
-        **asdict(result),
-    }
+    case_hash = hashlib.sha256(
+        "".join(c.model_dump_json() for c in cases).encode("utf-8")
+    ).hexdigest()
+    base = {"split": args.split, "commit": current_commit(), "cases_sha256": case_hash}
+    out_dir = Path(args.out) / args.split
+    out_dir.mkdir(parents=True, exist_ok=True)
+    if args.grid:
+        rows, scores, chosen = run_grid(cases, build_real_normalizer())
+        n_pos = sum(c.expected_present for c in cases)
+        print(format_grid(rows, chosen, n_pos, len(cases) - n_pos))
+        print(f"선택: {chosen.name}")
+        path = out_dir / f"{stamp}-grid.json"
+        payload = {
+            **base,
+            "predictor": "grid",
+            "chosen": chosen.name,
+            "rows": [asdict(r) for r in rows],
+            "scores": {name: asdict(sc) for name, sc in scores.items()},
+        }
+    else:
+        predictor = PREDICTORS.get(args.predictor) or NormalizerPredictor(
+            build_real_normalizer(), AllergyPolicy(), SameIngredient.from_db(config.DB_PATH)
+        )
+        result = score(cases, predictor)
+        print(format_report(args.split, args.predictor, result))
+        path = out_dir / f"{stamp}-{args.predictor}.json"
+        payload = {**base, "predictor": args.predictor, **asdict(result)}
     path.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(f"결과: {path}")
 
