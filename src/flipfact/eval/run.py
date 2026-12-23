@@ -34,7 +34,7 @@ RUNNERS: dict[str, suites.Runner] = {
     "retrieval": suites.retrieval,
     "ocr": suites.ocr,
 }
-NOT_IMPLEMENTED = {"routine": "Phase 08", "router": "Phase 09"}
+NOT_IMPLEMENTED = {"router": "Phase 09"}
 RESULTS_DIR = config.EVAL_RESULTS_DIR
 
 

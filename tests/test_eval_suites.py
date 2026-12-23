@@ -103,9 +103,16 @@ def test_update_baseline_records_current_values_and_keeps_other_suites(
 
 
 def test_unimplemented_suites_say_which_phase(capsys: pytest.CaptureFixture[str]) -> None:
-    run.main(["--suite", "routine"])
+    run.main(["--suite", "router"])
 
-    assert "미구현 (Phase 08)" in capsys.readouterr().out
+    assert "미구현 (Phase 09)" in capsys.readouterr().out
+
+
+def test_routine_is_not_a_suite() -> None:
+    """루틴 검사는 지표가 아니라 안내 기능이다 (ADR-045)."""
+    assert "routine" not in run.NOT_IMPLEMENTED
+    with pytest.raises(SystemExit):
+        run.main(["--suite", "routine"])
 
 
 def test_all_excludes_report_and_writes_one_json_per_suite(

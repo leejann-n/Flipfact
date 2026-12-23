@@ -12,7 +12,6 @@
 - **누수 방지 단위**: 같은 단위가 dev와 test에 걸치지 않게 나눈다.
   - normalize: 성분표(제품) 단위 (같은 제품의 성분이 양쪽에 들어가지 않게)
   - retrieval: 성분(ingredient) 단위
-  - routine: 시나리오 단위, 규칙별로 층화
   - 그 외 suite: 케이스 단위
 - 튜닝용 코드(`eval/`의 튜닝 스크립트, 노트북)는 dev 로더만 쓴다. test 로더는 `--split test`를 명시했을 때만 동작한다. (완전한 차단이 아니라 실수 방지용이다.)
 - dev와 test 비율은 기본 **6 : 4**. test는 최종 보고와 CI 게이트 비교에만 쓴다.
@@ -27,7 +26,7 @@
 | rules | (a) 별표 원문에서 무작위로 뽑은 항목 80건 (별표 1·2 각 40건, **사람 확인 없음, 독립 검증 아님**, ADR-014) + (b) 실제 제품 성분표 30개 (**규제정보 API로 후보 생성, 후보 토큰만 사람 확인**, ADR-014). 파싱 결과로 만든 합성 케이스는 단위 테스트용 보조일 뿐 지표에 넣지 않는다 | recall, precision (a)/(b) 따로 + 합산 | test recall 100% | recall < 100% 이면 실패 |
 | retrieval | 질문 → 정답 청크 쌍 50개 (`retrieval_gold.jsonl`), 성분 단위 분할 | Recall@k, MRR | test Recall@5 ≥ 90% | -3%p 하락 시 실패 |
 | report | 제품+프로필 시나리오 30개 (`report_cases.jsonl`) | 근거 충실도, 금지 성분 언급 누락 여부, 가드레일 준수 | test 충실도 ≥ 95% | 경고만 (LLM 비용) |
-| routine | 루틴 시나리오 40개 (`routine_cases.jsonl`), 규칙별 층화 분할 | 충돌 탐지 precision/recall | test ≥ 95% | 하락 시 실패 |
+| routine | **평가셋 없음** (ADR-045: 지표가 아닌 안내 기능, 측정 전에 제외). 규칙별 동작은 `tests/test_routine_checker.py`가 고정 | - | - | - |
 | ocr | 실제 제품 사진 30장(dev 17/test 13) + 합성 30장, 정답은 사람 미확인 교차 실버 라벨 | 성분 단위 F1(실사진·합성 분리), CER, 환각 수, 지연, 장당 비용 | 비교 실험용. 채택 b, test 실사진 F1 0.977 (표: `assets/06_ocr_comparison.md`) | 없음(게이트 제외, 유료 호출) |
 | router | 발화 → 의도 라벨 60개 | accuracy, 혼동 행렬 | test ≥ 95% | 경고만 |
 
