@@ -35,6 +35,12 @@ UPLOAD_KEY = "wd_upload"
 # 불러올 때마다 올린다. 반응 위젯 키에 넣어 브라우저에 남은 옛 값이 불러온 값을 덮어쓰지 않게 한다
 GENERATION_KEY = "wd_generation"
 STORAGE_NOTICE = "화장대는 서버에 저장하지 않습니다. 새로고침하면 사라지니 파일로 내보내 두세요."
+# 처음 온 사람이 파일부터 넣어야 하는 것으로 읽지 않게, 담는 방법을 먼저 알린다
+START_GUIDE = (
+    "처음이라면 파일은 필요 없습니다. '직접 분석' 탭에서 성분표를 분석한 뒤, "
+    "결과 아래의 '내 화장대에 추가'를 열어 제품을 담으세요."
+)
+FILES_LABEL = "파일로 내보내기·불러오기 (전에 내보낸 화장대가 있다면 불러오세요)"
 TYPE_LABELS = {
     ProductType.LEAVE_ON_SKIN: "바르고 두는 피부 제품(토너·세럼·크림)",
     ProductType.RINSE_OFF_SKIN: "씻어내는 피부 제품(클렌저·팩)",
@@ -159,6 +165,8 @@ def _with_profile() -> Wardrobe | None:
 
 def render(service) -> None:  # type: ignore[no-untyped-def]
     """`service`는 `check(wardrobe)`가 있는 것(직접 모드의 서비스 또는 HTTP 클라이언트)."""
+    if not current().products:
+        st.info(START_GUIDE)
     st.info(STORAGE_NOTICE)
     wardrobe = _with_profile()
     if wardrobe is None:
@@ -171,7 +179,6 @@ def render(service) -> None:  # type: ignore[no-untyped-def]
     _product_list(wardrobe)
     st.caption(ROUTINE_SCOPE_NOTE)
     if not wardrobe.products:
-        st.caption("'직접 분석' 탭에서 성분표를 분석하면 제품을 담을 수 있습니다.")
         return
     report = _report(service, wardrobe)
     if report is not None:
@@ -179,7 +186,7 @@ def render(service) -> None:  # type: ignore[no-untyped-def]
 
 
 def _files(wardrobe: Wardrobe) -> None:
-    with st.expander("파일로 내보내기·불러오기"):
+    with st.expander(FILES_LABEL):
         st.download_button(
             "내보내기",
             export_wardrobe(wardrobe),

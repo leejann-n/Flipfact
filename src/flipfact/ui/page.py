@@ -55,6 +55,8 @@ BAD_API_URL_MESSAGE = (
 )
 USAGE_UNKNOWN_MESSAGE = "남은 횟수를 불러오지 못했습니다."
 RESULT_KEY = "live_result"
+# "새로 입력"을 누를 때마다 올린다. 파일 업로더는 값을 비울 수 없어 키를 바꿔 새로 만든다
+RESET_KEY = "live_reset_count"
 
 
 class UiRuntime(Protocol):
@@ -251,7 +253,9 @@ def _live_inputs(runtime: UiRuntime, sid: str) -> None:
         st.warning("이 환경에서는 사진 분석을 쓸 수 없습니다. 성분표를 글자로 붙여 넣어 주세요.")
     else:
         upload = st.file_uploader(
-            "성분표 사진", type=["jpg", "jpeg", "png", "webp"], key="live_photo"
+            "성분표 사진",
+            type=["jpg", "jpeg", "png", "webp"],
+            key=f"live_photo_{st.session_state.get(RESET_KEY, 0)}",
         )
         photo = upload.getvalue() if upload is not None else None
         st.caption(PHOTO_NOTICE)
@@ -273,7 +277,19 @@ def _live_inputs(runtime: UiRuntime, sid: str) -> None:
             mode="full" if runtime.llm_enabled else "deterministic",
         )
         st.session_state[RESULT_KEY] = _analyze(runtime, request, sid)
+    st.button("새로 입력", key="live_reset", on_click=_reset_live)
     _show_usage(usage_box, runtime, sid)
+
+
+def _reset_live() -> None:
+    """다음 제품을 넣게 성분표·사진·결과를 비운다.
+
+    임신·수유 체크와 알레르기는 제품이 아니라 사용자에 대한 정보라 남긴다. 지우면 다음 분석에서
+    알레르기 확인이 말없이 빠진다. 남은 횟수와 화장대도 그대로다.
+    """
+    st.session_state["live_text"] = ""
+    st.session_state.pop(RESULT_KEY, None)
+    st.session_state[RESET_KEY] = st.session_state.get(RESET_KEY, 0) + 1
 
 
 def _show_usage(box, runtime: UiRuntime, sid: str) -> None:  # type: ignore[no-untyped-def]

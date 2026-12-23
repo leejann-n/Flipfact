@@ -19,7 +19,8 @@ from flipfact.personalize.wardrobe import (
 )
 from flipfact.service.models import Profile
 from flipfact.ui import wardrobe_tab
-from test_ui_page import make_runtime, script, texts
+from flipfact.ui.page import RESULT_KEY
+from test_ui_page import make_runtime, position, script, texts
 from test_wardrobe_service import big, product, service
 
 
@@ -205,3 +206,70 @@ def test_allergy_field_is_split_the_same_way_in_the_tab(runtime) -> None:  # typ
     at.text_input(key="live_allergies").set_value("1,2-헥산다이올, 리모넨").run()
     shown = body(at)
     assert "1,2-헥산다이올" in shown and "‘1’" not in shown and "'1'" not in shown
+
+
+def test_empty_wardrobe_starts_with_how_to_add(runtime) -> None:  # type: ignore[no-untyped-def]
+    at = start(runtime)
+    guide = position(at, wardrobe_tab.START_GUIDE)
+    assert guide < position(at, wardrobe_tab.STORAGE_NOTICE)
+    assert (
+        "직접 분석" in wardrobe_tab.START_GUIDE and "내 화장대에 추가" in wardrobe_tab.START_GUIDE
+    )
+
+
+def test_start_guide_disappears_once_a_product_exists(runtime) -> None:  # type: ignore[no-untyped-def]
+    assert wardrobe_tab.START_GUIDE not in body(start(runtime, AHA))
+
+
+def test_import_section_says_when_to_use_it(runtime) -> None:  # type: ignore[no-untyped-def]
+    labels = [e.label for e in start(runtime).expander]
+    assert any("전에 내보낸 화장대가 있다면 불러오세요" in label for label in labels)
+
+
+def analyzed(runtime) -> AppTest:  # type: ignore[no-untyped-def]
+    at = start(runtime, AHA)
+    at.checkbox(key="live_pregnant").check()
+    at.text_input(key="live_allergies").set_value("리모넨")
+    at.text_area(key="live_text").set_value(TEXT)
+    return at.button(key="live_run").click().run()
+
+
+def usage_caption(at: AppTest) -> str:
+    return next(t for t in texts(at.caption) if t.startswith("오늘 남은 분석"))
+
+
+def test_reset_clears_input_and_result_only(runtime) -> None:  # type: ignore[no-untyped-def]
+    at = analyzed(runtime)
+    at.text_input(key="wd_new_name").set_value("앞 제품")
+    before = usage_caption(at)
+
+    at.button(key="live_reset").click().run()
+
+    assert at.text_area(key="live_text").value == ""
+    assert RESULT_KEY not in at.session_state or at.session_state[RESULT_KEY] is None
+    assert not any(e.label == "내 화장대에 추가" for e in at.expander)
+    assert at.checkbox(key="live_pregnant").value is True
+    assert at.text_input(key="live_allergies").value == "리모넨"
+    assert usage_caption(at) == before
+    assert at.session_state[wardrobe_tab.STATE_KEY].products == AHA.products
+
+
+def test_next_product_form_starts_empty_after_reset(runtime) -> None:  # type: ignore[no-untyped-def]
+    at = analyzed(runtime)
+    at.text_input(key="wd_new_name").set_value("앞 제품").run()
+    at.button(key="live_reset").click().run()
+    at.text_area(key="live_text").set_value(TEXT)
+    at.button(key="live_run").click().run()
+
+    assert at.text_input(key="wd_new_name").value == ""
+
+
+def test_reset_makes_a_new_photo_uploader(runtime) -> None:  # type: ignore[no-untyped-def]
+    """업로더의 값은 코드로 비울 수 없어 새 위젯으로 바꾼다."""
+    runtime.photo_enabled = True
+    at = start(runtime)
+    at.radio(key="input_mode").set_value("사진").run()
+    before = at.get("file_uploader")[0].proto.id
+    at.button(key="live_reset").click().run()
+
+    assert at.get("file_uploader")[0].proto.id != before
