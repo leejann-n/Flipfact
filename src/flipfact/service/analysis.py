@@ -11,7 +11,7 @@ from __future__ import annotations
 import io
 import re
 import uuid
-from collections.abc import Iterator
+from collections.abc import Iterable, Iterator
 from dataclasses import dataclass, replace
 
 from PIL import Image, ImageOps, UnidentifiedImageError
@@ -174,6 +174,12 @@ def _squash(name: str) -> str:
     return re.sub(r"[^0-9a-z가-힣]", "", name.casefold())
 
 
+def allergy_on_label(allergy: str, token_texts: Iterable[str]) -> bool:
+    """알레르기 이름이 성분표 토큰과 글자가 같은가(대소문자·공백·기호 무시). 별칭은 못 찾는다."""
+    key = _squash(allergy)
+    return bool(key) and any(_squash(text) == key for text in token_texts)
+
+
 def profile_notes(profile: Profile, analysis: Analysis) -> list[str]:
     """프로필 안내 문장. 코드가 만들며 의학적 판단이 아니다. 알레르기는 이름이 같은 것만 찾는다."""
     notes: list[str] = []
@@ -181,9 +187,9 @@ def profile_notes(profile: Profile, analysis: Analysis) -> list[str]:
         notes.append(NOTICES["임신·수유"])
     if profile.allergies:
         notes.append(ALLERGY_SCOPE_NOTE)
-    on_label = {_squash(t.text) for t in analysis.tokens}
+    texts = [t.text for t in analysis.tokens]
     for allergy in profile.allergies:
-        if _squash(allergy) in on_label:
+        if allergy_on_label(allergy, texts):
             notes.append(f"내가 표시한 '{allergy}'이(가) 성분표에 있다.")
         else:
             notes.append(
