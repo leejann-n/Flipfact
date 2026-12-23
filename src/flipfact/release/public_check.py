@@ -50,9 +50,15 @@ SECRET_PATTERNS: dict[str, str] = {
 # 경로와 값이 **둘 다** 같을 때만 건너뛴다.
 # 다른 파일의 같은 값, 같은 파일의 다른 값, 더 긴 값은 그대로 보고한다.
 # 늘리려면 이유를 적고 테스트(`test_public_release_check.py`)의 "한 쌍뿐" 단언도 함께 본다.
+# 두 번째 쌍(b25b538): API 오류 안내 테스트가 "키가 화면·응답에 새지 않는다"를 확인하려고 넣은
+# 가짜 키가 `anthropic` 패턴에 걸린다. 실제 키가 아니다(`.env`의 값과 다른 것을 확인, 2026-12-23).
+# 이미 공개 이력에 있어 같은 방식으로 처리하고, 파일의 값은 패턴에 걸리지 않게 바꿨다.
 # 값 전체를 한 줄에 쓰면 점검기가 이 파일을 비밀 값으로 읽으므로 나눠서 적는다.
 KNOWN_FAKE_SECRETS: frozenset[tuple[str, str]] = frozenset(
-    {("tests/test_bundle_download.py", 'SECRET = "' + "ghp_" + "SECRET_TOKEN_VALUE_123")}
+    {
+        ("tests/test_bundle_download.py", 'SECRET = "' + "ghp_" + "SECRET_TOKEN_VALUE_123"),
+        ("tests/test_llm_outage.py", "sk-ant-" + "api03-SECRETSECRETSECRET"),
+    }
 )
 
 

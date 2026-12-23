@@ -29,7 +29,7 @@ from flipfact.service.guarded import GuardedAnalysis
 from flipfact.service.limits import KST, UsageLimiter, UsageLimits
 from flipfact.service.models import AnalysisRequest
 
-SECRET_KEY = "sk-ant-api03-SECRETSECRETSECRET"
+SECRET_KEY = "sk-ant-fake-test"
 SECRET_BODY = "your credit balance is too low (본문 속 문구)"
 MSGS = [LLMMessage(role="user", content="질문")]
 REQUEST = httpx2.Request("POST", "https://api.anthropic.com/v1/messages")
