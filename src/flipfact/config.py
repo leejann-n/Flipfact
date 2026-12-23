@@ -404,6 +404,15 @@ SERVICE_LEDGER_PATH = Path(
 SERVICE_LEDGER_ECHO_PREFIX = (
     "[ledger] "  # 표준 출력에도 같은 줄을 남긴다(배포 환경은 파일이 사라진다)
 )
+# 시작 로그 한 줄 (observability/startup.py). 배포 환경 로그에서 시작 시간·메모리를 읽는다
+STARTUP_LOG_PREFIX = "[startup] "
+STARTUP_DATA_STATUSES = (
+    "already",
+    "installed",
+    "local",
+    "skipped",
+)  # deploy/startup.prepare_data의 결과
+STARTUP_PROC_STATUS_PATH = Path("/proc/self/status")  # 리눅스에서 메모리(RSS)를 읽는 곳
 SERVICE_LEDGER_OFF = "off"  # FLIPFACT_COST_LEDGER 값이 이것이면 파일 기록을 끈다
 SERVICE_DAY_UTC_OFFSET_HOURS = 9  # 하루의 경계는 KST 자정 (한국은 서머타임이 없다)
 
