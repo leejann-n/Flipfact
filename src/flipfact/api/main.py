@@ -71,6 +71,7 @@ def create_app(runtime: Runtime | None = None) -> FastAPI:
     async def health(request: Request) -> HealthResponse:
         runtime = rt(request)
         return HealthResponse(
+            wardrobe_enabled=runtime.wardrobe is not None,
             llm_enabled=runtime.llm_enabled,
             photo_enabled=runtime.photo_enabled,
             data=runtime.data_info,

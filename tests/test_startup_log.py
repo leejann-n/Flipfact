@@ -169,7 +169,11 @@ def _patch_runtime(monkeypatch: pytest.MonkeyPatch, prepare) -> None:  # type: i
     )
     monkeypatch.setattr(rt.config, "get_settings", lambda: settings)
     monkeypatch.setattr(rt, "prepare_data", prepare)
-    monkeypatch.setattr(rt, "build_agent_deps", lambda *a: SimpleNamespace(checker=None))
+    monkeypatch.setattr(
+        rt,
+        "build_agent_deps",
+        lambda *a: SimpleNamespace(checker=None, normalizer=None, same_ingredient=None),
+    )
     monkeypatch.setattr(rt, "SqliteIngredientReader", _FakeReader)
     monkeypatch.setattr(rt, "make_service_factory", lambda *a, **k: None)
 

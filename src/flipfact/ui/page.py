@@ -31,6 +31,7 @@ from flipfact.service.models import (
     ResultEvent,
 )
 from flipfact.ui import html as ui_html
+from flipfact.ui import wardrobe_tab
 from flipfact.ui.theme import build_css
 from flipfact.ui.view import ReportView, build_report_view
 
@@ -118,11 +119,16 @@ def run(runtime: UiRuntime | None = None) -> None:
     st.html(f"<style>{build_css()}</style>")
     _header()
     runtime = runtime or _load_runtime()
-    demo_tab, live_tab = st.tabs(["예시 보기", "직접 분석"])
+    names = ["예시 보기", "직접 분석"]
+    has_wardrobe = getattr(runtime, "wardrobe", None) is not None
+    demo_tab, live_tab, *mine = st.tabs(names + (["내 화장대"] if has_wardrobe else []))
     with demo_tab:
         _demo_tab(runtime.data_info)
     with live_tab:
         _live_tab(runtime)
+    if has_wardrobe:
+        with mine[0]:
+            wardrobe_tab.render(runtime.wardrobe)
     _footer(runtime.data_info)
 
 
@@ -227,6 +233,8 @@ def _live_tab(runtime: UiRuntime) -> None:
     result = st.session_state.get(RESULT_KEY)
     if result is not None:
         _show_result(result)
+        if getattr(runtime, "wardrobe", None) is not None:
+            wardrobe_tab.register_form(result)
 
 
 def _live_inputs(runtime: UiRuntime, sid: str) -> None:

@@ -70,5 +70,5 @@ def build_remote_runtime(client: FlipFactApiClient) -> RemoteRuntime:
         data_info=health.data,
         llm_enabled=health.llm_enabled,
         photo_enabled=health.photo_enabled,
-        wardrobe=RemoteWardrobe(client),
+        wardrobe=RemoteWardrobe(client) if health.wardrobe_enabled else None,
     )

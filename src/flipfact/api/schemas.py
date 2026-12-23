@@ -50,6 +50,7 @@ class AnalyzeResponse(BaseModel):
 
 
 class HealthResponse(BaseModel):
+    wardrobe_enabled: bool = False
     status: Literal["ok"] = "ok"
     llm_enabled: bool
     photo_enabled: bool
