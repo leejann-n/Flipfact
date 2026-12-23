@@ -6,12 +6,14 @@
 
 from __future__ import annotations
 
+from dataclasses import dataclass
 from enum import StrEnum
 from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_validator
 
 from flipfact import config
+from flipfact.normalize.models import MatchResult
 from flipfact.service.models import Profile
 
 
@@ -102,3 +104,17 @@ def import_wardrobe(data: bytes) -> Wardrobe:
         raise WardrobeError(
             "화장대 파일을 읽을 수 없습니다. 이 화면에서 내보낸 파일인지 확인해 주세요."
         ) from None
+
+
+@dataclass(frozen=True)
+class Token:
+    """제품의 성분 이름 하나와 정규화 결과."""
+
+    text: str
+    match: MatchResult
+
+
+@dataclass(frozen=True)
+class AnalyzedProduct:
+    product: Product
+    tokens: list[Token]
