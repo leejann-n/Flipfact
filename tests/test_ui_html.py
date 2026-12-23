@@ -472,8 +472,8 @@ def test_the_legend_explains_the_asterisk_only_when_the_label_shows_one() -> Non
     with_star = ui.label_html([_limit_token("소르빅애씨드", condition=True)], "demo")
     without = ui.label_html([_limit_token("토코페롤", condition=False)], "demo")
 
-    assert "* 조건이 있는 한도, 카드에서 확인" in plain(with_star)
-    assert "조건이 있는 한도" not in plain(without)
+    assert "* 한도에 덧붙은 설명이 있음, 카드에서 확인" in plain(with_star)
+    assert "덧붙은 설명" not in plain(without)
     assert "형광펜 = " in plain(with_star)  # 기존 범례는 그대로
 
 

@@ -17,7 +17,7 @@ from flipfact.ui.view import CardView, LabelToken, RuleView, SummaryView, front_
 
 LEGEND = "형광펜 = 고시 별표에 해당하는 성분(누르면 카드가 뒤집힙니다) · 점선 = 검사하지 못한 성분"
 LEGEND_CONDITION = (
-    "* 조건이 있는 한도, 카드에서 확인"  # 라벨에 * 가 하나라도 있을 때만 범례에 붙인다
+    "* 한도에 덧붙은 설명이 있음, 카드에서 확인"  # 라벨에 * 가 하나라도 있을 때만 범례에 붙인다
 )
 CONDITION_MARK = "*"
 CERTAINTY_TITLE = (
