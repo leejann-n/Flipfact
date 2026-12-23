@@ -1,0 +1,65 @@
+# 통념 체크 (ADR-045 결정 5). "근거를 못 찾았다"의 조사 범위를 함께 남긴다.
+myths:
+  - id: vitamin_c_retinol
+    groups: [vitamin_c, retinol]
+    claim: "비타민C와 레티놀은 함께 쓰지 말아야 한다"
+    checked_on: 2026-12-23
+    searched:
+      - title: "화장품 사용할 때의 주의사항 및 알레르기 유발성분 표시에 관한 규정 별표 1"
+        url: "https://www.law.go.kr/LSW/admRulLsInfoP.do?admRulSeq=2100000283642"
+        how: "원문 PDF에서 해당 조합·시간대 문구가 없음을 확인"
+      - title: "화장품법 시행규칙 별표 3"
+        url: "https://www.law.go.kr/LSW/flDownload.do?flSeq=171852075"
+        how: "원문 PDF에서 해당 문구가 없음을 확인"
+      - title: "미국피부과학회 각질 제거 안내"
+        url: "https://www.aad.org/public/everyday-care/skin-care-secrets/routine/safely-exfoliate-at-home"
+        how: "원문 페이지 확인, 해당 문구 없음"
+      - title: "미국피부과학회 여드름 치료 안내"
+        url: "https://www.aad.org/public/diseases/acne/derm-treat/treat"
+        how: "원문 페이지 확인, 비타민C 언급 없음"
+      - title: "대한피부과학회 자료"
+        how: "웹 검색만 했고 사이트를 직접 뒤지지 않음. 공식 지침을 찾지 못함"
+      - title: "영어 웹 검색(학회·공공기관 안내)"
+        how: "검색 결과가 블로그·판매처 글뿐이었음. 논문 데이터베이스를 체계적으로 찾지 않음"
+  - id: vitamin_c_niacinamide
+    groups: [vitamin_c, niacinamide]
+    claim: "비타민C와 나이아신아마이드는 함께 쓰지 말아야 한다"
+    checked_on: 2026-12-23
+    searched:
+      - title: "화장품 사용할 때의 주의사항 및 알레르기 유발성분 표시에 관한 규정 별표 1"
+        url: "https://www.law.go.kr/LSW/admRulLsInfoP.do?admRulSeq=2100000283642"
+        how: "원문 PDF에서 해당 조합·시간대 문구가 없음을 확인"
+      - title: "화장품법 시행규칙 별표 3"
+        url: "https://www.law.go.kr/LSW/flDownload.do?flSeq=171852075"
+        how: "원문 PDF에서 해당 문구가 없음을 확인"
+      - title: "미국피부과학회 각질 제거 안내"
+        url: "https://www.aad.org/public/everyday-care/skin-care-secrets/routine/safely-exfoliate-at-home"
+        how: "원문 페이지 확인, 해당 문구 없음"
+      - title: "미국피부과학회 여드름 치료 안내"
+        url: "https://www.aad.org/public/diseases/acne/derm-treat/treat"
+        how: "원문 페이지 확인, 비타민C 언급 없음"
+      - title: "대한피부과학회 자료"
+        how: "웹 검색만 했고 사이트를 직접 뒤지지 않음. 공식 지침을 찾지 못함"
+      - title: "영어 웹 검색(학회·공공기관 안내)"
+        how: "검색 결과가 블로그·판매처 글뿐이었음. 논문 데이터베이스를 체계적으로 찾지 않음"
+  - id: vitamin_c_morning
+    groups: [vitamin_c]
+    claim: "비타민C는 아침에 써야 한다"
+    checked_on: 2026-12-23
+    searched:
+      - title: "화장품 사용할 때의 주의사항 및 알레르기 유발성분 표시에 관한 규정 별표 1"
+        url: "https://www.law.go.kr/LSW/admRulLsInfoP.do?admRulSeq=2100000283642"
+        how: "원문 PDF에서 해당 조합·시간대 문구가 없음을 확인"
+      - title: "화장품법 시행규칙 별표 3"
+        url: "https://www.law.go.kr/LSW/flDownload.do?flSeq=171852075"
+        how: "원문 PDF에서 해당 문구가 없음을 확인"
+      - title: "미국피부과학회 각질 제거 안내"
+        url: "https://www.aad.org/public/everyday-care/skin-care-secrets/routine/safely-exfoliate-at-home"
+        how: "원문 페이지 확인, 해당 문구 없음"
+      - title: "미국피부과학회 여드름 치료 안내"
+        url: "https://www.aad.org/public/diseases/acne/derm-treat/treat"
+        how: "원문 페이지 확인, 비타민C 언급 없음"
+      - title: "대한피부과학회 자료"
+        how: "웹 검색만 했고 사이트를 직접 뒤지지 않음. 공식 지침을 찾지 못함"
+      - title: "영어 웹 검색(학회·공공기관 안내)"
+        how: "검색 결과가 블로그·판매처 글뿐이었음. 논문 데이터베이스를 체계적으로 찾지 않음"
