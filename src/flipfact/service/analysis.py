@@ -9,9 +9,8 @@
 from __future__ import annotations
 
 import io
-import re
 import uuid
-from collections.abc import Iterable, Iterator
+from collections.abc import Iterator
 from dataclasses import dataclass, replace
 
 from PIL import Image, ImageOps, UnidentifiedImageError
@@ -21,6 +20,7 @@ from flipfact.agent.graph import AgentDeps, build_graph
 from flipfact.agent.guardrails import NOTICES
 from flipfact.agent.models import AnalysisReport
 from flipfact.analyze import Analysis
+from flipfact.personalize.allergy import allergy_on_label
 from flipfact.service.models import (
     AnalysisRequest,
     InvalidRequestError,
@@ -167,17 +167,6 @@ def _check_profile(profile: Profile) -> None:
             f"알레르기 성분은 {config.SERVICE_MAX_ALLERGIES}개, 이름은 "
             f"{config.SERVICE_MAX_ALLERGY_CHARS}자 이하로 적어 주세요.",
         )
-
-
-def _squash(name: str) -> str:
-    """대소문자·공백·기호를 무시하고 비교하려고 글자와 숫자만 남긴다."""
-    return re.sub(r"[^0-9a-z가-힣]", "", name.casefold())
-
-
-def allergy_on_label(allergy: str, token_texts: Iterable[str]) -> bool:
-    """알레르기 이름이 성분표 토큰과 글자가 같은가(대소문자·공백·기호 무시). 별칭은 못 찾는다."""
-    key = _squash(allergy)
-    return bool(key) and any(_squash(text) == key for text in token_texts)
 
 
 def profile_notes(profile: Profile, analysis: Analysis) -> list[str]:

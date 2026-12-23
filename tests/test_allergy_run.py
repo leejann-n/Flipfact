@@ -8,7 +8,7 @@ import pytest
 from flipfact.eval import allergy_run
 from flipfact.eval.allergy_cases import AllergyCase, CaseToken
 from flipfact.eval.allergy_run import baseline_predictor, score
-from flipfact.service.analysis import allergy_on_label
+from flipfact.personalize.allergy import allergy_on_label
 
 
 def case(

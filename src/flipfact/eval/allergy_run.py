@@ -26,7 +26,7 @@ from flipfact.eval.allergy_cases import AllergyCase, read_cases
 from flipfact.eval.metrics import wilson_interval
 from flipfact.eval.normalize import configure_utf8_output, current_commit
 from flipfact.normalize.parser import parse_ingredients
-from flipfact.service.analysis import allergy_on_label
+from flipfact.personalize.allergy import allergy_on_label
 
 Verdict = Literal["found", "uncertain", "none"]
 Predictor = Callable[[AllergyCase], Verdict]
