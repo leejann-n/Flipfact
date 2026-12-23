@@ -142,6 +142,11 @@ PRODUCTS_RAW_DIR = RAW_DATA_DIR / "products"
 # 정규화 평가셋 dev/test 분할(성분표 단위, 언어·브랜드 층화). 시드는 결과를 보기 전에 고정한다.
 NORMALIZE_SPLIT_SEED = 20261216
 NORMALIZE_TEST_FRACTION = 0.4  # dev:test = 6:4
+
+# 알레르기 평가셋 (ADR-044). 시드는 정규화 평가·스트레스와 다르다.
+ALLERGY_SPLIT_SEED = 20261224
+ALLERGY_TEST_FRACTION = 0.4  # dev:test = 6:4
+ALLERGY_GROUP_NAMES = ("향료",)  # 성분 하나가 아니라 군을 가리키는 이름은 평가 범위 밖이다
 NORMALIZE_EVAL_DIR = Path("data/eval")
 PRODUCT_REVIEW_PATH = Path("data/manual/product_review.csv")
 
