@@ -80,3 +80,15 @@ def test_error_message_does_not_echo_file(sample: Wardrobe) -> None:
     with pytest.raises(WardrobeError) as error:
         import_wardrobe(b'{"secret_allergy_name": 1}')
     assert "secret_allergy_name" not in str(error.value)
+
+
+def test_largest_exportable_wardrobe_imports_back() -> None:
+    """상한까지 채운 화장대를 내보낸 파일은 다시 불러올 수 있어야 한다."""
+    names = ["가" * config.WARDROBE_MAX_INGREDIENT_CHARS] * config.WARDROBE_MAX_INGREDIENTS
+    full = Wardrobe(
+        products=[
+            product(f"p{i}", name="가" * config.WARDROBE_MAX_NAME_CHARS, ingredients=names)
+            for i in range(config.WARDROBE_MAX_PRODUCTS)
+        ]
+    )
+    assert import_wardrobe(export_wardrobe(full).encode()) == full

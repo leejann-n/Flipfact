@@ -15,6 +15,7 @@ from starlette.requests import Request
 from flipfact import config
 from flipfact.api.errors import ApiError
 from flipfact.api.schemas import TextAnalyzeBody
+from flipfact.personalize.wardrobe import Wardrobe, WardrobeError, import_wardrobe
 from flipfact.service.models import AnalysisRequest, Profile
 
 # 업로드 파일이 이 크기 이하면 메모리에 둔다(요청 전체 상한이 이미 이 값 안이다).
@@ -46,6 +47,21 @@ def _check_length(request: Request, content_type: str) -> None:
     )
     if int(length) > limit:
         raise ApiError(413, "request_too_large", "요청이 너무 크다.")
+
+
+async def read_wardrobe(request: Request) -> Wardrobe:
+    content_type = request.headers.get("content-type", "").split(";")[0].strip().lower()
+    if content_type != "application/json":
+        raise ApiError(415, "unsupported_media_type", "application/json으로 보내 주세요.")
+    length = request.headers.get("content-length")
+    if length is None or not length.isdigit():
+        raise ApiError(411, "length_required", "Content-Length가 필요하다.")
+    if int(length) > config.WARDROBE_MAX_FILE_BYTES:
+        raise ApiError(413, "request_too_large", "요청이 너무 크다.")
+    try:
+        return import_wardrobe(await request.body())
+    except WardrobeError as error:  # 메시지에는 파일 내용이 없다
+        raise ApiError(422, "invalid_wardrobe", str(error)) from None
 
 
 async def read_analysis_request(request: Request) -> AnalysisRequest:

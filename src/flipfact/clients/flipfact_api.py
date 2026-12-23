@@ -18,6 +18,7 @@ from pydantic import ValidationError
 
 from flipfact import config
 from flipfact.api.schemas import AnalyzeResponse, ErrorResponse, HealthResponse, UsageOut
+from flipfact.personalize.wardrobe import Wardrobe, export_wardrobe
 from flipfact.service.limits import LimitExceededError
 from flipfact.service.models import (
     AnalysisRequest,
@@ -25,6 +26,7 @@ from flipfact.service.models import (
     ProgressEvent,
     ResultEvent,
 )
+from flipfact.service.wardrobe import WardrobeReport
 
 SESSION_HEADER = "X-Session-Id"
 UNAVAILABLE_MESSAGE = "분석 서버에 연결하지 못했거나 응답을 읽지 못했다."
@@ -63,6 +65,17 @@ class FlipFactApiClient:
         usage = self._parse(UsageOut, response)
         self.last_usage = usage
         return usage
+
+    # ---- 화장대 ----
+
+    def check_wardrobe(self, wardrobe: Wardrobe) -> WardrobeReport:
+        response = self._send(
+            "POST",
+            "/wardrobe/check",
+            content=export_wardrobe(wardrobe).encode(),
+            headers={"content-type": "application/json"},
+        )
+        return self._parse(WardrobeReport, response)
 
     # ---- 분석 ----
 

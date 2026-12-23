@@ -5,6 +5,7 @@
 - GET  /ingredients/{id} 성분 마스터와 해당 규정(근거 source_id 포함)
 - GET  /health           상태와 데이터 기준일
 - GET  /usage            남은 횟수(세션 헤더가 있으면 세션 몫도). 횟수를 쓰지 않는다
+- POST /wardrobe/check   화장대 JSON → 루틴 안내·통념 체크·반응 기록. 저장하지 않는다
 
 세션은 `X-Session-Id` 헤더로 구분한다(없으면 세션 한도 없이 하루 한도만).
 서버가 세션을 발급하지 않는다.
@@ -22,12 +23,13 @@ from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import StreamingResponse
 
 from flipfact.api.errors import ApiError, error_event_data, logger, register_error_handlers
-from flipfact.api.requests import read_analysis_request, session_id_from
+from flipfact.api.requests import read_analysis_request, read_wardrobe, session_id_from
 from flipfact.api.schemas import AnalyzeResponse, HealthResponse, UsageOut
 from flipfact.service.guarded import GuardedAnalysis
 from flipfact.service.ingredients import DataInfo, IngredientDetail
 from flipfact.service.limits import UsageLimiter
 from flipfact.service.models import ProgressEvent, ResultEvent
+from flipfact.service.wardrobe import WardrobeReport, WardrobeService
 
 
 class IngredientReader(Protocol):
@@ -44,6 +46,7 @@ class Runtime:
     data_info: DataInfo | None
     llm_enabled: bool
     photo_enabled: bool
+    wardrobe: WardrobeService | None = None
 
 
 def create_app(runtime: Runtime | None = None) -> FastAPI:
@@ -96,6 +99,13 @@ def create_app(runtime: Runtime | None = None) -> FastAPI:
             media_type="text/event-stream",
             headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
         )
+
+    @app.post("/wardrobe/check", response_model=WardrobeReport)
+    async def wardrobe_check(request: Request) -> WardrobeReport:
+        service = rt(request).wardrobe
+        if service is None:
+            raise ApiError(503, "wardrobe_unavailable", "이 서버에서는 화장대를 쓸 수 없습니다.")
+        return await run_in_threadpool(service.check, await read_wardrobe(request))
 
     @app.get("/ingredients/{ingredient_id}")
     async def ingredient(ingredient_id: str, request: Request) -> IngredientDetail:

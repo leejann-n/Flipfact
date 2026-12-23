@@ -11,8 +11,10 @@ from dataclasses import dataclass
 
 from flipfact.api.schemas import UsageOut
 from flipfact.clients.flipfact_api import FlipFactApiClient
+from flipfact.personalize.wardrobe import Wardrobe
 from flipfact.service.ingredients import DataInfo
 from flipfact.service.models import AnalysisRequest, ProgressEvent, ResultEvent
+from flipfact.service.wardrobe import WardrobeReport
 
 
 class RemoteAnalysis:
@@ -33,6 +35,14 @@ class RemoteAnalysis:
         return result
 
 
+class RemoteWardrobe:
+    def __init__(self, client: FlipFactApiClient) -> None:
+        self._client = client
+
+    def check(self, wardrobe: Wardrobe) -> WardrobeReport:
+        return self._client.check_wardrobe(wardrobe)
+
+
 class RemoteUsage:
     def __init__(self, client: FlipFactApiClient) -> None:
         self._client = client
@@ -48,6 +58,7 @@ class RemoteRuntime:
     data_info: DataInfo | None
     llm_enabled: bool
     photo_enabled: bool
+    wardrobe: RemoteWardrobe | None = None
 
 
 def build_remote_runtime(client: FlipFactApiClient) -> RemoteRuntime:
@@ -59,4 +70,5 @@ def build_remote_runtime(client: FlipFactApiClient) -> RemoteRuntime:
         data_info=health.data,
         llm_enabled=health.llm_enabled,
         photo_enabled=health.photo_enabled,
+        wardrobe=RemoteWardrobe(client),
     )

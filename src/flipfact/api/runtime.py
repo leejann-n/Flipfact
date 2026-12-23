@@ -18,6 +18,7 @@ from flipfact.service.factory import make_service_factory
 from flipfact.service.guarded import GuardedAnalysis
 from flipfact.service.ingredients import SqliteIngredientReader
 from flipfact.service.limits import UsageLimiter
+from flipfact.service.wardrobe import build_wardrobe_service
 
 
 def build_runtime() -> Runtime:
@@ -66,6 +67,7 @@ def build_runtime() -> Runtime:
         data_info=reader.data_info(),
         llm_enabled=has_key,
         photo_enabled=has_key,
+        wardrobe=build_wardrobe_service(base.normalizer, base.same_ingredient),
     )
 
 
