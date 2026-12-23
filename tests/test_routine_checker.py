@@ -4,7 +4,7 @@ import pytest
 
 from flipfact import config
 from flipfact.normalize.models import MatchResult
-from flipfact.personalize.routine_checker import check_myths, check_routine
+from flipfact.personalize.routine_checker import TIMING_RULE_IDS, check_myths, check_routine
 from flipfact.personalize.rules_loader import load_myths, load_rules
 from flipfact.personalize.wardrobe import AnalyzedProduct, Product, ProductType, Token
 
@@ -125,8 +125,22 @@ def test_uncertain_ingredient_may_apply() -> None:
     assert [n.certainty for n in notices] == ["may_apply"]
 
 
-def test_plain_type_pair_applies() -> None:
-    assert check(item("hair_dye"), item("perm"))[0].certainty == "applies"
+@pytest.mark.parametrize(
+    ("rule_id", "kinds"),
+    [
+        ("deodorant_after_hair_removal", ("deodorant", "depilatory_wax")),
+        ("hair_dye_perm", ("hair_dye", "perm")),
+        ("bleach_perm", ("bleach", "perm")),
+    ],
+)
+def test_timing_rules_are_only_may_apply(rule_id: str, kinds: tuple[str, str]) -> None:
+    """사용 간격은 등록 정보로 알 수 없다 (ADR-045 결정 15)."""
+    notice = next(n for n in check(*(item(k) for k in kinds)) if n.rule_id == rule_id)
+    assert notice.certainty == "may_apply"
+
+
+def test_timing_rule_ids_exist_in_the_rule_file() -> None:
+    assert TIMING_RULE_IDS <= {r.id for r in RULES.rules}
 
 
 ALL = [item(*spec) for specs in FIRES.values() for spec in specs]

@@ -22,6 +22,8 @@ from flipfact.personalize.rules_loader import (
 from flipfact.personalize.wardrobe import AnalyzedProduct, ProductType
 
 Certainty = Literal["applies", "may_apply"]
+# 원문이 사용 간격("직후", "1주일 사이")을 말하는 규칙. 언제 썼는지는 등록 정보로 알 수 없다
+TIMING_RULE_IDS = frozenset({"deodorant_after_hair_removal", "hair_dye_perm", "bleach_perm"})
 
 
 class RoutineNotice(BaseModel):
@@ -96,7 +98,11 @@ def _apply(
         involved = [side for pair in pairs for side in pair]
     if not involved:
         return None
-    unsure = rule.condition_note or any(c == "may_apply" for _, c in involved)
+    unsure = (
+        rule.id in TIMING_RULE_IDS
+        or rule.condition_note
+        or any(c == "may_apply" for _, c in involved)
+    )
     return RoutineNotice(
         rule_id=rule.id,
         strength=rule.strength,

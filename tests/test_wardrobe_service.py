@@ -1,6 +1,7 @@
 """화장대 검사 서비스와 `POST /wardrobe/check` (ADR-045). 실제 모델·호출 없음."""
 
 import logging
+import threading
 from pathlib import Path
 
 import pytest
@@ -10,7 +11,7 @@ from flipfact import config
 from flipfact.api.main import create_app
 from flipfact.clients.flipfact_api import FlipFactApiClient
 from flipfact.personalize.wardrobe import Product, ProductType, Wardrobe, export_wardrobe
-from flipfact.service.models import Profile
+from flipfact.service.models import InvalidRequestError, Profile
 from flipfact.service.wardrobe import build_wardrobe_service
 from test_api import make_client, make_db
 from test_routine_checker import NameMatcher
@@ -113,3 +114,70 @@ def test_endpoint_rejects_over_limit_without_echo(client: TestClient) -> None:
 def test_endpoint_rejects_large_body(client: TestClient) -> None:
     response = post(client, " " * (config.WARDROBE_MAX_FILE_BYTES + 1))
     assert response.status_code == 413
+
+
+def big(count: int) -> Wardrobe:
+    """성분을 모두 합쳐 `count`개인 화장대."""
+    size = config.WARDROBE_MAX_INGREDIENTS
+    chunks = [min(size, count - i) for i in range(0, count, size)]
+    return Wardrobe(
+        products=[product(f"p{i}", "other", *["정제수"] * n) for i, n in enumerate(chunks)]
+    )
+
+
+def test_total_ingredient_limit_is_in_the_service() -> None:
+    service().check(big(1000))
+    with pytest.raises(InvalidRequestError) as error:
+        service().check(big(1001))
+    assert error.value.code == "wardrobe_too_large" and "1,000개" in error.value.message
+
+
+class Blocking(Matcher):
+    def __init__(self) -> None:
+        super().__init__()
+        self.started, self.release = threading.Event(), threading.Event()
+
+    def match(self, raw, alternatives=()):  # type: ignore[no-untyped-def]
+        self.started.set()
+        assert self.release.wait(10)
+        return super().match(raw, alternatives)
+
+
+def test_only_one_check_runs_at_a_time(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(config, "WARDROBE_CHECK_WAIT_S", 0.05)
+    matcher = Blocking()
+    shared = service(matcher)
+    first = threading.Thread(target=shared.check, args=(WARDROBE,))
+    first.start()
+    try:
+        assert matcher.started.wait(10)
+        with pytest.raises(InvalidRequestError) as error:
+            shared.check(WARDROBE)
+        assert error.value.code == "wardrobe_busy"
+    finally:
+        matcher.release.set()
+        first.join(10)
+    assert shared.check(WARDROBE).rule_count == 7  # 끝난 뒤에는 다시 된다
+
+
+def test_a_failed_check_frees_the_slot() -> None:
+    class Failing(Matcher):
+        fail = True
+
+        def match(self, raw, alternatives=()):  # type: ignore[no-untyped-def]
+            if self.fail:
+                raise RuntimeError("x")
+            return super().match(raw, alternatives)
+
+    matcher = Failing()
+    shared = service(matcher)
+    with pytest.raises(RuntimeError):
+        shared.check(WARDROBE)
+    matcher.fail = False
+    assert shared.check(WARDROBE).rule_count == 7
+
+
+def test_endpoint_applies_the_same_total_limit(client: TestClient) -> None:
+    response = post(client, export_wardrobe(big(1001)))
+    assert response.status_code == 413
+    assert response.json()["error"]["code"] == "wardrobe_too_large"

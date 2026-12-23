@@ -23,6 +23,8 @@ INVALID_STATUS = {
     "text_too_long": 413,
     "image_too_large": 413,
     "photo_unavailable": 503,
+    "wardrobe_too_large": 413,
+    "wardrobe_busy": 429,
 }  # 나머지 InvalidRequestError 코드는 400
 HTTP_CODES = {
     400: "bad_request",

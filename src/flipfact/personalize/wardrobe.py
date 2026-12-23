@@ -6,6 +6,7 @@
 
 from __future__ import annotations
 
+import codecs
 from dataclasses import dataclass
 from enum import StrEnum
 from typing import Annotated, Literal
@@ -98,7 +99,8 @@ def import_wardrobe(data: bytes) -> Wardrobe:
     if len(data) > config.WARDROBE_MAX_FILE_BYTES:
         raise WardrobeError("파일이 너무 큽니다.")
     try:
-        return Wardrobe.model_validate_json(data)
+        # Windows 메모장이 붙이는 UTF-8 BOM은 떼고 읽는다
+        return Wardrobe.model_validate_json(data.removeprefix(codecs.BOM_UTF8))
     except ValidationError:
         # from None: 검증 오류에는 파일 내용이 들어 있다
         raise WardrobeError(

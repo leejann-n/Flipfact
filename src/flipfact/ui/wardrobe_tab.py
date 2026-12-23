@@ -15,6 +15,7 @@ from pydantic import ValidationError
 
 from flipfact import config
 from flipfact.clients.flipfact_api import ApiUnavailableError
+from flipfact.normalize.parser import split_names
 from flipfact.personalize.wardrobe import (
     Product,
     ProductType,
@@ -23,6 +24,7 @@ from flipfact.personalize.wardrobe import (
     export_wardrobe,
     import_wardrobe,
 )
+from flipfact.service.limits import LimitExceededError
 from flipfact.service.models import InvalidRequestError, Profile, ResultEvent
 from flipfact.service.wardrobe import ROUTINE_SCOPE_NOTE, WardrobeReport
 
@@ -147,7 +149,7 @@ def _with_profile() -> Wardrobe | None:
     typed = str(st.session_state.get("live_allergies", ""))
     profile = Profile(
         pregnant_or_nursing=bool(st.session_state.get("live_pregnant", False)),
-        allergies=[a.strip() for a in typed.replace("\n", ",").split(",") if a.strip()],
+        allergies=split_names(typed),
     )
     try:
         return Wardrobe(profile=profile, products=current().products)
@@ -242,7 +244,10 @@ def _report(service, wardrobe: Wardrobe) -> WardrobeReport | None:  # type: igno
         return cached[1]
     try:
         report = service.check(wardrobe)
-    except (ApiUnavailableError, InvalidRequestError):
+    except (InvalidRequestError, LimitExceededError) as error:  # 상한·혼잡: 우리가 적은 안내다
+        st.error(str(error))
+        return None
+    except ApiUnavailableError:
         st.error("화장대를 검사하지 못했습니다. 잠시 뒤 다시 시도해 주세요.")
         return None
     except Exception:  # 내부 정보나 입력 내용을 화면에 싣지 않는다

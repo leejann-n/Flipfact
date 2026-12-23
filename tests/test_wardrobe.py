@@ -92,3 +92,9 @@ def test_largest_exportable_wardrobe_imports_back() -> None:
         ]
     )
     assert import_wardrobe(export_wardrobe(full).encode()) == full
+
+
+def test_import_accepts_utf8_bom() -> None:
+    """Windows 메모장이 저장한 파일에는 BOM이 붙는다."""
+    saved = Wardrobe(products=[product("a")])
+    assert import_wardrobe(export_wardrobe(saved).encode("utf-8-sig")) == saved

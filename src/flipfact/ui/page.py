@@ -20,6 +20,7 @@ from flipfact.api.remote import build_remote_runtime
 from flipfact.clients.flipfact_api import ApiUnavailableError, FlipFactApiClient
 from flipfact.demo.examples import data_mismatch, load_examples
 from flipfact.demo.models import DemoExample
+from flipfact.normalize.parser import split_names
 from flipfact.service.analysis import ALLERGY_SCOPE_NOTE
 from flipfact.service.ingredients import DataInfo
 from flipfact.service.limits import DEGRADE_MESSAGES, LimitExceededError
@@ -263,7 +264,7 @@ def _live_inputs(runtime: UiRuntime, sid: str) -> None:
     if st.button("분석하기", type="primary", key="live_run"):
         profile = Profile(
             pregnant_or_nursing=pregnant,
-            allergies=[a.strip() for a in allergies.replace("\n", ",").split(",") if a.strip()],
+            allergies=split_names(allergies),
         )
         request = AnalysisRequest(
             text=text if mode == "텍스트" else None,

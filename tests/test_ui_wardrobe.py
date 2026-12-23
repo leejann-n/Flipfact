@@ -10,6 +10,7 @@ from fakes_agent import TEXT
 from flipfact.api.main import create_app
 from flipfact.api.remote import build_remote_runtime
 from flipfact.clients.flipfact_api import FlipFactApiClient
+from flipfact.normalize.parser import split_names
 from flipfact.personalize.wardrobe import (
     Product,
     ProductType,
@@ -19,7 +20,7 @@ from flipfact.personalize.wardrobe import (
 from flipfact.service.models import Profile
 from flipfact.ui import wardrobe_tab
 from test_ui_page import make_runtime, script, texts
-from test_wardrobe_service import product, service
+from test_wardrobe_service import big, product, service
 
 
 @pytest.fixture
@@ -180,3 +181,27 @@ def test_reimport_makes_new_reaction_widgets(runtime) -> None:  # type: ignore[n
 def test_uncertain_ingredient_is_shown_as_unconfirmed(runtime) -> None:  # type: ignore[no-untyped-def]
     one = Wardrobe(products=[product("a", "leave_on_skin", "레티놀", "살리실릭애씨드?")])
     assert "제품a: 성분으로 확실히 확인하지 못한 항목 1개" in body(start(runtime, one))
+
+
+@pytest.mark.parametrize("remote", [False, True])
+def test_too_large_wardrobe_message_in_both_modes(runtime, remote: bool) -> None:  # type: ignore[no-untyped-def]
+    shown_runtime = runtime
+    if remote:
+        client = FlipFactApiClient("http://api.test", http=TestClient(create_app(runtime)))
+        shown_runtime = build_remote_runtime(client)
+    at = start(shown_runtime, big(1001))
+    assert any("1,000개" in t for t in texts(at.error))
+
+
+def test_comma_between_digits_stays_in_an_allergy_name() -> None:
+    saved = Wardrobe(profile=Profile(allergies=["1,2-헥산다이올", "리모넨"]))
+    state: dict = {}
+    wardrobe_tab.apply_import(state, export_wardrobe(saved).encode())
+    assert split_names(state["live_allergies"]) == ["1,2-헥산다이올", "리모넨"]
+
+
+def test_allergy_field_is_split_the_same_way_in_the_tab(runtime) -> None:  # type: ignore[no-untyped-def]
+    at = start(runtime, AHA)
+    at.text_input(key="live_allergies").set_value("1,2-헥산다이올, 리모넨").run()
+    shown = body(at)
+    assert "1,2-헥산다이올" in shown and "‘1’" not in shown and "'1'" not in shown

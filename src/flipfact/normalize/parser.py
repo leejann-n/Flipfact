@@ -53,6 +53,11 @@ class IngredientToken(BaseModel):
     had_linebreak: bool = False
 
 
+def split_names(text: str) -> list[str]:
+    """쉼표·줄바꿈으로 적은 이름 목록. 숫자 사이와 괄호 안의 쉼표는 이름의 일부다."""
+    return [p.strip() for line in text.splitlines() for p in _split_commas(line) if p.strip()]
+
+
 def parse_ingredients(raw: str) -> list[IngredientToken]:
     tokens: list[IngredientToken] = []
     for part_label, part_text in _split_parts(_LIST_HEADING.sub("", raw)):

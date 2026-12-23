@@ -508,6 +508,8 @@ DEPLOY_BUNDLE_MAX_UNPACKED_BYTES = (
 )  # 매니페스트 파일 크기 합의 상한 (압축 폭탄 방지)
 
 # 화장대 (ADR-045). 파일은 사용자가 올리는 입력이라 상한을 둔다
+WARDROBE_MAX_TOTAL_INGREDIENTS = 1_000  # 검사 한 번의 CPU 상한. 서비스 층에서 막는다 (ADR-045)
+WARDROBE_CHECK_WAIT_S = 5.0  # 동시 검사는 1건. 앞 검사를 이만큼 기다리고 안 끝나면 거절한다
 WARDROBE_MAX_PRODUCTS = 30
 WARDROBE_MAX_FILE_BYTES = 2_000_000  # 상한까지 채운 화장대(약 1.5MB)가 다시 들어와야 한다
 WARDROBE_MAX_NAME_CHARS = 60

@@ -5,6 +5,7 @@ API와 UI가 같은 서비스를 쓴다. LLM을 부르지 않고, 받은 내용�
 
 from __future__ import annotations
 
+import threading
 from collections.abc import Callable
 
 from pydantic import BaseModel
@@ -24,6 +25,7 @@ from flipfact.personalize.routine_checker import (
 from flipfact.personalize.rules_loader import Myth, RuleSet, load_myths, load_rules
 from flipfact.personalize.wardrobe import AnalyzedProduct, Token, Wardrobe
 from flipfact.service.analysis import ALLERGY_SCOPE_NOTE, PREGNANCY_NOTE
+from flipfact.service.models import InvalidRequestError
 
 # 화면에 항상 보인다 (사용자 검수 2026-12-23)
 ROUTINE_SCOPE_NOTE = (
@@ -66,8 +68,30 @@ class WardrobeService:
     ) -> None:
         self._normalizer, self._same = normalizer, same
         self._rules, self._myths = rules, myths
+        # 런타임당 서비스가 하나라 API·화면의 모든 요청이 이 잠금을 함께 쓴다
+        self._slot = threading.Lock()
 
     def check(self, wardrobe: Wardrobe) -> WardrobeReport:
+        """상한을 넘거나 다른 검사가 끝나지 않으면 `InvalidRequestError`."""
+        if (
+            sum(len(p.ingredients) for p in wardrobe.products)
+            > config.WARDROBE_MAX_TOTAL_INGREDIENTS
+        ):
+            raise InvalidRequestError(
+                "wardrobe_too_large",
+                f"화장대의 성분이 모두 합쳐 {config.WARDROBE_MAX_TOTAL_INGREDIENTS:,}개를 넘어 "
+                "검사하지 않았습니다. 제품을 빼 주세요.",
+            )
+        if not self._slot.acquire(timeout=config.WARDROBE_CHECK_WAIT_S):
+            raise InvalidRequestError(
+                "wardrobe_busy", "다른 검사를 처리하고 있습니다. 잠시 뒤 다시 시도해 주세요."
+            )
+        try:
+            return self._check(wardrobe)
+        finally:
+            self._slot.release()
+
+    def _check(self, wardrobe: Wardrobe) -> WardrobeReport:
         matcher = _Memo(self._normalizer)
         products = [
             AnalyzedProduct(p, [_token(name, matcher) for name in p.ingredients])

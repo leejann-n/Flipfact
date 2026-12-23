@@ -11,6 +11,7 @@ import subprocess
 from pathlib import Path
 
 import pytest
+import yaml
 
 from flipfact.release.public_check import (
     KNOWN_FAKE_SECRETS,
@@ -266,3 +267,11 @@ def test_commit_identities_report_domains_and_counts_only(repo: Path) -> None:
 
     assert result == {"example.org": 2, "other.dev": 1}
     assert "me@" not in repr(result)
+
+
+def test_the_check_runs_before_every_push() -> None:
+    text = (Path(__file__).resolve().parents[1] / ".pre-commit-config.yaml").read_text("utf-8")
+    hooks = {h["id"]: h for repo in yaml.safe_load(text)["repos"] for h in repo["hooks"]}
+    hook = hooks["public-release-check"]
+    assert hook["stages"] == ["pre-push"] and hook["always_run"] is True
+    assert "scripts/check_public_release.py" in hook["entry"]
