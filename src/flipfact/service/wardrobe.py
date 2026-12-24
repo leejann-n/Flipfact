@@ -14,7 +14,7 @@ from flipfact import config
 from flipfact.analyze import Normalizer
 from flipfact.normalize.models import MatchResult
 from flipfact.normalize.parser import parse_ingredients
-from flipfact.personalize.allergy import allergy_message, check_allergy
+from flipfact.personalize.allergy import check_allergy
 from flipfact.personalize.reaction import ReactionResult, find_suspects
 from flipfact.personalize.routine_checker import (
     MythNotice,
@@ -24,8 +24,8 @@ from flipfact.personalize.routine_checker import (
 )
 from flipfact.personalize.rules_loader import Myth, RuleSet, load_myths, load_rules
 from flipfact.personalize.wardrobe import AnalyzedProduct, Token, Wardrobe
-from flipfact.service.analysis import ALLERGY_SCOPE_NOTE, PREGNANCY_NOTE
-from flipfact.service.models import InvalidRequestError
+from flipfact.service.analysis import ALLERGY_SCOPE_NOTE, PREGNANCY_NOTE, allergy_items
+from flipfact.service.models import AllergyItem, InvalidRequestError
 
 # 화면에 항상 보인다 (사용자 검수 2026-12-23)
 ROUTINE_SCOPE_NOTE = (
@@ -42,6 +42,7 @@ class WardrobeReport(BaseModel):
     rule_count: int
     unidentified: dict[str, int]  # 제품 id → 확실히 확인하지 못한 항목 수 (0은 뺀다)
     profile_notes: list[str]
+    allergies: list[AllergyItem] = []  # 화장대 전체 성분에 대한 판정 상태
 
 
 class _Memo:
@@ -102,34 +103,38 @@ class WardrobeService:
             for p in products
             if (count := sum(1 for t in p.tokens if _unconfirmed(t.match)))
         }
+        names = [a for a in wardrobe.profile.allergies if a.strip()]
+        tokens = [t for p in products for t in p.tokens]
+        allergies = allergy_items(names, tokens, matcher, self._same) if products else []
         return WardrobeReport(
             routine=check_routine(products, self._rules, matcher, self._same),
             myths=check_myths(products, self._myths, self._rules, matcher, self._same),
             reaction=find_suspects(products, self._same),
             rule_count=len(self._rules.rules),
             unidentified=unidentified,
-            profile_notes=self._profile_notes(wardrobe, products, matcher),
+            profile_notes=self._profile_notes(wardrobe, products, matcher, allergies),
+            allergies=allergies,
         )
 
     def _profile_notes(
-        self, wardrobe: Wardrobe, products: list[AnalyzedProduct], matcher: _Memo
+        self,
+        wardrobe: Wardrobe,
+        products: list[AnalyzedProduct],
+        matcher: _Memo,
+        allergies: list[AllergyItem],
     ) -> list[str]:
-        profile = wardrobe.profile
-        notes = [PREGNANCY_NOTE] if profile.pregnant_or_nursing else []
-        allergies = [a for a in profile.allergies if a.strip()]
-        if not (allergies and products):
+        notes = [PREGNANCY_NOTE] if wardrobe.profile.pregnant_or_nursing else []
+        if not allergies:
             return notes
         notes.append(ALLERGY_SCOPE_NOTE)
-        tokens = [t for p in products for t in p.tokens]
-        for allergy in allergies:
-            message = allergy_message(check_allergy(allergy, tokens, matcher, same=self._same))
+        for item in allergies:
             hits = [
                 p.product.name
                 for p in products
-                if check_allergy(allergy, p.tokens, matcher, same=self._same).status
+                if check_allergy(item.allergy, p.tokens, matcher, same=self._same).status
                 in ("found", "uncertain")
             ]
-            notes.append(f"{message} (제품: {', '.join(hits)})" if hits else message)
+            notes.append(f"{item.message} (제품: {', '.join(hits)})" if hits else item.message)
         return notes
 
 

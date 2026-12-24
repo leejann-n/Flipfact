@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import io
 import uuid
-from collections.abc import Callable, Iterator
+from collections.abc import Callable, Iterable, Iterator, Sequence
 from dataclasses import dataclass, replace
 
 from PIL import Image, ImageOps, UnidentifiedImageError
@@ -19,8 +19,9 @@ from flipfact import config
 from flipfact.agent.graph import AgentDeps, build_graph
 from flipfact.agent.models import AnalysisReport
 from flipfact.analyze import Analysis, Normalizer
-from flipfact.personalize.allergy import allergy_message, check_allergy
+from flipfact.personalize.allergy import LabelToken, allergy_message, check_allergy
 from flipfact.service.models import (
+    AllergyItem,
     AnalysisRequest,
     InvalidRequestError,
     Mode,
@@ -186,8 +187,28 @@ def profile_notes(
         notes.append(PREGNANCY_NOTE)
     if profile.allergies:
         notes.append(ALLERGY_SCOPE_NOTE)
-    for allergy in profile.allergies:
-        kwargs = {"same": same} if same is not None else {}
-        result = check_allergy(allergy, analysis.tokens, normalizer, **kwargs)
-        notes.append(allergy_message(result))
+    notes += [
+        a.message for a in allergy_items(profile.allergies, analysis.tokens, normalizer, same)
+    ]
     return notes
+
+
+def allergy_items(
+    allergies: Iterable[str],
+    tokens: Sequence[LabelToken],
+    normalizer: Normalizer,
+    same: Callable[[str, str], bool] | None = None,
+) -> list[AllergyItem]:
+    """알레르기 이름마다 상태와 문장. 웹 안내와 MCP가 같은 판정을 쓴다."""
+    kwargs = {"same": same} if same is not None else {}
+    results = [check_allergy(a, tokens, normalizer, **kwargs) for a in allergies]
+    return [
+        AllergyItem(
+            allergy=r.allergy,
+            status=r.status,
+            message=allergy_message(r),
+            token_text=r.token_text,
+            unidentified_count=r.unidentified_count,
+        )
+        for r in results
+    ]
