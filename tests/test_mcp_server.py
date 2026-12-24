@@ -3,6 +3,9 @@
 from __future__ import annotations
 
 import json
+import logging
+import os
+import re
 import threading
 
 import anyio
@@ -109,3 +112,23 @@ def test_tools_load_once_and_preload_does_not_block_the_handshake(tools) -> None
 
     assert listed.tools and not first.is_error and not second.is_error
     assert len(calls) == 1
+
+
+def test_each_tool_call_logs_name_pid_and_time_but_no_input(tools, caplog) -> None:  # type: ignore[no-untyped-def]  # noqa: F811
+    secret = "비밀성분이름"
+
+    async def work(client):  # type: ignore[no-untyped-def]
+        await client.call_tool("check_regulations", {"text": secret, "question": "내 비밀 질문"})
+        await client.call_tool("check_regulations", {"text": " "})  # 입력 오류도 한 줄
+
+    with caplog.at_level(logging.INFO, logger="flipfact.mcp"):
+        session(build_server(lambda: tools), work)
+
+    lines = [r.getMessage() for r in caplog.records if r.getMessage().startswith("도구 ")]
+    pid = f"pid={os.getpid()}"
+    assert len(lines) == 2
+    assert all(line.startswith("도구 check_regulations ") and pid in line for line in lines)
+    assert all(re.search(r"\d+\.\d\d초", line) for line in lines)
+    assert lines[0].endswith("ok") and lines[1].endswith("error")
+    everything = "\n".join(r.getMessage() for r in caplog.records)
+    assert secret not in everything and "비밀 질문" not in everything

@@ -10,6 +10,7 @@
 from __future__ import annotations
 
 import logging
+import os
 import sys
 import threading
 import time
@@ -94,15 +95,26 @@ def build_server(load: Callable[[], FlipFactTools], *, preload: bool = False) ->
 
     server = MCPServer("flipfact", instructions=INSTRUCTIONS, lifespan=lifespan)
 
-    def call(work: Callable[[FlipFactTools], T]) -> T:
+    def call(name: str, work: Callable[[FlipFactTools], T]) -> T:
+        started, outcome = time.perf_counter(), "error"
         try:
-            return work(lazy.get())
+            result = work(lazy.get())
+            outcome = "ok"
+            return result
         except InvalidRequestError as error:  # 메시지에는 입력 값이 없다
             raise ToolError(error.message) from None
+        finally:  # 입력과 결과는 남기지 않는다. 시간에는 모델 준비를 기다린 시간이 포함된다
+            logger.info(
+                "도구 %s pid=%d %.2f초 %s",
+                name,
+                os.getpid(),
+                time.perf_counter() - started,
+                outcome,
+            )
 
     @server.tool(description=NORMALIZE_DOC)
     def normalize_ingredients(text: str, question: str | None = None) -> NormalizeResponse:
-        return call(lambda t: t.normalize_ingredients(text, question))
+        return call("normalize_ingredients", lambda t: t.normalize_ingredients(text, question))
 
     @server.tool(description=CHECK_DOC)
     def check_regulations(
@@ -112,12 +124,16 @@ def build_server(load: Callable[[], FlipFactTools], *, preload: bool = False) ->
         pregnant_or_nursing: bool = False,
     ) -> CheckResponse:
         return call(
-            lambda t: t.check_regulations(text, question, allergies or [], pregnant_or_nursing)
+            "check_regulations",
+            lambda t: t.check_regulations(text, question, allergies or [], pregnant_or_nursing),
         )
 
     @server.tool(description=SEARCH_DOC)
     def search_ingredient_knowledge(ingredient: str, query: str | None = None) -> KnowledgeResponse:
-        return call(lambda t: t.search_ingredient_knowledge(ingredient, query))
+        return call(
+            "search_ingredient_knowledge",
+            lambda t: t.search_ingredient_knowledge(ingredient, query),
+        )
 
     @server.tool(description=ROUTINE_DOC)
     def check_routine(
@@ -127,7 +143,8 @@ def build_server(load: Callable[[], FlipFactTools], *, preload: bool = False) ->
         question: str | None = None,
     ) -> RoutineResponse:
         return call(
-            lambda t: t.check_routine(products, allergies or [], pregnant_or_nursing, question)
+            "check_routine",
+            lambda t: t.check_routine(products, allergies or [], pregnant_or_nursing, question),
         )
 
     @server.resource("ingredient://{ingredient_id}", mime_type="application/json")
