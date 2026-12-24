@@ -33,8 +33,13 @@ ocr = [
     "openai>=3.72.0",
     "rapidocr>=3.10.1",
 ]
+# MCP 서버(Phase 10) 전용. 웹 앱 런타임은 쓰지 않아 배포 requirements에 넣지 않는다 (ADR-046)
+mcp = [
+    "mcp==2.3.0",
+]
 dev = [
     { include-group = "ocr" },
+    { include-group = "mcp" },
     "ipykernel>=7.4.0",
     "matplotlib>=3.11.2",
     "mypy>=1.10",
