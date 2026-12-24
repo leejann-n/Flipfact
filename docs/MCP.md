@@ -45,7 +45,9 @@ uv run python -m flipfact.mcp_server.server
 
 1. Claude Desktop의 메뉴 → **Settings → Developer → Edit Config**를 누릅니다.
    Windows의 설정 파일은 공식 문서상 `%APPDATA%\Claude\claude_desktop_config.json`입니다. Microsoft Store
-   형태로 설치하면 위치가 다를 수 있으니, 버튼이 여는 파일을 고치세요.
+   형태(버전 19.56994.1.0, 2026-12-24 확인)에서는
+   `%LOCALAPPDATA%\Claude-Data\claude_pzs8sxrjxfjjc\claude_desktop_config.json`이었습니다. 개발자 메뉴가
+   보이지 않으면 이 파일을 직접 고칩니다. 고치기 전에 복사본을 만들고, 다른 설정은 지우지 마세요.
 2. 아래 내용을 넣습니다. 경로 두 개는 내 컴퓨터에 맞게 바꾸고, `\`는 `\\`로 두 번 씁니다.
    `uv.exe`의 전체 경로는 PowerShell에서 `(Get-Command uv).Source`로 확인합니다.
 
