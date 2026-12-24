@@ -33,7 +33,7 @@ Claude Desktop 같은 MCP 클라이언트에서 FlipFact의 성분 조회와 규
 
 ## 준비
 
-[개발 안내](DEVELOPMENT.md)를 따라 `uv sync`와 데이터 빌드(DB, 지식 색인)를 마친 상태여야 합니다.
+[README의 실행 방법](../README.md#실행-방법)을 따라 `uv sync`와 데이터 준비(DB, 지식 색인)를 마친 상태여야 합니다.
 서버만 따로 확인하려면 저장소 폴더에서 다음을 실행합니다. 오류 없이 대기하면 정상이고 `Ctrl+C`로
 끝냅니다.
 
@@ -44,7 +44,8 @@ uv run python -m flipfact.mcp_server.server
 ## Claude Desktop에 연결
 
 1. Claude Desktop의 메뉴 → **Settings → Developer → Edit Config**를 누릅니다.
-   Windows의 설정 파일은 `%APPDATA%\Claude\claude_desktop_config.json`입니다.
+   Windows의 설정 파일은 공식 문서상 `%APPDATA%\Claude\claude_desktop_config.json`입니다. Microsoft Store
+   형태로 설치하면 위치가 다를 수 있으니, 버튼이 여는 파일을 고치세요.
 2. 아래 내용을 넣습니다. 경로 두 개는 내 컴퓨터에 맞게 바꾸고, `\`는 `\\`로 두 번 씁니다.
    `uv.exe`의 전체 경로는 PowerShell에서 `(Get-Command uv).Source`로 확인합니다.
 

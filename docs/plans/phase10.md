@@ -16,13 +16,13 @@
 
 ## 작업 단위
 
-- [ ] U0 ADR-046, 이 문서
-- [ ] U1 `mcp==2.3.0`을 `mcp` 그룹에 추가. `app/requirements.txt` 불변, 기존 테스트 통과
-- [ ] U2 응답 모델과 출처. 모든 판정 항목에 `source_id`
-- [ ] U3 `normalize_ingredients`, `check_regulations`, `allergy_results` 분리. 웹 서비스와 같은 결과, 4상태, 의료 질문
-- [ ] U4 `search_ingredient_knowledge`, `ingredient://{id}`. 불확실한 이름은 검색하지 않음, 색인이 없으면 오류
-- [ ] U5 `check_routine`. 서비스와 같은 결과, 입력 상한
-- [ ] U6 서버 조립, MCP 클라이언트 통합 테스트(가짜 데이터), 실제 데이터 stdio 1회. **첫 호출 시간을 재고** 필요하면 시작 때 미리 로딩
+- [x] U0 ADR-046, 이 문서
+- [x] U1 `mcp==2.3.0`을 `mcp` 그룹에 추가. `app/requirements.txt` 불변, 기존 테스트 통과
+- [x] U2 응답 모델과 출처. 모든 판정 항목에 `source_id`
+- [x] U3 `normalize_ingredients`, `check_regulations`, `allergy_results` 분리. 웹 서비스와 같은 결과, 4상태, 의료 질문
+- [x] U4 `search_ingredient_knowledge`, `ingredient://{id}`. 불확실한 이름은 검색하지 않음, 색인이 없으면 오류
+- [x] U5 `check_routine`. 서비스와 같은 결과, 입력 상한
+- [x] U6 서버 조립, MCP 클라이언트 통합 테스트(가짜 데이터), 실제 데이터 stdio 1회. **첫 호출 시간을 재고** 필요하면 시작 때 미리 로딩
 - [ ] U7 `docs/MCP.md`(의료 가드 한계를 눈에 띄게), Claude Desktop 연결
 - [ ] U8 데모 GIF: 사용자가 Windows 캡처 도구로 mp4 녹화 → GIF 변환, 계정 이름·대화 목록 부분은 잘라낸다
 - [ ] U9 PROGRESS·ROADMAP, 완료 기준 점검
