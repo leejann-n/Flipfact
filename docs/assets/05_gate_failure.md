@@ -20,7 +20,7 @@
 
 ## GitHub Actions에서 확인 (2026-12-17)
 
-같은 브랜치를 원격에 올려 [PR #1](https://github.com/leejann-n/Flipfact-old/pull/1)(옛 저장소 `Flipfact-old`로 옮김, 비공개)을 열었다. CI의 "Eval regression gate" 단계가 실행돼 실패했다(사용자 확인, 캡처는 아래). 지표 값은 위 새 클론 출력과 같다. PR은 병합하지 않았고, 원격 브랜치를 삭제해 닫았다.
+같은 브랜치를 원격에 올려 PR #1을 열었다. CI의 "Eval regression gate" 단계가 실행돼 실패했다(사용자 확인, 캡처는 아래). 지표 값은 위 새 클론 출력과 같다. PR은 병합하지 않았고, 원격 브랜치를 삭제해 닫았다. 옛 저장소는 삭제됨, 게이트 실패 장면은 아래 캡처(`docs/assets/05_ci_gate_fail.png`) 참고.
 
 ![GitHub Actions 게이트 실패](05_ci_gate_fail.png)
 
