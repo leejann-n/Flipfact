@@ -122,6 +122,9 @@ class Settings(BaseSettings):
     # 요청별 비용 기록 파일. 비우면 기본 경로, "off"면 파일 기록을 끈다(표준 출력 기록은 남는다)
     cost_ledger: str | None = Field(default=None, validation_alias="FLIPFACT_COST_LEDGER")
 
+    # MCP 서버 시작 때 데이터·모델을 미리 불러올지. 끄면 첫 도구 호출이 기다린다 (ADR-046)
+    mcp_preload: bool = Field(default=True, validation_alias="FLIPFACT_MCP_PRELOAD")
+
     # 경로
     sqlite_path: Path = Path("data/processed/flipfact.db")
     chroma_dir: Path = Path("data/processed/chroma")

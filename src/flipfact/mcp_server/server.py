@@ -2,7 +2,7 @@
 """FlipFact MCP 서버 (stdio). `uv run python -m flipfact.mcp_server.server` (ADR-046).
 
 - 도구의 판정은 `tools.FlipFactTools`(= 기존 함수)가 한다. 유료 LLM 호출이 없고 입력을 저장하지 않는다.
-- 모델 로딩은 수십 초가 걸릴 수 있어, 서버가 뜨면 **뒤에서** 미리 불러온다. 연결(핸드셰이크)과
+- 모델 로딩은 수십 초가 걸릴 수 있어, 서버가 뜨면 **뒤에서** 미리 불러온다(FLIPFACT_MCP_PRELOAD=off로 끈다). 연결(핸드셰이크)과
   도구 목록은 로딩을 기다리지 않고, 로딩 중에 온 도구 호출은 끝날 때까지 기다린다.
 - 표준출력은 MCP 메시지 전용이다. 기록은 표준오류로 낸다.
 """
@@ -178,7 +178,8 @@ def main() -> None:
     sys.stderr.reconfigure(encoding="utf-8")  # type: ignore[union-attr]  # Windows 로그의 한글
     logging.basicConfig(level=logging.INFO, stream=sys.stderr, format="%(name)s %(message)s")
     logging.getLogger("httpx2").setLevel(logging.WARNING)  # 모델 확인 요청 로그를 줄인다
-    build_server(load_tools, preload=True).run("stdio")
+    preload = config.get_settings().mcp_preload
+    build_server(load_tools, preload=preload).run("stdio")
 
 
 if __name__ == "__main__":

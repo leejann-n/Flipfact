@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import io
 import json
 import logging
 import os
@@ -9,8 +10,11 @@ import re
 import threading
 
 import anyio
+import pytest
 from mcp import Client
 
+from flipfact import config
+from flipfact.mcp_server import server as server_module
 from flipfact.mcp_server.server import build_server
 from flipfact.mcp_server.tools import FlipFactTools
 from test_mcp_tools import TEXT, deps, tools  # noqa: F401  (fixture)
@@ -132,3 +136,34 @@ def test_each_tool_call_logs_name_pid_and_time_but_no_input(tools, caplog) -> No
     assert lines[0].endswith("ok") and lines[1].endswith("error")
     everything = "\n".join(r.getMessage() for r in caplog.records)
     assert secret not in everything and "비밀 질문" not in everything
+
+
+@pytest.mark.parametrize(
+    ("value", "expected"), [(None, True), ("", True), ("off", False), ("0", False), ("on", True)]
+)
+def test_preload_is_on_unless_the_environment_turns_it_off(monkeypatch, value, expected) -> None:  # type: ignore[no-untyped-def]
+    seen: dict[str, object] = {}
+
+    class Fake:
+        def run(self, transport: str) -> None:
+            seen["transport"] = transport
+
+    def fake_build(load, *, preload=False):  # type: ignore[no-untyped-def]
+        seen["preload"] = preload
+        return Fake()
+
+    monkeypatch.delenv("FLIPFACT_MCP_PRELOAD", raising=False)
+    if value is not None:
+        monkeypatch.setenv("FLIPFACT_MCP_PRELOAD", value)
+    monkeypatch.setattr(
+        config.Settings, "model_config", {**config.Settings.model_config, "env_file": None}
+    )
+    monkeypatch.setattr(server_module, "build_server", fake_build)
+    monkeypatch.setattr(server_module.sys, "stderr", io.TextIOWrapper(io.BytesIO()))
+    config.get_settings.cache_clear()
+    try:
+        server_module.main()
+    finally:
+        config.get_settings.cache_clear()
+
+    assert seen == {"preload": expected, "transport": "stdio"}

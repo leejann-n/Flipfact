@@ -1,5 +1,7 @@
 # Phase 10 — MCP 서버
 
+> 2026-12-24 변경(ADR-046, 충돌하면 ADR-046이 우선): 완료 기준의 데모 GIF는 "Claude Desktop 도구 호출 캡처 1장"이고, GIF는 Phase 13으로 미룬다.
+
 ## 목표
 FlipFact의 도구를 MCP 서버로 노출해서, Claude Desktop이나 다른 에이전트가 성분 조회와 규정 검사를 쓸 수 있게 한다.
 

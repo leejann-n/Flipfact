@@ -24,8 +24,8 @@
 - [x] U5 `check_routine`. 서비스와 같은 결과, 입력 상한
 - [x] U6 서버 조립, MCP 클라이언트 통합 테스트(가짜 데이터), 실제 데이터 stdio 1회. **첫 호출 시간을 재고** 필요하면 시작 때 미리 로딩
 - [x] U7 `docs/MCP.md`(의료 가드 한계를 눈에 띄게), Claude Desktop 연결
-- [ ] U8 데모 GIF: 사용자가 Windows 캡처 도구로 mp4 녹화 → GIF 변환, 계정 이름·대화 목록 부분은 잘라낸다
-- [ ] U9 PROGRESS·ROADMAP, 완료 기준 점검
+- [x] U8 (2026-12-24 변경) 데모 GIF 대신 Claude Desktop 도구 호출 캡처 1장(`docs/assets/10_mcp_tool_call.png`). GIF는 Phase 13
+- [x] U9 PROGRESS·ROADMAP, 완료 기준 점검
 
 ## 지켜야 할 것
 
