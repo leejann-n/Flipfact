@@ -4,41 +4,28 @@
 
 ## 전체 흐름
 
-보라색은 LLM을 부르는 곳이고, 나머지는 같은 입력에 같은 결과를 내는 코드입니다(사진 입력의 글자 읽기는 LLM).
+보라색은 LLM을 부르는 곳입니다. ①~③은 LLM 없이 같은 입력에 같은 결과를 냅니다. 사진 입력만 예외로, ① 앞에서 비전 LLM이 글자를 읽습니다.
 
 ```mermaid
 flowchart TD
-    web["웹 앱 (Streamlit)"] --> limit["분석 서비스<br/>사용 한도, 비용 상한, 비용 기록"]
-    web --> wardrobe["내 화장대 검사<br/>루틴 안내, 통념, 반응 기록"]
-    mcp["Claude Desktop 등 (MCP 서버)"] --> tools
-    mcp --> wardrobe
+    web["웹 앱<br/>텍스트·사진"] --> names
+    mcp["Claude Desktop<br/>(MCP 서버)"] --> names
 
-    limit --> extract["성분 읽기<br/>텍스트 파싱"]
-    limit -. 사진 .-> vision["사진 글자 읽기<br/>(비전 LLM)"]
-    vision --> extract
+    names["① 성분 이름 맞추기<br/>식약처 성분 사전"] --> rules["② 규정 검사<br/>고시 별표 1·2"]
+    rules --> search["③ 근거 검색<br/>성분 지식 문서"]
 
-    subgraph tools["공통 도구: LLM 없음"]
-        normalize["성분 이름 맞추기<br/>정확 일치, 퍼지, 임베딩"]
-        rules["규정 검사<br/>별표 1·2"]
-        retrieve["성분 지식 검색"]
-        normalize --> rules --> retrieve
-    end
+    search -->|웹 앱| draft["④ 설명 작성 (LLM)<br/>문장마다 근거 id"]
+    draft --> verify["⑤ 검증<br/>규칙 검사 + LLM 판정"]
+    verify -.->|실패하면 다시 작성| draft
+    verify --> report["리포트<br/>판정 + 근거 + 설명"]
 
-    extract --> normalize
-    wardrobe --> normalize
-    retrieve --> draft["설명 작성 (LLM)<br/>문장마다 근거 id"]
-    draft --> verify["검증<br/>결정적 규칙 + LLM 판정"]
-    verify -. "실패: 최대 2회 다시 작성" .-> draft
-    verify --> report["리포트"]
-    retrieve -. "키 없음, 의료 질문, 근거 없음" .-> report
-
-    db[("SQLite<br/>성분 사전, 별표 규칙")] --- tools
-    vec[("Chroma<br/>지식 문서")] --- retrieve
+    search -->|MCP, 키 없음| facts["판정과 근거만"]
 
     classDef llm fill:#e8ddff,stroke:#6b4fbb,color:#222
-    class vision,draft,verify llm
+    class draft,verify llm
 ```
 
+- 그림에 넣지 않은 것: 웹 분석은 **분석 서비스**(사용 한도, 비용 상한, 비용 기록)를 거칩니다. "내 화장대" 검사(루틴 안내, 통념, 반응 기록)는 ① 뒤에 규칙만으로 따로 돕니다.
 - **MCP 경로에는 설명 작성과 검증이 없습니다.** 도구 결과를 받은 바깥의 AI가 말하는 내용은 우리가 검증할 수 없습니다([MCP.md](MCP.md)).
 - 웹 앱은 같은 프로세스에서 분석 서비스를 직접 부릅니다. 로컬에서는 FastAPI를 거치는 HTTP 모드도 됩니다. API는 공개 배포하지 않았습니다.
 - 데이터(SQLite, Chroma, 임베딩 행렬)는 번들로 묶어 GitHub Release에 올리고, 시작할 때 받아 sha256으로 확인합니다(ADR-035).
