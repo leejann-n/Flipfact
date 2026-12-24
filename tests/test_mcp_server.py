@@ -1,0 +1,111 @@
+"""MCP 서버 통합 테스트: MCP 클라이언트를 서버 객체에 직접 연결한다 (ADR-046). 실제 모델 없음."""
+
+from __future__ import annotations
+
+import json
+import threading
+
+import anyio
+from mcp import Client
+
+from flipfact.mcp_server.server import build_server
+from flipfact.mcp_server.tools import FlipFactTools
+from test_mcp_tools import TEXT, deps, tools  # noqa: F401  (fixture)
+from test_service_ingredients import db_path  # noqa: F401  (fixture)
+
+
+def session(server, work):  # type: ignore[no-untyped-def]
+    async def run():  # type: ignore[no-untyped-def]
+        async with Client(server) as client:
+            return await work(client)
+
+    return anyio.run(run)
+
+
+def test_the_client_sees_four_tools_and_the_ingredient_resource(tools: FlipFactTools) -> None:  # noqa: F811
+    async def work(client):  # type: ignore[no-untyped-def]
+        return (
+            await client.list_tools(),
+            await client.list_resource_templates(),
+        )
+
+    listed, templates = session(build_server(lambda: tools), work)
+
+    assert {t.name for t in listed.tools} == {
+        "normalize_ingredients",
+        "check_regulations",
+        "search_ingredient_knowledge",
+        "check_routine",
+    }
+    assert [t.uri_template for t in templates.resource_templates] == [
+        "ingredient://{ingredient_id}"
+    ]
+    for tool in listed.tools:  # 호출하는 LLM이 원래 질문을 넘기게 설명에 적는다
+        assert "question" in tool.description or tool.name == "search_ingredient_knowledge"
+
+
+def test_calling_check_regulations_returns_sources_and_the_guard_notice(tools) -> None:  # type: ignore[no-untyped-def]  # noqa: F811
+    async def work(client):  # type: ignore[no-untyped-def]
+        return await client.call_tool(
+            "check_regulations",
+            {"text": TEXT, "question": "임신 중 괜찮아?", "allergies": ["알수없음"]},
+        )
+
+    result = session(build_server(lambda: tools), work)
+
+    assert not result.is_error
+    body = result.structured_content
+    assert body["medical_notice"] and body["allergies"][0]["status"] == "unrecognized"
+    assert body["ingredients"][2]["violations"][0]["source_id"] == "고시 별표 1 #1"
+
+
+def test_routine_tool_accepts_products_as_json(tools) -> None:  # type: ignore[no-untyped-def]  # noqa: F811
+    products = [
+        {"id": "a", "name": "토너", "product_type": "leave_on_skin", "ingredients": ["정제수"]}
+    ]
+
+    async def work(client):  # type: ignore[no-untyped-def]
+        return await client.call_tool("check_routine", {"products": products})
+
+    result = session(build_server(lambda: tools), work)
+
+    assert not result.is_error and result.structured_content["report"]["rule_count"] == 7
+
+
+def test_the_resource_reads_one_ingredient(tools) -> None:  # type: ignore[no-untyped-def]  # noqa: F811
+    async def work(client):  # type: ignore[no-untyped-def]
+        return await client.read_resource("ingredient://i1")
+
+    result = session(build_server(lambda: tools), work)
+
+    assert json.loads(result.contents[0].text)["regulation"][0]["source_id"]
+
+
+def test_input_errors_reach_the_model_as_a_message(tools) -> None:  # type: ignore[no-untyped-def]  # noqa: F811
+    async def work(client):  # type: ignore[no-untyped-def]
+        return await client.call_tool("check_regulations", {"text": " "})
+
+    result = session(build_server(lambda: tools), work)
+
+    assert result.is_error and "비어" in result.content[0].text
+
+
+def test_tools_load_once_and_preload_does_not_block_the_handshake(tools) -> None:  # type: ignore[no-untyped-def]  # noqa: F811
+    release, calls = threading.Event(), []
+
+    def slow_load() -> FlipFactTools:
+        calls.append(1)
+        assert release.wait(10)
+        return tools
+
+    async def work(client):  # type: ignore[no-untyped-def]
+        listed = await client.list_tools()  # 로딩이 끝나기 전에도 목록은 온다
+        release.set()
+        first = await client.call_tool("normalize_ingredients", {"text": "정제수"})
+        second = await client.call_tool("normalize_ingredients", {"text": "정제수"})
+        return listed, first, second
+
+    listed, first, second = session(build_server(slow_load, preload=True), work)
+
+    assert listed.tools and not first.is_error and not second.is_error
+    assert len(calls) == 1
