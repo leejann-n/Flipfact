@@ -14,10 +14,10 @@ flowchart TD
     names["① 이름 맞추기<br/>식약처 성분 사전"] --> rules["② 규정 검사<br/>고시 별표 1·2"]
     rules --> search["③ 근거 검색<br/>성분 지식 문서"]
 
-    search -->|웹 앱| draft["④ 설명 작성 (LLM)<br/>문장마다 근거 id"]
-    draft --> verify["⑤ 검증<br/>규칙 검사 + LLM 판정"]
+    search -->|웹 앱| draft["④ 설명 작성<br/>LLM, 근거 id 필수"]
+    draft --> verify["⑤ 검증<br/>규칙 검사 먼저<br/>LLM 판정 보조"]
     verify -.->|실패하면 다시 작성| draft
-    verify --> report["리포트<br/>판정 + 근거 + 설명"]
+    verify --> report["리포트"]
 
     search -->|MCP, 키 없음| facts["판정과 근거만"]
 
