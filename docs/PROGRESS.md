@@ -3,6 +3,7 @@
 > Claude Code는 세션 시작 시 이 파일을 먼저 읽고, 끝날 때 `/wrap`으로 업데이트한다.
 
 ## 현재 위치
+- **Phase 09 계획 확정, U0 시작 전 (2026-12-24)**: 계획과 사용자 결정은 `docs/plans/phase09.md`. 코드 작업은 시작하지 않았고 유료 호출 0건. 남은 일(사용자): data.go.kr 15106958 활용신청 확인. 같은 날 ruff check 훅을 CI와 같은 범위로 맞췄다(`3c4eb28`).
 - **Phase 13 배포·문서화 — 완료 (2026-12-24)**: README 승인 후 `main` 병합. 평가 요약은 `docs/EVALUATION.md`. Docker는 ADR-047로 보류. 다음은 Phase 09(범위 축소).
 - **Phase 10 MCP 서버 — 완료 (2026-12-24)**: `main` 병합. 설계·측정·결정은 ADR-046, 사용법과 한계는 `docs/MCP.md`.
   - **만든 것**: 도구 4개와 `ingredient://{id}`, 유료 LLM 호출 없음, 알레르기 4상태와 의료 가드를 웹과 같은 함수로 적용, 도구 호출 로그(이름·PID·시간만), 미리 불러오기 끄기(`FLIPFACT_MCP_PRELOAD`).
