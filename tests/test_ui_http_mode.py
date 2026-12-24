@@ -165,7 +165,7 @@ def test_when_the_server_is_down_at_start_the_page_explains_and_does_not_crash(
 
     assert not at.exception
     assert any("분석 서버에 연결하지 못했습니다" in e.value for e in at.error)
-    assert not any("최대 1분" in i.value for i in at.info)  # 불러오는 중 안내는 지운다
+    assert not any("최대 2분" in i.value for i in at.info)  # 불러오는 중 안내는 지운다
     assert at.title[0].value == "Flip:primary[Fact]"
 
 

@@ -258,7 +258,7 @@ def test_remaining_usage_is_shown_and_decreases(runtime: Runtime) -> None:
 def test_the_header_and_a_loading_notice_are_drawn_before_the_runtime_is_ready(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """콜드 스타트(최대 1분) 동안 빈 화면이 아니라 머리와 안내가 보여야 한다."""
+    """콜드 스타트(최대 2분) 동안 빈 화면이 아니라 머리와 안내가 보여야 한다."""
 
     def slow_and_broken() -> Runtime:
         raise RuntimeError("로딩 중 실패를 흉내 낸다")
@@ -267,7 +267,7 @@ def test_the_header_and_a_loading_notice_are_drawn_before_the_runtime_is_ready(
     at = AppTest.from_function(script_without_runtime, default_timeout=30).run()
 
     assert at.exception  # 로딩이 끝나지 않은 상태를 그대로 보여 준다
-    assert any("최대 1분" in i.value for i in at.info)
+    assert any("최대 2분" in i.value for i in at.info)
     assert "판정은 식약처 고시 규칙이" in " ".join(texts(at.markdown))
     assert at.title[0].value == "Flip:primary[Fact]"  # "Fact"만 로즈
 
@@ -275,7 +275,7 @@ def test_the_header_and_a_loading_notice_are_drawn_before_the_runtime_is_ready(
 def test_the_loading_notice_disappears_once_the_runtime_is_ready(runtime: Runtime) -> None:
     at = start(runtime)
 
-    assert not any("최대 1분" in i.value for i in at.info)
+    assert not any("최대 2분" in i.value for i in at.info)
 
 
 def test_label_links_point_at_cards_that_exist_on_the_page(runtime: Runtime) -> None:

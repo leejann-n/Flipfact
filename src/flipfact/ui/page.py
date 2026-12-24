@@ -44,7 +44,7 @@ PHOTO_NOTICE = (
 )
 ALLERGY_HELP = "성분 하나의 이름을 쉼표로 구분해 적어 주세요. 별칭·영문명으로 적어도 됩니다."
 LOADING_MESSAGE = (
-    "데이터와 모델을 불러오는 중입니다 (최대 1분). 앱을 처음 열었거나 한동안 쓰지 않았을 때만 걸리고, "
+    "데이터와 모델을 불러오는 중입니다 (최대 2분). 앱을 처음 열었거나 한동안 쓰지 않았을 때만 걸리고, "
     "이 안내가 사라지면 쓸 수 있습니다."
 )
 SERVER_DOWN_MESSAGE = (
@@ -138,7 +138,7 @@ def run(runtime: UiRuntime | None = None) -> None:
 def _load_runtime() -> UiRuntime:
     """머리를 먼저 그린 뒤 그 아래에 불러오는 중이라는 안내를 보이고, 끝나면 지운다.
 
-    첫 실행(또는 앱이 잠들었다 깬 뒤)에는 데이터 번들 검증과 모델 로딩에 최대 1분 가까이 걸린다.
+    첫 실행(또는 앱이 잠들었다 깬 뒤)에는 데이터 번들 검증과 모델 로딩에 최대 2분 가까이 걸린다.
     """
     notice = st.empty()
     notice.info(LOADING_MESSAGE)
