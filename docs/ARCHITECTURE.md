@@ -11,7 +11,7 @@ flowchart TD
     web["웹 앱<br/>텍스트·사진"] --> names
     mcp["Claude Desktop<br/>(MCP 서버)"] --> names
 
-    names["① 성분 이름 맞추기<br/>식약처 성분 사전"] --> rules["② 규정 검사<br/>고시 별표 1·2"]
+    names["① 이름 맞추기<br/>식약처 성분 사전"] --> rules["② 규정 검사<br/>고시 별표 1·2"]
     rules --> search["③ 근거 검색<br/>성분 지식 문서"]
 
     search -->|웹 앱| draft["④ 설명 작성 (LLM)<br/>문장마다 근거 id"]
