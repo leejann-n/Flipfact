@@ -12,7 +12,7 @@ from flipfact.router.intents import DESCRIPTIONS, Intent
 from flipfact.router.models import Route, RouteContext, Router
 from flipfact.router.prompting import for_node, user_message
 
-SINGLE_PROMPT = "router_single_v1"
+SINGLE_PROMPT = "router_single_v2"
 TOOL_INTENTS: dict[str, Intent] = {
     "analyze_label": "analyze",
     "compare_labels": "compare",
