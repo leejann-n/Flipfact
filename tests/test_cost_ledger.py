@@ -42,6 +42,9 @@ ALLOWED_KEYS = {
     "budget_usd",
     "budget_blocked_calls",
     "day_spent_usd",
+    "total_ms",
+    "node_ms",
+    "node_cost_usd",
 }
 
 

@@ -11,6 +11,9 @@ _SRC = str(Path(__file__).resolve().parents[1] / "src")
 if _SRC not in sys.path:
     sys.path.insert(0, _SRC)
 
+from flipfact.observability.tracing import force_tracing_off  # noqa: E402
 from flipfact.ui.page import run  # noqa: E402
 
+# 사용자 입력이 LangSmith로 나가지 않게, 환경 변수와 상관없이 트레이싱을 끈다 (ADR-054)
+force_tracing_off()
 run()

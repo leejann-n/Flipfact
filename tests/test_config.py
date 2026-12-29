@@ -20,9 +20,8 @@ ENV_KEYS = [
     "EMBEDDING_PROVIDER",
     "EMBEDDING_MODEL",
     "DATA_GO_KR_SERVICE_KEY",
-    "LANGFUSE_PUBLIC_KEY",
-    "LANGFUSE_SECRET_KEY",
-    "LANGFUSE_HOST",
+    "LANGSMITH_API_KEY",
+    "LANGSMITH_ENDPOINT",
     "SQLITE_PATH",
     "CHROMA_DIR",
 ]
@@ -77,7 +76,7 @@ def test_empty_value_is_treated_as_unset(monkeypatch: pytest.MonkeyPatch) -> Non
 
 def test_secrets_are_not_exposed_in_repr(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("ANTHROPIC_API_KEY", "sk-secret-value")
-    monkeypatch.setenv("LANGFUSE_SECRET_KEY", "lf-secret-value")
+    monkeypatch.setenv("LANGSMITH_API_KEY", "lf-secret-value")
 
     settings = Settings(_env_file=None)
 
@@ -93,7 +92,7 @@ def test_env_example_is_loadable() -> None:
     settings = Settings(_env_file=ROOT / ".env.example")
 
     assert settings.llm_provider == "anthropic"
-    assert settings.langfuse_host == "https://cloud.langfuse.com"
+    assert settings.langsmith_endpoint is None
     assert settings.sqlite_path == Path("data/processed/flipfact.db")
 
 

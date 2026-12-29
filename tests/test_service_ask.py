@@ -220,3 +220,30 @@ def test_follow_up_works_without_a_previous_label(tmp_path: Path) -> None:
     assert second.reply.qa is not None
     assert [a.name for a in second.reply.qa.ingredients] == ["페녹시에탄올"]
     assert second.focus == ["페녹시에탄올"]
+
+
+def test_the_ask_ledger_keeps_the_router_time_and_cost(tmp_path: Path) -> None:
+    now = [0.0]
+
+    class Slow(Llm):
+        def complete_structured(self, messages, schema):  # type: ignore[no-untyped-def]
+            now[0] += 1.5
+            return super().complete_structured(messages, schema)
+
+    ask, _, ledger, _ = make(tmp_path, llm=Slow([{"intent": "compare"}]))
+    ask._clock = lambda: now[0]
+
+    ask.ask("두 개 중에 뭐가 달라", session_id="s" * 8)
+
+    (entry,) = ledger.entries
+    assert entry.node_ms == {"supervisor": 1500} and entry.total_ms == 1500
+    assert entry.node_cost_usd == {"supervisor": pytest.approx(entry.cost_usd)}
+
+
+def test_without_a_key_the_ask_ledger_has_no_router_time(tmp_path: Path) -> None:
+    ask, _, ledger, _ = make(tmp_path)
+
+    ask.ask("두 개 중에 뭐가 달라", session_id="s" * 8)
+
+    (entry,) = ledger.entries
+    assert entry.node_ms == {} and entry.total_ms is not None

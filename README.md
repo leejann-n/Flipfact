@@ -23,6 +23,17 @@
 | 질문의 의도 나누기 ("물어보기") | LLM 라우터 test 정확도 **99.4%** (60문장 3회), 규칙 라우터는 75.0% | **test 문장도 AI가 작성했습니다.** 실제 사용자 질문에서의 성능은 모릅니다 |
 | 의료 질문 알아채기 | 의료 질문 10개 중 **5개를 놓침**, 아닌 질문 10개 중 2개를 잘못 걸음 | **알려진 한계.** 그래서 "물어보기"의 모든 답에 의료 안내를 붙입니다. 이 값은 이후의 낱말 경계 수정 전 코드로 잰 것입니다 |
 
+**분석 1건에 얼마, 몇 초** (AI 설명 켬, Haiku 5.5, 2026-12-29, dev 평가 케이스)
+
+| | p50 | p95 | 평균 비용 |
+|---|---|---|---|
+| AI 설명 포함 (45건) | **6.8초** | **17.4초** | **$0.0015** (최대 $0.0049) |
+| 판정과 근거만 (54건) | 0.04초 | 0.07초 | $0 |
+
+**개발 PC에서 잰 값이라 배포 앱의 시간이 아니고**, 비용은 토큰 수 × 단가의 추정입니다(청구액과 대조하지 못함). p95는 설명이 근거 검증에서 걸려 다시 쓰는 경우가 끌어올립니다(1회 작성 중앙값 5.4초, 3회 17.4초). 사진 읽기와 "물어보기" 값은 [EVALUATION.md](docs/EVALUATION.md)에 있습니다.
+
+![노드별 지연](docs/assets/11_latency.png)
+
 **→ 평가 방법과 전체 결과(미달·미측정 포함): [docs/EVALUATION.md](docs/EVALUATION.md)**
 
 ## 무엇이 다른가
@@ -111,7 +122,7 @@ MCP에서는 AI가 질문을 넘겨주지 않으면 의료 안내가 붙지 않�
 ## 다음에 할 일
 
 - 평가 입력과 독립된 출처의 **별칭 사전**으로 알레르기 미탐 줄이기
-- LLM 분류를 함께 쓰는 의료 가드 보강(새 test 문장 필요), 트레이싱과 지연·비용 측정
+- LLM 분류를 함께 쓰는 의료 가드 보강(새 test 문장 필요)
 - 전체 [로드맵](docs/ROADMAP.md)
 
 ## 로컬에서 실행
@@ -163,4 +174,5 @@ uv run python scripts/serve_local.py ui     # http://127.0.0.1:8501
 - Allergy flagging: 0/80 false alarms, 1/80 silent misses, but only 57.5% confirmed hits (target not met).
 - Also: comparing two ingredient lists, a recall / sales-suspension lookup (only the 29 records still within their disclosure period when collected on 2026-12-29; no record does not mean safe), and a question box whose LLM router scored 99.4% on a 60-question test set (keyword rules: 75.0%). The test questions were also written by AI, so performance on real user questions is unknown.
 - Two ways to use it: a [Streamlit web app](https://flipfact.streamlit.app) and an MCP server with 6 tools for Claude Desktop. The UI and docs are in Korean.
+- Cost and latency of one AI-explained analysis: p50 6.8 s, p95 17.4 s, about $0.0015 (estimated from tokens; 45 runs on a development PC, not the deployed app). Rules-only: p50 0.04 s, free.
 - Built with Python, LangGraph, SQLite, ChromaDB and FastAPI. Not medical advice.

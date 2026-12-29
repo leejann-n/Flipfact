@@ -31,6 +31,7 @@ from flipfact.mcp_server.models import (
     RoutineResponse,
 )
 from flipfact.mcp_server.tools import FlipFactTools
+from flipfact.observability.tracing import force_tracing_off
 from flipfact.personalize.wardrobe import Product
 from flipfact.service.ingredients import IngredientDetail
 from flipfact.service.models import InvalidRequestError
@@ -208,6 +209,7 @@ def load_tools() -> FlipFactTools:
 
 
 def main() -> None:
+    force_tracing_off()  # 사용자 입력을 밖으로 보내지 않는다 (ADR-054)
     sys.stderr.reconfigure(encoding="utf-8")  # type: ignore[union-attr]  # Windows 로그의 한글
     logging.basicConfig(level=logging.INFO, stream=sys.stderr, format="%(name)s %(message)s")
     logging.getLogger("httpx2").setLevel(logging.WARNING)  # 모델 확인 요청 로그를 줄인다

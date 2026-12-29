@@ -1,0 +1,71 @@
+{
+  "run_id": "latency-deterministic-20261229-173336",
+  "commit": "a47ccad",
+  "mode": "deterministic",
+  "split": "dev",
+  "cases": 18,
+  "repeats": 3,
+  "model": null,
+  "machine": "Windows AMD64, CPU 16",
+  "spent_usd": 0.0,
+  "stopped": null,
+  "summary": {
+    "groups": [
+      {
+        "kind": "text",
+        "mode": "deterministic",
+        "llm_called": false,
+        "n": 54,
+        "total_p50": 37,
+        "total_p95": 65,
+        "cost_mean": 0.0,
+        "cost_max": 0.0,
+        "nodes": [
+          {
+            "node": "check_rules",
+            "n": 54,
+            "p50": 1,
+            "p95": 2,
+            "cost_mean": 0.0
+          },
+          {
+            "node": "extract",
+            "n": 54,
+            "p50": 0,
+            "p95": 1,
+            "cost_mean": 0.0
+          },
+          {
+            "node": "finalize",
+            "n": 54,
+            "p50": 0,
+            "p95": 0,
+            "cost_mean": 0.0
+          },
+          {
+            "node": "guard",
+            "n": 54,
+            "p50": 4,
+            "p95": 6,
+            "cost_mean": 0.0
+          },
+          {
+            "node": "normalize",
+            "n": 54,
+            "p50": 15,
+            "p95": 30,
+            "cost_mean": 0.0
+          },
+          {
+            "node": "retrieve",
+            "n": 54,
+            "p50": 15,
+            "p95": 37,
+            "cost_mean": 0.0
+          }
+        ]
+      }
+    ],
+    "excluded": 0
+  }
+}

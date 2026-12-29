@@ -7,6 +7,7 @@
 
 from __future__ import annotations
 
+import time
 import uuid
 from collections import Counter
 from collections.abc import Callable, Iterator
@@ -16,6 +17,7 @@ from typing import Protocol
 from flipfact.agent.models import AnalysisReport
 from flipfact.observability.cost import BudgetGuard, CostMeter
 from flipfact.observability.ledger import LedgerEntry, Outcome, RequestLedger
+from flipfact.observability.timing import Clock, RequestTimer, known_nodes
 from flipfact.service.limits import DEGRADE_MESSAGES, KST, Admission, UsageLimiter
 from flipfact.service.models import (
     AnalysisRequest,
@@ -38,10 +40,12 @@ class GuardedAnalysis:
         limiter: UsageLimiter,
         service_factory: ServiceFactory,
         ledger: RequestLedger | None = None,
+        clock: Clock = time.perf_counter,
     ) -> None:
         self._limiter = limiter
         self._factory = service_factory
         self._ledger = ledger
+        self._clock = clock
 
     def analyze(self, request: AnalysisRequest, session_id: str | None) -> AnalysisReport:
         return self.run(request, session_id).report
@@ -63,20 +67,29 @@ class GuardedAnalysis:
         admission = self._limiter.admit(kind, session_id, request.mode)
         meter = CostMeter(uuid.uuid4().hex[:12])
         guard = BudgetGuard(admission.budget_usd)
+        timer = RequestTimer(self._clock)
         try:
-            service = self._factory(meter, guard)
-            inner = service.stream(request.model_copy(update={"mode": admission.mode}))
+            with timer.measure():  # 조립과 입력 검증(사진 디코딩 포함)은 전체 시간에만 든다
+                service = self._factory(meter, guard)
+                inner = service.stream(request.model_copy(update={"mode": admission.mode}))
         except InvalidRequestError:
             self._limiter.release(admission)  # 일을 하기 전에 실패했으니 건수를 돌려준다
             raise
-        return self._run(inner, admission, meter, guard)
+        return self._run(inner, admission, meter, guard, timer)
 
-    def _run(self, inner, admission, meter, guard):  # type: ignore[no-untyped-def]
+    def _run(self, inner, admission, meter, guard, timer):  # type: ignore[no-untyped-def]
         outcome: Outcome = "error"  # 예외로 빠져나가면 이 값이 남는다
         got_result = False
         result_reason = admission.degraded_reason
         try:
-            for event in inner:
+            events = iter(inner)
+            while True:
+                with timer.measure() as span:
+                    event = next(events, None)
+                    if isinstance(event, ProgressEvent):
+                        span.node = event.node
+                if event is None:
+                    break
                 if isinstance(event, ResultEvent):
                     got_result = True
                     reason = admission.degraded_reason or event.degraded_reason
@@ -90,7 +103,7 @@ class GuardedAnalysis:
             raise
         finally:
             day_spent = self._limiter.settle(admission, meter.total_usd)
-            self._record(admission, meter, guard, outcome, day_spent, result_reason)
+            self._record(admission, meter, guard, outcome, day_spent, result_reason, timer)
 
     def _record(
         self,
@@ -100,6 +113,7 @@ class GuardedAnalysis:
         outcome: Outcome,
         day_spent: float,
         degraded_reason: str | None,
+        timer: RequestTimer,
     ) -> None:
         if self._ledger is None:
             return
@@ -119,6 +133,9 @@ class GuardedAnalysis:
                 budget_usd=admission.budget_usd,
                 budget_blocked_calls=guard.blocked_calls,
                 day_spent_usd=day_spent,
+                total_ms=timer.total_ms,
+                node_ms=timer.node_ms,
+                node_cost_usd=known_nodes(meter.cost_by_node),
             )
         )
 

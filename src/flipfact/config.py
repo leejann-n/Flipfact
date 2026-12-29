@@ -138,10 +138,10 @@ class Settings(BaseSettings):
     # 공공데이터포털
     data_go_kr_service_key: SecretStr | None = None
 
-    # 관측성
-    langfuse_public_key: SecretStr | None = None
-    langfuse_secret_key: SecretStr | None = None
-    langfuse_host: str = "https://cloud.langfuse.com"
+    # 관측성: 로컬 평가에서만 쓴다 (ADR-054). 비우면 아무것도 보내지 않는다.
+    # 여기 값은 환경 변수로 내보내지 않으므로 SDK가 스스로 켜지지 않는다
+    langsmith_api_key: SecretStr | None = None
+    langsmith_endpoint: str | None = None  # EU 계정만 필요하다
 
     # 배포 번들 (ADR-035). 저장소를 가리키면 시작할 때 Release에서 받아 검증한다.
     # 비우면 로컬 데이터를 쓴다.
@@ -479,6 +479,28 @@ SERVICE_MAX_TRACKED_SESSIONS = (
 SERVICE_LEDGER_PATH = Path(
     "data/processed/service_cost.jsonl"
 )  # 요청별 비용 기록 (gitignore: data/processed)
+LATENCY_REPEATS = 3  # 지연 측정의 케이스당 반복 (ADR-054)
+LANGSMITH_PROJECT = "flipfact-dev"
+# 트레이스에 붙는 프롬프트 버전 태그. 노드가 쓰는 프롬프트를 바꾸면 함께 바꾼다
+LANGSMITH_TAGS = ("draft_report_v3", "verify_claims_v1")
+
+# 원장의 시간·비용을 노드별로 남기는 이름 (ADR-054). 이 밖의 이름은 버린다(입력이 키가 되지 않게)
+LEDGER_NODES = frozenset(
+    {
+        "guard",
+        "extract",
+        "normalize",
+        "check_rules",
+        "retrieve",
+        "draft_report",
+        "verify",
+        "finalize",
+        "ocr",  # 비용만: extract 노드 안에서 일어나는 사진 읽기 호출
+        "supervisor",  # 아래 셋은 "물어보기"의 LLM 호출
+        "recall_agent",
+        "qa_agent",
+    }
+)
 SERVICE_LEDGER_ECHO_PREFIX = (
     "[ledger] "  # 표준 출력에도 같은 줄을 남긴다(배포 환경은 파일이 사라진다)
 )
