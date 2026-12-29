@@ -14,7 +14,7 @@ from flipfact import config
 from flipfact.agent.graph import AgentDeps
 from flipfact.agent.guardrails import check_medical, medical_notice
 from flipfact.agent.tools import extract_tokens, normalize_tokens
-from flipfact.analyze import KNOWLEDGE_QUERY, NO_EVIDENCE, NOT_IDENTIFIED, TokenAnalysis
+from flipfact.analyze import NO_EVIDENCE, NOT_IDENTIFIED, TokenAnalysis
 from flipfact.mcp_server.models import (
     CheckedIngredient,
     CheckResponse,
@@ -28,9 +28,9 @@ from flipfact.mcp_server.models import (
 from flipfact.normalize.models import MatchResult
 from flipfact.personalize.wardrobe import Product, Wardrobe
 from flipfact.rag.retriever import Evidence
-from flipfact.rag.section_router import route_section
 from flipfact.service.analysis import AnalysisService, allergy_items
 from flipfact.service.ingredients import SOURCE_NOTE, IngredientDetail, SqliteIngredientReader
+from flipfact.service.knowledge import ingredient_knowledge
 from flipfact.service.models import AnalysisRequest, InvalidRequestError, Profile
 from flipfact.service.wardrobe import WardrobeService
 
@@ -105,17 +105,10 @@ class FlipFactTools:
 
         if match.ingredient_id is None or match.is_uncertain:
             return respond("not_identified", NOT_IDENTIFIED, candidates=info.candidates)
-        # 검색 평가와 같은 호출이다: 성분으로 거르고, 질문이 섹션을 가리키면 섹션으로도 거른다
-        result = self._retriever.retrieve(
-            query or KNOWLEDGE_QUERY,
-            ingredient_ids=[match.ingredient_id],
-            section=route_section(query) if query else None,
-        )
-        if not result.evidence:
+        evidence = ingredient_knowledge(self._retriever, match.ingredient_id, query)
+        if not evidence:
             return respond("no_evidence", NO_EVIDENCE)
-        return respond(
-            "found", "지식 문서에서 찾았다", knowledge=[_knowledge(e) for e in result.evidence]
-        )
+        return respond("found", "지식 문서에서 찾았다", knowledge=[_knowledge(e) for e in evidence])
 
     def check_routine(
         self,
