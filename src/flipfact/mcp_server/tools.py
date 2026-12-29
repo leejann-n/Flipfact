@@ -18,26 +18,40 @@ from flipfact.analyze import NO_EVIDENCE, NOT_IDENTIFIED, TokenAnalysis
 from flipfact.mcp_server.models import (
     CheckedIngredient,
     CheckResponse,
+    CompareResponse,
     DataBasis,
     IngredientMatch,
     Knowledge,
     KnowledgeResponse,
     NormalizeResponse,
+    RecallResponse,
     RoutineResponse,
 )
 from flipfact.normalize.models import MatchResult
 from flipfact.personalize.wardrobe import Product, Wardrobe
 from flipfact.rag.retriever import Evidence
 from flipfact.service.analysis import AnalysisService, allergy_items
+from flipfact.service.compare import compare_labels
 from flipfact.service.ingredients import SOURCE_NOTE, IngredientDetail, SqliteIngredientReader
 from flipfact.service.knowledge import ingredient_knowledge
 from flipfact.service.models import AnalysisRequest, InvalidRequestError, Profile
+from flipfact.service.recall import (
+    RECALL_NO_DATA,
+    RECALL_SCOPE,
+    RECALL_SOURCE,
+    RecallLookup,
+)
 from flipfact.service.wardrobe import WardrobeService
 
 
 class FlipFactTools:
     def __init__(
-        self, deps: AgentDeps, reader: SqliteIngredientReader, wardrobe: WardrobeService
+        self,
+        deps: AgentDeps,
+        reader: SqliteIngredientReader,
+        wardrobe: WardrobeService,
+        *,
+        recalls: RecallLookup | None = None,
     ) -> None:
         if deps.llm is not None or deps.judge_llm is not None or deps.ocr is not None:
             raise ValueError("MCP 도구는 유료 호출을 할 수 있는 의존성(LLM·OCR)을 받지 않는다")
@@ -45,6 +59,7 @@ class FlipFactTools:
             raise ValueError("지식 색인이 없다. `scripts/build_knowledge_index.py`로 먼저 만든다")
         self._deps, self._reader, self._wardrobe = deps, reader, wardrobe
         self._retriever = deps.retriever
+        self._recalls = recalls or RecallLookup([], "")
         self._analysis = AnalysisService(deps)  # 입력 로그를 쓰는 설정이면 여기서 거부한다
 
     def normalize_ingredients(self, text: str, question: str | None = None) -> NormalizeResponse:
@@ -137,6 +152,35 @@ class FlipFactTools:
             data=self._basis(),
             medical_notice=_notice(question),
             report=self._wardrobe.check(wardrobe),
+        )
+
+    def compare_products(
+        self,
+        text_a: str,
+        text_b: str,
+        question: str | None = None,
+        allergies: Sequence[str] = (),
+        pregnant_or_nursing: bool = False,
+    ) -> CompareResponse:
+        profile = Profile(
+            pregnant_or_nursing=pregnant_or_nursing,
+            allergies=[a for a in allergies if a.strip()],
+        )
+        result = compare_labels(self._analysis, text_a, text_b, profile=profile, question=question)
+        return CompareResponse(**dict(result), data=self._basis())
+
+    def check_recall(self, product_name: str, question: str | None = None) -> RecallResponse:
+        view = self._recalls.lookup(_text(product_name, config.RECALL_MAX_QUERY_CHARS))
+        return RecallResponse(
+            source=RECALL_SOURCE,
+            scope=RECALL_SCOPE,
+            message=view.result.message if view.result else RECALL_NO_DATA,
+            available=view.available,
+            snapshot=view.snapshot,
+            total=view.total,
+            open_count=view.open_count,
+            result=view.result,
+            medical_notice=_notice(question),
         )
 
     def ingredient(self, ingredient_id: str) -> IngredientDetail | None:

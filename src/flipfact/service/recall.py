@@ -11,6 +11,16 @@ from pydantic import BaseModel
 from flipfact.ingest.recalls import RecallRecord, read_recalls
 from flipfact.recall.matcher import RecallResult, check_recall
 
+RECALL_SCOPE = (
+    "공개 기간 안의 이력만 담고 있습니다. 이력이 없다는 것은 안전하다는 뜻이 아닙니다. "
+    "이름이 다르게 적혀 있으면 찾지 못할 수 있습니다."
+)
+RECALL_SOURCE = (
+    "출처: 식품의약품안전처 화장품 회수·판매중지 정보(공공데이터포털). "
+    "수집 시점의 자료이며 실시간이 아닙니다."
+)
+RECALL_NO_DATA = "회수·판매중지 데이터가 없어 조회할 수 없습니다."
+
 
 class RecallView(BaseModel):
     available: bool  # 데이터가 있는가

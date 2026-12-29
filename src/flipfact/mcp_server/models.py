@@ -11,7 +11,9 @@ from typing import Literal
 from pydantic import BaseModel
 
 from flipfact.agent.models import DISCLAIMER
+from flipfact.recall.matcher import RecallResult
 from flipfact.regulation.models import TokenStatus, Violation
+from flipfact.service.compare import CompareResult
 from flipfact.service.models import AllergyItem
 from flipfact.service.wardrobe import WardrobeReport
 
@@ -79,3 +81,22 @@ class KnowledgeResponse(_Response):
 
 class RoutineResponse(_Response):
     report: WardrobeReport
+
+
+class CompareResponse(CompareResult):
+    data: DataBasis
+
+
+class RecallResponse(BaseModel):
+    """회수 자료는 성분 자료와 출처·수집일이 달라 `DataBasis`를 쓰지 않는다."""
+
+    source: str
+    scope: str  # 무엇을 담고 있고 무엇을 뜻하지 않는지. 결과와 상관없이 항상 낸다
+    message: str
+    available: bool
+    snapshot: str
+    total: int
+    open_count: int
+    result: RecallResult | None
+    medical_notice: str | None = None
+    disclaimer: str = DISCLAIMER

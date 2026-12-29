@@ -16,6 +16,7 @@ from flipfact.recall.matcher import RecallResult
 from flipfact.regulation.models import Violation
 from flipfact.service.limits import DEGRADE_MESSAGES
 from flipfact.service.models import InvalidRequestError, Profile
+from flipfact.service.recall import RECALL_NO_DATA, RECALL_SCOPE, RECALL_SOURCE
 from flipfact.ui.view import STATUS_LABEL
 
 ASK_KEY = "ask_result"
@@ -24,12 +25,6 @@ FOCUS_KEY = "ask_focus"
 SERVER_DOWN = "분석 서버에 연결하지 못했습니다. 잠시 뒤 다시 시도해 주세요."
 FAILED = "처리 중 문제가 생겼습니다. 잠시 뒤 다시 시도해 주세요."
 NOT_SAFE = "규정에 걸린 성분이 없거나 적다는 것이 안전하다는 뜻은 아닙니다."
-RECALL_SCOPE = (
-    "공개 기간 안의 이력만 담고 있습니다. 이력이 없다는 것은 안전하다는 뜻이 아닙니다. "
-    "이름이 다르게 적혀 있으면 찾지 못할 수 있습니다."
-)
-RECALL_SOURCE = "출처: 식품의약품안전처 화장품 회수·판매중지 정보(공공데이터포털). 수집 시점의 자료이며 실시간이 아닙니다."
-RECALL_NO_DATA = "회수·판매중지 데이터가 없어 조회할 수 없습니다."
 ASK_SENDS = "질문은 어떤 요청인지 알아내려고 Anthropic API로 전송됩니다. 서버에 저장하지 않습니다."
 ASK_NO_LLM = "이 환경은 AI를 쓰지 않고 낱말 규칙으로 질문을 나눕니다. 정확도가 낮습니다."
 ASK_LIMITS = {
