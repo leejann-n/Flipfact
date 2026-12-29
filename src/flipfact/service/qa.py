@@ -8,6 +8,7 @@
 from __future__ import annotations
 
 import re
+from collections.abc import Sequence
 from dataclasses import dataclass, field
 
 from pydantic import BaseModel
@@ -79,10 +80,25 @@ def _from_words(service: AnalysisService, question: str) -> list[TokenAnalysis]:
     return service.analyze(request).analysis.tokens
 
 
-def answer_question(service: AnalysisService, question: str, state: DialogState) -> QaAnswer:
+def _find(
+    service: AnalysisService, text: str, previous: list[TokenAnalysis]
+) -> list[TokenAnalysis]:
+    return _named(text, previous) or _from_words(service, text)
+
+
+def answer_question(
+    service: AnalysisService,
+    question: str,
+    state: DialogState,
+    *,
+    mentioned: Sequence[str] = (),
+) -> QaAnswer:
+    """`mentioned`는 라우터가 고른 성분 표기다. 질문에 이름이 없을 때만 쓰고 똑같이 대조한다."""
     question = service.check_text(question)
     previous = state.analysis.tokens if state.analysis else []
-    tokens = _named(question, previous) or _from_words(service, question)
+    tokens = _find(service, question, previous)
+    if not tokens and mentioned:
+        tokens = _find(service, ", ".join(mentioned), previous)
     if not tokens and _REFERENCE.search(question):
         tokens = [t for t in previous if t.text in state.focus]
     notice = medical_notice(check_medical(question))
