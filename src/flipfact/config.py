@@ -33,6 +33,16 @@ MANIFEST_PATH = Path("data/manifests/raw_manifest.csv")
 DB_PATH = Path("data/processed/flipfact.sqlite")
 # 회수 이력은 성분·규정 DB보다 자주 갱신해서 파일을 나눈다 (Phase 09)
 RECALL_DB_PATH = Path("data/processed/recalls.sqlite")
+# 품목명 후보로 보이는 최소 점수(0~100). dev에서 고른다 (ADR-049)
+RECALL_MATCH_THRESHOLD = 90.0
+# 고정 목표 (ADR-049). 결과를 본 뒤에 바꾸지 않는다
+RECALL_MAX_FALSE_ALARM_RATE = 0.05
+RECALL_MAX_MISS_RATE = 0.10
+RECALL_THRESHOLD_GRID = tuple(float(t) for t in range(70, 101))
+RECALL_EVAL_SEED = 20261229
+RECALL_CASES_PATH = Path("data/eval/local/recall_cases.jsonl")  # gitignore, 해시만 커밋
+RECALL_CASES_HASH_PATH = Path("data/manifests/recall_eval.sha256")
+RECALL_TEST_RUNS_PATH = Path("data/eval/recall_test_runs.csv")
 
 # 별표 파싱 정확도(regulation_parse) 표본: 시드는 표본을 보기 전에 정해 고정한다. 바꾸지 않는다.
 REGULATION_PARSE_SEED = 7312
