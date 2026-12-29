@@ -28,7 +28,8 @@
 | report | 제품+프로필 시나리오 30개 (`report_cases.jsonl`) | 근거 충실도, 금지 성분 언급 누락 여부, 가드레일 준수 | test 충실도 ≥ 95% | 경고만 (LLM 비용) |
 | routine | **평가셋 없음** (ADR-045: 지표가 아닌 안내 기능, 측정 전에 제외). 규칙별 동작은 `tests/test_routine_checker.py`가 고정 | - | - | - |
 | ocr | 실제 제품 사진 30장(dev 17/test 13) + 합성 30장, 정답은 사람 미확인 교차 실버 라벨 | 성분 단위 F1(실사진·합성 분리), CER, 환각 수, 지연, 장당 비용 | 비교 실험용. 채택 b, test 실사진 F1 0.977 (표: `assets/06_ocr_comparison.md`) | 없음(게이트 제외, 유료 호출) |
-| router | 발화 → 의도 라벨 60개 | accuracy, 혼동 행렬 | test ≥ 95% | 경고만 |
+| router | 발화 → 의도 라벨 150개 (dev 90 / test 60, test는 사용자 작성 + 부족분 AI, 출처 표시. ADR-002) | accuracy(전체·출처별), 혼동 행렬 | test ≥ 95% | 경고만 |
+| recall | 품목명 질의 → 회수 이력 후보 (크기는 ADR-049에 추가) | 미탐률, 오탐률 | test 오탐 ≤ 5%, 미탐 ≤ 10% | 경고만 |
 
 위 목표는 `docs/PRD.md`의 성공 지표와 같은 값이며, **지금 고정한다.** 바꿔야 하면 이유와 근거 수치를 `docs/DECISIONS.md`에 ADR로 남긴 뒤에만 바꾼다.
 
