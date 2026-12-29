@@ -1,0 +1,145 @@
+{
+  "run_id": "router-20261229-121657",
+  "commit": "355dd19",
+  "cost_usd": 0.107574,
+  "arms": {
+    "rules": {
+      "accuracy": 0.75,
+      "accuracy_by_repeat": [
+        0.75
+      ],
+      "confusion": {
+        "analyze": {
+          "analyze": 9,
+          "qa": 1
+        },
+        "compare": {
+          "compare": 6,
+          "unsupported": 1,
+          "analyze": 2,
+          "qa": 1
+        },
+        "recall": {
+          "recall": 8,
+          "unsupported": 2
+        },
+        "routine": {
+          "qa": 1,
+          "routine": 6,
+          "unsupported": 2,
+          "recall": 1
+        },
+        "qa": {
+          "routine": 1,
+          "qa": 7,
+          "unsupported": 1,
+          "analyze": 1
+        },
+        "unsupported": {
+          "unsupported": 9,
+          "qa": 1
+        }
+      },
+      "guard_hits": 5,
+      "guard_passed": 5,
+      "guard_labeled": 10,
+      "guard_missed": 6,
+      "followup_correct": 10,
+      "followup_total": 22,
+      "latency_p50": 1.219986006617546e-05,
+      "latency_p95": 2.010003663599491e-05,
+      "calls_per_request": 0.0,
+      "input_per_request": 0.0,
+      "output_per_request": 0.0,
+      "cost_per_request": 0.0,
+      "total_cost": 0.0,
+      "errors": 0
+    },
+    "supervisor": {
+      "accuracy": 0.9944444444444445,
+      "accuracy_by_repeat": [
+        1.0,
+        1.0,
+        0.9833333333333333
+      ],
+      "confusion": {
+        "analyze": {
+          "analyze": 30
+        },
+        "compare": {
+          "compare": 29,
+          "unsupported": 1
+        },
+        "recall": {
+          "recall": 30
+        },
+        "routine": {
+          "routine": 30
+        },
+        "qa": {
+          "qa": 30
+        },
+        "unsupported": {
+          "unsupported": 30
+        }
+      },
+      "guard_hits": 15,
+      "guard_passed": 15,
+      "guard_labeled": 30,
+      "guard_missed": 18,
+      "followup_correct": 59,
+      "followup_total": 66,
+      "latency_p50": 0.5511184001807123,
+      "latency_p95": 1.63393809995614,
+      "calls_per_request": 1.3333333333333333,
+      "input_per_request": 1156.95,
+      "output_per_request": 33.333333333333336,
+      "cost_per_request": 0.00013236166666666667,
+      "total_cost": 0.0475439,
+      "errors": 0
+    },
+    "single": {
+      "accuracy": 0.9944444444444445,
+      "accuracy_by_repeat": [
+        0.9833333333333333,
+        1.0,
+        1.0
+      ],
+      "confusion": {
+        "analyze": {
+          "analyze": 30
+        },
+        "compare": {
+          "compare": 30
+        },
+        "recall": {
+          "recall": 30
+        },
+        "routine": {
+          "routine": 29,
+          "qa": 1
+        },
+        "qa": {
+          "qa": 30
+        },
+        "unsupported": {
+          "unsupported": 30
+        }
+      },
+      "guard_hits": 15,
+      "guard_passed": 15,
+      "guard_labeled": 30,
+      "guard_missed": 18,
+      "followup_correct": 60,
+      "followup_total": 66,
+      "latency_p50": 0.9485873999074101,
+      "latency_p95": 1.5461005999241024,
+      "calls_per_request": 1.0,
+      "input_per_request": 1287.0,
+      "output_per_request": 98.92777777777778,
+      "cost_per_request": 0.00017816388888888888,
+      "total_cost": 0.0600297,
+      "errors": 0
+    }
+  }
+}
