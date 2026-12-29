@@ -137,3 +137,9 @@ def test_http_mode_draws_the_new_tabs_too(tmp_path: Path) -> None:
     at = ask(start(remote), "두 제품 비교해 줘")
 
     assert FALLBACK_NOTICE in body(at) and ASK_MEDICAL_NOTICE in texts(at.warning)
+
+
+def test_a_recall_answer_shows_which_name_was_searched(tmp_path: Path) -> None:
+    at = ask(start(runtime_with(tmp_path)), "임신 중인데 가상 로션 회수 이력 있어?")
+
+    assert "조회한 이름: 임신 중인데 가상 로션" in body(at)

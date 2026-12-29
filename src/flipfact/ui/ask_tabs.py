@@ -198,6 +198,7 @@ def _answer(result) -> None:  # type: ignore[no-untyped-def]
             if item.note:
                 st.caption(item.note)
     if reply.recall:
+        st.text(f"조회한 이름: {reply.recall.query}")
         _candidates(reply.recall)
         st.caption(RECALL_SCOPE)
         st.caption(RECALL_SOURCE)
