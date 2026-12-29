@@ -324,3 +324,12 @@ def test_guard_ignores_cosmetic_words_that_look_medical() -> None:
         "아기가 써도 되는 로션이야?",
     ]:
         assert not check_medical(question).medical, question
+
+
+def test_guard_notices_and_disclaimer_use_polite_endings() -> None:
+    from flipfact.agent.guardrails import COMMON_NOTICE, NOTICES
+    from flipfact.agent.models import DISCLAIMER
+
+    for text in [*NOTICES.values(), COMMON_NOTICE, DISCLAIMER]:
+        sentences = [s for s in text.split(". ") if s]
+        assert all(s.rstrip(".").endswith(("니다", "세요")) for s in sentences), text

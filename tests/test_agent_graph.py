@@ -129,7 +129,7 @@ def test_report_keeps_deterministic_sections_and_footnotes(retriever: Retriever)
     assert "별표에서 확인된 금지·제한 성분 토큰 2개" in text  # 코드가 만든 요약 그대로
     assert "[R1][K1]" in text and "[R2]" in text
     assert "고시 별표 2 #1" in text  # 근거 목록의 출처
-    assert "의학적 진단이 아니" in text
+    assert "의학적 진단이 아닙니다" in text
 
 
 # --- 경로: 재시도 ------------------------------------------------------------
