@@ -328,3 +328,20 @@ def test_a_tampered_attribution_file_is_refused(tmp_path: Path) -> None:
 
 def _source_bytes(tmp_path: Path, name: str) -> bytes:
     return (tmp_path / "src" / name).read_bytes()
+
+
+def test_local_data_without_recalls_still_starts(tmp_path: Path) -> None:
+    """회수 데이터는 API 키가 있어야 만든다. 로컬 개발은 없어도 시작하고 화면이 "없음"을 말한다."""
+    _, manifest, source = _built(tmp_path)
+    (source / "recalls.sqlite").unlink()
+
+    assert ensure_bundle(manifest, source, None) == "local"
+
+
+def test_an_installed_bundle_missing_recalls_is_not_complete(tmp_path: Path) -> None:
+    archive, manifest, _ = _built(tmp_path)
+    target = tmp_path / "target"
+    install_bundle(archive, manifest, target)
+    (target / "recalls.sqlite").unlink()
+
+    assert not is_installed(manifest, target)

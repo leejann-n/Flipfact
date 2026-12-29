@@ -2,12 +2,20 @@
 
 import hashlib
 import os
+import sqlite3
 import tarfile
 from pathlib import Path
 
 import pytest
 
-from deploy_fixtures import MODEL, NOTICE_TEXT, SNAPSHOT, make_notice, make_source
+from deploy_fixtures import (
+    MODEL,
+    NOTICE_TEXT,
+    RECALL_SNAPSHOT,
+    SNAPSHOT,
+    make_notice,
+    make_source,
+)
 from flipfact import config
 from flipfact.deploy.build import BundleBuildError, build_bundle
 from flipfact.deploy.manifest import BundleManifest
@@ -44,9 +52,9 @@ def test_manifest_matches_the_real_files(tmp_path: Path) -> None:
 
     assert manifest.sha256 == hashlib.sha256(archive.read_bytes()).hexdigest()
     assert manifest.size == archive.stat().st_size
-    assert (
-        manifest.tag == f"data-{SNAPSHOT}" and manifest.asset == f"flipfact-data-{SNAPSHOT}.tar.gz"
-    )
+    name = f"{SNAPSHOT}-recall-{RECALL_SNAPSHOT}"  # 성분 자료가 같아도 회수 자료가 다르면 새 태그
+    assert manifest.tag == f"data-{name}" and manifest.asset == f"flipfact-data-{name}.tar.gz"
+    assert manifest.data.recall_snapshot == RECALL_SNAPSHOT
     assert manifest.data.snapshot == SNAPSHOT and manifest.data.effective_date == "2026-03-18"
     assert manifest.built_from_commit == "abc1234" and manifest.embedding_model == MODEL
     with tarfile.open(archive, "r:gz") as tar:
@@ -177,6 +185,8 @@ def test_the_committed_attribution_names_every_source_in_the_bundle() -> None:
         "multilingual-e5-small",
         "arXiv:2402.05672",
         "20261215",
+        "15106958",
+        "recalls.sqlite",
     ):
         assert required in text, required
     assert "Open Beauty Facts" in text.split("들어 있지 않은 것")[1]  # OBF는 번들 밖이다
@@ -190,6 +200,7 @@ def test_the_attribution_data_date_matches_the_bundle_manifest() -> None:
     assert f"데이터 기준일: {manifest.data.snapshot}" in text
     assert manifest.data.notice_no.replace("식품의약품안전처고시 ", "") in text
     assert manifest.data.effective_date in text
+    assert f"회수·판매중지 수집일: {manifest.data.recall_snapshot}" in text
 
 
 def test_archive_and_manifest_list_files_in_sorted_order(tmp_path: Path) -> None:
@@ -200,3 +211,34 @@ def test_archive_and_manifest_list_files_in_sorted_order(tmp_path: Path) -> None
 
     assert in_archive == sorted(in_archive)
     assert [f.path for f in manifest.files] == in_archive
+
+
+def test_the_bundle_carries_the_recall_data(tmp_path: Path) -> None:
+    manifest = _build(make_source(tmp_path / "src"), tmp_path / "out")
+
+    assert "recalls.sqlite" in _members(tmp_path / "out" / manifest.asset)
+
+
+def test_missing_recall_data_stops_the_build(tmp_path: Path) -> None:
+    source = make_source(tmp_path / "src")
+    (source / "recalls.sqlite").unlink()
+
+    with pytest.raises(BundleBuildError, match="recalls.sqlite"):
+        _build(source, tmp_path / "out")
+
+
+@pytest.mark.parametrize(
+    "statement",
+    ["create table extra (x)", "alter table recalls add column address text"],
+)
+def test_an_unexpected_table_or_column_in_recall_data_stops_the_build(
+    tmp_path: Path, statement: str
+) -> None:
+    """원본에는 업체 주소와 사업자번호가 있다. 가공 결과에 섞이면 배포하지 않는다."""
+    source = make_source(tmp_path / "src")
+    with sqlite3.connect(source / "recalls.sqlite") as conn:
+        conn.execute(statement)
+    conn.close()
+
+    with pytest.raises(BundleBuildError, match="recalls"):
+        _build(source, tmp_path / "out")

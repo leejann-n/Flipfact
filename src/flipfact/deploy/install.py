@@ -48,7 +48,9 @@ def ensure_bundle(
     if is_installed(manifest, target):
         return "already"
     if downloader is None:
-        missing = _missing_files(manifest, target)
+        # 회수 조회는 선택 기능이다. 로컬에 없으면 화면이 "데이터 없음"이라고 말한다
+        optional = config.RECALL_DB_PATH.name
+        missing = [p for p in _missing_files(manifest, target) if p != optional]
         if missing:
             raise BundleError(
                 f"데이터 파일이 없다: {missing[:3]}{' …' if len(missing) > 3 else ''}. "
@@ -125,6 +127,7 @@ def _check_path(name: str) -> None:
     )
     allowed = (
         name == "flipfact.sqlite"
+        or name == config.RECALL_DB_PATH.name
         or name == config.DEPLOY_BUNDLE_NOTICE_NAME
         or (len(parts) == 2 and parts[0] == "embeddings" and name.endswith(".npy"))
         or (len(parts) >= 2 and parts[0] == "chroma")

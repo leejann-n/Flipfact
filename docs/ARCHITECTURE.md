@@ -30,6 +30,25 @@ flowchart TD
 - 웹 앱은 같은 프로세스에서 분석 서비스를 직접 부릅니다. 로컬에서는 FastAPI를 거치는 HTTP 모드도 됩니다. API는 공개 배포하지 않았습니다.
 - 데이터(SQLite, Chroma, 임베딩 행렬)는 번들로 묶어 GitHub Release에 올리고, 시작할 때 받아 sha256으로 확인합니다(ADR-035).
 
+## 질문 라우팅 ("물어보기", Phase 09)
+
+```mermaid
+flowchart TD
+    q["질문"] --> pre["사전 규칙<br/>의료 가드"]
+    pre --> sup["supervisor<br/>LLM (도구 호출)"]
+    pre -.->|키 없음·한도·실패| rules["낱말 규칙 라우터"]
+    sup --> respond["공통 응답 계층<br/>규칙 코드"]
+    rules --> respond
+    respond --> out["근거 조회 · 회수 조회 · 화면 안내"]
+
+    classDef llm fill:#e8ddff,stroke:#6b4fbb,color:#222
+    class sup llm
+```
+
+- LLM은 **의도와 대상(성분·제품 이름)만** 고릅니다. 답의 내용은 `router/respond.py`가 기존 함수의 결과로 만듭니다.
+- 세 구조(supervisor, 단일 에이전트, 규칙)를 같은 평가셋으로 비교해 supervisor를 골랐습니다(ADR-002). LLM 두 안의 정확도는 같았고 차이는 비용이었습니다.
+- 비교와 회수 조회는 LLM 없이 `service/compare.py`, `service/recall.py`가 하고 웹·API·MCP가 함께 씁니다.
+
 ## 분석 그래프
 
 LangGraph 코드에서 뽑은 노드 그래프는 [`assets/04_agent_graph.md`](assets/04_agent_graph.md)에 있습니다.
@@ -74,6 +93,6 @@ LangGraph 코드에서 뽑은 노드 그래프는 [`assets/04_agent_graph.md`](a
 
 ## 아직 없는 것
 
-- Supervisor와 의도별 에이전트(비교·추천·Q&A), 회수·판매중지 알림: Phase 09
+- 대체 제품 추천(제품 데이터가 없어 제외, ADR-048), 회수 알림 보내기(조회만 합니다)
 - 트레이싱과 비용·지연 대시보드: Phase 11 (지금은 요청별 비용 기록만 있습니다)
 - 인사이트 대시보드: Phase 12 (보류)
