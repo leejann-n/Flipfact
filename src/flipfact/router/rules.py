@@ -48,6 +48,8 @@ _RULES: tuple[tuple[Intent, re.Pattern[str]], ...] = (
         ),
     ),
 )
+# "주의사항"·"성분만"은 의료 낱말이 아니지만 성분에 대한 질문이라 Q&A로 보낸다
+_ALSO_QA = re.compile(r"의사항|분만")
 _LIST_ITEMS = 3  # 쉼표로 이만큼 나열되면 전성분을 붙여 넣은 것으로 본다
 _RECALL_TAIL = re.compile(
     r"(이|가|은|는|도)?\s*(혹시|지금)?\s*(" + _RECALL.pattern + r").*$", re.IGNORECASE | re.DOTALL
@@ -63,7 +65,8 @@ def _intent(text: str) -> Intent:
             return intent
     if pasted:
         return "analyze"
-    return "qa" if check_medical(text).medical else "unsupported"
+    medical = check_medical(text).medical
+    return "qa" if medical or _ALSO_QA.search(text) else "unsupported"
 
 
 def _product_name(text: str) -> str:
