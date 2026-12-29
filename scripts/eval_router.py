@@ -197,6 +197,7 @@ def run(args: argparse.Namespace) -> None:
         )
         routed = [r for r in results if r.suite == "router"]
         tuned = kind == "tune" and finished
+        measured = summarize(results) if tuned else None
         write_row(
             config.ROUTER_RUNS_PATH,
             RunRow(
@@ -210,6 +211,11 @@ def run(args: argparse.Namespace) -> None:
                 correct=sum(r.correct for r in routed) if kind != "test" else None,
                 total=len(routed) if kind != "test" else None,
                 note=(args.note or "") + ("" if finished else " (중단)"),
+                followup_correct=measured.followup_correct if measured else None,
+                followup_total=measured.followup_total if measured else None,
+                latency_p50=round(measured.latency_p50, 3) if measured else None,
+                latency_p95=round(measured.latency_p95, 3) if measured else None,
+                cost_per_request=round(measured.cost_per_request, 7) if measured else None,
             ),
         )
         print(f"비용 ${meter.total_usd:.4f}, 결과 {RESULTS_DIR / f'{run_id}.jsonl'}")

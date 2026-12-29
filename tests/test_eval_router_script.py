@@ -44,6 +44,8 @@ def test_a_tuning_run_logs_its_round_score_and_cost(script, capsys) -> None:  # 
     (row,) = read_rows(config.ROUTER_RUNS_PATH)
     assert (row.kind, row.arm, row.round, row.total) == ("tune", "single", 0, 90)
     assert row.cost_usd > 0 and row.commit == "abc1234"
+    assert row.followup_total == 22 and row.latency_p95 is not None
+    assert row.cost_per_request and row.cost_per_request < row.cost_usd
     out = capsys.readouterr().out
     assert "[single]" in out and "후속 오답" not in out
 

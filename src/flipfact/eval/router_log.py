@@ -21,6 +21,11 @@ class RunRow(BaseModel):
     correct: int | None = None
     total: int | None = None
     note: str = ""  # tune: 이번 회차에 무엇을 바꿨는지
+    followup_correct: int | None = None
+    followup_total: int | None = None
+    latency_p50: float | None = None  # 라우터 문장 한 건 (초)
+    latency_p95: float | None = None
+    cost_per_request: float | None = None
 
 
 FIELDS = tuple(RunRow.model_fields)
