@@ -101,6 +101,9 @@ def answer_question(
         tokens = _find(service, ", ".join(mentioned), previous)
     if not tokens and _REFERENCE.search(question):
         tokens = [t for t in previous if t.text in state.focus]
+        if not tokens and state.focus:  # 분석 없이 물어본 성분은 직전 분석에 없다
+            request = AnalysisRequest(text=", ".join(state.focus), mode="deterministic")
+            tokens = service.analyze(request).analysis.tokens
     notice = medical_notice(check_medical(question))
     if not tokens:
         flagged = state.analysis.flagged() if state.analysis else []

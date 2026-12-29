@@ -208,3 +208,15 @@ def test_recall_lookup_reports_only_history_still_open() -> None:
     assert [c.record.item_name for c in view.result.candidates] == ["가상 크림"]
     assert lookup.lookup("").result is None
     assert RecallLookup([], "").lookup("가상 크림").available is False
+
+
+def test_follow_up_works_without_a_previous_label(tmp_path: Path) -> None:
+    """분석 없이 물어보기만 쓴 경우. 방금 답한 성분을 '그 성분'으로 가리킬 수 있어야 한다."""
+    ask, *_ = make(tmp_path)
+
+    first = ask.ask("페녹시에탄올 써도 돼", session_id=None)
+    second = ask.ask("그 성분 사용 한도가 뭐야", focus=first.focus, session_id=None)
+
+    assert second.reply.qa is not None
+    assert [a.name for a in second.reply.qa.ingredients] == ["페녹시에탄올"]
+    assert second.focus == ["페녹시에탄올"]
