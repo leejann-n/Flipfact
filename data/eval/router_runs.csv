@@ -1,3 +1,4 @@
 time,run_id,commit,kind,arm,round,cost_usd,correct,total,note
 2026-12-29,rules-round0,미커밋,tune,rules,0,0.0,52,90,처음 작성한 낱말 규칙(커밋 전에 고쳐 git에는 없음)
 2026-12-29,rules-round1,8bb9a66,tune,rules,1,0.0,88,90,dev 오답 38건을 보고 의도별 낱말을 추가
+2026-12-29T11:10:54,router-20261229-111032,1dc6daa,check,all,,0.00042,4,4,
