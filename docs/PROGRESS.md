@@ -15,8 +15,8 @@
   - **U10 test 1회 ($0.108)**: A 99.4%, B 99.4%, C 75.0%. 사전 규칙상 A(supervisor). 가드 통과는 모두 100%, 가드 미탐 6/10. test 결과를 보고 코드·프롬프트는 바꾸지 않았다. 상세는 ADR-002.
   - **채택 (2026-12-29)**: (A) supervisor (ADR-002). 혼동 행렬 `docs/assets/09_router_confusion.png`.
   - **U10b 완료 (유료 호출 없음)**: 가드 dev 미탐 5/10→0/10이지만 **test 미탐 6/10→5/10, 오탐 1/10→2/10**. D7 증상 낱말 보강, D7로 제외한 문장은 개수만 표시(ADR-050). 가드 미탐은 여전히 알려진 한계다.
-  - **U11 완료 (유료 호출 없음)**: 웹에 비교·회수 조회·물어보기 탭, API에 `POST /ask`·`POST /compare`·`GET /recalls`(ADR-051). 키 없이 127.0.0.1에서 확인. **실제 LLM 화면 확인은 승인 대기.**
-  - **다음**: 실제 LLM 확인, U12(MCP 도구), U13(문서, **번들에 `recalls.sqlite` 추가**). 라우터 test 문장도 AI가 썼다(`data/eval/test/router_README.md`). 실제 사용자 질문에서의 성능은 알 수 없다.
+  - **U11 완료 (유료 호출 없음)**: 웹에 비교·회수 조회·물어보기 탭, API에 `POST /ask`·`POST /compare`·`GET /recalls`(ADR-051). 키 없이 127.0.0.1에서 확인. 실제 LLM 확인 4건(Haiku 5.5, 원장 합계 $0.0006, 상한 $0.05): 비교 안내·회수 조회·임신 질문의 가드·후속 질문. 후속 질문이 "어느 성분인지"를 되물어(분석 없이 물어본 성분을 못 가리킴) 고쳤다(고친 뒤는 가짜 LLM·키 없는 화면만). 가드 안내와 면책 문구를 존댓말로 바꿨다. 캡처는 `docs/assets/09_ui_{ask,compare,recall}.png`(키 없는 실행).
+  - **다음**: U12(MCP 도구), U13(문서, **번들에 `recalls.sqlite` 추가**). 라우터 test 문장도 AI가 썼다(`data/eval/test/router_README.md`). 실제 사용자 질문에서의 성능은 알 수 없다.
 - **Phase 09 계획 확정, U0 시작 전 (2026-12-24)**: 계획과 사용자 결정은 `docs/plans/phase09.md`. 코드 작업은 시작하지 않았고 유료 호출 0건. 남은 일(사용자): data.go.kr 15106958 활용신청 확인. 같은 날 ruff check 훅을 CI와 같은 범위로 맞췄다(`3c4eb28`).
 - **Phase 13 배포·문서화 — 완료 (2026-12-24)**: README 승인 후 `main` 병합. 평가 요약은 `docs/EVALUATION.md`. Docker는 ADR-047로 보류. 다음은 Phase 09(범위 축소).
 - **Phase 10 MCP 서버 — 완료 (2026-12-24)**: `main` 병합. 설계·측정·결정은 ADR-046, 사용법과 한계는 `docs/MCP.md`.
