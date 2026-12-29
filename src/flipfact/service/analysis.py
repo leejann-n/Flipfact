@@ -20,6 +20,7 @@ from flipfact.agent.graph import AgentDeps, build_graph
 from flipfact.agent.models import AnalysisReport
 from flipfact.analyze import Analysis, Normalizer
 from flipfact.personalize.allergy import LabelToken, allergy_message, check_allergy
+from flipfact.rag.retriever import Retriever
 from flipfact.service.models import (
     AllergyItem,
     AnalysisRequest,
@@ -77,6 +78,22 @@ class AnalysisService:
             self._graphs[mode] = build_graph(deps)
         return self._graphs[mode]
 
+    @property
+    def normalizer(self) -> Normalizer:
+        return self._deps.normalizer
+
+    @property
+    def same_ingredient(self) -> Callable[[str, str], bool] | None:
+        return self._deps.same_ingredient
+
+    @property
+    def retriever(self) -> Retriever | None:
+        return self._deps.retriever
+
+    def check_text(self, text: str) -> str:
+        """질문 같은 자유 입력의 공통 검사(빈 값·길이)."""
+        return _checked_text(text, "empty_text", "입력이 비어 있습니다.", "입력은")
+
     def analyze(self, request: AnalysisRequest) -> AnalysisReport:
         """진행 이벤트를 모두 소비하고 최종 리포트만 돌려준다 (스트리밍과 같은 경로)."""
         result = None
@@ -102,15 +119,9 @@ class AnalysisService:
         _check_profile(request.profile)
         state: dict = {"question": request.question, "run_id": uuid.uuid4().hex[:12]}
         if request.text is not None:
-            text = request.text.strip()
-            if not text:
-                raise InvalidRequestError("empty_text", "성분표가 비어 있습니다.")
-            if len(text) > config.SERVICE_MAX_TEXT_CHARS:
-                raise InvalidRequestError(
-                    "text_too_long",
-                    f"성분표는 {config.SERVICE_MAX_TEXT_CHARS}자 이하로 보내 주세요.",
-                )
-            state["text"] = text
+            state["text"] = _checked_text(
+                request.text, "empty_text", "성분표가 비어 있습니다.", "성분표는"
+            )
         else:
             if not self._has_ocr:
                 raise InvalidRequestError(
@@ -148,6 +159,17 @@ class AnalysisService:
             report=report.model_copy(update={"profile_notes": notes}),
             degraded_reason=config.DEGRADED_LLM_UNAVAILABLE if unavailable else None,
         )
+
+
+def _checked_text(text: str, empty_code: str, empty_message: str, subject: str) -> str:
+    text = text.strip()
+    if not text:
+        raise InvalidRequestError(empty_code, empty_message)
+    if len(text) > config.SERVICE_MAX_TEXT_CHARS:
+        raise InvalidRequestError(
+            "text_too_long", f"{subject} {config.SERVICE_MAX_TEXT_CHARS}자 이하로 보내 주세요."
+        )
+    return text
 
 
 def decode_image(data: bytes) -> Image.Image:

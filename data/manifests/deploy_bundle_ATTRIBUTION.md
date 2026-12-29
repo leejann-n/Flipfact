@@ -8,6 +8,7 @@ The code is MIT-licensed. **The data in this bundle is not: each part follows th
 
 - 데이터 기준일: 20261215 (식품의약품안전처 API 수집일)
 - 고시: 식품의약품안전처고시 제2026-19호 (시행 2026-03-18)
+- 회수·판매중지 수집일: 20261229
 
 ## 들어 있는 것과 출처
 
@@ -15,6 +16,7 @@ The code is MIT-licensed. **The data in this bundle is not: each part follows th
 |---|---|---|
 | `flipfact.sqlite` | 성분 마스터(표준명·영문명·CAS·이명), 규제정보, 별표 1·2에서 파싱한 규칙, 빌드 정보 | 아래 1·2·3 |
 | `embeddings/*.npy` | 성분 이름을 `multilingual-e5-small`로 계산한 임베딩 행렬 | 원천은 1·2·3, 모델은 4 |
+| `recalls.sqlite` | 화장품 회수·판매중지 이력(업체명, 품목명, 회수사유, 명령일, 공개마감일, 제조번호, 비고). 주소·사업자번호는 없다 | 아래 5 |
 | `chroma/` | 성분 지식 문서의 벡터 색인 | 직접 작성한 지식 문서(문서마다 출처 URL이 있다). 내용의 출처는 1·3 |
 
 1. **식품의약품안전처 화장품 원료성분정보** (공공데이터포털 15111774, https://www.data.go.kr)
@@ -26,6 +28,10 @@ The code is MIT-licensed. **The data in this bundle is not: each part follows th
 4. **`intfloat/multilingual-e5-small`** (https://huggingface.co/intfloat/multilingual-e5-small)
    - 모델 라이선스: MIT. 모델 가중치는 이 번들에 들어 있지 않고, 앱이 실행할 때 Hugging Face에서 내려받습니다.
    - 인용: Wang et al., *Multilingual E5 Text Embeddings: A Technical Report*, arXiv:2402.05672.
+
+5. **식품의약품안전처 화장품 회수·판매중지 정보** (공공데이터포털 15106958, https://www.data.go.kr)
+   - 이용허락범위: 제한 없음 (2026-12-29 확인). 출처: 식품의약품안전처, 공공데이터포털.
+   - 수집 시점의 자료이며 실시간이 아닙니다. 공개 기간 안의 이력만 담겨 있고, **이력이 없다는 것은 안전하다는 뜻이 아닙니다.** 공개 마감일이 지난 이력은 앱의 조회에서 빠집니다.
 
 ## 들어 있지 않은 것
 

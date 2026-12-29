@@ -33,11 +33,11 @@ class LedgerEntry(BaseModel):
 
     time: str  # 요청이 끝난 시각 (KST, ISO 8601)
     request_id: str  # 비용 계측기의 run id. 사용자·세션과 무관한 무작위 값
-    kind: Literal["text", "photo"]
+    kind: Literal["text", "photo", "ask"]
     granted_mode: Literal["full", "deterministic"]
     degraded_reason: str | None  # 한도 때문에 AI 없이 내려갔다면 그 이유 코드
     outcome: Outcome  # ok: 결과를 냈다, aborted: 스트림을 중간에 닫았다, error: 예외로 끝났다
-    calls: dict[str, int]  # 노드별 모델 호출 수 (ocr / draft_report / verify)
+    calls: dict[str, int]  # 노드별 모델 호출 수 (ocr / draft_report / verify / supervisor / …)
     input_tokens: int
     output_tokens: int
     cost_usd: float  # 이 요청의 추정 비용

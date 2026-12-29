@@ -31,8 +31,8 @@ from flipfact.service.models import (
     ProgressEvent,
     ResultEvent,
 )
+from flipfact.ui import ask_tabs, wardrobe_tab
 from flipfact.ui import html as ui_html
-from flipfact.ui import wardrobe_tab
 from flipfact.ui.theme import build_css
 from flipfact.ui.view import ReportView, build_report_view
 
@@ -122,16 +122,34 @@ def run(runtime: UiRuntime | None = None) -> None:
     st.html(f"<style>{build_css()}</style>")
     _header()
     runtime = runtime or _load_runtime()
-    names = ["예시 보기", "직접 분석"]
-    has_wardrobe = getattr(runtime, "wardrobe", None) is not None
-    demo_tab, live_tab, *mine = st.tabs(names + (["내 화장대"] if has_wardrobe else []))
-    with demo_tab:
+    compare = getattr(runtime, "compare", None)
+    recalls = getattr(runtime, "recalls", None)
+    ask = getattr(runtime, "ask", None)
+    wardrobe = getattr(runtime, "wardrobe", None)
+    optional = [
+        ("비교", compare),
+        ("회수 조회", recalls),
+        ("물어보기", ask),
+        ("내 화장대", wardrobe),
+    ]
+    names = ["예시 보기", "직접 분석"] + [name for name, part in optional if part is not None]
+    tabs = dict(zip(names, st.tabs(names), strict=True))
+    with tabs["예시 보기"]:
         _demo_tab(runtime.data_info)
-    with live_tab:
+    with tabs["직접 분석"]:
         _live_tab(runtime)
-    if has_wardrobe:
-        with mine[0]:
-            wardrobe_tab.render(runtime.wardrobe)
+    if compare is not None:
+        with tabs["비교"]:
+            ask_tabs.render_compare(compare)
+    if recalls is not None:
+        with tabs["회수 조회"]:
+            ask_tabs.render_recalls(recalls)
+    if ask is not None:
+        with tabs["물어보기"]:
+            ask_tabs.render_ask(ask, runtime.llm_enabled, _analyzed_names())
+    if wardrobe is not None:
+        with tabs["내 화장대"]:
+            wardrobe_tab.render(wardrobe)
     _footer(runtime.data_info)
 
 
@@ -240,6 +258,11 @@ def _live_tab(runtime: UiRuntime) -> None:
             wardrobe_tab.register_form(result)
 
 
+def _analyzed_names() -> list[str]:
+    result = st.session_state.get(RESULT_KEY)
+    return [t.text for t in result.report.analysis.tokens] if result is not None else []
+
+
 def _live_inputs(runtime: UiRuntime, sid: str) -> None:
     if not runtime.llm_enabled:
         st.info("이 환경은 AI 설명 없이 규정 판정과 근거만 보여 줍니다.")
@@ -289,6 +312,7 @@ def _reset_live() -> None:
     """
     st.session_state["live_text"] = ""
     st.session_state.pop(RESULT_KEY, None)
+    ask_tabs.clear()
     st.session_state[RESET_KEY] = st.session_state.get(RESET_KEY, 0) + 1
 
 

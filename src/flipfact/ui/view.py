@@ -13,7 +13,7 @@ from typing import Literal, get_args
 from pydantic import BaseModel
 
 from flipfact import config
-from flipfact.agent.graph import EXCLUDED_NOTE_PREFIX
+from flipfact.agent.graph import excluded_sentences
 from flipfact.agent.models import AnalysisReport, EvidenceItem
 from flipfact.analyze import TokenAnalysis
 from flipfact.regulation.display import MATCHED_BY_LABEL, annex_label, display_limit
@@ -369,10 +369,10 @@ def _explanation(report: AnalysisReport) -> ExplanationView:
     evidence_ids = {e.id for e in report.evidence}
     llm = [c for c in report.claims if c.origin == "llm"]
     uncited = [c for c in llm if not c.source_ids or not set(c.source_ids) <= evidence_ids]
-    excluded = [n for n in report.uncertainty_notes if n.startswith(EXCLUDED_NOTE_PREFIX)]
-    other = [n for n in report.uncertainty_notes if not n.startswith(EXCLUDED_NOTE_PREFIX)]
+    excluded = [n for n in report.uncertainty_notes if excluded_sentences(n)]
+    other = [n for n in report.uncertainty_notes if not excluded_sentences(n)]
     return ExplanationView(
-        title=_explanation_title(len(llm), len(uncited), len(excluded)),
+        title=_explanation_title(len(llm), len(uncited), sum(map(excluded_sentences, excluded))),
         llm_count=len(llm),
         claims=[
             ClaimView(text=c.text, source_ids=c.source_ids, fixed=c.origin != "llm")

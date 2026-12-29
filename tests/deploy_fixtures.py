@@ -6,11 +6,13 @@ from pathlib import Path
 import numpy as np
 
 from flipfact import config
+from flipfact.ingest.recalls import RecallRecord, write_recalls
 from flipfact.normalize.embedding import cache_file_name
 from flipfact.normalize.master import MasterTable
 
 MODEL = "multilingual-e5-small"
 SNAPSHOT = "20261215"
+RECALL_SNAPSHOT = "20261229"
 NOTICE_TEXT = "# 출처와 라이선스\n테스트용 출처 파일이다.\n"
 
 
@@ -69,6 +71,18 @@ def make_source(
     (chroma / "seg-1").mkdir(parents=True)
     (chroma / "chroma.sqlite3").write_bytes(b"chroma-db")
     (chroma / "seg-1" / "data_level0.bin").write_bytes(b"vectors")
+
+    record = RecallRecord(
+        source_id="recall:1",
+        company="가상업체",
+        item_name="가상크림",
+        reason="자진회수",
+        command_date="20260101",
+        open_end_date="20290101",
+        make_no="A1",
+        note="",
+    )
+    write_recalls(root / "recalls.sqlite", [record], snapshot=RECALL_SNAPSHOT)
 
     # 번들에 들어가면 안 되는 것들
     np.save(embeddings / "bge-m3_aaaaaaaaaaaa.npy", np.zeros((2, 2), dtype=np.float32))

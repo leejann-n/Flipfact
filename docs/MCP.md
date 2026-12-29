@@ -37,6 +37,12 @@ Claude Desktop에서 성분표 규정 검사를 요청하자, Claude는 도구�
 | `normalize_ingredients` | 성분 이름을 식약처 사전의 성분에 연결 | `text`, `question` |
 | `search_ingredient_knowledge` | 성분 하나의 공식 근거 문서 검색 | `ingredient`, `query` |
 | `check_routine` | 여러 제품의 주의사항 안내, 통념 확인, 반응 기록 분석 | `products`, `allergies`, `pregnant_or_nursing`, `question` |
+| `compare_products` | 성분표 두 개의 겹치는 성분·한쪽에만 있는 성분·규정에 걸린 성분 | `text_a`, `text_b`, `question`, `allergies`, `pregnant_or_nursing` |
+| `check_recall` | 제품 이름으로 식약처 회수·판매중지 이력의 후보 찾기 | `product_name`, `question` |
+
+`check_recall`은 **공개 기간 안의 이력만** 담습니다. 이력이 없다는 것은 안전하다는 뜻이 아닙니다. 회수 데이터
+(`data/processed/recalls.sqlite`, `docs/DATA_SOURCES.md`)가 없으면 "조회할 수 없습니다"라고 답합니다.
+질문의 의도를 고르는 일은 Claude가 하므로 라우터는 MCP에 넣지 않았습니다.
 
 리소스 `ingredient://{ingredient_id}`: 성분 상세(이름, CAS, 별칭, 해당 규정).
 

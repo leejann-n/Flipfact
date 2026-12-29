@@ -2,12 +2,14 @@
 
 from __future__ import annotations
 
+from datetime import date
 from pathlib import Path
 
 import pytest
 
 from fakes_agent import TEXT, FakeNormalizer, make_deps, make_retriever
 from flipfact.clients.llm import FakeLLM
+from flipfact.ingest.recalls import RecallRecord
 from flipfact.mcp_server.tools import FlipFactTools
 from flipfact.normalize.models import MatchResult
 from flipfact.personalize.wardrobe import Product, ProductType
@@ -15,6 +17,7 @@ from flipfact.regulation.checker import RuleChecker
 from flipfact.service.analysis import ALLERGY_SCOPE_NOTE, AnalysisService
 from flipfact.service.ingredients import SqliteIngredientReader
 from flipfact.service.models import AnalysisRequest, InvalidRequestError, Profile
+from flipfact.service.recall import RecallLookup
 from flipfact.service.wardrobe import build_wardrobe_service
 from test_service_ingredients import db_path  # noqa: F401  (임시 마스터 DB fixture)
 
@@ -215,3 +218,32 @@ def test_ingredient_detail_reuses_the_reader(tools: FlipFactTools) -> None:
 
     assert detail is not None and detail.regulation[0].source_id and detail.source
     assert tools.ingredient("없는id") is None
+
+
+def test_recall_returns_the_record_and_its_source(deps, db_path: Path) -> None:  # type: ignore[no-untyped-def]  # noqa: F811
+    record = RecallRecord(
+        source_id="recall:1",
+        item_name="가상크림",
+        company="가상업체",
+        reason="자진회수",
+        command_date="20260101",
+        open_end_date="20290101",
+        make_no="A1",
+        note="",
+    )
+    lookup = RecallLookup([record], "20261229", today=lambda: date(2026, 12, 29))
+    built = FlipFactTools(
+        deps,
+        SqliteIngredientReader(db_path, deps.checker),
+        build_wardrobe_service(deps.normalizer, lambda a, b: a == b),
+        recalls=lookup,
+    )
+
+    found = built.check_recall("가상 크림")
+
+    assert found.result is not None
+    assert found.result.candidates[0].record.source_id == "recall:1"
+    assert (found.total, found.open_count, found.snapshot) == (1, 1, "20261229")
+    assert found.message == found.result.message
+    with pytest.raises(InvalidRequestError):
+        built.check_recall("   ")

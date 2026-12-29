@@ -176,6 +176,7 @@ def _patch_runtime(monkeypatch: pytest.MonkeyPatch, prepare) -> None:  # type: i
     )
     monkeypatch.setattr(rt, "SqliteIngredientReader", _FakeReader)
     monkeypatch.setattr(rt, "make_service_factory", lambda *a, **k: None)
+    monkeypatch.setattr(rt, "make_plain_service", lambda base: None)
 
 
 def test_build_runtime_prints_one_startup_line_with_the_data_result(

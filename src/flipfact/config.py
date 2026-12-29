@@ -31,6 +31,39 @@ DATA_GO_KR_TIMEOUT_SECONDS = 30.0
 # 가공 파이프라인 경로 (프로젝트 루트 기준)
 MANIFEST_PATH = Path("data/manifests/raw_manifest.csv")
 DB_PATH = Path("data/processed/flipfact.sqlite")
+# 회수 이력은 성분·규정 DB보다 자주 갱신해서 파일을 나눈다 (Phase 09)
+RECALL_DB_PATH = Path("data/processed/recalls.sqlite")
+# 품목명 후보로 보이는 최소 점수(0~100). dev에서 고른다 (ADR-049)
+RECALL_MATCH_THRESHOLD = 90.0
+# 고정 목표 (ADR-049). 결과를 본 뒤에 바꾸지 않는다
+RECALL_MAX_FALSE_ALARM_RATE = 0.05
+RECALL_MAX_MISS_RATE = 0.10
+RECALL_THRESHOLD_GRID = tuple(float(t) for t in range(70, 101))
+RECALL_EVAL_SEED = 20261229
+RECALL_CASES_PATH = Path("data/eval/local/recall_cases.jsonl")  # gitignore, 해시만 커밋
+RECALL_CASES_HASH_PATH = Path("data/manifests/recall_eval.sha256")
+RECALL_TEST_RUNS_PATH = Path("data/eval/recall_test_runs.csv")
+
+# 라우터 평가 (ADR-002). dev·test 문장은 서로 다른 AI 에이전트가 썼다
+ROUTER_DEV_PATH = Path("data/eval/dev/router_cases.jsonl")
+ROUTER_TEST_PATH = Path("data/eval/test/router_cases.jsonl")
+ROUTER_NEAR_DUPLICATE_RATIO = 85.0  # test 문장이 dev 문장과 이만큼 비슷하면 다시 쓴다
+ROUTER_GUARD_DEV_PATH = Path("data/eval/dev/guard_cases.jsonl")
+ROUTER_GUARD_TEST_PATH = Path("data/eval/test/guard_cases.jsonl")
+GUARD_TEST_RUNS_PATH = Path("data/eval/guard_test_runs.csv")  # test 1회 실행 기록 (건수만)
+ROUTER_FOLLOWUP_DEV_PATH = Path("data/eval/dev/followup_cases.jsonl")
+ROUTER_FOLLOWUP_TEST_PATH = Path("data/eval/test/followup_cases.jsonl")
+ROUTER_RUNS_PATH = Path("data/eval/router_runs.csv")  # 튜닝 회차·비용·test 실행 기록 (커밋)
+ROUTER_TEST_SUMMARY_PATH = Path("data/eval/router_test_summary.json")  # 안별 수치, 문장 없음
+ROUTER_MAX_TUNING_ROUNDS = 3  # 안마다. 0회차(처음 작성한 것)는 세지 않는다
+ROUTER_CHECK_MAX_USD = 0.05  # 연결 확인 한 번의 상한
+ROUTER_DEV_MAX_USD = 1.00  # 연결 확인과 dev 튜닝을 합친 누적 상한
+ROUTER_TEST_MAX_USD = 1.50
+ROUTER_TEST_REPEATS = 3  # LLM을 쓰는 안의 test 반복 횟수
+# dry-run 가정. 출력 토큰(생각 포함)은 재 본 적이 없어 두 값으로 보인다
+ROUTER_ASSUMED_OUTPUT_TOKENS = (300, 1000)
+# 도구를 주면 붙는 시스템 프롬프트 토큰 (Haiku 5.5, tool use overview 문서 2026-12-29 확인)
+TOOL_USE_SYSTEM_TOKENS = 286
 
 # 별표 파싱 정확도(regulation_parse) 표본: 시드는 표본을 보기 전에 정해 고정한다. 바꾸지 않는다.
 REGULATION_PARSE_SEED = 7312
@@ -408,6 +441,29 @@ SERVICE_LIMIT_DAILY_TOTAL = 100  # 하루 전체 분석 건수 (사진 포함)
 SERVICE_LIMIT_DAILY_PHOTO = 5  # 하루 사진 분석 건수
 SERVICE_LIMIT_SESSION_TOTAL = 5  # 세션당 건수. 새로고침(새 세션)으로 우회된다 (ADR-036 한계)
 SERVICE_LIMIT_SESSION_PHOTO = 1  # 세션당 사진 건수
+# "물어보기"(라우터)는 분석 횟수와 따로 센다. 넘으면 규칙 라우터로 내려간다(비용 0).
+SERVICE_LIMIT_DAILY_ASK = 200
+SERVICE_LIMIT_SESSION_ASK = 20
+# 물어보기(Q&A): 성분 이름으로 보지 않는 일반 낱말(사전에 같은 이름이 있어도)
+QA_GENERIC_WORDS = frozenset(
+    {
+        "크림",
+        "로션",
+        "토너",
+        "에센스",
+        "세럼",
+        "앰플",
+        "샴푸",
+        "비누",
+        "오일",
+        "성분",
+        "제품",
+        "화장품",
+    }
+)
+QA_MAX_CANDIDATE_NAMES = 60  # 질문 하나에서 성분으로 대조하는 낱말 수의 상한
+RECALL_MAX_QUERY_CHARS = 200  # 회수 조회에 넣는 제품 이름 길이 상한
+ROUTER_MAX_OUTPUT_TOKENS = 4096  # 라우터 실험(ADR-002)과 같은 출력 상한
 SERVICE_LIMIT_DAILY_COST_USD = 0.15  # 하루 비용 상한 (합산, 추정 비용). 하루 × 31일 < 콘솔 월 한도
 SERVICE_CONSOLE_MONTHLY_LIMIT_USD = (
     5.00  # 데모 워크스페이스의 콘솔 월 한도. 사용자가 콘솔에서 정했고 코드는 강제하지 못한다

@@ -23,6 +23,7 @@ from collections.abc import Sequence
 
 from pydantic import BaseModel
 
+from flipfact.agent.guardrails import SYMPTOM_WORDS
 from flipfact.agent.models import Claim, EvidenceItem
 from flipfact.agent.prompts import load_prompt
 from flipfact.analyze import Analysis
@@ -46,7 +47,7 @@ UNDER_ASSERTION = re.compile(r"해당(할)?\s*가능성")
 KANA = re.compile(r"[\u3040-\u30ff\u31f0-\u31ff\uff66-\uff9f]")
 HANJA = re.compile(r"[\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]")
 MEDICAL_WORDS = re.compile(
-    r"진단|치료|처방|복용|투약|임신|임산부|수유|아토피|피부염|습진|건선|완화|질환"
+    r"진단|치료|처방|복용|투약|임신|임산부|수유|아토피|피부염|습진|건선|완화|질환|" + SYMPTOM_WORDS
 )
 _NUMBER = re.compile(r"\d+(?:\.\d+)?")
 

@@ -58,6 +58,12 @@ REGULATIONS = DataGoKrService(
     base_url="https://apis.data.go.kr/1471000/CsmtcsReglMaterialInfoService",
     operation="getCsmtcsReglMaterialInfoService",
 )
+# 2026-12-29에 실제 호출로 확인 (전체 29건, items는 평평한 객체 목록)
+RECALLS = DataGoKrService(
+    name="recalls",
+    base_url="https://apis.data.go.kr/1471000/CsmtcsRtrvlSleStpgeInfo",
+    operation="getCsmtcsRtrvlSleStpgeInfo",
+)
 
 
 class ApiPage(BaseModel):

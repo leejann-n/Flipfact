@@ -129,7 +129,7 @@ def test_report_keeps_deterministic_sections_and_footnotes(retriever: Retriever)
     assert "별표에서 확인된 금지·제한 성분 토큰 2개" in text  # 코드가 만든 요약 그대로
     assert "[R1][K1]" in text and "[R2]" in text
     assert "고시 별표 2 #1" in text  # 근거 목록의 출처
-    assert "의학적 진단이 아니" in text
+    assert "의학적 진단이 아닙니다" in text
 
 
 # --- 경로: 재시도 ------------------------------------------------------------
@@ -635,3 +635,23 @@ def test_text_input_never_calls_ocr(retriever: Retriever) -> None:
     run_analysis(make_deps(retriever, FakeLLM([GOOD]), FakeLLM([supported(0, 1)]), ocr=ocr), TEXT)
 
     assert ocr.reads == 0
+
+
+def test_medical_sentences_are_counted_but_not_shown(retriever: Retriever) -> None:
+    bad = DraftOutput(
+        claims=[
+            *GOOD.claims,
+            claim("페녹시에탄올은 아토피를 일으킨다.", ["R1"]),  # D7
+            claim("메탄올을 바르면 두드러기가 난다.", ["R9"]),  # D7 + D2: 내용은 숨긴다
+            claim("메탄올은 흔히 용제로 쓰인다.", ["R9"]),  # D2: 지금처럼 보인다
+        ]
+    )
+    llm = FakeLLM([bad, bad, bad])
+    judge = FakeLLM([supported(0, 1)])
+
+    report = run_analysis(make_deps(retriever, llm, judge, max_retries=2), TEXT)
+
+    notes = "\n".join(report.uncertainty_notes)
+    assert "의료 관련 문장 2개를 제외했습니다" in report.uncertainty_notes
+    assert "아토피" not in notes and "두드러기" not in notes
+    assert "흔히 용제로" in notes

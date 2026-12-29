@@ -1,6 +1,9 @@
 """배포 번들을 만든다 (ADR-035).
 
-- 허용한 파일만 담는다: `flipfact.sqlite`, 마스터와 맞는 e5 행렬 1개, Chroma 폴더, 출처 파일.
+- 허용한 파일만 담는다: `flipfact.sqlite`, `recalls.sqlite`, 마스터와 맞는
+  e5 행렬 1개, Chroma 폴더, 출처 파일.
+- 회수 데이터는 테이블과 컬럼이 정해진 것과 정확히 같아야 한다
+  (원본의 주소·사업자번호가 섞이지 않게).
 - 출처·라이선스 파일(`ATTRIBUTION.md`)이 없거나 비어 있으면 만들지 않는다. 데이터는 MIT가 아니다.
 - sqlite에 허용 목록(`config.BUNDLE_ALLOWED_TABLES`) 밖의 테이블이 있으면 만들지 않는다.
 - 같은 입력이면 같은 해시가 나오게 한다(파일 순서 정렬, 시각·소유자 고정, gzip 시각 0).
@@ -22,10 +25,12 @@ from flipfact.deploy.manifest import (
     BundleManifest,
     sha256_file,
 )
+from flipfact.ingest.recalls import RecallRecord, read_recalls
 from flipfact.normalize.embedding import cache_file_name
 from flipfact.normalize.master import MasterTable
 
 SQLITE_NAME = "flipfact.sqlite"
+RECALLS_NAME = config.RECALL_DB_PATH.name
 EMBEDDINGS_DIR = "embeddings"
 CHROMA_DIR = "chroma"
 _REQUIRED_META = ("snapshot", "effective_date", "notice_no")
@@ -53,15 +58,17 @@ def build_bundle(
     if not db_path.is_file():
         raise BundleBuildError(f"{db_path}가 없다")
     _check_tables(db_path)
-    data = _read_data_info(db_path)
+    recall_snapshot = _check_recalls(source_dir / RECALLS_NAME)
+    data = _read_data_info(db_path).model_copy(update={"recall_snapshot": recall_snapshot})
     files = _collect(source_dir, db_path, model_name)
 
     out_dir.mkdir(parents=True, exist_ok=True)
-    asset = f"flipfact-data-{data.snapshot}.tar.gz"
+    name = f"{data.snapshot}-recall-{recall_snapshot}"  # 어느 자료가 바뀌어도 태그가 달라진다
+    asset = f"flipfact-data-{name}.tar.gz"
     archive = out_dir / asset
     entries = _write_archive(archive, source_dir, files, notice_bytes)
     return BundleManifest(
-        tag=f"data-{data.snapshot}",
+        tag=f"data-{name}",
         asset=asset,
         sha256=sha256_file(archive),
         size=archive.stat().st_size,
@@ -102,6 +109,28 @@ def _check_tables(db_path: Path) -> None:
         raise BundleBuildError(f"런타임에 필요한 테이블이 없다: {missing}")
 
 
+def _check_recalls(db_path: Path) -> str:
+    """회수 데이터의 모양을 확인하고 수집일을 돌려준다."""
+    if not db_path.is_file():
+        raise BundleBuildError(f"{db_path.name}가 없다. `scripts/ingest_recalls.py`로 만든다")
+    conn = sqlite3.connect(f"file:{db_path.as_posix()}?mode=ro", uri=True)
+    try:
+        tables = {
+            row[0] for row in conn.execute("select name from sqlite_master where type='table'")
+        }
+        columns = [row[1] for row in conn.execute("pragma table_info(recalls)")]
+    finally:
+        conn.close()
+    if tables != {"recalls", "recall_meta"} or columns != list(RecallRecord.model_fields):
+        raise BundleBuildError(
+            f"recalls 데이터의 테이블·컬럼이 정해진 것과 다르다: {sorted(tables)} {columns}"
+        )
+    records, snapshot = read_recalls(db_path)
+    if not records:
+        raise BundleBuildError(f"recalls 데이터가 비어 있다: {db_path.name}")
+    return snapshot
+
+
 def _read_data_info(db_path: Path) -> BundleData:
     conn = sqlite3.connect(f"file:{db_path.as_posix()}?mode=ro", uri=True)
     try:
@@ -133,7 +162,7 @@ def _collect(source_dir: Path, db_path: Path, model_name: str) -> list[str]:
     chroma_files = [p.relative_to(source_dir).as_posix() for p in chroma.rglob("*") if p.is_file()]
     if not chroma_files:
         raise BundleBuildError(f"{chroma}가 비어 있다")
-    return sorted([SQLITE_NAME, matrix, *chroma_files])
+    return sorted([SQLITE_NAME, RECALLS_NAME, matrix, *chroma_files])
 
 
 def _write_archive(

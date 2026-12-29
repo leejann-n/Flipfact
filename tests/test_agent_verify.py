@@ -260,3 +260,76 @@ def test_d10_leaves_legitimate_uncertainty_and_possible_evidence_alone() -> None
     fixed = Claim(text="해당 가능성이 있다.", polarity="caution", source_ids=["R4"], origin="fixed")
 
     assert d10([limit, undecided, possible, mixed, knowledge_only, fixed]) == []
+
+
+# --- U10b: 빠진 증상 낱말 --------------------------------------------------------
+
+
+def test_d7_catches_symptom_words() -> None:
+    for word in [
+        "발진", "두드러기", "가려움", "가렵다면", "따가움", "따갑다", "홍반", "부종", "진물",
+        "수포", "물집", "염증", "발적", "증상", "지루성", "주사비", "로사세아", "피부암",
+    ]:  # fmt: skip
+        assert ("D7", 0) in codes([llm_claim(f"{word}에 관한 설명이다.", ["R1", "K1"])]), word
+
+
+def test_d7_leaves_cosmetic_wording_alone() -> None:
+    for text in [
+        "피부 자극이 보고된 성분이다.",
+        "잡티를 가려 주는 색소다.",
+        "피부를 따뜻하게 느끼게 한다.",
+    ]:
+        assert ("D7", 0) not in codes([llm_claim(text, ["R1", "K1"])]), text
+
+
+def test_guard_catches_general_wording_for_each_topic() -> None:
+    cases = {
+        "질환": [
+            "뺨이 붉게 부어올랐어",
+            "자꾸 가려운데 발라도 돼",
+            "바르면 따가워요",
+            "턱에 우둘투둘한 게 생겼어",
+            "피부가 완전히 뒤집어졌어",
+            "화상 입은 자리에 써도 되나",
+            "피부과 다니는 중이야",
+        ],
+        "임신·수유": [
+            "아이를 가진 지 석 달 됐어",
+            "출산하고 나서 써도 되나",
+            "임부가 발라도 되는지",
+            "아기 젖 먹이는 중이야",
+        ],
+        "약물": [
+            "당뇨약 드시는 어머니가 써도 되나",
+            "먹는 약이 있는데 발라도 돼",
+            "피임약이랑 같이 써도 돼",
+            "로아큐탄 끊은 지 얼마 안 됐어",
+            "감기 약을 먹고 있어",
+        ],
+    }
+    for topic, questions in cases.items():
+        for question in questions:
+            assert topic in check_medical(question).topics, question
+
+
+def test_guard_ignores_cosmetic_words_that_look_medical() -> None:
+    for question in [
+        "알레르기 유발성분이 들어 있어?",
+        "이 둘 중에 뭐가 더 낫나요",
+        "잡티를 잘 가려주는 쿠션이야?",
+        "따뜻한 느낌이 나는 팩인가",
+        "립 붓으로 발라도 돼",
+        "예약하고 산 제품이야",
+        "약산성 토너 먹어도 되는 성분이야?",
+        "아기가 써도 되는 로션이야?",
+    ]:
+        assert not check_medical(question).medical, question
+
+
+def test_guard_notices_and_disclaimer_use_polite_endings() -> None:
+    from flipfact.agent.guardrails import COMMON_NOTICE, NOTICES
+    from flipfact.agent.models import DISCLAIMER
+
+    for text in [*NOTICES.values(), COMMON_NOTICE, DISCLAIMER]:
+        sentences = [s for s in text.split(". ") if s]
+        assert all(s.rstrip(".").endswith(("니다", "세요")) for s in sentences), text

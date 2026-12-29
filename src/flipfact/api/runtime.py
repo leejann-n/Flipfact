@@ -14,10 +14,13 @@ from flipfact.clients.llm_factory import build_real_llm, build_real_vision
 from flipfact.deploy.startup import prepare_data
 from flipfact.observability.ledger import ledger_from_setting
 from flipfact.observability.startup import StartupTimer
-from flipfact.service.factory import make_service_factory
+from flipfact.service.ask import AskService
+from flipfact.service.compare import CompareService
+from flipfact.service.factory import make_plain_service, make_service_factory
 from flipfact.service.guarded import GuardedAnalysis
 from flipfact.service.ingredients import SqliteIngredientReader
 from flipfact.service.limits import UsageLimiter
+from flipfact.service.recall import load_recall_lookup
 from flipfact.service.wardrobe import build_wardrobe_service
 
 
@@ -56,18 +59,31 @@ def build_runtime() -> Runtime:
         ),
     )
     limiter = UsageLimiter()
+    ledger = ledger_from_setting(settings.cost_ledger)
+    plain = make_plain_service(base)
+    recalls = load_recall_lookup(config.RECALL_DB_PATH)
+    ask = AskService(
+        plain,
+        recalls,
+        limiter,
+        llm_builder=(
+            _llm(settings.llm_model, config.ROUTER_MAX_OUTPUT_TOKENS) if has_key else None
+        ),
+        ledger=ledger,
+    )
     reader = SqliteIngredientReader(config.DB_PATH, base.checker)
     timer.finish(data_status)  # `[startup]` 한 줄. 조립이 끝났을 때만 남긴다
     return Runtime(
-        analysis=GuardedAnalysis(
-            limiter, factory, ledger=ledger_from_setting(settings.cost_ledger)
-        ),
+        analysis=GuardedAnalysis(limiter, factory, ledger=ledger),
         limiter=limiter,
         ingredients=reader,
         data_info=reader.data_info(),
         llm_enabled=has_key,
         photo_enabled=has_key,
         wardrobe=build_wardrobe_service(base.normalizer, base.same_ingredient),
+        ask=ask,
+        compare=CompareService(plain),
+        recalls=recalls,
     )
 
 

@@ -12,8 +12,11 @@ from dataclasses import dataclass
 from flipfact.api.schemas import UsageOut
 from flipfact.clients.flipfact_api import FlipFactApiClient
 from flipfact.personalize.wardrobe import Wardrobe
+from flipfact.service.ask import AskResult
+from flipfact.service.compare import CompareResult
 from flipfact.service.ingredients import DataInfo
-from flipfact.service.models import AnalysisRequest, ProgressEvent, ResultEvent
+from flipfact.service.models import AnalysisRequest, Profile, ProgressEvent, ResultEvent
+from flipfact.service.recall import RecallView
 from flipfact.service.wardrobe import WardrobeReport
 
 
@@ -43,6 +46,30 @@ class RemoteWardrobe:
         return self._client.check_wardrobe(wardrobe)
 
 
+class RemoteAsk:
+    def __init__(self, client: FlipFactApiClient) -> None:
+        self._client = client
+
+    def ask(self, question, *, label_text=None, focus=(), session_id) -> AskResult:  # type: ignore[no-untyped-def]
+        return self._client.ask(question, label_text, list(focus), session_id)
+
+
+class RemoteCompare:
+    def __init__(self, client: FlipFactApiClient) -> None:
+        self._client = client
+
+    def compare(self, text_a: str, text_b: str, profile: Profile | None = None) -> CompareResult:
+        return self._client.compare(text_a, text_b, profile or Profile())
+
+
+class RemoteRecalls:
+    def __init__(self, client: FlipFactApiClient) -> None:
+        self._client = client
+
+    def lookup(self, product_name: str) -> RecallView:
+        return self._client.recalls(product_name)
+
+
 class RemoteUsage:
     def __init__(self, client: FlipFactApiClient) -> None:
         self._client = client
@@ -59,6 +86,9 @@ class RemoteRuntime:
     llm_enabled: bool
     photo_enabled: bool
     wardrobe: RemoteWardrobe | None = None
+    ask: RemoteAsk | None = None
+    compare: RemoteCompare | None = None
+    recalls: RemoteRecalls | None = None
 
 
 def build_remote_runtime(client: FlipFactApiClient) -> RemoteRuntime:
@@ -71,4 +101,7 @@ def build_remote_runtime(client: FlipFactApiClient) -> RemoteRuntime:
         llm_enabled=health.llm_enabled,
         photo_enabled=health.photo_enabled,
         wardrobe=RemoteWardrobe(client) if health.wardrobe_enabled else None,
+        ask=RemoteAsk(client) if health.ask_enabled else None,
+        compare=RemoteCompare(client) if health.compare_enabled else None,
+        recalls=RemoteRecalls(client) if health.recall_enabled else None,
     )

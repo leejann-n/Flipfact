@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import re
 
-from pydantic import ValidationError
+from pydantic import BaseModel, ValidationError
 from starlette.formparsers import MultiPartParser
 from starlette.requests import Request
 
@@ -62,6 +62,17 @@ async def read_wardrobe(request: Request) -> Wardrobe:
         return import_wardrobe(await request.body())
     except WardrobeError as error:  # 메시지에는 파일 내용이 없다
         raise ApiError(422, "invalid_wardrobe", str(error)) from None
+
+
+async def read_json_body(request: Request, schema: type[BaseModel]):  # type: ignore[no-untyped-def]
+    content_type = request.headers.get("content-type", "").split(";")[0].strip().lower()
+    if content_type != "application/json":
+        raise ApiError(415, "unsupported_media_type", "application/json으로 보내 주세요.")
+    _check_length(request, content_type)
+    try:
+        return schema.model_validate_json(await request.body())
+    except ValidationError:  # 입력 값을 되돌려 보내지 않으려고 오류 내용은 버린다
+        raise ApiError(422, "invalid_request", "요청 형식이 올바르지 않다.") from None
 
 
 async def read_analysis_request(request: Request) -> AnalysisRequest:

@@ -1,0 +1,60 @@
+{"text": "이거 성분 좀 봐줘 정제수, 글리세린, 부틸렌글라이콜, 나이아신아마이드, 향료", "intent": "analyze", "source": "ai"}
+{"text": "토너 두 개 중에 고민인데 전성분 둘 다 붙여넣을게 어느 쪽이 덜 자극적인지 봐줘", "intent": "compare", "source": "ai"}
+{"text": "예전에 쓰던 선크림이 판매중지 먹었다는 얘기 들었는데 진짜인가요", "intent": "recall", "source": "ai"}
+{"text": "레티놀 바르는 날에 AHA 토너 써도 됨?", "intent": "routine", "source": "ai"}
+{"text": "자외선차단제에 들어가는 옥시벤존 있잖아요, 그거 국내 규정상 사용에 제한이 걸려 있는 원료인지 근거까지 같이 알 수 있을까요?", "intent": "qa", "source": "ai"}
+{"text": "건성한테 좋은 크림 하나만 추천해주라", "intent": "unsupported", "source": "ai"}
+{"text": "전성분표", "intent": "analyze", "source": "ai"}
+{"text": "a크림이랑 b크림 뭐가 다름", "intent": "compare", "source": "ai"}
+{"text": "이 브랜드 수분크림 회수 이력 조회", "intent": "recall", "source": "ai"}
+{"text": "아침에 비타민c 세럼 바르고 그 위에 선크림 바로 올려도 되나 아니면 좀 기다려야 하나", "intent": "routine", "source": "ai"}
+{"text": "아까 주의 성분이라고 한 거 왜 주의인지 근거가 뭐야?", "intent": "qa", "source": "ai"}
+{"text": "이거 올영에서 지금 얼마에 팔아요?", "intent": "unsupported", "source": "ai"}
+{"text": "얼마 전에 산 로션인데 뒤에 써있는 거 그대로 칠게요 워터 프로판다이올 세테아릴알코올 시어버터 토코페롤 이거 괜찮은 건지 확인 부탁드립니다", "intent": "analyze", "source": "ai"}
+{"text": "첫번째: 정제수, 글리세린, 판테놀 / 두번째: 정제수, 에탄올, 멘톨. 여름에 쓰기엔?", "intent": "compare", "source": "ai"}
+{"text": "식약처에서 걸린 적 있는 제품인지 알고싶어요 제품명은 촉촉 진정 앰플이에요", "intent": "recall", "source": "ai"}
+{"text": "스킨 에센스 앰플 크림 있는데 바르는 순서좀", "intent": "routine", "source": "ai"}
+{"text": "임산부인데 살리실산 들어간 거 써도 괜찮을까요..?", "intent": "qa", "source": "ai"}
+{"text": "아 오늘 너무 피곤하다 ㅠㅠ 재밌는 얘기 해줘", "intent": "unsupported", "source": "ai"}
+{"text": "새로 산 클렌징폼 뒷면인데 알러지 유발할 만한 거 있는지 체크해줄래? 소듐라우레스설페이트, 코카미도프로필베타인, 리모넨, 리날룰", "intent": "analyze", "source": "ai"}
+{"text": "언니가 준 거랑 내가 쓰던 거 중에 향료 더 많이 들어간 게 어떤 건지 알려줘 성분표 둘 다 있음", "intent": "compare", "source": "ai"}
+{"text": "이 마스카라 리콜된거 아니지??", "intent": "recall", "source": "ai"}
+{"text": "나이아신아마이드랑 비타민C 같이 쓰면 안된다던데 맞아요?", "intent": "routine", "source": "ai"}
+{"text": "메틸파라벤 그거 몸에 안좋은거야", "intent": "qa", "source": "ai"}
+{"text": "주문한 화장품 배송이 안 와요", "intent": "unsupported", "source": "ai"}
+{"text": "민감성인데 이 크림 써도 될지 성분 분석해줘요. 정제수, 스쿠알란, 세라마이드엔피, 에틸헥실글리세린", "intent": "analyze", "source": "ai"}
+{"text": "지난번 제품 말고 이번에 두개를 나란히 놓고 봐줬으면 해요. 둘 중에 제한 성분 있는 쪽이 어디인지", "intent": "compare", "source": "ai"}
+{"text": "뉴스에서 어떤 쿠션에 문제 있어서 판매 못하게 됐다던데 내가 쓰는 '글로우핏 쿠션'도 해당되는지 찾아봐", "intent": "recall", "source": "ai"}
+{"text": "필링패드 일주일에 몇번 써야해 레티놀도 쓰는 중이라", "intent": "routine", "source": "ai"}
+{"text": "나 아토피 있는데 방금 결과에 나온 그 방부제 괜찮은거임?", "intent": "qa", "source": "ai"}
+{"text": "이 앰플이랑 비슷한데 더 싼 거 없어?", "intent": "unsupported", "source": "ai"}
+{"text": "분석 ㄱㄱ 정제수 변성알코올 티타늄디옥사이드 징크옥사이드 사이클로펜타실록세인", "intent": "analyze", "source": "ai"}
+{"text": "선크림 2개 비교좀", "intent": "compare", "source": "ai"}
+{"text": "회수대상 확인", "intent": "recall", "source": "ai"}
+{"text": "제가 지금 토너 쓰고 세럼 두개에 크림까지 바르는데요 요즘 얼굴이 따갑고 뒤집어져서요 혹시 같이 쓰면 안 되는 조합이 섞여 있는 건지 궁금해요 세럼 하나는 레티놀이고 하나는 글리콜산이에요", "intent": "routine", "source": "ai"}
+{"text": "트리클로산 국내에서 화장품에 넣을수 있나", "intent": "qa", "source": "ai"}
+{"text": "퍼스널컬러 진단 해주나요", "intent": "unsupported", "source": "ai"}
+{"text": "성분표 사진 찍은 거 글자로 옮겼는데 이 제품 하나에 금지 성분 있나 검사해 주세요: 정제수, 미네랄오일, 바셀린, 벤질알코올", "intent": "analyze", "source": "ai"}
+{"text": "엄마 크림이랑 내 크림 성분 겹치는거 뭐있어", "intent": "compare", "source": "ai"}
+{"text": "작년에 산 염색 샴푸 혹시 판매중단된 적 있었나 해서여", "intent": "recall", "source": "ai"}
+{"text": "벤조일퍼옥사이드 연고랑 아다팔렌 시간 간격 얼마나 두고 발라야됨", "intent": "routine", "source": "ai"}
+{"text": "이소트레티노인 먹고있는데 각질제거 성분 써도 돼요?", "intent": "qa", "source": "ai"}
+{"text": "강남에 피부과 잘하는 데 알려줘", "intent": "unsupported", "source": "ai"}
+{"text": "남자친구 올인원 로션인데 이거 하나 괜찮은 물건인지 좀 뜯어봐줘 ㅋㅋ 정제수 글리세린 에탄올 향료 멘톨", "intent": "analyze", "source": "ai"}
+{"text": "리뉴얼 전 성분이랑 리뉴얼 후 성분 뭐가 바꼇는지 알려주세용", "intent": "compare", "source": "ai"}
+{"text": "아기한테 발라주던 베이비로션이 혹시 문제돼서 수거된 건 아닌지 걱정돼서 여쭤봐요", "intent": "recall", "source": "ai"}
+{"text": "세라마이드 크림이랑 판테놀 연고 섞어 발라도 상관없지", "intent": "routine", "source": "ai"}
+{"text": "병풀추출물은 뭐에 좋은 성분이에요", "intent": "qa", "source": "ai"}
+{"text": "화장품 유통기한 지난거 환불 어디다 해달라 해야돼", "intent": "unsupported", "source": "ai"}
+{"text": "내가 보내는 목록에 여드름 유발할만한 거 잇어? 아이소프로필미리스테이트, 라놀린, 코코넛오일, 정제수", "intent": "analyze", "source": "ai"}
+{"text": "둘 중에 뭐 살지 모르겠어서 성분 보고 판단하고 싶은데 A는 정제수 히알루론산 알란토인 B는 정제수 글리세린 티트리잎오일", "intent": "compare", "source": "ai"}
+{"text": "데일리 모이스처 선젤 행정처분이나 회수 기록 있으면 알려주십시오", "intent": "recall", "source": "ai"}
+{"text": "밤에 쓰는거 아침에 쓰는거 나눠서 루틴 짜줘 지금 가진건 bha, 비타민c, 레티날, 수분크림", "intent": "routine", "source": "ai"}
+{"text": "방금 분석에서 확인 안 됨이라고 뜬 성분은 뭔데", "intent": "qa", "source": "ai"}
+{"text": "너 누가 만들었어", "intent": "unsupported", "source": "ai"}
+{"text": "이 립밤 하나 전성분인데 먹어도 되는 수준인지까진 아니어도 걸리는 거 있나 봐줘 피마자오일, 비즈왁스, 적색202호", "intent": "analyze", "source": "ai"}
+{"text": "올리브영 거랑 다이소 거 수분크림 성분 차이", "intent": "compare", "source": "ai"}
+{"text": "그 치약 말고 가글 말고.. 내가 쓰는 바디워시 '포근 코튼 워시' 그거 회수 공고 난 거 있어?", "intent": "recall", "source": "ai"}
+{"text": "각질제거제 두 종류 같은 날 쓰는 건 무리일까요", "intent": "routine", "source": "ai"}
+{"text": "향료 알레르기 표시 기준이 어떻게 돼", "intent": "qa", "source": "ai"}
+{"text": "지성피부용 선크림 순위 뽑아줘", "intent": "unsupported", "source": "ai"}

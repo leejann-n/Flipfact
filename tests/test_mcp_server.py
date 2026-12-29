@@ -29,7 +29,7 @@ def session(server, work):  # type: ignore[no-untyped-def]
     return anyio.run(run)
 
 
-def test_the_client_sees_four_tools_and_the_ingredient_resource(tools: FlipFactTools) -> None:  # noqa: F811
+def test_the_client_sees_six_tools_and_the_ingredient_resource(tools: FlipFactTools) -> None:  # noqa: F811
     async def work(client):  # type: ignore[no-untyped-def]
         return (
             await client.list_tools(),
@@ -43,6 +43,8 @@ def test_the_client_sees_four_tools_and_the_ingredient_resource(tools: FlipFactT
         "check_regulations",
         "search_ingredient_knowledge",
         "check_routine",
+        "compare_products",
+        "check_recall",
     }
     assert [t.uri_template for t in templates.resource_templates] == [
         "ingredient://{ingredient_id}"
@@ -167,3 +169,34 @@ def test_preload_is_on_unless_the_environment_turns_it_off(monkeypatch, value, e
         config.get_settings.cache_clear()
 
     assert seen == {"preload": expected, "transport": "stdio"}
+
+
+def test_compare_tool_separates_common_and_one_sided(tools) -> None:  # type: ignore[no-untyped-def]  # noqa: F811
+    async def work(client):  # type: ignore[no-untyped-def]
+        return await client.call_tool(
+            "compare_products",
+            {"text_a": TEXT, "text_b": "페녹시에탄올", "question": "임신 중인데 뭐가 달라?"},
+        )
+
+    result = session(build_server(lambda: tools), work)
+
+    assert not result.is_error
+    body = result.structured_content
+    assert [i["name"] for i in body["common"]] == ["페녹시에탄올"]
+    assert [i["name"] for i in body["only_a"]] == ["메탄올"]
+    assert body["uncompared_a"] == ["정제수"]  # 식별 못 한 이름은 한쪽에만 있다고 하지 않는다
+    assert not body["only_b"]
+    assert body["flagged_a"][0]["violations"][0]["source_id"]
+    assert body["medical_notice"] and body["disclaimer"] and body["data"]["notice_no"]
+
+
+def test_recall_tool_states_the_scope_even_without_a_match(tools) -> None:  # type: ignore[no-untyped-def]  # noqa: F811
+    async def work(client):  # type: ignore[no-untyped-def]
+        return await client.call_tool("check_recall", {"product_name": "가상 수분 크림"})
+
+    result = session(build_server(lambda: tools), work)
+
+    assert not result.is_error
+    body = result.structured_content
+    assert body["available"] is False and body["result"] is None  # 회수 데이터를 주지 않은 도구
+    assert "데이터가 없어" in body["message"] and "안전하다는 뜻이 아닙니다" in body["scope"]

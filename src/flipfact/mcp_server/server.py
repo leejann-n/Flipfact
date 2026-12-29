@@ -24,8 +24,10 @@ from mcp.server.mcpserver.exceptions import ResourceNotFoundError, ToolError
 from flipfact import config
 from flipfact.mcp_server.models import (
     CheckResponse,
+    CompareResponse,
     KnowledgeResponse,
     NormalizeResponse,
+    RecallResponse,
     RoutineResponse,
 )
 from flipfact.mcp_server.tools import FlipFactTools
@@ -43,6 +45,7 @@ FlipFact는 식품의약품안전처 자료로 화장품 성분표를 검사한�
 - 사용자의 질문은 도구의 question(검색은 query)에 원문 그대로 넘겨 주세요.
 - medical_notice가 있으면 그대로 보여 주고 의학적 판단을 덧붙이지 마세요.
 - allergies의 status가 unrecognized나 uncertain이면 "없다"고 말하지 마세요.
+- 회수 이력은 scope를 함께 알려 주고, 이력이 없다고 "회수되지 않았다"·"안전하다"고 하지 마세요.
 - disclaimer를 함께 알려 주세요."""
 
 NORMALIZE_DOC = """화장품 성분표의 이름을 식약처 성분 사전의 성분에 연결한다(규정 검사는 하지 않는다).
@@ -59,6 +62,15 @@ ROUTINE_DOC = """여러 제품을 함께 쓸 때의 식약처 주의사항 안�
 products: 제품마다 id(서로 다른 값), name, product_type, slots(am/pm), ingredients(성분 이름 목록),
 reaction(trouble/ok, 모르면 생략). 성분이나 제품 유형을 추측해서 채우지 말고 사용자에게 물어보세요.
 allergies·pregnant_or_nursing: 사용자가 말한 것. question: 사용자의 질문 원문(있으면 그대로)."""
+
+
+COMPARE_DOC = """화장품 두 개의 전성분표를 비교한다. 겹치는 성분, 한쪽에만 있는 성분, 각각 규정에 걸린 성분.
+text_a, text_b: 전성분표 원문. 없으면 지어내지 말고 사용자에게 달라고 한다. question: 사용자의 질문 원문.
+allergies·pregnant_or_nursing: 사용자가 말한 것. 어느 쪽이 낫다는 판정은 하지 않는다."""
+
+RECALL_DOC = """제품 이름으로 식약처 화장품 회수·판매중지 이력의 후보를 찾는다(공개 기간 안의 이력만).
+product_name: 제품 이름만(질문 문장이 아니다). question: 사용자의 질문 원문(있으면 그대로).
+이력이 없다는 것은 안전하다는 뜻이 아니다."""
 
 
 class _Lazy:
@@ -147,6 +159,25 @@ def build_server(load: Callable[[], FlipFactTools], *, preload: bool = False) ->
             lambda t: t.check_routine(products, allergies or [], pregnant_or_nursing, question),
         )
 
+    @server.tool(description=COMPARE_DOC)
+    def compare_products(
+        text_a: str,
+        text_b: str,
+        question: str | None = None,
+        allergies: list[str] | None = None,
+        pregnant_or_nursing: bool = False,
+    ) -> CompareResponse:
+        return call(
+            "compare_products",
+            lambda t: t.compare_products(
+                text_a, text_b, question, allergies or [], pregnant_or_nursing
+            ),
+        )
+
+    @server.tool(description=RECALL_DOC)
+    def check_recall(product_name: str, question: str | None = None) -> RecallResponse:
+        return call("check_recall", lambda t: t.check_recall(product_name, question))
+
     @server.resource("ingredient://{ingredient_id}", mime_type="application/json")
     def ingredient(ingredient_id: str) -> IngredientDetail:
         """성분 상세: 사전의 이름·CAS·별칭과 해당하는 규정(source_id 포함)."""
@@ -163,6 +194,7 @@ def load_tools() -> FlipFactTools:
     from flipfact.agent.factory import build_agent_deps
     from flipfact.deploy.startup import prepare_data
     from flipfact.service.ingredients import SqliteIngredientReader
+    from flipfact.service.recall import load_recall_lookup
     from flipfact.service.wardrobe import build_wardrobe_service
 
     prepare_data()  # 데이터가 번들 기록과 어긋나면 시작하지 않는다 (ADR-035)
@@ -171,6 +203,7 @@ def load_tools() -> FlipFactTools:
         deps,
         SqliteIngredientReader(config.DB_PATH, deps.checker),
         build_wardrobe_service(deps.normalizer, deps.same_ingredient),
+        recalls=load_recall_lookup(config.RECALL_DB_PATH),
     )
 
 

@@ -19,13 +19,17 @@ from pydantic import ValidationError
 from flipfact import config
 from flipfact.api.schemas import AnalyzeResponse, ErrorResponse, HealthResponse, UsageOut
 from flipfact.personalize.wardrobe import Wardrobe, export_wardrobe
+from flipfact.service.ask import AskResult
+from flipfact.service.compare import CompareResult
 from flipfact.service.limits import LimitExceededError
 from flipfact.service.models import (
     AnalysisRequest,
     InvalidRequestError,
+    Profile,
     ProgressEvent,
     ResultEvent,
 )
+from flipfact.service.recall import RecallView
 from flipfact.service.wardrobe import WardrobeReport
 
 SESSION_HEADER = "X-Session-Id"
@@ -76,6 +80,27 @@ class FlipFactApiClient:
             headers={"content-type": "application/json"},
         )
         return self._parse(WardrobeReport, response)
+
+    # ---- 물어보기 · 비교 · 회수 ----
+
+    def ask(
+        self, question: str, label_text: str | None, focus: list[str], session_id: str | None
+    ) -> AskResult:
+        response = self._send(
+            "POST",
+            "/ask",
+            headers=_session_header(session_id),
+            json={"question": question, "label_text": label_text, "focus": focus},
+        )
+        return self._parse(AskResult, response)
+
+    def compare(self, text_a: str, text_b: str, profile: Profile) -> CompareResult:
+        body = {"text_a": text_a, "text_b": text_b, "profile": profile.model_dump()}
+        return self._parse(CompareResult, self._send("POST", "/compare", json=body))
+
+    def recalls(self, product_name: str) -> RecallView:
+        response = self._send("GET", "/recalls", params={"name": product_name})
+        return self._parse(RecallView, response)
 
     # ---- 분석 ----
 

@@ -1,22 +1,23 @@
 {
   "schema_version": 1,
-  "tag": "data-20261215",
-  "asset": "flipfact-data-20261215.tar.gz",
-  "sha256": "022191fb08efe201eb2caa815332ff54b0e8c2ae6c92a0fa03903650844f37de",
-  "size": 68827436,
+  "tag": "data-20261215-recall-20261229",
+  "asset": "flipfact-data-20261215-recall-20261229.tar.gz",
+  "sha256": "d246530a4b2477a24a72f5ac23d617fe176a11988a9997300bf07274b258f043",
+  "size": 68830773,
   "data": {
     "snapshot": "20261215",
     "effective_date": "2026-03-18",
-    "notice_no": "식품의약품안전처고시 제2026-19호"
+    "notice_no": "식품의약품안전처고시 제2026-19호",
+    "recall_snapshot": "20261229"
   },
   "embedding_model": "multilingual-e5-small",
-  "built_from_commit": "b286c265997d3d74c07a9ae4dbb85130751ae03f",
+  "built_from_commit": "e965bb5c2a2d0e1550124a0f2c6c8bf5b4f2b7d8",
   "built_from_dirty": false,
   "files": [
     {
       "path": "ATTRIBUTION.md",
-      "sha256": "91730828cac2c474a311cc44c6ce60e5ae96fe6bc06037334c00cc5fef27a9a8",
-      "size": 3120
+      "sha256": "f07072fe0b7830ff56842c55f1a529efcd5d8d2d46c3e2e189431df7bf65c382",
+      "size": 3848
     },
     {
       "path": "chroma/5f4f58cb-37ee-463e-b89c-23d8aade0435/data_level0.bin",
@@ -52,6 +53,11 @@
       "path": "flipfact.sqlite",
       "sha256": "7fb879e819dc0d7fc810745880df23d06b82a14110edf87023338744c0b992a3",
       "size": 10817536
+    },
+    {
+      "path": "recalls.sqlite",
+      "sha256": "4aebcd39e85f4ebbf5d876d529a43726a26026fe3172145e2ac0b24a93717b48",
+      "size": 20480
     }
   ]
 }

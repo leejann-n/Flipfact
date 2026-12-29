@@ -1,0 +1,10 @@
+{"id": "f-dev-01", "label_text": "정제수, 글리세린, 페녹시에탄올, 판테놀, 향료", "turns": [{"question": "페녹시에탄올은 한도가 있어?", "expected": ["페녹시에탄올"]}, {"question": "그럼 그거 넘으면 어떻게 돼", "expected": ["페녹시에탄올"]}]}
+{"id": "f-dev-02", "label_text": "정제수, 부틸렌글라이콜, 리날룰, 리모넨, 토코페롤", "turns": [{"question": "리날룰이 뭐예요", "expected": ["리날룰"]}, {"question": "그 성분 왜 따로 표시해요?", "expected": ["리날룰"]}]}
+{"id": "f-dev-03", "label_text": "정제수, 글리세린, 나이아신아마이드, 아데노신, 알란토인, 카보머", "turns": [{"question": "나이아신아마이드 설명해줘", "expected": ["나이아신아마이드"]}, {"question": "이거 자극은 없나", "expected": ["나이아신아마이드"]}, {"question": "알란토인은?", "expected": ["알란토인"]}]}
+{"id": "f-dev-04", "label_text": "정제수, 징크옥사이드, 티타늄디옥사이드, 다이메티콘, 에칠헥실메톡시신나메이트", "turns": [{"question": "에칠헥실메톡시신나메이트 규정 알려줘", "expected": ["에칠헥실메톡시신나메이트"]}, {"question": "방금 그건 최대 몇 프로까지야", "expected": ["에칠헥실메톡시신나메이트"]}]}
+{"id": "f-dev-05", "label_text": "정제수, 프로판다이올, 살리실릭애씨드, 베타인, 잔탄검", "turns": [{"question": "살리실릭애씨드 주의할 점", "expected": ["살리실릭애씨드"]}, {"question": "어린이한테도 걔 써도 돼?", "expected": ["살리실릭애씨드"]}]}
+{"id": "f-dev-06", "label_text": "정제수, 글리세린, 메틸파라벤, 프로필파라벤, 세테아릴알코올", "turns": [{"question": "프로필파라벤 괜찮아?", "expected": ["프로필파라벤"]}, {"question": "그것보다 메틸파라벤은 어때", "expected": ["메틸파라벤"]}, {"question": "앞에 물어본 거 근거 다시 보여줘", "expected": ["프로필파라벤"]}]}
+{"id": "f-dev-07", "label_text": "정제수, 1,2-헥산다이올, 시트로넬올, 제라니올, 소듐하이알루로네이트", "turns": [{"question": "제라니올은 어떤 향료야?", "expected": ["제라니올"]}, {"question": "해당 성분 표시 기준은", "expected": ["제라니올"]}]}
+{"id": "f-dev-08", "label_text": "정제수, 벤질알코올, 소듐벤조에이트, 솔비톨, 트레할로오스, 판테놀", "turns": [{"question": "벤질알코올 역할이 뭐야", "expected": ["벤질알코올"]}, {"question": "얘는 제한 있어?", "expected": ["벤질알코올"]}]}
+{"id": "f-dev-09", "label_text": "정제수, 옥토크릴렌, 호모살레이트, 부틸메톡시디벤조일메탄, 글리세린", "turns": [{"question": "호모살레이트 써도 괜찮아?", "expected": ["호모살레이트"]}, {"question": "그 차단제 한도 알려줘", "expected": ["호모살레이트"]}]}
+{"id": "f-dev-10", "label_text": "정제수, 레티놀, 토코페롤, 스쿠알란, 페녹시에탄올", "turns": [{"question": "레티놀 보관할 때 주의점 있어?", "expected": ["레티놀"]}, {"question": "그거 낮에 발라도 돼", "expected": ["레티놀"]}]}

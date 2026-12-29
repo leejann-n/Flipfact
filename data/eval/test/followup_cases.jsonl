@@ -1,0 +1,10 @@
+{"id": "f-test-01", "label_text": "정제수, 글리세린, 클로페네신, 에틸헥실글리세린, 알란토인", "turns": [{"question": "클로페네신 배합 한도?", "expected": ["클로페네신"]}, {"question": "그건 왜 제한하는 거야", "expected": ["클로페네신"]}]}
+{"id": "f-test-02", "label_text": "정제수, 부틸렌글라이콜, 시트랄, 쿠마린, 유제놀, 카보머", "turns": [{"question": "쿠마린이 뭔지 알려줘", "expected": ["쿠마린"]}, {"question": "이 성분 알레르기 있는 사람은?", "expected": ["쿠마린"]}]}
+{"id": "f-test-03", "label_text": "정제수, 다이메티콘, 에칠헥실살리실레이트, 에칠헥실트리아존, 토코페롤", "turns": [{"question": "에칠헥실트리아존 규정 있어?", "expected": ["에칠헥실트리아존"]}, {"question": "방금 물어본 거 몇 퍼센트까지 돼", "expected": ["에칠헥실트리아존"]}]}
+{"id": "f-test-04", "label_text": "정제수, 프로판다이올, 아스코빅애씨드, 판테놀, 잔탄검", "turns": [{"question": "아스코빅애씨드는 뭐 하는 거야", "expected": ["아스코빅애씨드"]}, {"question": "걔 따가울 수 있어?", "expected": ["아스코빅애씨드"]}, {"question": "판테놀이랑 비교하면 어때", "expected": ["판테놀", "아스코빅애씨드"]}]}
+{"id": "f-test-05", "label_text": "정제수, 글리세린, 포타슘솔베이트, 소듐벤조에이트, 베타인", "turns": [{"question": "소듐벤조에이트 안전해?", "expected": ["소듐벤조에이트"]}, {"question": "그 보존제 한도는", "expected": ["소듐벤조에이트"]}]}
+{"id": "f-test-06", "label_text": "정제수, 우레아, 글리세린, 세테아릴알코올, 향료", "turns": [{"question": "우레아 설명 부탁해요", "expected": ["우레아"]}, {"question": "그거 많이 들어가면 문제 있나요", "expected": ["우레아"]}]}
+{"id": "f-test-07", "label_text": "정제수, 헥실신남알, 벤질살리실레이트, 파네솔, 솔비톨", "turns": [{"question": "벤질살리실레이트 표시해야 하는 성분이야?", "expected": ["벤질살리실레이트"]}, {"question": "파네솔은?", "expected": ["파네솔"]}, {"question": "처음에 물은 그 성분 근거 알려줘", "expected": ["벤질살리실레이트"]}]}
+{"id": "f-test-08", "label_text": "정제수, 에틸파라벤, 트라이에탄올아민, 카보머, 다이소듐이디티에이", "turns": [{"question": "트라이에탄올아민 주의사항", "expected": ["트라이에탄올아민"]}, {"question": "얘 관련 조항이 뭐야", "expected": ["트라이에탄올아민"]}]}
+{"id": "f-test-09", "label_text": "정제수, 글리세린, 비스-에칠헥실옥시페놀메톡시페닐트리아진, 징크옥사이드, 다이메티콘", "turns": [{"question": "징크옥사이드 한도 있어?", "expected": ["징크옥사이드"]}, {"question": "그 성분 흡입하면 안 좋아?", "expected": ["징크옥사이드"]}]}
+{"id": "f-test-10", "label_text": "정제수, 소듐하이알루로네이트, 아데노신, 벤질벤조에이트, 1,2-헥산다이올", "turns": [{"question": "아데노신은 어떤 기능이야", "expected": ["아데노신"]}, {"question": "그거 고시된 함량이 있어?", "expected": ["아데노신"]}]}

@@ -22,7 +22,7 @@ from flipfact import config
 T = TypeVar("T", bound=BaseModel)
 
 Role = Literal["system", "user", "assistant"]
-CallKind = Literal["complete", "complete_structured"]
+CallKind = Literal["complete", "complete_structured", "choose_tool"]
 
 
 class LLMMessage(BaseModel):
@@ -36,6 +36,21 @@ class LLMUsage(BaseModel):
     model: str
     input_tokens: int
     output_tokens: int  # 생각(thinking) 토큰도 출력으로 과금되므로 포함된 값이다
+
+
+class ToolSpec(BaseModel):
+    """모델에게 알려 주는 도구 하나. `parameters`는 JSON Schema다."""
+
+    name: str
+    description: str
+    parameters: dict[str, Any]
+
+
+class ToolCall(BaseModel):
+    """모델이 고른 도구와 인자. 실행은 호출한 쪽의 코드가 한다."""
+
+    name: str
+    arguments: dict[str, Any]
 
 
 def estimate_tokens(text: str) -> int:
@@ -98,6 +113,12 @@ class LLMClient(ABC):
     def complete_structured(self, messages: Sequence[LLMMessage], schema: type[T]) -> T:
         """`schema`(Pydantic 모델)에 맞게 검증된 구조화 응답을 돌려준다."""
 
+    def choose_tool(
+        self, messages: Sequence[LLMMessage], tools: Sequence[ToolSpec]
+    ) -> ToolCall | None:
+        """한 번 호출해 모델이 처음 고른 도구를 돌려준다. 안 골랐으면 None."""
+        raise NotImplementedError(f"{type(self).__name__}은 도구 호출을 지원하지 않는다.")
+
 
 class FakeLLMExhaustedError(RuntimeError):
     """준비한 응답보다 더 많이 호출했을 때 발생한다."""
@@ -109,6 +130,7 @@ class LLMCall(BaseModel):
     kind: CallKind
     messages: tuple[LLMMessage, ...]
     schema_type: type[BaseModel] | None = None
+    tool_names: tuple[str, ...] = ()
 
 
 class FakeLLM(LLMClient):
@@ -117,6 +139,7 @@ class FakeLLM(LLMClient):
     - `complete`: 응답은 문자열이어야 한다.
     - `complete_structured`: 응답은 Pydantic 모델, dict, JSON 문자열 중 하나이고
       `schema`로 검증한다. 맞지 않으면 `ValidationError`가 난다.
+    - `choose_tool`: 응답은 `ToolCall`이고, 문자열이면 도구를 안 고른 것이다.
     - 받은 호출은 `calls`에 기록되고, 응답이 모자라면 `FakeLLMExhaustedError`가 난다.
     """
 
@@ -153,6 +176,25 @@ class FakeLLM(LLMClient):
             result = schema.model_validate(response)
         self._record_usage(messages, result.model_dump_json())
         return result
+
+    def choose_tool(
+        self, messages: Sequence[LLMMessage], tools: Sequence[ToolSpec]
+    ) -> ToolCall | None:
+        self.calls.append(
+            LLMCall(
+                kind="choose_tool",
+                messages=tuple(messages),
+                tool_names=tuple(t.name for t in tools),
+            )
+        )
+        response = self._next_response()
+        if isinstance(response, ToolCall):
+            self._record_usage(messages, response.model_dump_json())
+            return response
+        if not isinstance(response, str):
+            raise TypeError(f"choose_tool()의 응답은 ToolCall이나 str이어야 한다: {response!r}")
+        self._record_usage(messages, response)
+        return None
 
     def _record_usage(self, messages: Sequence[LLMMessage], output: str) -> None:
         """가짜 토큰 수: 입력·출력 글자로 추정한다(결정적). 비용 가드 테스트에서 쓴다."""
@@ -235,6 +277,33 @@ class AnthropicLLM(LLMClient):
             raise LLMTruncatedError("구조화 출력이 비어 있다.")
         return schema.model_validate(parsed.model_dump())  # 우리 스키마의 제약을 한 번 더 검증
 
+    def choose_tool(
+        self, messages: Sequence[LLMMessage], tools: Sequence[ToolSpec]
+    ) -> ToolCall | None:
+        system, turns = _split_system(messages)
+        with translate_api_errors():
+            response = self._client.messages.create(
+                model=self.model,
+                max_tokens=self.max_output_tokens,
+                messages=turns,
+                tools=[
+                    {
+                        "name": t.name,
+                        "description": t.description,
+                        "strict": True,
+                        "input_schema": t.parameters,
+                    }
+                    for t in tools
+                ],
+                **system,
+            )
+        self._record(response)
+        _check_stop(response)
+        if response.stop_reason != "tool_use":
+            return None
+        block = next(b for b in response.content if b.type == "tool_use")
+        return ToolCall(name=block.name, arguments=dict(block.input))
+
     def _record(self, response: Any) -> None:
         usage = response.usage
         self.last_usage = LLMUsage(
@@ -253,3 +322,5 @@ def _check_stop(response: Any) -> None:
         raise LLMRefusalError("모델이 답하지 않았다(refusal).")
     if response.stop_reason == "max_tokens":
         raise LLMTruncatedError("max_tokens에서 잘렸다. 출력 상한을 늘리거나 입력을 줄인다.")
+    if response.stop_reason == "schema_enforcement_failed":
+        raise LLMTruncatedError("출력이 스키마에 맞지 않았다(schema_enforcement_failed).")

@@ -25,6 +25,7 @@ class BundleData(BaseModel):
     snapshot: str  # 원료성분정보·규제정보 API 수집일 (YYYYMMDD)
     effective_date: str  # 고시 시행일
     notice_no: str
+    recall_snapshot: str | None = None  # 회수·판매중지 수집일. Phase 09 전 번들에는 없다
 
 
 class BundleManifest(BaseModel):

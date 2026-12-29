@@ -17,7 +17,14 @@ from typing import TypeVar
 from pydantic import BaseModel
 
 from flipfact import config
-from flipfact.clients.llm import LLMClient, LLMMessage, LLMUsage, estimate_tokens
+from flipfact.clients.llm import (
+    LLMClient,
+    LLMMessage,
+    LLMUsage,
+    ToolCall,
+    ToolSpec,
+    estimate_tokens,
+)
 
 T = TypeVar("T", bound=BaseModel)
 _PER_MTOK = 1_000_000
@@ -153,6 +160,18 @@ class MeteredLLM(LLMClient):
         self._inner.last_usage = None
         try:
             return self._inner.complete_structured(messages, schema)
+        finally:
+            self._after()
+
+    def choose_tool(
+        self, messages: Sequence[LLMMessage], tools: Sequence[ToolSpec]
+    ) -> ToolCall | None:
+        # 도구 설명과 스키마도 입력 토큰으로 과금되므로 최악치에 넣는다
+        spec = LLMMessage(role="system", content="".join(t.model_dump_json() for t in tools))
+        self._guard.check_before(self._meter, self._inner, [*messages, spec])
+        self._inner.last_usage = None
+        try:
+            return self._inner.choose_tool(messages, tools)
         finally:
             self._after()
 
