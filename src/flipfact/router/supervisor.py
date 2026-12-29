@@ -14,7 +14,7 @@ from flipfact.router.intents import DESCRIPTIONS, INTENTS, Intent
 from flipfact.router.models import Route, RouteContext, Router
 from flipfact.router.prompting import for_node, user_message
 
-SUPERVISOR_PROMPT = "router_supervisor_v2"
+SUPERVISOR_PROMPT = "router_supervisor_v3"
 RECALL_PROMPT = "router_recall_v1"
 QA_PROMPT = "router_qa_v1"
 
