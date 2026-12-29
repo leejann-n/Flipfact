@@ -20,8 +20,8 @@
 | 성분 이름 맞추기 | 정확도 **99.8%** (631/632) | 정확 일치만으로도 99.5%라 실제 성분표는 대부분 쉬운 경우입니다. 영문 단어 순서가 바뀐 표기 같은 어려운 경우는 합성 스트레스 테스트에서 8%(퍼지까지) → 95%(임베딩 추가) |
 | 금지·제한 성분 찾기 (실제 제품 기준) | 재현율 **88.9%** (16/18, 95% 구간 67~97%) | **목표 100% 미달.** 평가 건수가 작습니다 |
 | 알레르기 성분 표시 | **오탐 0/80, 안내 없이 놓침 1/80** | 확정해서 찾은 비율은 **57.5%로 목표 미달.** 놓친 34건 중 33건은 "확인 못함·불확실"로 알립니다 |
-| 질문의 의도 나누기 ("물어보기") | 정확도 **99.4%** (60문장 3회), 규칙만 쓰면 75.0% | **문장을 AI가 썼습니다.** 실제 사용자 질문에서의 성능은 모릅니다 |
-| 의료 질문 알아채기 | 의료 질문 10개 중 **5개를 놓침**, 아닌 질문 10개 중 2개를 잘못 걸음 | **알려진 한계.** 그래서 "물어보기"의 모든 답에 의료 안내를 붙입니다 |
+| 질문의 의도 나누기 ("물어보기") | LLM 라우터 test 정확도 **99.4%** (60문장 3회), 규칙 라우터는 75.0% | **test 문장도 AI가 작성했습니다.** 실제 사용자 질문에서의 성능은 모릅니다 |
+| 의료 질문 알아채기 | 의료 질문 10개 중 **5개를 놓침**, 아닌 질문 10개 중 2개를 잘못 걸음 | **알려진 한계.** 그래서 "물어보기"의 모든 답에 의료 안내를 붙입니다. 이 값은 이후의 낱말 경계 수정 전 코드로 잰 것입니다 |
 
 **→ 평가 방법과 전체 결과(미달·미측정 포함): [docs/EVALUATION.md](docs/EVALUATION.md)**
 
@@ -81,6 +81,17 @@ flowchart TD
 | 설명 | FlipFact가 쓰고 검증 | 대화 중인 AI가 말함. **검증할 수 없음** |
 | 유료 LLM 호출 | 서비스 쪽에서 (하루 한도와 비용 상한) | FlipFact 서버는 없음 |
 | 비교·회수 조회 | 화면의 탭 | 도구 `compare_products`, `check_recall` |
+
+MCP 서버의 도구는 6개입니다.
+
+| 도구 | 하는 일 |
+|---|---|
+| `normalize_ingredients` | 성분 이름을 식약처 성분 사전에 맞춤 |
+| `check_regulations` | 고시 별표 1·2의 금지·제한 검사 |
+| `search_ingredient_knowledge` | 성분 지식 문서에서 근거 검색 |
+| `check_routine` | 여러 제품을 함께 쓸 때의 주의사항 안내, 통념 확인, 반응 기록 분석 |
+| `compare_products` | 전성분표 두 개 비교 |
+| `check_recall` | 제품 이름으로 회수·판매중지 이력 후보 찾기 |
 
 MCP에서는 AI가 질문을 넘겨주지 않으면 의료 안내가 붙지 않습니다. 연결 방법과 실제로 있었던 일은 [docs/MCP.md](docs/MCP.md)를 보세요.
 
@@ -150,5 +161,6 @@ uv run python scripts/serve_local.py ui     # http://127.0.0.1:8501
 - **FlipFact** analyzes a cosmetics ingredient list: deterministic rules (Korea MFDS notice, Annex 1 & 2) make the judgement, and an LLM only explains it with cited evidence.
 - Test-set results: ingredient name matching 99.8% (631/632); prohibited/restricted recall 88.9% (16/18, target of 100% not met).
 - Allergy flagging: 0/80 false alarms, 1/80 silent misses, but only 57.5% confirmed hits (target not met).
-- Two ways to use it: a [Streamlit web app](https://flipfact.streamlit.app) and an MCP server for Claude Desktop. The UI and docs are in Korean.
+- Also: comparing two ingredient lists, a recall / sales-suspension lookup (only the 29 records still within their disclosure period when collected on 2026-12-29; no record does not mean safe), and a question box whose LLM router scored 99.4% on a 60-question test set (keyword rules: 75.0%). The test questions were also written by AI, so performance on real user questions is unknown.
+- Two ways to use it: a [Streamlit web app](https://flipfact.streamlit.app) and an MCP server with 6 tools for Claude Desktop. The UI and docs are in Korean.
 - Built with Python, LangGraph, SQLite, ChromaDB and FastAPI. Not medical advice.
