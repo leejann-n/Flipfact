@@ -77,6 +77,14 @@ class AnalysisService:
             self._graphs[mode] = build_graph(deps)
         return self._graphs[mode]
 
+    @property
+    def normalizer(self) -> Normalizer:
+        return self._deps.normalizer
+
+    @property
+    def same_ingredient(self) -> Callable[[str, str], bool] | None:
+        return self._deps.same_ingredient
+
     def analyze(self, request: AnalysisRequest) -> AnalysisReport:
         """진행 이벤트를 모두 소비하고 최종 리포트만 돌려준다 (스트리밍과 같은 경로)."""
         result = None
