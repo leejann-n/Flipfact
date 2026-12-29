@@ -6,7 +6,6 @@
 
 from __future__ import annotations
 
-import csv
 import re
 from pathlib import Path
 
@@ -17,6 +16,8 @@ from flipfact.agent.prompts import PROMPT_DIR
 from flipfact.demo.examples import load_examples, load_specs
 from flipfact.demo.integrity import content_matches
 from flipfact.demo.models import DemoExample
+from flipfact.ingest.manifest import read_manifest
+from flipfact.ingest.pipeline import latest_snapshot
 from flipfact.release.public_check import PublicCheckError, _squash, brand_fingerprints
 from flipfact.service.analysis import ALLERGY_SCOPE_NOTE
 
@@ -25,13 +26,6 @@ EXAMPLES = load_examples(ROOT / config.DEMO_DIR / "examples")
 SPECS = load_specs(ROOT / config.DEMO_DIR / "specs.json")
 BY_ID = {e.id: e for e in EXAMPLES}
 MANIFEST = ROOT / "data/manifests/raw_manifest.csv"
-
-
-def latest_snapshot() -> str:
-    """커밋된 수집 기록(원본 해시 목록)에서 가장 최근 수집일."""
-    with MANIFEST.open(encoding="utf-8", newline="") as handle:
-        dates = [row["snapshot_date"] for row in csv.DictReader(handle) if row["snapshot_date"]]
-    return max(dates)
 
 
 def test_there_is_one_example_per_spec_in_the_same_order() -> None:
@@ -51,7 +45,7 @@ def test_the_example_was_made_from_the_current_spec(example: DemoExample) -> Non
 @pytest.mark.parametrize("example", EXAMPLES, ids=lambda e: e.id)
 def test_the_example_is_made_on_the_current_data_snapshot(example: DemoExample) -> None:
     """데이터를 새로 받았는데 예시를 다시 만들지 않았다면 여기서 실패한다."""
-    assert example.generation.data_snapshot == latest_snapshot(), (
+    assert example.generation.data_snapshot == latest_snapshot(read_manifest(MANIFEST)), (
         "예시의 데이터 기준일이 현재 수집 기록과 다르다. make_demo_examples.py --run으로 재생성."
     )
 
