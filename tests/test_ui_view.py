@@ -588,3 +588,21 @@ def test_label_tokens_carry_the_cards_asterisk_flag() -> None:
                 assert token.stamp_condition is report.cards[token.card_index].stamp_condition
             else:
                 assert token.stamp_condition is False
+
+
+def test_hidden_medical_sentences_are_counted_in_the_title() -> None:
+    report = EXAMPLES["basic"].report.model_copy(
+        update={
+            "uncertainty_notes": [
+                f"{EXCLUDED_NOTE_PREFIX}: '문장' (D2)",
+                "의료 관련 문장 2개를 제외했습니다",
+                "다른 한계 문구",
+            ]
+        }
+    )
+
+    explanation = build_report_view(report).explanation
+
+    assert explanation.title.endswith("확인 필요 3건")
+    assert explanation.excluded[-1] == "의료 관련 문장 2개를 제외했습니다"
+    assert explanation.other_notes == ["다른 한계 문구"]

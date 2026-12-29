@@ -11,6 +11,7 @@ guard → extract → normalize → check_rules → retrieve ─┬→ draft_rep
   그래도 실패한 문장은 제거하고, 빠진 규정 근거는 코드가 만든 고정 문장으로 채운다(ADR-019).
 """
 
+import re
 import uuid
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -43,6 +44,16 @@ from flipfact.regulation.checker import RuleChecker
 
 LLM_FAILURES = (LLMRefusalError, LLMTruncatedError, LLMUnavailableError, BudgetExceededError)
 EXCLUDED_NOTE_PREFIX = "검증을 통과하지 못해 제외한 문장"  # 화면이 이 접두사로 제외 문장 수를 센다
+# 의료 검사(D7)에 걸린 문장은 내용을 화면에 내지 않고 개수만 알린다.
+MEDICAL_EXCLUDED_NOTE = "의료 관련 문장 {count}개를 제외했습니다"
+_MEDICAL_EXCLUDED = re.compile(MEDICAL_EXCLUDED_NOTE.replace("{count}", r"(\d+)"))
+
+
+def excluded_sentences(note: str) -> int:
+    """이 한계 문구가 알리는 제외 문장 수. 제외 문구가 아니면 0."""
+    if found := _MEDICAL_EXCLUDED.fullmatch(note):
+        return int(found.group(1))
+    return int(note.startswith(EXCLUDED_NOTE_PREFIX))
 
 
 @dataclass
@@ -271,9 +282,15 @@ def _finalize(state: AgentState, deps: AgentDeps) -> AnalysisReport:
         if issue.claim_index is not None:
             dropped.setdefault(issue.claim_index, []).append(issue.code)
     kept = [c for i, c in enumerate(claims) if i not in dropped]
+    medical = 0
     for index, codes in sorted(dropped.items()):
+        if "D7" in codes:
+            medical += 1
+            continue
         text = claims[index].text[:50]
         notes.append(f"{EXCLUDED_NOTE_PREFIX}: '{text}' ({', '.join(codes)})")
+    if medical:
+        notes.append(MEDICAL_EXCLUDED_NOTE.format(count=medical))
     drafted = state.get("attempts", 0) > 0
     if drafted:
         cited = {x for c in kept for x in c.source_ids}

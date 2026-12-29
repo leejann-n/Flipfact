@@ -50,6 +50,7 @@ ROUTER_TEST_PATH = Path("data/eval/test/router_cases.jsonl")
 ROUTER_NEAR_DUPLICATE_RATIO = 85.0  # test 문장이 dev 문장과 이만큼 비슷하면 다시 쓴다
 ROUTER_GUARD_DEV_PATH = Path("data/eval/dev/guard_cases.jsonl")
 ROUTER_GUARD_TEST_PATH = Path("data/eval/test/guard_cases.jsonl")
+GUARD_TEST_RUNS_PATH = Path("data/eval/guard_test_runs.csv")  # test 1회 실행 기록 (건수만)
 ROUTER_FOLLOWUP_DEV_PATH = Path("data/eval/dev/followup_cases.jsonl")
 ROUTER_FOLLOWUP_TEST_PATH = Path("data/eval/test/followup_cases.jsonl")
 ROUTER_RUNS_PATH = Path("data/eval/router_runs.csv")  # 튜닝 회차·비용·test 실행 기록 (커밋)
