@@ -5,6 +5,7 @@ from __future__ import annotations
 from datetime import date
 from pathlib import Path
 
+import pytest
 from streamlit.testing.v1 import AppTest
 
 from fakes_agent import TEXT, make_deps, make_retriever
@@ -169,4 +170,41 @@ def test_a_rule_line_does_not_repeat_the_same_wording() -> None:
         )
     )
 
-    assert line == f"조건부 · {wording} (고시 별표 1 #277)"
+    assert line == f"조건부 금지 · {wording} (고시 별표 1 #277)"
+
+
+@pytest.mark.parametrize(
+    ("kind", "status", "expected"),
+    [
+        ("prohibited", "confirmed", "금지 · 이름 (s)"),
+        ("restricted", "confirmed", "사용한도 · 이름 / 1.0% (s)"),
+        ("restricted", "possible", "해당 가능성(확정 아님) · 사용한도 · 이름 / 1.0% (s)"),
+    ],
+)
+def test_a_rule_line_names_the_kind_of_rule(kind: str, status: str, expected: str) -> None:
+    from flipfact.regulation.models import Violation
+    from flipfact.ui.ask_tabs import violation_line
+
+    violation = Violation(
+        type=kind,  # type: ignore[arg-type]
+        status=status,  # type: ignore[arg-type]
+        matched_by="name",
+        matched_detail="d",
+        rule_id="r",
+        rule_name="이름",
+        limit_raw="1.0%" if kind == "restricted" else None,
+        source_id="s",
+        law_name="l",
+        notice_no="n",
+        effective_date="2026-03-18",
+        annex=1,
+        category="",
+    )
+
+    assert violation_line(violation) == expected
+
+
+def test_the_sending_notice_mentions_the_analysed_ingredients() -> None:
+    from flipfact.ui.ask_tabs import ASK_SENDS
+
+    assert "성분 이름" in ASK_SENDS and "Anthropic" in ASK_SENDS

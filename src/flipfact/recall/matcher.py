@@ -17,7 +17,11 @@ from flipfact.ingest.recalls import RecallRecord
 
 NO_HISTORY_NOTE = (
     "이력이 없다는 것은 안전하다는 뜻이 아닙니다. 공개 기간이 지난 이력은 여기에 없고, "
-    "이름이 다르게 적혀 있으면 찾지 못할 수 있습니다."
+    "이름이 다르게 적혀 있거나 일부만 넣으면 찾지 못할 수 있습니다."
+)
+UNSEARCHABLE_NOTE = (
+    "비교할 수 있는 글자(한글·영문·숫자)가 없어 조회하지 못했습니다. "
+    "포장에 적힌 제품 이름을 넣어 주세요."
 )
 _VOLUME = re.compile(r"\d+(?:\.\d+)?\s*(?:ml|mg|kg|g|l|매)(?![a-z가-힣])")
 _NOT_NAME = re.compile(r"[^0-9a-z가-힣]")
@@ -71,6 +75,10 @@ def check_recall(
         key=lambda c: (-c.score, c.record.source_id),
     )
     basis = f"{snapshot[:4]}-{snapshot[4:6]}-{snapshot[6:]} 수집 자료"
+    if not key:  # 비교할 글자가 없으면 "찾지 못했다"고 하면 조회한 것처럼 읽힌다
+        return RecallResult(
+            query=query, snapshot=snapshot, candidates=[], message=UNSEARCHABLE_NOTE
+        )
     head = (
         f"같은 이름일 수 있는 이력이 {len(candidates)}건 있습니다({basis}). "
         "업체명·제조번호를 제품과 비교해 확인하세요."

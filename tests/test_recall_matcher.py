@@ -2,6 +2,8 @@
 
 from datetime import date
 
+import pytest
+
 from flipfact.ingest.recalls import RecallRecord
 from flipfact.recall.matcher import NO_HISTORY_NOTE, check_recall, name_key
 
@@ -67,3 +69,10 @@ def test_result_always_says_the_basis_date_and_that_no_history_is_not_safety() -
         assert "2026-12-29" in result.message
         assert NO_HISTORY_NOTE in result.message
         assert "회수된 제품입니다" not in result.message
+
+
+@pytest.mark.parametrize("query", ["!!!", "美白クリーム", "50ml"])
+def test_a_name_with_nothing_to_compare_is_not_reported_as_searched(query: str) -> None:
+    result = check_recall(query, [], snapshot="20261229", today=date(2026, 12, 29))
+
+    assert "조회하지 못했습니다" in result.message and "찾지 못했습니다" not in result.message

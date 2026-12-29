@@ -444,6 +444,24 @@ SERVICE_LIMIT_SESSION_PHOTO = 1  # 세션당 사진 건수
 # "물어보기"(라우터)는 분석 횟수와 따로 센다. 넘으면 규칙 라우터로 내려간다(비용 0).
 SERVICE_LIMIT_DAILY_ASK = 200
 SERVICE_LIMIT_SESSION_ASK = 20
+# 물어보기(Q&A): 성분 이름으로 보지 않는 일반 낱말(사전에 같은 이름이 있어도)
+QA_GENERIC_WORDS = frozenset(
+    {
+        "크림",
+        "로션",
+        "토너",
+        "에센스",
+        "세럼",
+        "앰플",
+        "샴푸",
+        "비누",
+        "오일",
+        "성분",
+        "제품",
+        "화장품",
+    }
+)
+QA_MAX_CANDIDATE_NAMES = 60  # 질문 하나에서 성분으로 대조하는 낱말 수의 상한
 RECALL_MAX_QUERY_CHARS = 200  # 회수 조회에 넣는 제품 이름 길이 상한
 ROUTER_MAX_OUTPUT_TOKENS = 4096  # 라우터 실험(ADR-002)과 같은 출력 상한
 SERVICE_LIMIT_DAILY_COST_USD = 0.15  # 하루 비용 상한 (합산, 추정 비용). 하루 × 31일 < 콘솔 월 한도

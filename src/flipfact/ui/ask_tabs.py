@@ -17,7 +17,12 @@ from flipfact.regulation.models import Violation
 from flipfact.service.limits import DEGRADE_MESSAGES
 from flipfact.service.models import InvalidRequestError, Profile
 from flipfact.service.recall import RECALL_NO_DATA, RECALL_SCOPE, RECALL_SOURCE
-from flipfact.ui.view import STATUS_LABEL
+from flipfact.ui.view import (
+    STAMP_CONDITIONAL,
+    STAMP_LIMIT,
+    STAMP_PROHIBITED,
+    STATUS_NOTE,
+)
 
 ASK_KEY = "ask_result"
 FOCUS_KEY = "ask_focus"
@@ -25,7 +30,7 @@ FOCUS_KEY = "ask_focus"
 SERVER_DOWN = "분석 서버에 연결하지 못했습니다. 잠시 뒤 다시 시도해 주세요."
 FAILED = "처리 중 문제가 생겼습니다. 잠시 뒤 다시 시도해 주세요."
 NOT_SAFE = "규정에 걸린 성분이 없거나 적다는 것이 안전하다는 뜻은 아닙니다."
-ASK_SENDS = "질문은 어떤 요청인지 알아내려고 Anthropic API로 전송됩니다. 서버에 저장하지 않습니다."
+ASK_SENDS = "질문과 직전 분석의 성분 이름은 어떤 요청인지 알아내려고 Anthropic API로 전송됩니다. 서버에 저장하지 않습니다."
 ASK_NO_LLM = "이 환경은 AI를 쓰지 않고 낱말 규칙으로 질문을 나눕니다. 정확도가 낮습니다."
 ASK_LIMITS = {
     "ask_session_limit": "이 화면의 AI 질문 한도를 모두 썼습니다.",
@@ -53,10 +58,29 @@ def _call(action):  # type: ignore[no-untyped-def]
 
 
 def violation_line(v: Violation) -> str:
-    """규칙 한 줄. 별표의 이름·한도·조건이 같은 문구일 때는 한 번만 적는다."""
-    label = STATUS_LABEL["conditional" if v.conditional else v.status]
+    """규칙 한 줄. 규정 종류(금지·사용한도)를 앞에 적고, 같은 문구는 한 번만 적는다."""
+    if v.type == "restricted":
+        kind = STAMP_LIMIT
+    else:
+        kind = STAMP_CONDITIONAL if v.conditional else STAMP_PROHIBITED
+    if v.status == "possible":
+        kind = f"해당 가능성(확정 아님) · {kind}"
     parts = [p for p in (v.rule_name, v.limit_raw, v.condition, v.condition_text) if p]
-    return f"{label} · {' / '.join(dict.fromkeys(parts))} ({v.source_id})"
+    return f"{kind} · {' / '.join(dict.fromkeys(parts))} ({v.source_id})"
+
+
+def _rules(violations: list[Violation]) -> None:
+    """규칙 줄과, 그 판정을 어떻게 읽어야 하는지(직접 분석 탭과 같은 설명)."""
+    if not violations:
+        return
+    st.markdown("".join(f"\n- {violation_line(v)}" for v in violations))
+    notes = [
+        STATUS_NOTE["conditional"] for v in violations if v.conditional and v.type == "prohibited"
+    ]
+    notes += [STATUS_NOTE["possible"] for v in violations if v.status == "possible"]
+    notes += [v.uncertainty for v in violations if v.uncertainty]
+    for note in dict.fromkeys(notes):
+        st.caption(note)
 
 
 # --- 비교 ---------------------------------------------------------------------------------------
@@ -93,9 +117,8 @@ def render_compare(service) -> None:  # type: ignore[no-untyped-def]
     ):
         st.subheader(f"{title} 제품: 규정에 걸린 성분 {len(flagged)}개")
         for item in flagged:
-            st.markdown(
-                f"**{item.name}**\n" + "".join(f"\n- {violation_line(v)}" for v in item.violations)
-            )
+            st.markdown(f"**{item.name}**")
+            _rules(item.violations)
         for allergy in allergy_items:
             st.markdown(f"- {allergy.message}")
     for note in result.notes:
@@ -135,7 +158,13 @@ def render_recalls(lookup) -> None:  # type: ignore[no-untyped-def]
         return
     st.caption(_basis(view))
     st.caption(RECALL_SOURCE)
-    name = st.text_input("제품 이름", key="recall_name", max_chars=200)
+    name = st.text_input(
+        "제품 이름",
+        key="recall_name",
+        max_chars=200,
+        help="포장에 적힌 전체 이름을 넣어 주세요. 일부만 넣으면 찾지 못합니다.",
+    )
+    st.caption("포장에 적힌 전체 제품 이름을 넣어 주세요. 일부만 넣으면 찾지 못합니다.")
     if st.button("조회하기", type="primary", key="recall_run"):
         found = _call(lambda: lookup.lookup(name))
         if found is not None and found.result is None:
@@ -183,15 +212,17 @@ def _answer(result) -> None:  # type: ignore[no-untyped-def]
     st.markdown(reply.message)
     if reply.qa:
         for item in reply.qa.ingredients:
-            status = STATUS_LABEL.get(item.status, "")
-            st.markdown(f"**{item.name}** {status}".strip())
-            for v in item.violations:
-                st.markdown(f"- {violation_line(v)}")
+            st.markdown(f"**{item.name}**")
+            _rules(item.violations)
+            if item.rule_note:
+                st.caption(item.rule_note)
             for evidence in item.knowledge:
                 links = " ".join(f"[원문 {i}]({u})" for i, u in enumerate(evidence.source_urls, 1))
                 st.markdown(f"- {evidence.text} {links}")
             if item.note:
                 st.caption(item.note)
+        if reply.qa.unresolved:
+            st.text(f"확인하지 못한 이름: {', '.join(reply.qa.unresolved)}")
     if reply.recall:
         st.text(f"조회한 이름: {reply.recall.query}")
         _candidates(reply.recall)

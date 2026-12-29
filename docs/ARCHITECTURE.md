@@ -35,7 +35,7 @@ flowchart TD
 ```mermaid
 flowchart TD
     q["질문"] --> pre["사전 규칙<br/>의료 가드"]
-    pre --> sup["supervisor<br/>LLM (도구 호출)"]
+    pre --> sup["supervisor<br/>LLM (구조화 출력)"]
     pre -.->|키 없음·한도·실패| rules["낱말 규칙 라우터"]
     sup --> respond["공통 응답 계층<br/>규칙 코드"]
     rules --> respond
