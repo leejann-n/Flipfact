@@ -143,3 +143,30 @@ def test_a_recall_answer_shows_which_name_was_searched(tmp_path: Path) -> None:
     at = ask(start(runtime_with(tmp_path)), "임신 중인데 가상 로션 회수 이력 있어?")
 
     assert "조회한 이름: 임신 중인데 가상 로션" in body(at)
+
+
+def test_a_rule_line_does_not_repeat_the_same_wording() -> None:
+    from flipfact.regulation.models import Violation
+    from flipfact.ui.ask_tabs import violation_line
+
+    wording = "메탄올(변성제로서만 5%까지 사용)"
+    line = violation_line(
+        Violation(
+            type="prohibited",
+            status="confirmed",
+            conditional=True,
+            matched_by="name",
+            matched_detail="name(exact)",
+            rule_id="a1-1",
+            rule_name=wording,
+            condition_text=wording,
+            source_id="고시 별표 1 #277",
+            law_name="규정",
+            notice_no="n",
+            effective_date="2026-03-18",
+            annex=1,
+            category="",
+        )
+    )
+
+    assert line == f"조건부 · {wording} (고시 별표 1 #277)"

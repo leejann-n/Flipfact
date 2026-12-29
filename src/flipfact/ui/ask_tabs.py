@@ -57,11 +57,11 @@ def _call(action):  # type: ignore[no-untyped-def]
     return None
 
 
-def _violation(v: Violation) -> str:
+def violation_line(v: Violation) -> str:
+    """규칙 한 줄. 별표의 이름·한도·조건이 같은 문구일 때는 한 번만 적는다."""
     label = STATUS_LABEL["conditional" if v.conditional else v.status]
-    parts = [f"{label} · {v.rule_name}"]
-    parts += [p for p in (v.limit_raw, v.condition, v.condition_text) if p]
-    return " / ".join(parts) + f" (`{v.source_id}`)"
+    parts = [p for p in (v.rule_name, v.limit_raw, v.condition, v.condition_text) if p]
+    return f"{label} · {' / '.join(dict.fromkeys(parts))} ({v.source_id})"
 
 
 # --- 비교 ---------------------------------------------------------------------------------------
@@ -99,7 +99,7 @@ def render_compare(service) -> None:  # type: ignore[no-untyped-def]
         st.subheader(f"{title} 제품: 규정에 걸린 성분 {len(flagged)}개")
         for item in flagged:
             st.markdown(
-                f"**{item.name}**\n" + "".join(f"\n- {_violation(v)}" for v in item.violations)
+                f"**{item.name}**\n" + "".join(f"\n- {violation_line(v)}" for v in item.violations)
             )
         for allergy in allergy_items:
             st.markdown(f"- {allergy.message}")
@@ -191,7 +191,7 @@ def _answer(result) -> None:  # type: ignore[no-untyped-def]
             status = STATUS_LABEL.get(item.status, "")
             st.markdown(f"**{item.name}** {status}".strip())
             for v in item.violations:
-                st.markdown(f"- {_violation(v)}")
+                st.markdown(f"- {violation_line(v)}")
             for evidence in item.knowledge:
                 links = " ".join(f"[원문 {i}]({u})" for i, u in enumerate(evidence.source_urls, 1))
                 st.markdown(f"- {evidence.text} {links}")
