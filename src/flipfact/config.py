@@ -44,10 +44,9 @@ RECALL_CASES_PATH = Path("data/eval/local/recall_cases.jsonl")  # gitignore, 해
 RECALL_CASES_HASH_PATH = Path("data/manifests/recall_eval.sha256")
 RECALL_TEST_RUNS_PATH = Path("data/eval/recall_test_runs.csv")
 
-# 라우터 평가 (ADR-002). test는 사용자가 채우는 양식이다
+# 라우터 평가 (ADR-002). dev·test 문장은 서로 다른 AI 에이전트가 썼다
 ROUTER_DEV_PATH = Path("data/eval/dev/router_cases.jsonl")
-ROUTER_TEST_FORM_PATH = Path("data/eval/test/router_test_form.csv")
-ROUTER_TEST_PER_INTENT = 10
+ROUTER_TEST_PATH = Path("data/eval/test/router_cases.jsonl")
 
 # 별표 파싱 정확도(regulation_parse) 표본: 시드는 표본을 보기 전에 정해 고정한다. 바꾸지 않는다.
 REGULATION_PARSE_SEED = 7312

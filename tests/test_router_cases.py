@@ -1,50 +1,32 @@
-"""라우터 평가 사례 로더의 테스트."""
+"""라우터 평가 사례의 테스트. 문장 내용은 출력하지 않고 개수와 구조만 본다."""
 
 from collections import Counter
 from pathlib import Path
 
-import pytest
-
 from flipfact import config
-from flipfact.eval.router_cases import load_dev, load_test_form, write_test_form
+from flipfact.eval.router_cases import load_cases
 from flipfact.router.intents import INTENTS
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def test_blank_form_has_the_same_number_of_rows_for_every_intent(tmp_path: Path) -> None:
-    write_test_form(tmp_path / "form.csv", per_intent=10)
-    lines = (tmp_path / "form.csv").read_text(encoding="utf-8-sig").splitlines()
-    assert len(lines) == 1 + 10 * len(INTENTS)
-    assert load_test_form(tmp_path / "form.csv") == []
+def keys(path: Path) -> set[str]:
+    return {"".join(c.text.split()) for c in load_cases(ROOT / path)}
 
 
-def fill(path: Path, texts: list[str], encoding: str = "utf-8-sig") -> None:
-    write_test_form(path, per_intent=2)
-    lines = path.read_text(encoding="utf-8-sig").splitlines()
-    for i, text in enumerate(texts, start=1):
-        lines[i] += text
-    path.write_text("\n".join(lines) + "\n", encoding=encoding)
+def test_blank_lines_are_skipped(tmp_path: Path) -> None:
+    row = '{"text": "가", "intent": "qa", "source": "ai"}'
+    (tmp_path / "c.jsonl").write_text(f"{row}\n\n", encoding="utf-8")
+    assert [c.intent for c in load_cases(tmp_path / "c.jsonl")] == ["qa"]
 
 
-@pytest.mark.parametrize("encoding", ["utf-8-sig", "cp949"])
-def test_filled_rows_are_human_cases_with_the_rows_label(tmp_path: Path, encoding: str) -> None:
-    fill(tmp_path / "form.csv", ["첫 문장", '"쉼표, 있는 문장"'], encoding)
-    cases = load_test_form(tmp_path / "form.csv")
-    assert [(c.text, c.intent, c.source) for c in cases] == [
-        ("첫 문장", "analyze", "human"),
-        ("쉼표, 있는 문장", "analyze", "human"),
-    ]
+def test_committed_sets_are_balanced_distinct_and_ai_written() -> None:
+    for path, per_intent in ((config.ROUTER_DEV_PATH, 15), (config.ROUTER_TEST_PATH, 10)):
+        cases = load_cases(ROOT / path)
+        assert Counter(c.intent for c in cases) == dict.fromkeys(INTENTS, per_intent)
+        assert len(keys(path)) == len(cases)
+        assert {c.source for c in cases} == {"ai"}
 
 
-def test_the_same_sentence_twice_is_rejected(tmp_path: Path) -> None:
-    fill(tmp_path / "form.csv", ["같은 문장", "같은  문장"])
-    with pytest.raises(ValueError, match="중복"):
-        load_test_form(tmp_path / "form.csv")
-
-
-def test_committed_dev_set_has_fifteen_distinct_sentences_per_intent() -> None:
-    cases = load_dev(ROOT / config.ROUTER_DEV_PATH)
-    assert Counter(c.intent for c in cases) == dict.fromkeys(INTENTS, 15)
-    assert len({"".join(c.text.split()) for c in cases}) == 90
-    assert {c.source for c in cases} == {"ai"}
+def test_no_test_sentence_is_also_a_dev_sentence() -> None:
+    assert len(keys(config.ROUTER_TEST_PATH) - keys(config.ROUTER_DEV_PATH)) == 60
