@@ -1,0 +1,90 @@
+{"text": "이 성분표 좀 봐줘: 정제수, 글리세린, 나이아신아마이드, 페녹시에탄올, 향료", "intent": "analyze", "source": "ai"}
+{"text": "전성분 분석 부탁드립니다. 정제수, 부틸렌글라이콜, 리날룰, 리모넨", "intent": "analyze", "source": "ai"}
+{"text": "새로 산 토너인데 뒤에 적힌 거 다 괜찮은건지 확인해주세요", "intent": "analyze", "source": "ai"}
+{"text": "이거 민감성인데 써도 됨? 정제수 프로판다이올 판테놀 1,2-헥산다이올 향료", "intent": "analyze", "source": "ai"}
+{"text": "선크림 뒷면 사진 내용 옮겨 적을게 문제될 만한 거 있나 훑어줘", "intent": "analyze", "source": "ai"}
+{"text": "성분 분석", "intent": "analyze", "source": "ai"}
+{"text": "이 크림에 알레르기 유발 향료 들어있는지 전성분 돌려봐줄래", "intent": "analyze", "source": "ai"}
+{"text": "에센스 하나 샀는데 전성분이 너무 길어서 뭐가 뭔지 모르겟어요 정리좀", "intent": "analyze", "source": "ai"}
+{"text": "제품 한 개 전성분 검사 돌리고 싶어", "intent": "analyze", "source": "ai"}
+{"text": "정제수,글리세린,다이메티콘,세테아릴알코올,카보머 <- 여기에 사용제한 있는거?", "intent": "analyze", "source": "ai"}
+{"text": "건성 피부인데 이 로션 나한테 맞을까 성분 적어드릴게요", "intent": "analyze", "source": "ai"}
+{"text": "아래 목록에서 조심해야 할 애들만 골라줘 벤질알코올, 토코페롤, 알란토인, 시트랄", "intent": "analyze", "source": "ai"}
+{"text": "엄마 화장품인데 뒷면에 써있는거 괜찬은지 한번만 봐줘", "intent": "analyze", "source": "ai"}
+{"text": "레티놀이랑 아데노신 둘 다 들어간 크림 하나인데 전체 성분 체크해줘요", "intent": "analyze", "source": "ai"}
+{"text": "이 립밤 뭐 들었는지 뜯어보자", "intent": "analyze", "source": "ai"}
+{"text": "이 두 개 전성분 비교해줘", "intent": "compare", "source": "ai"}
+{"text": "A: 정제수, 글리세린, 향료 / B: 정제수, 판테놀, 베타인 어느 쪽이 순해?", "intent": "compare", "source": "ai"}
+{"text": "토너 두개 고민중인데 뭐가 더 자극 덜할까 성분 붙여넣을게", "intent": "compare", "source": "ai"}
+{"text": "전에 쓰던 크림이랑 새 크림 성분 차이 알려주세요", "intent": "compare", "source": "ai"}
+{"text": "1번 선크림 2번 선크림 중에 주의성분 적은거", "intent": "compare", "source": "ai"}
+{"text": "둘중에 뭐가 나음?", "intent": "compare", "source": "ai"}
+{"text": "리뉴얼 전 전성분이랑 리뉴얼 후 전성분 뭐가 빠졌는지 봐줘", "intent": "compare", "source": "ai"}
+{"text": "로션 두 통 뒷면 적어줄테니까 겹치는 성분 찾아줘", "intent": "compare", "source": "ai"}
+{"text": "이거랑 저거 향료 들어간 쪽이 어디야 목록 줄게", "intent": "compare", "source": "ai"}
+{"text": "친구가 추천한 에센스랑 내 에센스 나란히 놓고 보고싶어요", "intent": "compare", "source": "ai"}
+{"text": "처음 거: 정제수,나이아신아마이드 두번째: 정제수,살리실릭애씨드 뭐가 달라", "intent": "compare", "source": "ai"}
+{"text": "수분크림 2개 비교 ㄱㄱ", "intent": "compare", "source": "ai"}
+{"text": "어느 제품이 민감성한테 더 괜찮은지 따져줄래 전성분 둘 다 있어", "intent": "compare", "source": "ai"}
+{"text": "본품이랑 리필이 성분이 똑같은건지 확인하고 싶은데", "intent": "compare", "source": "ai"}
+{"text": "샘플로 받은 앰플하고 정품 앰플 내용물이 같은가여", "intent": "compare", "source": "ai"}
+{"text": "이 선크림 리콜된 적 있어?", "intent": "recall", "source": "ai"}
+{"text": "OO 수분크림 판매중지 이력 조회해줘", "intent": "recall", "source": "ai"}
+{"text": "이 제품 회수 대상인가요", "intent": "recall", "source": "ai"}
+{"text": "뉴스에서 화장품 회수한다던데 내가 쓰는 마스크팩도 해당돼?", "intent": "recall", "source": "ai"}
+{"text": "회수 여부", "intent": "recall", "source": "ai"}
+{"text": "식약처에서 걸린 적 있는 제품인지 궁금해요 제품명은 촉촉 진정 토너", "intent": "recall", "source": "ai"}
+{"text": "이 브랜드 클렌징폼 문제 생겨서 판매 막힌 거 아냐?", "intent": "recall", "source": "ai"}
+{"text": "리콜 확인좀", "intent": "recall", "source": "ai"}
+{"text": "작년에 산 바디로션인데 혹시 환불해준다는 그런거 뜬적 있나", "intent": "recall", "source": "ai"}
+{"text": "에센스 이름 알려줄테니 판매정지 먹었는지 찾아봐", "intent": "recall", "source": "ai"}
+{"text": "아이크림 써도 되는거야? 회수됐다는 얘기를 들어서", "intent": "recall", "source": "ai"}
+{"text": "행정처분으로 내려간 제품인지 알고싶습니다", "intent": "recall", "source": "ai"}
+{"text": "샴푸 회수명령 나온거 있음?", "intent": "recall", "source": "ai"}
+{"text": "직구한 립틴트가 국내에서 반품수거 된 적 있는지", "intent": "recall", "source": "ai"}
+{"text": "데일리 선스틱 이거 아직 팔아도 되는 제품 맞아? 중단됐단 말이 있던데", "intent": "recall", "source": "ai"}
+{"text": "레티놀이랑 살리실릭애씨드 같이 써도 돼?", "intent": "routine", "source": "ai"}
+{"text": "아침에 비타민C 바르고 그 위에 나이아신아마이드 올려도 괜찮나요", "intent": "routine", "source": "ai"}
+{"text": "토너 에센스 크림 선크림 바르는 순서 좀", "intent": "routine", "source": "ai"}
+{"text": "각질패드 쓴 날 레티놀은 며칠 띄워야해", "intent": "routine", "source": "ai"}
+{"text": "세럼 두 개 겹쳐 바르면 밀리는데 뭘 먼저", "intent": "routine", "source": "ai"}
+{"text": "AHA랑 BHA 번갈아 쓰는 주기 알려줘", "intent": "routine", "source": "ai"}
+{"text": "나 지금 앰플 3개 쓰는데 조합 괜찮은지 봐줘", "intent": "routine", "source": "ai"}
+{"text": "저녁 루틴 짜는데 아데노신 크림은 어느 단계에 넣지", "intent": "routine", "source": "ai"}
+{"text": "비타민c랑 레티놀 동시에 ㄱㅊ?", "intent": "routine", "source": "ai"}
+{"text": "필링젤 하고나서 바로 팩 해도 되나", "intent": "routine", "source": "ai"}
+{"text": "오일이랑 수분크림 뭐가 먼저임", "intent": "routine", "source": "ai"}
+{"text": "낮에 쓰는 거랑 밤에 쓰는 거 어떻게 나눠야 할까요 지금 가진 건 판테놀 크림이랑 아스코빅애씨드 세럼", "intent": "routine", "source": "ai"}
+{"text": "클렌징 두번 한 다음 얼마나 있다가 앰플 바름?", "intent": "routine", "source": "ai"}
+{"text": "이 제품들 함께 쓰면 충돌나는 성분 있어?", "intent": "routine", "source": "ai"}
+{"text": "레티놀 매일 말고 격일로 하면서 사이사이에 뭐 쓰면 좋을지 순서", "intent": "routine", "source": "ai"}
+{"text": "페녹시에탄올 배합한도가 몇 퍼센트야", "intent": "qa", "source": "ai"}
+{"text": "리날룰은 왜 주의성분이에요?", "intent": "qa", "source": "ai"}
+{"text": "아까 말한 그 향료 근거가 뭐야", "intent": "qa", "source": "ai"}
+{"text": "임신 중인데 레티놀 괜찮나요", "intent": "qa", "source": "ai"}
+{"text": "아토피 있는데 메틸파라벤 피해야 하나", "intent": "qa", "source": "ai"}
+{"text": "징크옥사이드 뭐하는 성분임", "intent": "qa", "source": "ai"}
+{"text": "방금 결과에서 제한이라고 뜬 거 좀 더 설명해줘", "intent": "qa", "source": "ai"}
+{"text": "나이아신아마이드 농도 높으면 따가울 수 있어?", "intent": "qa", "source": "ai"}
+{"text": "여드름약 먹는 중인데 살리실산 들어간 거 써도 될까", "intent": "qa", "source": "ai"}
+{"text": "클로페네신 안전한가", "intent": "qa", "source": "ai"}
+{"text": "그거 유럽에서는 금지야?", "intent": "qa", "source": "ai"}
+{"text": "리모넨 표시 의무 기준 알려주세요", "intent": "qa", "source": "ai"}
+{"text": "파라벤 진짜 몸에 안 좋아? 출처도", "intent": "qa", "source": "ai"}
+{"text": "옥토크릴렌 사용한도", "intent": "qa", "source": "ai"}
+{"text": "두번째로 걸린 성분은 어디에 규정돼 있는건데", "intent": "qa", "source": "ai"}
+{"text": "건성에 좋은 크림 추천해줘", "intent": "unsupported", "source": "ai"}
+{"text": "이거 올리브영에서 얼마야", "intent": "unsupported", "source": "ai"}
+{"text": "오늘 날씨 어때", "intent": "unsupported", "source": "ai"}
+{"text": "선크림 뭐 살지 골라줘", "intent": "unsupported", "source": "ai"}
+{"text": "최저가 링크 좀", "intent": "unsupported", "source": "ai"}
+{"text": "안녕 심심해", "intent": "unsupported", "source": "ai"}
+{"text": "이 브랜드 주식 사도 될까", "intent": "unsupported", "source": "ai"}
+{"text": "파데 호수 뭐가 나한테 맞을지 얼굴색 보고 정해줘", "intent": "unsupported", "source": "ai"}
+{"text": "화장품 회사 마케팅 문구 써줘", "intent": "unsupported", "source": "ai"}
+{"text": "페녹시에탄올 없는 토너 뭐 있는지 알려줘", "intent": "unsupported", "source": "ai"}
+{"text": "재고 있는 매장 어디에요", "intent": "unsupported", "source": "ai"}
+{"text": "점심 메뉴 골라줘", "intent": "unsupported", "source": "ai"}
+{"text": "이 크림 정품인지 가품인지 감별 가능?", "intent": "unsupported", "source": "ai"}
+{"text": "주문한거 배송 언제 와요", "intent": "unsupported", "source": "ai"}
+{"text": "요즘 제일 잘 팔리는 앰플 순위", "intent": "unsupported", "source": "ai"}

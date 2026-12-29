@@ -3,6 +3,11 @@
 > Claude Code는 세션 시작 시 이 파일을 먼저 읽고, 끝날 때 `/wrap`으로 업데이트한다.
 
 ## 현재 위치
+- **Phase 09 — U0~U6 완료, 사용자의 라우터 test 문장을 기다리는 중 (2026-12-29, 브랜치 `phase09-routing`)**: 유료 호출 0건.
+  - **만든 것**: ADR-048(범위·추천 제외)·049(회수 매칭), ADR-002 실험 규칙. 회수 29건 적재(`scripts/ingest_recalls.py` → `recalls.sqlite`)와 품목명 조회(`recall/`), 성분표 비교(`service/compare.py`), 근거를 보여주는 Q&A(`service/qa.py`), 라우터·가드·후속 질문 평가셋.
+  - **회수 매칭 test**: 미탐 0/60, 오탐 0/32 (실제 이름 12개의 규칙 변형이라 실제 입력 성능이 아니다, ADR-049).
+  - **계획과 달라진 것**: 회수 평가 파일은 `data/eval/local/`에 두고 해시만 커밋한다(공개가 끝나는 업체·품목명을 저장소에 남기지 않기 위해). 회수 DB는 성분 DB와 다른 파일이다. 주소·사업자번호는 원본 응답(로컬, gitignore)에만 있다.
+  - **다음**: 사용자가 `data/eval/test/router_test_form.csv`를 채운다(안내는 옆의 README). 그 뒤 U7(규칙 라우터)·U8(두 LLM 구조).
 - **Phase 09 계획 확정, U0 시작 전 (2026-12-24)**: 계획과 사용자 결정은 `docs/plans/phase09.md`. 코드 작업은 시작하지 않았고 유료 호출 0건. 남은 일(사용자): data.go.kr 15106958 활용신청 확인. 같은 날 ruff check 훅을 CI와 같은 범위로 맞췄다(`3c4eb28`).
 - **Phase 13 배포·문서화 — 완료 (2026-12-24)**: README 승인 후 `main` 병합. 평가 요약은 `docs/EVALUATION.md`. Docker는 ADR-047로 보류. 다음은 Phase 09(범위 축소).
 - **Phase 10 MCP 서버 — 완료 (2026-12-24)**: `main` 병합. 설계·측정·결정은 ADR-046, 사용법과 한계는 `docs/MCP.md`.
