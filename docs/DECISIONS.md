@@ -1380,7 +1380,9 @@
 **트레이싱 (LangSmith)**
 - 웹 앱·API·MCP 서버는 시작할 때 `langsmith.configure(enabled=False)`를 부른다. 환경 변수보다 먼저 적용되므로 secrets에 변수가 들어가도 켜지지 않는다(테스트: 끄지 않은 대조군은 성분표를 보내고, 끄면 0건).
 - 켜는 길은 `scripts/measure_latency.py --trace` 하나다. 입력·출력·메타데이터를 가린 전용 클라이언트를 쓴다. SDK의 `HIDE_INPUTS`·`HIDE_OUTPUTS`는 **오류 문자열(예외 내용, 트레이스백)을 가리지 않아서** 가림 함수를 함께 준다.
-- 나가는 것은 span 이름, 시각, 프롬프트 버전 태그, 모델명, 성공·실패다.
+- 나가는 것은 span 이름, 시각, 프롬프트 버전 태그, 모델명, 성공·실패, 그리고 **OS 버전과 파이썬·라이브러리 버전**(SDK의 `extra.runtime`. 메타데이터를 가려도 실린다)이다.
+- 변이 검사(2026-12-29): 처음 테스트는 입력·출력·메타데이터 가리기를 꺼도 통과했다(오류용 가림 함수가 2차로 값을 덮어 원문만 보는 검사가 놓쳤다). 나가는 본문의 칸이 비어 있는지 보도록 바꿔 네 변이를 모두 잡는다.
+- 지역은 AWS US(`https://aws.api.smith.langchain.com`, `.env`의 `LANGSMITH_ENDPOINT`).
 - 약관상 LangSmith 플랫폼의 성능 결과는 공개할 수 없다(`DATA_SOURCES.md`). 문서의 지연 수치는 자체 원장 값만 쓴다.
 - Langfuse 대신 LangSmith를 고른 이유: LangGraph를 따라 이미 설치되어 있어 새 의존성이 없다. 대가는 무료 보관 14일, 1인이다.
 

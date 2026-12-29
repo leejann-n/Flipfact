@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 
 import pytest
@@ -52,6 +53,28 @@ def test_node_and_llm_spans_are_sent_without_any_content(tmp_path: Path) -> None
     for secret in ("정제수", "페녹시에탄올", "메탄올", "사용한도", "별표"):
         assert secret not in sent
         assert secret.encode("unicode_escape").decode() not in sent
+
+
+RUNTIME_KEYS = {"library_version", "library", "platform", "runtime", "runtime_version"}
+
+
+def test_every_payload_has_empty_inputs_outputs_and_metadata(tmp_path: Path) -> None:
+    """원문이 없는지만 보면, 설정 하나가 풀려도 오류용 가림 함수가 값을 덮어 통과한다(변이로 확인).
+
+    그래서 나가는 본문의 칸 자체가 비어 있는지 본다.
+    """
+    session = CaptureSession()
+
+    run_traced(tmp_path, "test-key", session)
+
+    runs = [json.loads(body) for body in session.bodies]
+    assert any("inputs" in r for r in runs) and any("outputs" in r for r in runs)
+    for run in runs:
+        assert run.get("inputs", {}) in ({}, None), run.get("name")
+        assert run.get("outputs", {}) in ({}, None), run.get("name")
+        assert run.get("extra", {}).get("metadata", {}) == {}, run.get("name")
+        # 메타데이터를 가려도 SDK가 싣는 실행 환경 정보. 늘어나면 알아야 한다 (ADR-054)
+        assert set(run.get("extra", {}).get("runtime", {})) <= RUNTIME_KEYS
 
 
 def test_error_messages_are_redacted_too() -> None:
