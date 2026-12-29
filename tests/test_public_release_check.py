@@ -7,6 +7,7 @@
 from __future__ import annotations
 
 import json
+import re
 import subprocess
 from pathlib import Path
 
@@ -15,6 +16,7 @@ import yaml
 
 from flipfact.release.public_check import (
     KNOWN_FAKE_SECRETS,
+    SECRET_PATTERNS,
     PublicCheckError,
     brand_fingerprints,
     commit_identity_domains,
@@ -275,3 +277,10 @@ def test_the_check_runs_before_every_push() -> None:
     hook = hooks["public-release-check"]
     assert hook["stages"] == ["pre-push"] and hook["always_run"] is True
     assert "scripts/check_public_release.py" in hook["entry"]
+
+
+def test_the_langsmith_key_shape_is_a_secret() -> None:
+    fake = "lsv2_" + "pt_" + "0123456789abcdef" * 2 + "_0123456789"
+
+    assert re.search(SECRET_PATTERNS["langsmith_key"], f"x = {fake}")
+    assert not re.search(SECRET_PATTERNS["langsmith_key"], "lsv2_pt_짧음")

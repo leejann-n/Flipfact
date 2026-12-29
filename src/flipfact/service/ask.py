@@ -10,6 +10,7 @@
 from __future__ import annotations
 
 import logging
+import time
 import uuid
 from collections import Counter
 from collections.abc import Callable, Sequence
@@ -20,6 +21,7 @@ from pydantic import BaseModel
 from flipfact.clients.llm import LLMClient
 from flipfact.observability.cost import BudgetGuard, CostMeter, MeteredLLM
 from flipfact.observability.ledger import LedgerEntry, RequestLedger
+from flipfact.observability.timing import Clock, RequestTimer, known_nodes
 from flipfact.router.models import Route, RouteContext
 from flipfact.router.respond import Assistant, Reply
 from flipfact.router.rules import route_by_rules
@@ -58,6 +60,7 @@ class AskService:
         *,
         llm_builder: Callable[[], LLMClient] | None = None,
         ledger: RequestLedger | None = None,
+        clock: Clock = time.perf_counter,
     ) -> None:
         self._service = service
         self._assistant = Assistant(
@@ -66,6 +69,7 @@ class AskService:
         self._limiter = limiter
         self._builder = llm_builder
         self._ledger = ledger
+        self._clock = clock
 
     @property
     def llm_enabled(self) -> bool:
@@ -80,10 +84,12 @@ class AskService:
         session_id: str | None,
     ) -> AskResult:
         question = self._service.check_text(question)  # 잘못된 입력은 횟수를 쓰기 전에 거부한다
+        timer = RequestTimer(self._clock)
         state = DialogState(focus=list(focus))
         if label_text:
             request = AnalysisRequest(text=label_text, mode="deterministic")
-            state.analysis = self._service.analyze(request).analysis
+            with timer.measure():  # 직전 성분표를 다시 분석한 시간은 전체 시간에만 든다
+                state.analysis = self._service.analyze(request).analysis
         admission = (
             self._limiter.admit_ask(session_id)
             if self._builder
@@ -104,12 +110,20 @@ class AskService:
             return route_by_rules(text, context)
 
         outcome = "error"
+
+        def timed_router(text: str, context: RouteContext) -> Route:
+            if fallback[0] is not None:  # 규칙 라우터는 모델 호출이 없어 따로 재지 않는다
+                return router(text, context)
+            with timer.measure() as span:
+                span.node = "supervisor"
+                return router(text, context)
+
         try:
-            reply = self._assistant.respond(router, question, state)
+            reply = self._assistant.respond(timed_router, question, state)
             outcome = "ok"
         finally:
             day_spent = self._limiter.settle(admission, meter.total_usd)
-            self._record(admission, meter, guard, outcome, day_spent, fallback[0])
+            self._record(admission, meter, guard, outcome, day_spent, fallback[0], timer)
         notice = reply.medical_notice or ASK_MEDICAL_NOTICE
         return AskResult(
             reply=reply.model_copy(update={"medical_notice": notice}),
@@ -118,7 +132,7 @@ class AskService:
             fallback_notice=FALLBACK_NOTICE if fallback[0] else None,
         )
 
-    def _record(self, admission, meter, guard, outcome, day_spent, reason) -> None:  # type: ignore[no-untyped-def]
+    def _record(self, admission, meter, guard, outcome, day_spent, reason, timer) -> None:  # type: ignore[no-untyped-def]
         if self._ledger is None:
             return
         tokens_in, tokens_out = meter.total_tokens
@@ -137,5 +151,8 @@ class AskService:
                 budget_usd=admission.budget_usd,
                 budget_blocked_calls=guard.blocked_calls,
                 day_spent_usd=day_spent,
+                total_ms=timer.total_ms,
+                node_ms=timer.node_ms,
+                node_cost_usd=known_nodes(meter.cost_by_node),
             )
         )

@@ -14,6 +14,7 @@ from flipfact.clients.llm_factory import build_real_llm, build_real_vision
 from flipfact.deploy.startup import prepare_data
 from flipfact.observability.ledger import ledger_from_setting
 from flipfact.observability.startup import StartupTimer
+from flipfact.observability.tracing import force_tracing_off
 from flipfact.service.ask import AskService
 from flipfact.service.compare import CompareService
 from flipfact.service.factory import make_plain_service, make_service_factory
@@ -25,6 +26,7 @@ from flipfact.service.wardrobe import build_wardrobe_service
 
 
 def build_runtime() -> Runtime:
+    force_tracing_off()  # 사용자 입력을 밖으로 보내지 않는다 (ADR-054)
     settings = config.get_settings()
     timer = StartupTimer()
     with timer.phase("data"):

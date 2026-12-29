@@ -80,6 +80,13 @@ class CostMeter:
         return self.records[-1].cumulative_usd if self.records else 0.0
 
     @property
+    def cost_by_node(self) -> dict[str, float]:
+        costs: dict[str, float] = {}
+        for record in self.records:
+            costs[record.node] = costs.get(record.node, 0.0) + record.cost_usd
+        return costs
+
+    @property
     def total_tokens(self) -> tuple[int, int]:
         return (
             sum(r.input_tokens for r in self.records),

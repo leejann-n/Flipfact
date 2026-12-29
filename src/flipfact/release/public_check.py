@@ -35,6 +35,7 @@ SECRET_PATTERNS: dict[str, str] = {
     "private_key_block": r"-----BEGIN (?:RSA |EC |OPENSSH |DSA )?PRIVATE KEY-----",
     "slack_token": r"xox[baprs]-[A-Za-z0-9-]{10,}",
     "langfuse_key": r"(?:sk|pk)-lf-[A-Za-z0-9\-]{20,}",
+    "langsmith_key": r"lsv2_(?:pt|sk)_[A-Za-z0-9_]{32,}",
     "key_assignment": (
         r"(?i)(?:api[_-]?key|secret|token|passwd|password|service[_-]?key)"
         r"\s*[:=]\s*['\"]?[A-Za-z0-9%/+=_\-]{20,}"

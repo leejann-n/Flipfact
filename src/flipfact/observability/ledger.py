@@ -1,6 +1,7 @@
 """요청별 비용 기록(원장): 요청 id·비용·호출 수만 남긴다. 입력 내용은 남기지 않는다.
 
 목적: 하루 비용 상한이 실제로 동작하는지 사후에 확인한다(ADR-036 후속).
+- 시간(ms)과 노드별 비용도 숫자로만 남긴다(ADR-054).
 - 기록 단위는 요청 1건당 JSONL 1줄. 필드는 `LedgerEntry`가 고정하고, 모르는 필드는 모델이 거부한다.
 - 남기지 않는 것: 성분표 텍스트, 사진, 세션 id, 프로필·알레르기, 리포트 본문, 질문.
   (웹 서비스는 사용자 입력 로그를 쓰지 않는다는 ADR-036과 같은 원칙이다.)
@@ -44,6 +45,10 @@ class LedgerEntry(BaseModel):
     budget_usd: float  # 허가가 준 이 요청의 예산
     budget_blocked_calls: int  # 비용 가드가 호출 전에 멈춘 횟수
     day_spent_usd: float  # 이 요청을 정산한 뒤의 오늘 합계(한도 계산기와 같은 값)
+    # 아래 셋은 ADR-054. 키는 `config.LEDGER_NODES`의 이름만 쓰고 값은 숫자다
+    total_ms: int | None = None  # 서비스가 이 요청을 처리한 시간(화면이 그리는 시간은 뺀다)
+    node_ms: dict[str, int] = {}  # 노드별 시간. 재작성으로 여러 번 돈 노드는 합친다
+    node_cost_usd: dict[str, float] = {}  # 노드별 추정 비용
 
 
 class RequestLedger:
