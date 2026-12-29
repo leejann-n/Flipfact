@@ -87,6 +87,15 @@ def _api_meta(source: str, service_path: str) -> Callable[[re.Match[str]], _Meta
     return build
 
 
+def _recall_meta(_: re.Match[str]) -> _Meta:
+    return _Meta(
+        source="공공데이터포털 15106958 회수·판매중지 정보",
+        retrieved_from=f"{API_BASE}/CsmtcsRtrvlSleStpgeInfo/getCsmtcsRtrvlSleStpgeInfo "
+        "(scripts/ingest_recalls.py)",
+        license_checked="이용허락범위 제한 없음 (데이터셋 페이지·포털 약관 확인, 2026-12-29)",
+    )
+
+
 def _annex_meta(match: re.Match[str]) -> _Meta:
     kind = "HWPX(주 파서 입력)" if match["ext"] == "hwpx" else "PDF(사람 대조용)"
     return _Meta(
@@ -114,6 +123,7 @@ _RULES: tuple[tuple[re.Pattern[str], Callable[[re.Match[str]], _Meta]], ...] = (
             "CsmtcsReglMaterialInfoService/getCsmtcsReglMaterialInfoService",
         ),
     ),
+    (re.compile(r"^data_go_kr/\d{8}/recalls/p\d{4}_n\d+\.json$"), _recall_meta),
     (
         re.compile(r"^regulation/\d{8}/\[별표 (?P<no>[12])\][^/]*\.(?P<ext>hwpx|pdf)$"),
         _annex_meta,

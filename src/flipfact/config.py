@@ -31,6 +31,8 @@ DATA_GO_KR_TIMEOUT_SECONDS = 30.0
 # 가공 파이프라인 경로 (프로젝트 루트 기준)
 MANIFEST_PATH = Path("data/manifests/raw_manifest.csv")
 DB_PATH = Path("data/processed/flipfact.sqlite")
+# 회수 이력은 성분·규정 DB보다 자주 갱신해서 파일을 나눈다 (Phase 09)
+RECALL_DB_PATH = Path("data/processed/recalls.sqlite")
 
 # 별표 파싱 정확도(regulation_parse) 표본: 시드는 표본을 보기 전에 정해 고정한다. 바꾸지 않는다.
 REGULATION_PARSE_SEED = 7312

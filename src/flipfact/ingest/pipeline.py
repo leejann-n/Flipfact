@@ -70,7 +70,13 @@ def _annex_rows(manifest: list[ManifestRow], snapshot: str) -> dict[int, Manifes
 
 
 def latest_snapshot(manifest: list[ManifestRow]) -> str:
-    dates = {row.snapshot_date for row in manifest if row.snapshot_date}
+    """DB 빌드 기준일: 성분 마스터 원본의 가장 늦은 날짜.
+
+    회수 원본처럼 따로 갱신하는 원본의 날짜는 기준일이 아니다.
+    """
+    dates = {
+        row.snapshot_date for row in manifest if row.snapshot_date and "/ingredients/" in row.path
+    }
     if not dates:
         raise ValueError("매니페스트가 비어 있다")
     return max(dates)
