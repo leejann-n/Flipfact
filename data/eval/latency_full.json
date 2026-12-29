@@ -1,0 +1,139 @@
+{
+  "run_id": "latency-full-20261229-173949",
+  "commit": "a47ccad",
+  "mode": "full",
+  "split": "dev",
+  "cases": 18,
+  "repeats": 3,
+  "model": "claude-haiku-5-5",
+  "machine": "Windows AMD64, CPU 16",
+  "spent_usd": 0.067615,
+  "stopped": null,
+  "summary": {
+    "groups": [
+      {
+        "kind": "text",
+        "mode": "full",
+        "llm_called": false,
+        "n": 9,
+        "total_p50": 40,
+        "total_p95": 47,
+        "cost_mean": 0.0,
+        "cost_max": 0.0,
+        "nodes": [
+          {
+            "node": "check_rules",
+            "n": 9,
+            "p50": 1,
+            "p95": 4,
+            "cost_mean": 0.0
+          },
+          {
+            "node": "extract",
+            "n": 9,
+            "p50": 0,
+            "p95": 3,
+            "cost_mean": 0.0
+          },
+          {
+            "node": "finalize",
+            "n": 9,
+            "p50": 0,
+            "p95": 1,
+            "cost_mean": 0.0
+          },
+          {
+            "node": "guard",
+            "n": 9,
+            "p50": 4,
+            "p95": 22,
+            "cost_mean": 0.0
+          },
+          {
+            "node": "normalize",
+            "n": 9,
+            "p50": 8,
+            "p95": 27,
+            "cost_mean": 0.0
+          },
+          {
+            "node": "retrieve",
+            "n": 9,
+            "p50": 12,
+            "p95": 21,
+            "cost_mean": 0.0
+          }
+        ]
+      },
+      {
+        "kind": "text",
+        "mode": "full",
+        "llm_called": true,
+        "n": 45,
+        "total_p50": 6796,
+        "total_p95": 17376,
+        "cost_mean": 0.0015025644444444446,
+        "cost_max": 0.0048463,
+        "nodes": [
+          {
+            "node": "check_rules",
+            "n": 45,
+            "p50": 1,
+            "p95": 2,
+            "cost_mean": 0.0
+          },
+          {
+            "node": "draft_report",
+            "n": 45,
+            "p50": 4218,
+            "p95": 12099,
+            "cost_mean": 0.0010410311111111112
+          },
+          {
+            "node": "extract",
+            "n": 45,
+            "p50": 0,
+            "p95": 3,
+            "cost_mean": 0.0
+          },
+          {
+            "node": "finalize",
+            "n": 45,
+            "p50": 0,
+            "p95": 1,
+            "cost_mean": 0.0
+          },
+          {
+            "node": "guard",
+            "n": 45,
+            "p50": 3,
+            "p95": 8,
+            "cost_mean": 0.0
+          },
+          {
+            "node": "normalize",
+            "n": 45,
+            "p50": 15,
+            "p95": 35,
+            "cost_mean": 0.0
+          },
+          {
+            "node": "retrieve",
+            "n": 45,
+            "p50": 15,
+            "p95": 65,
+            "cost_mean": 0.0
+          },
+          {
+            "node": "verify",
+            "n": 45,
+            "p50": 2113,
+            "p95": 5147,
+            "cost_mean": 0.0004615333333333333
+          }
+        ]
+      }
+    ],
+    "excluded": 0
+  }
+}
