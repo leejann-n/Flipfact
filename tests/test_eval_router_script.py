@@ -2,6 +2,7 @@
 
 import argparse
 import importlib.util
+import json
 from datetime import date
 from pathlib import Path
 
@@ -31,6 +32,7 @@ def script(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):  # type: ignore[no-
     monkeypatch.setattr(module, "RESULTS_DIR", tmp_path / "results")
     monkeypatch.setattr(config, "ROUTER_RUNS_PATH", tmp_path / "runs.csv")
     monkeypatch.setattr(config, "LLM_CALL_LOG_PATH", tmp_path / "calls.jsonl")
+    monkeypatch.setattr(config, "ROUTER_TEST_SUMMARY_PATH", tmp_path / "summary.json")
     return module
 
 
@@ -68,3 +70,7 @@ def test_test_split_prints_no_sentences(script, capsys) -> None:  # type: ignore
     script.run(args(arm="all", split="test", round=None, note=None, confirm_test=True))
     assert "오답" not in capsys.readouterr().out
     assert read_rows(config.ROUTER_RUNS_PATH)[0].correct is None
+    saved = json.loads(config.ROUTER_TEST_SUMMARY_PATH.read_text(encoding="utf-8"))
+    assert set(saved["arms"]) == {"rules", "supervisor", "single"}
+    assert len(saved["arms"]["single"]["accuracy_by_repeat"]) == config.ROUTER_TEST_REPEATS
+    assert saved["arms"]["rules"]["guard_labeled"] == 10 and saved["commit"] == "abc1234"

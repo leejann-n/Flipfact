@@ -53,6 +53,7 @@ ROUTER_GUARD_TEST_PATH = Path("data/eval/test/guard_cases.jsonl")
 ROUTER_FOLLOWUP_DEV_PATH = Path("data/eval/dev/followup_cases.jsonl")
 ROUTER_FOLLOWUP_TEST_PATH = Path("data/eval/test/followup_cases.jsonl")
 ROUTER_RUNS_PATH = Path("data/eval/router_runs.csv")  # 튜닝 회차·비용·test 실행 기록 (커밋)
+ROUTER_TEST_SUMMARY_PATH = Path("data/eval/router_test_summary.json")  # 안별 수치, 문장 없음
 ROUTER_MAX_TUNING_ROUNDS = 3  # 안마다. 0회차(처음 작성한 것)는 세지 않는다
 ROUTER_CHECK_MAX_USD = 0.05  # 연결 확인 한 번의 상한
 ROUTER_DEV_MAX_USD = 1.00  # 연결 확인과 dev 튜닝을 합친 누적 상한

@@ -8,6 +8,7 @@
 """
 
 import argparse
+import json
 import subprocess
 import sys
 from datetime import date, datetime
@@ -220,8 +221,15 @@ def run(args: argparse.Namespace) -> None:
         )
         print(f"비용 ${meter.total_usd:.4f}, 결과 {RESULTS_DIR / f'{run_id}.jsonl'}")
 
-    for arm in arms:
-        _print(arm, summarize([r for r in results if r.arm == arm]))
+    summaries = {arm: summarize([r for r in results if r.arm == arm]) for arm in arms}
+    if kind == "test":
+        saved = {"run_id": run_id, "commit": commit, "cost_usd": round(meter.total_usd, 6)}
+        saved["arms"] = {arm: s.model_dump() for arm, s in summaries.items()}
+        config.ROUTER_TEST_SUMMARY_PATH.write_text(
+            json.dumps(saved, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n"
+        )
+    for arm, summary in summaries.items():
+        _print(arm, summary)
     if kind != "test":
         _dev_errors(results, suites)
 
