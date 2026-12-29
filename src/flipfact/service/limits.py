@@ -8,6 +8,7 @@
 - 카운터는 프로세스 메모리에 있다. 재시작하면 0으로 돌아가고, 세션 한도는 새로고침으로 우회된다.
   그래서 실질 방어선은 하루 전체 건수와 비용 상한이고, 마지막 방어선은 콘솔의 월 한도다(ADR-036).
 - 결정적 요청(LLM 없음)은 세지 않는다. 이 요청의 CPU 부담은 따로 제한하지 않았다(ADR-036 열린 질문).
+- "물어보기"(`admit_ask`)는 분석 건수와 따로 세고, 비용은 같은 하루 상한에 합산한다(ADR-051).
 """
 
 from __future__ import annotations
@@ -23,7 +24,7 @@ from flipfact import config
 
 KST = timezone(timedelta(hours=config.SERVICE_DAY_UTC_OFFSET_HOURS))
 
-Kind = Literal["text", "photo"]
+Kind = Literal["text", "photo", "ask"]
 Granted = Literal["full", "deterministic"]
 
 
@@ -33,6 +34,8 @@ class UsageLimits:
     daily_photo: int = config.SERVICE_LIMIT_DAILY_PHOTO
     session_total: int = config.SERVICE_LIMIT_SESSION_TOTAL
     session_photo: int = config.SERVICE_LIMIT_SESSION_PHOTO
+    daily_ask: int = config.SERVICE_LIMIT_DAILY_ASK
+    session_ask: int = config.SERVICE_LIMIT_SESSION_ASK
     daily_cost_usd: float = config.SERVICE_LIMIT_DAILY_COST_USD
     request_cost_usd: float = config.SERVICE_LIMIT_REQUEST_COST_USD
 
@@ -63,6 +66,7 @@ class Admission:
 class _Counts:
     total: int = 0
     photo: int = 0
+    ask: int = 0
 
 
 @dataclass
@@ -137,6 +141,26 @@ class UsageLimiter:
                 if session is not None:
                     session.photo += 1
             return Admission(kind, session_id, day.day, "full", budget)
+
+    def admit_ask(self, session_id: str | None) -> Admission:
+        """'물어보기' 한 건. 한도에 닿으면 거부하지 않고 LLM 없는 허가를 준다."""
+        with self._lock:
+            day = self._roll_day()
+            session = self._session(session_id) if session_id is not None else None
+            reason = None
+            if day.spent_usd >= self.limits.daily_cost_usd:
+                reason = "daily_cost_cap"
+            elif day.counts.ask >= self.limits.daily_ask:
+                reason = "ask_daily_limit"
+            elif session is not None and session.ask >= self.limits.session_ask:
+                reason = "ask_session_limit"
+            if reason:
+                return self._free("ask", session_id, day.day, reason)
+            budget = min(self.limits.request_cost_usd, self.limits.daily_cost_usd - day.spent_usd)
+            day.counts.ask += 1
+            if session is not None:
+                session.ask += 1
+            return Admission("ask", session_id, day.day, "full", budget)
 
     def settle(self, admission: Admission, cost_usd: float) -> float:
         """끝난 요청의 (추정) 비용을 오늘 합계에 더하고, 더한 뒤의 오늘 합계를 돌려준다."""

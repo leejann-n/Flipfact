@@ -23,9 +23,9 @@ from flipfact.service.qa import DialogState, QaAnswer, answer_question
 ASK_PRODUCT = "조회할 제품 이름을 알려 주세요."
 NO_RECALL_DATA = "회수·판매중지 데이터가 없어 조회할 수 없습니다."
 GUIDES: dict[Intent, str] = {
-    "analyze": "전성분을 분석 입력칸에 붙여 넣어 주세요.",
-    "compare": "비교할 두 제품의 전성분을 비교 입력칸에 각각 붙여 넣어 주세요.",
-    "routine": "함께 쓰는 제품들의 전성분을 루틴 화면에 넣어 주세요.",
+    "analyze": "'직접 분석' 탭의 입력칸에 전성분을 붙여 넣어 주세요.",
+    "compare": "'비교' 탭에 두 제품의 전성분을 각각 붙여 넣어 주세요.",
+    "routine": "'내 화장대' 탭에 함께 쓰는 제품들의 전성분을 넣어 주세요.",
     "unsupported": (
         "이 서비스가 하지 않는 요청입니다. 성분표 분석·비교, 루틴 점검, 성분 질문, "
         "회수 이력 조회를 할 수 있습니다."

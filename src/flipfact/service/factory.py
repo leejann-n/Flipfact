@@ -21,6 +21,20 @@ from flipfact.service.analysis import AnalysisService
 from flipfact.service.guarded import ServiceFactory
 
 
+def make_plain_service(base_deps: AgentDeps) -> AnalysisService:
+    """LLM·사진·로그가 없는 분석 서비스. 비교와 "물어보기"가 판정과 근거를 읽는 데 쓴다."""
+    return AnalysisService(
+        replace(
+            base_deps,
+            llm=None,
+            judge_llm=None,
+            ocr=None,
+            guard_log_path=None,
+            verify_log_path=None,
+        )
+    )
+
+
 def make_service_factory(
     base_deps: AgentDeps,
     *,

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 
 from flipfact.agent.models import AnalysisReport
 from flipfact.service.ingredients import DataInfo
@@ -49,7 +49,26 @@ class AnalyzeResponse(BaseModel):
     usage: UsageOut
 
 
+class AskBody(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    question: str
+    label_text: str | None = None  # 직전에 분석한 성분표. 서버는 저장하지 않는다
+    focus: list[str] = Field(default_factory=list, max_length=50)
+
+
+class CompareBody(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    text_a: str
+    text_b: str
+    profile: Profile = Profile()
+
+
 class HealthResponse(BaseModel):
+    ask_enabled: bool = False
+    compare_enabled: bool = False
+    recall_enabled: bool = False
     wardrobe_enabled: bool = False
     status: Literal["ok"] = "ok"
     llm_enabled: bool

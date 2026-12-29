@@ -76,6 +76,16 @@ def _flagged(report: AnalysisReport) -> list[FlaggedIngredient]:
     ]
 
 
+class CompareService:
+    """화면과 API가 쓰는 비교 입구. LLM을 부르지 않는다."""
+
+    def __init__(self, service: AnalysisService) -> None:
+        self._service = service
+
+    def compare(self, text_a: str, text_b: str, profile: Profile | None = None) -> CompareResult:
+        return compare_labels(self._service, text_a, text_b, profile=profile)
+
+
 def compare_labels(
     service: AnalysisService,
     text_a: str,

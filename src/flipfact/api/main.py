@@ -6,6 +6,9 @@
 - GET  /health           상태와 데이터 기준일
 - GET  /usage            남은 횟수(세션 헤더가 있으면 세션 몫도). 횟수를 쓰지 않는다
 - POST /wardrobe/check   화장대 JSON → 루틴 안내·통념 체크·반응 기록. 저장하지 않는다
+- POST /ask              자유 질문 → 라우터 (ADR-051). 저장하지 않는다
+- POST /compare          성분표 두 개 비교 (LLM 없음)
+- GET  /recalls          회수·판매중지 이력의 이름 후보 (name 쿼리)
 
 세션은 `X-Session-Id` 헤더로 구분한다(없으면 세션 한도 없이 하루 한도만).
 서버가 세션을 발급하지 않는다.
@@ -22,13 +25,28 @@ from fastapi import FastAPI, Request
 from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import StreamingResponse
 
+from flipfact import config
 from flipfact.api.errors import ApiError, error_event_data, logger, register_error_handlers
-from flipfact.api.requests import read_analysis_request, read_wardrobe, session_id_from
-from flipfact.api.schemas import AnalyzeResponse, HealthResponse, UsageOut
+from flipfact.api.requests import (
+    read_analysis_request,
+    read_json_body,
+    read_wardrobe,
+    session_id_from,
+)
+from flipfact.api.schemas import (
+    AnalyzeResponse,
+    AskBody,
+    CompareBody,
+    HealthResponse,
+    UsageOut,
+)
+from flipfact.service.ask import AskResult, AskService
+from flipfact.service.compare import CompareResult, CompareService
 from flipfact.service.guarded import GuardedAnalysis
 from flipfact.service.ingredients import DataInfo, IngredientDetail
 from flipfact.service.limits import UsageLimiter
 from flipfact.service.models import ProgressEvent, ResultEvent
+from flipfact.service.recall import RecallLookup, RecallView
 from flipfact.service.wardrobe import WardrobeReport, WardrobeService
 
 
@@ -47,6 +65,9 @@ class Runtime:
     llm_enabled: bool
     photo_enabled: bool
     wardrobe: WardrobeService | None = None
+    ask: AskService | None = None
+    compare: CompareService | None = None
+    recalls: RecallLookup | None = None
 
 
 def create_app(runtime: Runtime | None = None) -> FastAPI:
@@ -71,6 +92,9 @@ def create_app(runtime: Runtime | None = None) -> FastAPI:
     async def health(request: Request) -> HealthResponse:
         runtime = rt(request)
         return HealthResponse(
+            ask_enabled=runtime.ask is not None,
+            compare_enabled=runtime.compare is not None,
+            recall_enabled=runtime.recalls is not None,
             wardrobe_enabled=runtime.wardrobe is not None,
             llm_enabled=runtime.llm_enabled,
             photo_enabled=runtime.photo_enabled,
@@ -108,6 +132,32 @@ def create_app(runtime: Runtime | None = None) -> FastAPI:
             raise ApiError(503, "wardrobe_unavailable", "이 서버에서는 화장대를 쓸 수 없습니다.")
         return await run_in_threadpool(service.check, await read_wardrobe(request))
 
+    @app.post("/ask", response_model=AskResult)
+    async def ask(request: Request) -> AskResult:
+        service = _require(rt(request).ask, "ask_unavailable")
+        session = session_id_from(request)
+        body = await read_json_body(request, AskBody)
+        return await run_in_threadpool(
+            service.ask,
+            body.question,
+            label_text=body.label_text,
+            focus=body.focus,
+            session_id=session,
+        )
+
+    @app.post("/compare", response_model=CompareResult)
+    async def compare(request: Request) -> CompareResult:
+        service = _require(rt(request).compare, "compare_unavailable")
+        body = await read_json_body(request, CompareBody)
+        return await run_in_threadpool(service.compare, body.text_a, body.text_b, body.profile)
+
+    @app.get("/recalls", response_model=RecallView)
+    async def recalls(request: Request, name: str = "") -> RecallView:
+        lookup = _require(rt(request).recalls, "recalls_unavailable")
+        if len(name) > config.RECALL_MAX_QUERY_CHARS:
+            raise ApiError(422, "invalid_request", "제품 이름이 너무 길다.")
+        return await run_in_threadpool(lookup.lookup, name)
+
     @app.get("/ingredients/{ingredient_id}")
     async def ingredient(ingredient_id: str, request: Request) -> IngredientDetail:
         detail = await run_in_threadpool(rt(request).ingredients.get, ingredient_id)
@@ -116,6 +166,12 @@ def create_app(runtime: Runtime | None = None) -> FastAPI:
         return detail
 
     return app
+
+
+def _require(part, code: str):  # type: ignore[no-untyped-def]
+    if part is None:
+        raise ApiError(503, code, "이 서버에서는 이 기능을 쓸 수 없습니다.")
+    return part
 
 
 def _response(runtime: Runtime, result: ResultEvent, session: str | None) -> AnalyzeResponse:

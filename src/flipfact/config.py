@@ -441,6 +441,11 @@ SERVICE_LIMIT_DAILY_TOTAL = 100  # 하루 전체 분석 건수 (사진 포함)
 SERVICE_LIMIT_DAILY_PHOTO = 5  # 하루 사진 분석 건수
 SERVICE_LIMIT_SESSION_TOTAL = 5  # 세션당 건수. 새로고침(새 세션)으로 우회된다 (ADR-036 한계)
 SERVICE_LIMIT_SESSION_PHOTO = 1  # 세션당 사진 건수
+# "물어보기"(라우터)는 분석 횟수와 따로 센다. 넘으면 규칙 라우터로 내려간다(비용 0).
+SERVICE_LIMIT_DAILY_ASK = 200
+SERVICE_LIMIT_SESSION_ASK = 20
+RECALL_MAX_QUERY_CHARS = 200  # 회수 조회에 넣는 제품 이름 길이 상한
+ROUTER_MAX_OUTPUT_TOKENS = 4096  # 라우터 실험(ADR-002)과 같은 출력 상한
 SERVICE_LIMIT_DAILY_COST_USD = 0.15  # 하루 비용 상한 (합산, 추정 비용). 하루 × 31일 < 콘솔 월 한도
 SERVICE_CONSOLE_MONTHLY_LIMIT_USD = (
     5.00  # 데모 워크스페이스의 콘솔 월 한도. 사용자가 콘솔에서 정했고 코드는 강제하지 못한다
