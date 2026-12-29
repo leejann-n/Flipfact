@@ -3,6 +3,8 @@
 from collections import Counter
 from pathlib import Path
 
+from rapidfuzz import fuzz
+
 from flipfact import config
 from flipfact.eval.router_cases import load_cases
 from flipfact.router.intents import INTENTS
@@ -30,3 +32,20 @@ def test_committed_sets_are_balanced_distinct_and_ai_written() -> None:
 
 def test_no_test_sentence_is_also_a_dev_sentence() -> None:
     assert len(keys(config.ROUTER_TEST_PATH) - keys(config.ROUTER_DEV_PATH)) == 60
+
+
+def test_no_test_sentence_is_close_to_a_dev_sentence() -> None:
+    """글자와 숫자만 남긴 뒤의 유사도. 실패해도 문장이 아니라 줄 번호만 보인다."""
+
+    def plain(path: Path) -> list[str]:
+        return [
+            "".join(ch for ch in c.text.lower() if ch.isalnum()) for c in load_cases(ROOT / path)
+        ]
+
+    dev = plain(config.ROUTER_DEV_PATH)
+    close = [
+        number
+        for number, text in enumerate(plain(config.ROUTER_TEST_PATH), start=1)
+        if max(fuzz.ratio(text, other) for other in dev) >= config.ROUTER_NEAR_DUPLICATE_RATIO
+    ]
+    assert close == []

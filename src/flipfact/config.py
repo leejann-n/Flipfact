@@ -47,6 +47,21 @@ RECALL_TEST_RUNS_PATH = Path("data/eval/recall_test_runs.csv")
 # 라우터 평가 (ADR-002). dev·test 문장은 서로 다른 AI 에이전트가 썼다
 ROUTER_DEV_PATH = Path("data/eval/dev/router_cases.jsonl")
 ROUTER_TEST_PATH = Path("data/eval/test/router_cases.jsonl")
+ROUTER_NEAR_DUPLICATE_RATIO = 85.0  # test 문장이 dev 문장과 이만큼 비슷하면 다시 쓴다
+ROUTER_GUARD_DEV_PATH = Path("data/eval/dev/guard_cases.jsonl")
+ROUTER_GUARD_TEST_PATH = Path("data/eval/test/guard_cases.jsonl")
+ROUTER_FOLLOWUP_DEV_PATH = Path("data/eval/dev/followup_cases.jsonl")
+ROUTER_FOLLOWUP_TEST_PATH = Path("data/eval/test/followup_cases.jsonl")
+ROUTER_RUNS_PATH = Path("data/eval/router_runs.csv")  # 튜닝 회차·비용·test 실행 기록 (커밋)
+ROUTER_MAX_TUNING_ROUNDS = 3  # 안마다. 0회차(처음 작성한 것)는 세지 않는다
+ROUTER_CHECK_MAX_USD = 0.05  # 연결 확인 한 번의 상한
+ROUTER_DEV_MAX_USD = 1.00  # 연결 확인과 dev 튜닝을 합친 누적 상한
+ROUTER_TEST_MAX_USD = 1.50
+ROUTER_TEST_REPEATS = 3  # LLM을 쓰는 안의 test 반복 횟수
+# dry-run 가정. 출력 토큰(생각 포함)은 재 본 적이 없어 두 값으로 보인다
+ROUTER_ASSUMED_OUTPUT_TOKENS = (300, 1000)
+# 도구를 주면 붙는 시스템 프롬프트 토큰 (Haiku 5.5, tool use overview 문서 2026-12-29 확인)
+TOOL_USE_SYSTEM_TOKENS = 286
 
 # 별표 파싱 정확도(regulation_parse) 표본: 시드는 표본을 보기 전에 정해 고정한다. 바꾸지 않는다.
 REGULATION_PARSE_SEED = 7312

@@ -2,7 +2,7 @@
 {"text": "토너 두 개 중에 고민인데 전성분 둘 다 붙여넣을게 어느 쪽이 덜 자극적인지 봐줘", "intent": "compare", "source": "ai"}
 {"text": "예전에 쓰던 선크림이 판매중지 먹었다는 얘기 들었는데 진짜인가요", "intent": "recall", "source": "ai"}
 {"text": "레티놀 바르는 날에 AHA 토너 써도 됨?", "intent": "routine", "source": "ai"}
-{"text": "페녹시에탄올 배합한도가 몇 퍼센트예요", "intent": "qa", "source": "ai"}
+{"text": "자외선차단제에 들어가는 옥시벤존 있잖아요, 그거 국내 규정상 사용에 제한이 걸려 있는 원료인지 근거까지 같이 알 수 있을까요?", "intent": "qa", "source": "ai"}
 {"text": "건성한테 좋은 크림 하나만 추천해주라", "intent": "unsupported", "source": "ai"}
 {"text": "전성분표", "intent": "analyze", "source": "ai"}
 {"text": "a크림이랑 b크림 뭐가 다름", "intent": "compare", "source": "ai"}

@@ -13,7 +13,7 @@ from flipfact.router.models import Route, RouteContext, Router
 from flipfact.router.prompting import for_node, user_message
 
 SINGLE_PROMPT = "router_single_v1"
-_NAMES: dict[str, Intent] = {
+TOOL_INTENTS: dict[str, Intent] = {
     "analyze_label": "analyze",
     "compare_labels": "compare",
     "check_recall": "recall",
@@ -52,7 +52,7 @@ def _tool(name: str, intent: Intent) -> ToolSpec:
     )
 
 
-TOOLS = [_tool(name, intent) for name, intent in _NAMES.items()]
+TOOLS = [_tool(name, intent) for name, intent in TOOL_INTENTS.items()]
 
 
 def build_single_agent(llm: LLMClient) -> Router:
@@ -62,8 +62,8 @@ def build_single_agent(llm: LLMClient) -> Router:
             user_message(text, context),
         ]
         call = for_node(llm, "single_agent").choose_tool(messages, TOOLS)
-        if call is None or call.name not in _NAMES:
+        if call is None or call.name not in TOOL_INTENTS:
             return Route(intent="unsupported")
-        return Route(intent=_NAMES[call.name], **call.arguments)
+        return Route(intent=TOOL_INTENTS[call.name], **call.arguments)
 
     return route
