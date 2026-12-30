@@ -140,7 +140,7 @@
 - **점검**: pytest **2,024 통과**, ruff check 통과. **회귀 게이트 통과, 건너뜀 없음**: normalize 631/632, rules annex 61/61·strict 16/18, retrieval hit@1 40/40·기권 8/8, report_fixture 30/30, allergy 확정 46/80·오탐 없음 80/80.
 - **한 일**: ① 원장에 전체·노드별 시간과 노드별 비용 ② 웹·API·MCP의 트레이싱 강제 끄기 ③ p50/p95 요약과 측정 러너, 차트 2장 ④ 로컬 dev 평가용 LangSmith(AWS US), Standard 약관 기록 ⑤ 유료 측정(합 약 $0.068) ⑥ `main` 병합·push.
 - **막힌 점·실수**: ① 가림 테스트가 설정 4개 중 3개가 풀려도 통과했다(변이 검사로 발견, 테스트를 고친 뒤 측정) ② 계획에서 "드문 방문에서는 프롬프트 캐시가 대부분 빗나간다"고 했는데, 같은 요청의 재작성은 적중한다(ADR-055에 고쳐 적음) ③ 원장에 지연 칸이 없어 "기존 기록으로 p50/p95"는 할 수 없었고 새로 재야 했다.
-- **낡은 문장 정리 (2026-12-30)**: 면접 답변 Q10과 `PORTFOLIO_STORY`·`ARCHITECTURE`에서 완료 전 상태로 남은 문장을 고쳤다.
+- **낡은 문장 정리 (2026-12-30)**: 면접 답변 Q10과 `PORTFOLIO_STORY`·`ARCHITECTURE`에서 완료 전 상태로 남은 문장을 고쳤다. 이어서 Phase 00 답변, Q6, 직무별 강조 표를 고치고 에피소드 5·7번을 채웠다.
 - **다음 할 일**: 배포 `[ledger]` 시간 칸 확인. 남은 후보는 백로그(알레르기 별칭 사전, 의료 가드의 LLM 분류, 생각 토큰 기록).
 
 ### 2026-12-29 / Phase 09 — 라우팅·비교·회수·Q&A 완료와 배포 (/wrap)
@@ -581,7 +581,7 @@
 
 **Q6 (꼬리). OCR은 왜 그 모델인가?**
 - test 실사진 F1: Haiku 비전 0.977 / RapidOCR+후처리 0.858 / RapidOCR 0.599
-- 사전 규칙의 예외로 속도를 우선해 골랐다(test 전 결정)
+- 규칙상으로는 RapidOCR+후처리였고, 속도를 우선한 예외로 골랐다(test 전 결정). **test에서는 p95 속도 우위가 재현되지 않았다**(24.6초 대 20.6초). p50과 F1이 앞서 결정은 유지했다
 - 정답은 사람 미확인 라벨, test 실사진 13장
 - 근거: ADR-028·033, `assets/06_ocr_comparison.md`
 
@@ -625,11 +625,12 @@
 - 테스트는 `Settings(_env_file=None)`과 `monkeypatch`로 내 PC의 `.env`와 무관하게 돌리고, 전역 캐시는 `cache_clear()`로 비운다.
 
 **Q. LLM 클라이언트를 왜 직접 추상화했나요?**
-- 코드가 Anthropic/OpenAI SDK가 아니라 `LLMClient`(`complete`, `complete_structured`)만 호출한다. provider를 바꿔도 에이전트 코드는 그대로다. (ADR-003)
+- 에이전트와 라우터는 Anthropic SDK가 아니라 `LLMClient`(`complete`, `complete_structured`, 도구를 고르는 `choose_tool`)만 호출한다. provider를 바꿔도 에이전트 코드는 그대로 두려는 설계다. (ADR-003)
 - 테스트에서는 `FakeLLM`을 주입해서 실제 API 없이 결정적으로 검증한다. 예: 검증 노드의 "재시도 → 최대 2회 후 claim 제거" 경로를 응답을 짜서 재현한다.
 - `complete_structured(messages, schema: type[T]) -> T`는 Pydantic 스키마로 검증된 객체를 돌려준다. 근거 있는 Claim 구조를 강제하는 설계와 이어진다.
 - FakeLLM은 조용히 넘어가지 않는다. 응답이 모자라면 `FakeLLMExhaustedError`, 스키마가 안 맞으면 `ValidationError`가 나서 호출 횟수가 예상과 다른 버그를 잡는다.
-- 한계(먼저 말하기): 실제 provider 구현체는 아직 없고 인터페이스가 최소라서, system 프롬프트 분리(Phase 04)와 토큰·비용 기록(Phase 11)에서 바뀔 수 있다.
+- 같은 자리에 기록을 끼운다: 호출마다 사용량(`last_usage`)을 받아 노드별 비용과 지연을 남긴다(ADR-054). system 메시지는 구현체가 나눠 보낸다.
+- 한계(먼저 말하기): 에이전트용 실제 구현체는 `AnthropicLLM` 하나다. OpenAI를 고르면 `NotImplementedError`이고(OpenAI는 OCR 정답 초안의 비전 호출에만 썼다, ADR-028), 그래서 provider를 실제로 바꿔 본 적은 없다. 생각 토큰은 따로 기록하지 않는다.
 
 **Q. pre-commit과 CI의 린트 결과가 달라지는 문제는 어떻게 막았나요?**
 - pre-commit의 ruff를 원격 훅이 아니라 `uv run ruff` 로컬 훅으로 실행해서, ruff 버전의 출처를 `uv.lock` 하나로 통일했다. (ADR-004)
